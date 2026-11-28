@@ -254,6 +254,10 @@ body{padding:0 0 24px 220px}
 <div class="card" id="c-bill"></div>
 <div class="card" id="c-loc" style="padding:10px 14px"></div>
 </div></div>
+<script>(function(){function g(){try{if(typeof sb==='undefined')return;sb.auth.getSession().then(function(x){if(!x||!x.data||!x.data.session)return;sb.rpc('studio_info_access').then(function(r){var d=r&&r.data;var lk=document.getElementById('ic-lock');if(!d||d.full){['c-sendaddr','c-bill'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=''});if(lk)lk.remove();return}
+['c-sendaddr','c-bill'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display='none'});
+if(!lk){lk=document.createElement('div');lk.id='ic-lock';lk.className='card';lk.style.cssText='text-align:center;padding:16px 14px;border:2px dashed #c4b5fd;background:#faf5ff';lk.innerHTML='<div style="font-size:30px">🔒</div><b style="display:block;font-size:16px;margin:4px 0">🏠 पता कार्ड और 🏦 बैंक/बिलिंग कार्ड</b><div style="font-size:13.5px;color:#555">ये मिनी वेबसाइट प्लान (₹1,200/साल) में मिलते हैं। 📍 एक लोकेशन कार्ड फ़्री है।</div><a href="/studio/shop/?tab=shop" style="display:inline-block;margin-top:10px;background:#6d28d9;color:#fff;border-radius:99px;padding:10px 18px;font-weight:800;text-decoration:none">मिनी वेबसाइट प्लान लें →</a>';var b=document.getElementById('c-loc');if(b)b.parentNode.insertBefore(lk,b)}})})}catch(e){}}
+setTimeout(g,2500);var h=document.getElementById('ic-h');if(h)h.addEventListener('click',g)})()</script>
 <div class="card" id="c-fn"></div>
 <div class="card" id="c-inv" hidden></div>
 

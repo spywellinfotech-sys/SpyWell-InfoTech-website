@@ -88,6 +88,7 @@ $('f-save').onclick=function(){var e=$('f-err'),ok=$('f-ok');e.textContent='';ok
   if(!mu&&!ad){e.textContent='मैप लोकेशन या पता, दोनों में से कम से कम एक भरें';return}
   if($('f-mob').value.trim()&&mb.length!==10){e.textContent='10 अंक का सही मोबाइल नंबर डालें';return}
   var rec={id:EDIT||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),label:lab,name:$('f-name').value.trim().slice(0,60),addr:ad.slice(0,200),mob:mb,map:mu};
+  if(!EDIT&&window.__LIM&&P.length>=window.__LIM){e.innerHTML='🔒 एक लोकेशन फ़्री है। ज़्यादा लोकेशन मिनी वेबसाइट प्लान (₹1,200/साल) में मिलती हैं। <a href="/studio/shop/" style="color:#6d28d9;font-weight:800">प्लान लें →</a>';return}
   if(EDIT)P=P.map(function(q){return q.id===EDIT?rec:q});else P.push(rec);
   var b=$('f-save');b.disabled=true;
   store().then(function(r){b.disabled=false;if(r==='err'){e.textContent='खाते में सेव नहीं हो पाया (इस फ़ोन में सेव है)। इंटरनेट जाँचकर दोबारा सेव करें।'}else ok.textContent=r==='ok'?'✓ जगह सेव हो गई':'✓ इस फ़ोन में सेव हो गई (लॉगिन करने पर खाते में भी रहेगी)';reset();draw();window.scrollTo(0,0)})};
@@ -100,6 +101,7 @@ $('f-save').onclick=function(){var e=$('f-err'),ok=$('f-ok');e.textContent='';ok
       var srv=Array.isArray(pcj.places)?pcj.places:[],ids={};srv.forEach(function(q){ids[q.id]=1});
       var extra=P.filter(function(q){return q&&q.id&&!ids[q.id]});P=srv.concat(extra);if(extra.length)store();else try{localStorage.setItem('vc_places',JSON.stringify(P))}catch(e){}
       draw();
+      try{var ia=await sb.rpc('studio_info_access');if(ia&&ia.data&&!ia.data.full)window.__LIM=ia.data.free_places||1}catch(e){}
       try{var r=await sb.rpc('studio_ref_me');if(r&&r.data&&r.data.enabled&&r.data.code)PROMO='https://livecard.in/studio/?ref='+r.data.code}catch(e){}}}}catch(e){}
 })();
 })();
