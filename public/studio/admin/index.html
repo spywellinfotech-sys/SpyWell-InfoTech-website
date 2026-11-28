@@ -515,10 +515,10 @@ async function aiTile(box){
   box.appendChild(c)}
 async function svcTile(box,open){
   box.textContent='';
-  var KEYS=[['👑 प्रीमियम थीम','prem_price_visiting','📇 विज़िटिंग कार्ड थीम'],['','prem_price_site','🌐 मिनी वेबसाइट थीम'],['','prem_price_invitation','💌 इनविटेशन थीम'],
+  var KEYS=[['👑 प्रीमियम थीम','prem_free','🎁 प्रीमियम थीम सबके लिए फ़्री'],['','prem_price_visiting','📇 विज़िटिंग कार्ड थीम'],['','prem_price_site','🌐 मिनी वेबसाइट थीम'],['','prem_price_invitation','💌 इनविटेशन थीम'],
     ['📤 प्रकाशन (एक बार)','pub_price_invitation','💌 इनविटेशन कार्ड'],['','pub_price_visiting','📇 विज़िटिंग कार्ड'],
-    ['📅 सालाना प्लान','sub_price_card','📇 डिजिटल कार्ड'],['','sub_price_site','🌐 मिनी वेबसाइट'],['','sub_price_domain','🔗 फ़ुल वेबसाइट + अपना डोमेन'],['','sub_grace_days','⏳ बंद होने से पहले छूट के दिन (संख्या)'],
-    ['➕ अन्य','dir_price_inr','📒 डायरेक्टरी लिस्टिंग'],['','ai_price_inr','🤖 AI से पढ़ने का पैक'],['','ai_pack_credits','🔢 एक AI पैक में कितनी रीड (संख्या)']];
+    ['📅 सालाना प्लान','sub_price_card','📇 डिजिटल कार्ड (पहला)'],['','sub_price_card_extra','➕ अतिरिक्त विज़िटिंग कार्ड (हर कार्ड)'],['','sub_price_site','🌐 मिनी वेबसाइट'],['','sub_price_domain','🔗 फ़ुल वेबसाइट + अपना डोमेन'],['','sub_grace_days','⏳ बंद होने से पहले छूट के दिन (संख्या)'],
+    ['➕ अन्य','nfc_price_inr','📲 NFC कार्ड (एक बार)'],['','dir_price_inr','📒 डायरेक्टरी लिस्टिंग'],['','ai_price_inr','🤖 AI से पढ़ने का पैक'],['','ai_pack_credits','🔢 एक AI पैक में कितनी रीड (संख्या)']];
   var r=await sb.from('studio_settings').select('k,v').in('k',KEYS.map(function(x){return x[1]}).concat(['pay_bypass']));
   var V={};(r.data||[]).forEach(function(x){V[x.k]=x.v});
   var c=h('div',{class:'svc',style:'background:linear-gradient(135deg,#0b4f6c,#1f8a70);color:#fff;border-radius:0;padding:16px 14px;margin:10px -12px 0;box-shadow:0 6px 18px rgba(11,79,108,.3);font-weight:800'});box.appendChild(c);
@@ -539,6 +539,9 @@ async function svcTile(box,open){
   var inputs={};
   KEYS.forEach(function(x){
     if(x[0])bd.appendChild(h('div',{style:'margin:10px 0 2px;font-size:12px;font-weight:800;letter-spacing:.3px;color:#bff3df',text:x[0]}));
+    if(x[1]==='prem_free'){var fon=V.prem_free==='1',fb=h('button',{type:'button',text:fon?'✅ फ़्री है · पैसे लें':'💰 पैसे लगते हैं · फ़्री करें',style:'margin:0;padding:7px 10px;border-radius:9px;border:0;background:'+(fon?'#d9ffe9':'#fff')+';color:#0b4f6c;font-weight:800;font-size:13px'});
+      fb.onclick=async function(){fb.disabled=true;var e=await sb.rpc('studio_admin_set_prices',{p:{prem_free:fon?0:1}});if(e.error){fb.disabled=false;fb.textContent='नहीं हुआ';return}svcTile(box,true)};
+      bd.appendChild(h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;margin-top:5px'},[h('span',{style:'font-size:14px',text:x[2]}),fb]));return}
     var inp=h('input',{type:'number',min:0,max:(x[1]==='ai_pack_credits'||x[1]==='sub_grace_days')?1000:100000,inputmode:'numeric',value:V[x[1]]||'',style:'width:86px;margin:0;padding:7px 8px;border-radius:9px;border:0;text-align:right;font-weight:800;font-size:16px;color:#0b4f6c'});inputs[x[1]]=inp;
     bd.appendChild(h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;margin-top:5px'},[h('span',{style:'font-size:14px',text:x[2]}),h('span',{style:'display:flex;align-items:center;gap:4px;font-weight:800',text:(x[1]==='ai_pack_credits'||x[1]==='sub_grace_days')?'':'₹'},[inp])]))});
   var m=h('div',{style:'font-size:13px;margin-top:8px;min-height:16px'});
