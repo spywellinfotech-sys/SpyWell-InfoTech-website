@@ -64,6 +64,9 @@
       ['education', 'पढ़ाई / योग्यता (पोर्टफोलियो)', 'area', 300],
       ['resume', 'रिज़्यूमे / CV का लिंक (पोर्टफोलियो)', 'url', 300],
       ['github', 'काम के नमूनों का लिंक: GitHub / Behance आदि (पोर्टफोलियो)', 'url', 300],
+      ['achievements', 'उपलब्धियाँ: हर लाइन में एक (पोर्टफोलियो)', 'area', 600],
+      ['certifications', 'सर्टिफ़िकेट: हर लाइन में एक (पोर्टफोलियो)', 'area', 600],
+      ['testimonials', 'ग्राहकों की राय: हर लाइन में "नाम: राय" (पोर्टफोलियो)', 'area', 1200],
       ['facebook', 'Facebook लिंक', 'url', 200],
       ['instagram', 'Instagram लिंक', 'url', 200],
       ['youtube', 'YouTube लिंक', 'url', 200],
@@ -933,7 +936,7 @@
     if (mapUrl) act.appendChild(actA(link('', T('📍 लोकेशन'), mapUrl), 'map'));
     if (V.url(f.gbiz)) act.appendChild(actA(link('', '⭐ Google Review', V.url(f.gbiz)), 'gbiz'));
     if (PF && V.url(f.resume)) act.appendChild(actA(link('', '📄 रिज़्यूमे', V.url(f.resume)), 'website'));
-    if (f.about) { var hab = el('p', 'ws-tag ws-habout', f.about.length > 200 ? f.about.slice(0, 197) + '…' : f.about); hin.appendChild(hab); }
+    if (f.about && !PF) { var hab = el('p', 'ws-tag ws-habout', f.about.length > 200 ? f.about.slice(0, 197) + '…' : f.about); hin.appendChild(hab); }
     hero.appendChild(hin); hero.appendChild(waveEl()); var smo = t.motif ? txt(t.motif, 8) : ''; if (smo) hero.insertBefore(motifStrip(smo), hero.firstChild); root.appendChild(hero);
     function drop(i) { if (i && i.parentNode && i.parentNode.parentNode) i.parentNode.parentNode.removeChild(i.parentNode); }
     function sec(title) { var x = el('div', 'ws-sec'), i = el('div', 'ws-in'); i.appendChild(el('h2', '', title)); i.appendChild(el('div', 'ws-bar')); x.appendChild(i); root.appendChild(x); return i; }
@@ -942,17 +945,23 @@
     if (f.about || f.dealsin) { var abx = sec(PF ? 'मेरे बारे में' : T('हमारे बारे में')); if (f.about) abx.appendChild(el('p', 'ws-about', f.about)); if (f.dealsin) abx.appendChild(el('p', 'ws-about sr-deal', 'Deals in: ' + f.dealsin)); }
     if (PF) {
       var sk = String(f.skills || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 30);
-      if (sk.length) { var ski = sec('स्किल्स'), skw = el('div', 'ws-grid ws-hl'); sk.forEach(function (x) { var c = el('div', 'ws-card ws-hi'); c.appendChild(el('div', 'ws-ic ws-ic2', '★')); c.appendChild(el('span', '', x)); skw.appendChild(c); }); ski.appendChild(skw); }
-      if (f.experience) { var exi = sec(ST ? 'उपलब्धियाँ / प्रोजेक्ट' : 'अनुभव'); exi.appendChild(el('p', 'ws-about', f.experience)); exi.lastChild.style.whiteSpace = 'pre-line'; }
-      if (f.education) { var edi = sec(ST ? 'पढ़ाई और रिज़ल्ट' : 'पढ़ाई / योग्यता'); edi.appendChild(el('p', 'ws-about', f.education)); edi.lastChild.style.whiteSpace = 'pre-line'; }
-      if (V.url(f.github)) { var gli = sec('काम के नमूने'); gli.appendChild(actA(link('sr-call', '🔗 मेरा काम देखें', V.url(f.github)), 'website')); }
+      if (sk.length) { var ski = sec('💡 स्किल्स'), skw = el('div', ''); skw.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45em;justify-content:center'; sk.forEach(function (x) { var c = el('span', '', x); c.style.cssText = 'border:1.5px solid var(--ac);color:var(--ac);border-radius:99px;padding:.3em .8em;font-weight:700;font-size:.9em;background:var(--soft)'; skw.appendChild(c); }); ski.appendChild(skw); }
     }
-    if (d.services.length) { var si = sec(PF ? 'प्रोजेक्ट / काम के नमूने' : T('सेवाएँ')), g = el('div', 'ws-grid'); d.services.forEach(function (x) { var c = el('div', 'ws-card ws-sv'), p2 = svParts(x); c.appendChild(el('div', 'ws-ic', svIcon(p2[0], g.children.length))); c.appendChild(el('em', 'ws-no', String(g.children.length + 1))); c.appendChild(el('b', '', p2[0])); if (p2[1]) { c.appendChild(el('p', 'ws-sd', p2[1])); c.style.cursor = 'pointer'; c.onclick = function () { c.classList.toggle('open'); }; } g.appendChild(c); }); si.appendChild(g); }
+    if (d.services.length) { var si = sec(PF ? 'मेरी सेवाएँ' : T('सेवाएँ')), g = el('div', 'ws-grid'); d.services.forEach(function (x) { var c = el('div', 'ws-card ws-sv'), p2 = svParts(x); c.appendChild(el('div', 'ws-ic', svIcon(p2[0], g.children.length))); c.appendChild(el('em', 'ws-no', String(g.children.length + 1))); c.appendChild(el('b', '', p2[0])); if (p2[1]) { c.appendChild(el('p', 'ws-sd', p2[1])); c.style.cursor = 'pointer'; c.onclick = function () { c.classList.toggle('open'); }; } g.appendChild(c); }); si.appendChild(g); }
     if (d.highlights.length) { var hi = sec(PF ? 'मेरी खूबियाँ' : T('हमें क्यों चुनें')), hg = el('div', 'ws-grid ws-hl'); d.highlights.forEach(function (x) { var c = el('div', 'ws-card ws-hi'); c.appendChild(el('div', 'ws-ic ws-ic2', '✔')); c.appendChild(el('span', '', x)); hg.appendChild(c); }); hi.appendChild(hg); }
     var yvs = ytBox(f, ''); if (yvs) { var yvi = sec(T('वीडियो')); yvs.style.maxWidth = /\/shorts\//.test(String(f.ytvideo)) ? '300px' : '640px'; yvi.appendChild(yvs); }
     var gk = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].filter(function (k) { return d.images[k]; });
-    if (gk.length) { var gi = sec(T('गैलरी')), gg = el('div', 'ws-gal'); var urls = gk.map(function (k) { return d.images[k].url; });
-      gk.forEach(function (k, ix) { var im = picture('ws-gp', d.images[k], 'gallery'); im.style.width = '100%'; im.style.cursor = 'zoom-in'; im.onclick = function () { openLightbox(urls, ix); }; gg.appendChild(im); }); gi.appendChild(gg); }
+    if (gk.length || (PF && V.url(f.github))) { var gi = sec(PF ? 'मेरा काम' : T('गैलरी')), gg = el('div', 'ws-gal'); var urls = gk.map(function (k) { return d.images[k].url; });
+      gk.forEach(function (k, ix) { var im = picture('ws-gp', d.images[k], 'gallery'); im.style.width = '100%'; im.style.cursor = 'zoom-in'; im.onclick = function () { openLightbox(urls, ix); }; gg.appendChild(im); }); gi.appendChild(gg); if (PF && V.url(f.github)) { var gl2 = actA(link('sr-call', '🔗 और काम देखें', V.url(f.github)), 'website'); gl2.style.cssText = 'display:inline-block;margin-top:10px'; gi.appendChild(gl2); } }
+    if (PF) {
+      function lines(v) { return String(v || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean).slice(0, 20); }
+      function listSec(title, ic, v) { var L = lines(v); if (!L.length) return; var xi = sec(title), xg = el('div', ''); xg.style.cssText = 'text-align:left;max-width:560px;margin:0 auto'; L.forEach(function (x) { var c = el('div', ''); c.style.cssText = 'display:flex;gap:.6em;align-items:flex-start;padding:.45em .2em;border-bottom:1px solid var(--soft)'; c.appendChild(el('span', '', ic)); c.appendChild(el('span', '', x)); c.lastChild.style.fontWeight = '600'; xg.appendChild(c); }); xi.appendChild(xg); }
+      if (f.experience) { var exi = sec(ST ? 'उपलब्धियाँ / प्रोजेक्ट' : 'अनुभव'); exi.appendChild(el('p', 'ws-about', f.experience)); exi.lastChild.style.whiteSpace = 'pre-line'; }
+      if (f.education) { var edi = sec(ST ? 'पढ़ाई और रिज़ल्ट' : 'पढ़ाई / योग्यता'); edi.appendChild(el('p', 'ws-about', f.education)); edi.lastChild.style.whiteSpace = 'pre-line'; }
+      listSec('🏆 उपलब्धियाँ', '🏆', f.achievements);
+      listSec('📜 सर्टिफ़िकेट', '🎓', f.certifications);
+      var TL = lines(f.testimonials).slice(0, 12); if (TL.length) { var tsi = sec('⭐ ग्राहकों की राय'), tsg = el('div', 'ws-grid'); TL.forEach(function (x) { var m = x.match(/^([^:：]{1,40})[:：]\s*(.+)$/), c = el('div', 'ws-card'); c.style.textAlign = 'left'; c.appendChild(el('div', '', '⭐⭐⭐⭐⭐')); c.lastChild.style.cssText = 'color:#f5a623;font-size:.85em'; c.appendChild(el('p', 'ws-sd', '“' + (m ? m[2] : x) + '”')); c.lastChild.style.cssText = 'display:block;margin:.3em 0;font-style:italic'; if (m) { c.appendChild(el('b', '', '— ' + m[1].trim())); c.lastChild.style.fontSize = '.9em'; } tsg.appendChild(c); }); tsi.appendChild(tsg); }
+    }
     if (mapUrl) { var mi = sec(T('हमें यहाँ खोजें')); if (f.address) mi.appendChild(el('p', 'ws-about', f.address)); if (!opts.demo && f.address) { var fr = el('iframe', 'ws-map'); fr.setAttribute('loading', 'lazy'); fr.setAttribute('title', 'map'); fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade'); fr.src = 'https://maps.google.com/maps?q=' + encodeURIComponent([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', ')) + '&output=embed'; mi.appendChild(fr); } var mb = actA(link('ws-navbtn ws-mapbtn', T('🧭 रास्ता देखें'), mapUrl), 'map'); mi.appendChild(mb); }
     if (!PF && f.business && (f.name || d.images.photo)) { var ow = sec(T('मालिक / संपर्क व्यक्ति')), ob = el('div', 'ws-owner'); ob.style.cssText = 'text-align:center'; if (d.images.photo) ob.appendChild(picture('ph', d.images.photo, 'circle')); if (f.name) ob.appendChild(el('div', 'sr-nm', f.name)); if (f.designation) ob.appendChild(el('div', 'sr-des', f.designation)); if (opts.cardUrl) { var vcb = link('sr-call', T('📇 विज़िटिंग कार्ड देखें'), opts.cardUrl); vcb.style.cssText = 'display:inline-block;margin-top:10px'; ob.appendChild(vcb); } ow.appendChild(ob); drop(ow); }
     var ci = sec(T('संपर्क करें')), cg = el('div', 'ws-grid');
@@ -967,7 +976,17 @@
     if (vcardText(f, false)) { var sv0 = el('button', 'sr-save', T('📇 कॉन्टैक्ट सेव करें')); sv0.type = 'button'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; tools.appendChild(sv0); }
     tools.appendChild(saveCardBtn(root, f));
     ci.appendChild(tools);
-    drop(ci);
+    if (PF && !opts.demo) {
+      var purl = canonUrl(), pnm = f.name || '', pmsg = (pnm ? pnm + ' - ' : '') + 'मेरा पोर्टफोलियो: ' + purl;
+      var pt = el('div', 'sr-act'); pt.style.marginTop = '8px';
+      var psh = el('button', 'sr-save', '📤 पोर्टफोलियो शेयर करें'); psh.type = 'button'; psh.setAttribute('data-act', 'share-wa');
+      psh.onclick = function () { if (navigator.share) { navigator.share({ title: pnm, text: pmsg, url: purl }).catch(function () { }); } else window.open('https://wa.me/?text=' + encodeURIComponent(pmsg), '_blank', 'noopener'); };
+      var ppd = el('button', 'sr-save', '📄 पोर्टफोलियो PDF'); ppd.type = 'button';
+      ppd.onclick = function () { var r = V.url(f.resume); try { window.print(); } catch (e) { if (r) window.open(r, '_blank', 'noopener'); } };
+      pt.appendChild(psh); pt.appendChild(ppd); ci.appendChild(pt);
+      if (window.StudioQR) { var qw = el('div', ''); qw.style.cssText = 'text-align:center;margin-top:12px'; var qcv = document.createElement('canvas'); qcv.style.cssText = 'width:150px;height:150px;background:#fff;padding:8px;border-radius:12px'; try { StudioQR.draw(qcv, unescape(encodeURIComponent(purl)), 6); qw.appendChild(qcv); qw.appendChild(el('div', 'ws-sd', 'स्कैन करें और पोर्टफोलियो खोलें')); qw.lastChild.style.cssText = 'display:block;font-size:.85em;opacity:.8;margin-top:4px'; ci.appendChild(qw); } catch (e) { } }
+    }
+    if (!PF) drop(ci);
     if (tel || wa || mapUrl) { var cb = el('div', 'ws-cta'), cin = el('div', 'ws-in'); cin.appendChild(el('h2', '', T('आज ही संपर्क करें'))); var ca = el('div', 'sr-act ws-act'); if (tel) ca.appendChild(actA(link('sr-call', T('📞 कॉल करें'), 'tel:+91' + tel), 'call')); if (wa) ca.appendChild(actA(link('', T('💬 WhatsApp'), 'https://wa.me/91' + wa), 'whatsapp')); if (V.tel(f.sms)) ca.appendChild(actA(link('', T('✉️ मैसेज'), 'sms:+91' + V.tel(f.sms)), 'sms')); if (mapUrl) ca.appendChild(actA(link('', T('📍 लोकेशन'), mapUrl), 'map')); cin.appendChild(ca); cb.appendChild(cin); root.appendChild(cb); }
     if (typeof opts.onEnquiry === 'function') {
       var es = el('div', 'ws-sec'), ei = el('div', 'ws-in'); ei.appendChild(el('h2', '', T('पूछताछ भेजें'))); ei.appendChild(el('div', 'ws-bar'));
@@ -1093,7 +1112,7 @@
     '.pf-panel{border:1px solid var(--ac);border-radius:14px;padding:.7em .9em;text-align:left;font-size:.92em}.pf-panel[hidden]{display:none}.pf-about{white-space:pre-line;margin:0}' +
     '.pf-soc{display:flex;justify-content:center;gap:.6em;margin:.3em 0}.pf-sc{width:1.9em;height:1.9em;border-radius:.5em;display:flex;align-items:center;justify-content:center;color:#fff!important;font-weight:800;text-decoration:none}' +
     '.pf-2{display:flex;gap:.5em;margin:.4em 0}.pf-q,.pf-chat{flex:1;width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:10px;padding:.5em .3em;font-size:.88em;font-weight:800;text-decoration:none;border:2px solid var(--ac)}.pf-q{background:#fff;color:#10213f!important}.pf-chat{background:#1a73e8;color:#fff!important;border-color:#fff}' +
-    '.pf-share{width:100%;background:linear-gradient(90deg,#f59a1a,#d4141c);color:#fff;border:0;border-radius:12px;padding:.6em;font:inherit;font-size:.92em;font-weight:800;cursor:pointer;margin:.2em 0 .3em}.pf-qf .sr-eq{display:block;width:100%;box-sizing:border-box;margin:.3em 0}.pf-qf[hidden]{display:none}.pf-sharep{margin:.3em 0}.pf-sharep[hidden]{display:none}' +
+    '.pf-share{width:100%;background:linear-gradient(90deg,#f59a1a,#d4141c);color:#fff;border:0;border-radius:12px;padding:.6em;font:inherit;font-size:.92em;font-weight:800;cursor:pointer;margin:.2em 0 .3em}.pf-qf .sr-eq{display:block;width:100%;box-sizing:border-box;margin:.3em 0}.pf-qf[hidden]{display:none}.pf-sharep{margin:.3em 0}.pf-sharep[hidden]{display:none}@media print{.sr-site .ws-nav,.sr-site .sr-act,.sr-site .ws-cta,.sr-site iframe,.sr-site canvas,.sr-sharebox,button{display:none!important}.sr-site .ws-sec{break-inside:avoid}body *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
     '.sr-vc.bzv-7 .bd,.sr-vc.l-biz.bzv-7 .bd.noph{margin-top:8px!important;padding-top:0!important}.pf-id{padding-bottom:0!important}.pf-id>:last-child{margin-bottom:0!important}' +
     '.bzv-7 .bd{margin-top:6px;padding-top:0;background:transparent}.bzv-7 .sr-act a{border-radius:12px}.pf-info{border:1px solid var(--ac);border-radius:16px;padding:.15em .8em;margin:.4em 0;text-align:left}.pf-ir{display:flex;gap:.6em;align-items:center;margin:.15em 0;font-size:.82em;word-break:break-all}.pf-ir a{color:inherit!important;text-decoration:none}.pf-fu{text-align:center;font-weight:700;margin-top:.5em;font-size:.9em}' +
     '.sr-vc.l-biz .bd{margin-top:8px;border-radius:0;background:transparent}.sr-vc.l-biz .bd.noph{margin-top:8px}' +
