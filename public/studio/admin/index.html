@@ -44,7 +44,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
     function sy(){bd.hidden=!op;ar.textContent=op?'▲':'▼'}var op=!!open;hd.onclick=function(){op=!op;GOPEN[gi]=op;sy();saveSt()};sy();g.appendChild(hd);g.appendChild(bd);app.appendChild(g);return bd}
   function put(bd,fn){var d=h('div');bd.appendChild(d);fn(d);return d}
   var g1=grp('💰 पैसा, AI टोकन और प्लान','AI बैलेंस · सर्विस चार्जेज़ · UPI भुगतान · Refer & Earn · सीमाएँ');
-  put(g1,aiTile);var sv0=put(g1,svcTile);sv0.className='svcw';put(g1,manPanel);put(g1,refPanel);put(g1,cfgPanel);
+  put(g1,aiTile);var sv0=put(g1,svcTile);sv0.className='svcw';put(g1,trialPanel);put(g1,manPanel);put(g1,refPanel);put(g1,cfgPanel);
   var gW=grp('🏆 लिंक व्यू इनाम','मासिक टॉप 3 · वॉलेट क्रेडिट');put(gW,lbPanel);
   var gL=grp('📈 लिंक व्यू रिपोर्ट','कौन सा लिंक कितना देखा गया · आज · 7 दिन · शेयर');put(gL,linkPanel);
   var g2=grp('🤖 AI सहायक','AI से चैट · AI सेटिंग');put(g2,chatPanel);put(g2,aiPanel);
@@ -513,6 +513,42 @@ async function aiTile(box){
   c.appendChild(st);c.appendChild(h('div',{style:'font-size:11px;opacity:.85;margin-top:8px',text:'बैलेंस बदलने या कीमत ठीक करने के लिए दबाएँ (सर्विस चार्जेज़ में खुलेगा)'}));
   c.onclick=function(){var t=document.querySelector('.svcw .svc div');var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];var gbx=hd.closest('.gb');if(gbx&&gbx.hidden&&gbx.previousElementSibling)gbx.previousElementSibling.click();if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();hd.scrollIntoView({behavior:'smooth',block:'start'})}};
   box.appendChild(c)}
+async function trialPanel(box){box.textContent='';
+  var c=h('div',{style:'background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff;border-radius:0;padding:16px 14px;margin:10px -12px 0;font-weight:700'});box.appendChild(c);
+  var hd=h('div',{style:'display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:18px;font-weight:800'},[h('span',{text:'🎁 प्रीमियम फ़्री ट्रायल'})]);var ar=h('span',{style:'font-size:15px;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 12px',text:'▼ खोलें'});hd.appendChild(ar);c.appendChild(hd);
+  var bd=h('div');bd.hidden=!box.__open;if(box.__open)ar.textContent='▲ बंद करें';c.appendChild(bd);hd.onclick=function(){bd.hidden=!bd.hidden;box.__open=!bd.hidden;ar.textContent=bd.hidden?'▼ खोलें':'▲ बंद करें'};
+  bd.appendChild(h('div',{text:'लोड हो रहा है…',style:'margin-top:8px'}));
+  var r=await sb.rpc('studio_admin_trials');bd.textContent='';if(r.error||!r.data){bd.appendChild(h('div',{text:'लोड नहीं हुआ'}));return}var d=r.data,S=d.settings||{};
+  var otpReady=false;try{var ss=await sb.auth.getSession();var fr=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/studio-otp',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',authorization:'Bearer '+ss.data.session.access_token},body:'{"action":"status"}'});var fj=await fr.json();otpReady=!!fj.ready}catch(e){}
+  var on=S.trial_enabled==='1',oq=S.trial_otp_required!=='0';
+  function row(lbl,el){return h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.16);border-radius:10px;padding:8px 10px;margin-top:6px'},[h('span',{style:'font-size:14px',text:lbl}),el])}
+  function btn(t,fn,bg){return h('button',{type:'button',text:t,onclick:fn,style:'margin:0;padding:7px 11px;border-radius:9px;border:0;background:'+(bg||'#fff')+';color:#6d28d9;font-weight:800;font-size:13px'})}
+  async function set(p){var e=await sb.rpc('studio_admin_trial_set',{p:p});if(e.error){alert('नहीं हुआ');return}box.__open=true;trialPanel(box)}
+  bd.appendChild(row(on?'✅ ट्रायल चालू है':'⛔ ट्रायल बंद है',btn(on?'बंद करें':'चालू करें',function(){set({trial_enabled:on?'0':'1'})},on?'#ffd9d9':'#fff')));
+  var dy=h('input',{type:'number',min:1,max:60,value:S.trial_days||'7',style:'width:60px;margin:0;padding:6px;border-radius:8px;border:0;text-align:right;font-weight:800;color:#6d28d9'});
+  bd.appendChild(row('⏳ ट्रायल के दिन',h('span',{style:'display:flex;gap:6px'},[dy,btn('सेव',function(){set({trial_days:dy.value})})])));
+  var sn=h('input',{type:'date',value:S.trial_since||'',style:'margin:0;padding:5px;border-radius:8px;border:0;color:#6d28d9;font-weight:700'});
+  bd.appendChild(row('🆕 इस तारीख़ के बाद बने खाते',h('span',{style:'display:flex;gap:6px'},[sn,btn('सेव',function(){set({trial_since:sn.value})})])));
+  bd.appendChild(row((oq?'📱 मोबाइल OTP ज़रूरी':'📱 मोबाइल OTP ज़रूरी नहीं')+(otpReady?' · SMS चालू':' · ⚠️ SMS सेवा जुड़ी नहीं'),btn(oq?'OTP हटाएँ':'OTP ज़रूरी करें',function(){set({trial_otp_required:oq?'0':'1'})})));
+  if(oq&&!otpReady)bd.appendChild(h('div',{style:'font-size:12px;margin-top:6px;background:rgba(0,0,0,.2);border-radius:8px;padding:6px 8px',text:'⚠️ OTP के लिए MSG91 की चाबी (MSG91_AUTH_KEY, MSG91_TEMPLATE_ID) लगनी बाकी है। तब तक नए ग्राहक ट्रायल शुरू नहीं कर पाएँगे।'}));
+  var st=h('div',{style:'display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px'});
+  [['कुल ट्रायल',d.total],['चालू',d.active],['ख़त्म',d.expired],['पैसे दिए',d.converted]].forEach(function(z){st.appendChild(h('div',{style:'background:rgba(255,255,255,.2);border-radius:10px;padding:8px 4px;text-align:center'},[h('b',{style:'display:block;font-size:20px',text:String(z[1]||0)}),h('span',{style:'font-size:11px',text:z[0]})]))});bd.appendChild(st);
+  var cr=d.total?Math.round(100*d.converted/d.total):0;bd.appendChild(h('div',{style:'margin-top:6px;font-size:13px',text:'📈 ट्रायल से पेड: '+cr+'%'}));
+  var PN={card:'विज़िटिंग कार्ड',site:'मिनी वेबसाइट',domain:'फ़ुल वेबसाइट',nfc:'NFC कार्ड',inv:'इनविटेशन',premium:'प्रीमियम थीम'};var pk=Object.keys(d.products||{});
+  if(pk.length)bd.appendChild(h('div',{style:'font-size:13px;margin-top:4px',text:'🛍️ किस प्रोडक्ट में: '+pk.map(function(k){return (PN[k]||k)+' '+d.products[k]}).join(' · ')}));
+  var flt='all',lw=h('div',{style:'margin-top:10px'});var fr2=h('div',{style:'display:flex;gap:6px;margin-top:10px;flex-wrap:wrap'});
+  [['all','सभी'],['active','चालू'],['expired','ख़त्म'],['conv','पैसे दिए']].forEach(function(f){fr2.appendChild(h('button',{type:'button',text:f[1],style:'margin:0;padding:5px 10px;border-radius:99px;border:0;font-weight:800;font-size:12px;background:#fff;color:#6d28d9',onclick:function(){flt=f[0];lst()}}))});bd.appendChild(fr2);bd.appendChild(lw);
+  function dt(x){return x?new Date(x).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'—'}
+  function lst(){lw.textContent='';var now=Date.now();var U=(d.users||[]).filter(function(u){var a=new Date(u.ends_at).getTime()>now;return flt==='all'||(flt==='active'&&a)||(flt==='expired'&&!a)||(flt==='conv'&&u.conv_at)});
+    if(!U.length){lw.appendChild(h('div',{style:'font-size:13px;opacity:.9',text:'कोई नहीं'}));return}
+    U.forEach(function(u){var a=new Date(u.ends_at).getTime()>now;var x=h('div',{style:'background:#fff;color:#222;border-radius:10px;padding:9px 10px;margin-top:6px;font-weight:600'});
+      x.appendChild(h('b',{text:(a?'🟢 ':'⚪ ')+(u.name||u.email||'—')}));x.appendChild(h('div',{style:'font-size:12px;color:#555',text:[u.email,u.phone].filter(Boolean).join(' · ')}));
+      x.appendChild(h('div',{style:'font-size:12px;color:#555',text:'शुरू '+dt(u.started_at)+' · ख़त्म '+dt(u.ends_at)+(u.extended_days?' · +'+u.extended_days+' दिन बढ़ाया':'')}));
+      x.appendChild(h('div',{style:'font-size:12px;color:#555',text:'प्रोफ़ाइल '+(u.completion||0)+'% भरी · कार्ड '+u.designs+' (लाइव '+u.published+') · व्यू '+u.views}));
+      if(u.conv_at)x.appendChild(h('div',{style:'font-size:12px;color:#0a7a2f;font-weight:800',text:'💰 पैसे दिए '+dt(u.conv_at)+' · '+String(u.conv_products||'').split(',').map(function(k){return PN[k]||k}).join(', ')}));
+      var ex=h('button',{type:'button',text:'⏩ ट्रायल बढ़ाएँ',style:'margin:6px 0 0;padding:5px 10px;border-radius:8px;border:1px solid #6d28d9;background:#fff;color:#6d28d9;font-weight:800;font-size:12px'});
+      var exi=h('input',{type:'number',min:1,max:30,value:'3',style:'width:54px;margin:6px 6px 0 0;padding:4px;border-radius:8px;border:1px solid #ccc'});x.appendChild(exi);ex.textContent='⏩ इतने दिन बढ़ाएँ';ex.onclick=async function(){var n=parseInt(exi.value);if(!(n>=1&&n<=30))return;var e=await sb.rpc('studio_admin_trial_extend',{p_user:u.user_id,p_days:n});if(e.error||!e.data||!e.data.ok){alert('नहीं हुआ');return}box.__open=true;trialPanel(box)};x.appendChild(ex);lw.appendChild(x)})}
+  lst()}
 async function svcTile(box,open){
   box.textContent='';
   var KEYS=[['👑 प्रीमियम थीम','prem_free','🎁 प्रीमियम थीम सबके लिए फ़्री'],['','prem_price_visiting','📇 विज़िटिंग कार्ड थीम'],['','prem_price_site','🌐 मिनी वेबसाइट थीम'],['','prem_price_invitation','💌 इनविटेशन थीम'],
