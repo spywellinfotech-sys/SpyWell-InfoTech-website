@@ -75,6 +75,8 @@ async function cartQuote(userId: string, raw: any[], st: any): Promise<{ items: 
   const out: CartItem[] = [], skipped: string[] = [], seen = new Set<string>();
   const list = (Array.isArray(raw) ? raw : []).slice(0, 20);
   const subPlan: Record<string, string> = {};
+  const extraP = ((await sb.rpc("studio_sub_price", { p: "card_extra" })).data as number) || 0;
+  const cardAmt = (q: any) => { const n = out.filter((x) => x.kind === "card").length; return (extraP > 0 && n > 0 && (q.kind === "new" || q.kind === "renew")) ? Math.min(q.amount, extraP) : q.amount; };
   for (const r of list) { const k = clip(r?.kind, 10), did = clip(r?.design_id, 60); if (RANK[k]) { if (!subPlan[did] || RANK[k] > RANK[subPlan[did]]) subPlan[did] = k; } }
   for (const r of list) {
     const k = clip(r?.kind, 10), did = clip(r?.design_id, 60), key = k + "|" + did;
@@ -86,7 +88,7 @@ async function cartQuote(userId: string, raw: any[], st: any): Promise<{ items: 
       if (d.product_type !== "visiting") { skipped.push(key); continue; }
       const q = (await sb.rpc("studio_sub_quote", { p_id: did, p_target: k })).data as any;
       if (!q || q.kind === "none" || !(q.amount >= 1)) { skipped.push(key); continue; }
-      out.push({ kind: k, design_id: did, amount: q.amount, until: q.until, title: d.title });
+      out.push({ kind: k, design_id: did, amount: k === "card" ? cardAmt(q) : q.amount, until: q.until, title: d.title });
     } else if (k === "nfc") {
       if (d.product_type !== "visiting" || st.nfc < 1) { skipped.push(key); continue; }
       const { data: np } = await sb.from("studio_card_prints").select("nfc_paid_at").eq("design_id", did).maybeSingle();
@@ -94,7 +96,7 @@ async function cartQuote(userId: string, raw: any[], st: any): Promise<{ items: 
       out.push({ kind: "nfc", design_id: did, amount: st.nfc, title: d.title });
       if (!subPlan[did]) { const { data: cs } = await sb.from("studio_subs").select("paid_until").eq("design_id", did).maybeSingle();
         if (!cs || new Date(cs.paid_until) < new Date()) { const q = (await sb.rpc("studio_sub_quote", { p_id: did, p_target: "card" })).data as any;
-          if (q && q.amount >= 1) { out.push({ kind: "card", design_id: did, amount: q.amount, until: q.until, title: d.title }); subPlan[did] = "card"; } } }
+          if (q && q.amount >= 1) { out.push({ kind: "card", design_id: did, amount: cardAmt(q), until: q.until, title: d.title }); subPlan[did] = "card"; } } }
     } else if (k === "inv") {
       if (d.product_type !== "invitation" || !(st.pub.invitation >= 1)) { skipped.push(key); continue; }
       const { data: paid } = await sb.from("studio_pub_paid").select("design_id").eq("design_id", did).maybeSingle();
@@ -234,7 +236,7 @@ Deno.serve(async (req) => {
         if (np?.nfc_paid_at) return json({ code: "already_paid" }, 400);
         price = st.nfc; plan = "nfc";
         const { data: cs } = await sb.from("studio_subs").select("paid_until").eq("design_id", did).maybeSingle();
-        if (!cs || new Date(cs.paid_until) < new Date()) { const cp = ((await sb.rpc("studio_sub_price", { p: "card" })).data as number) || 0; price += cp; newUntil = new Date(Date.now() + 365 * 86400000).toISOString(); }
+        if (!cs || new Date(cs.paid_until) < new Date()) { const cq = (await sb.rpc("studio_sub_quote", { p_id: did, p_target: "card" })).data as any; const cp = (cq && cq.amount) || ((await sb.rpc("studio_sub_price", { p: "card" })).data as number) || 0; price += cp; newUntil = new Date(Date.now() + 365 * 86400000).toISOString(); }
       } else if (clip(b.plan, 10) === "premium") {
         const due = ((await sb.rpc("studio_prem_due", { p_design: did, p_tpl: d.template_id })).data as number) || 0;
         if (due < 1) return json({ code: "free" }, 400);
