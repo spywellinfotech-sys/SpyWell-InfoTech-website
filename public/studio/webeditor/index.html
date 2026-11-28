@@ -71,7 +71,7 @@ input[type=checkbox]:not([data-ck]){-webkit-appearance:none!important;appearance
 <div id="pubbar" hidden><div class="pbrow"><button type="button" id="pubbtn">🚀 प्रकाशित करें</button><button type="button" id="pinbtn" hidden>🔑 PIN</button></div></div>
 <div id="full" hidden><button class="x" id="fullx">बंद करें ✕</button><div class="sheet" id="fullpv"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/studio/render.js?v=20261128p"></script>
+<script src="/studio/render.js?v=20261128q"></script>
 <script src="/studio/qr.js"></script>
 <script>
 (function(){
@@ -188,11 +188,11 @@ function pInfo(p){
     [['','🏢 बिज़नेस (Mini Website)'],['portfolio','💼 नौकरी (Portfolio Page)'],['student','🎓 पढ़ाई (Portfolio Page)']].forEach(function(o){
       kr.appendChild(h('button',{type:'button',class:((C.style.kind||'')===o[0])?'on':'',text:o[1],onclick:function(){C.style.kind=o[0];tabs();panel();changed()}}))});
     p.appendChild(kr)}
-  var PFONLY={skills:1,experience:1,education:1,resume:1,github:1,achievements:1,certifications:1,testimonials:1},BIZONLY={industry:1,industry_other:1,dealsin:1,hours:1,since:1},PFL=KD==='student'?{business:'स्कूल / कॉलेज का नाम',designation:'कक्षा / कोर्स, जैसे B.Tech 2nd Year',about:'अपने बारे में (छोटा परिचय)',tagline:'एक लाइन परिचय',address:'शहर / पता (वैकल्पिक)',skills:'रुचियाँ / स्किल्स (कॉमा , से अलग करें)',experience:'उपलब्धियाँ / प्रोजेक्ट / इंटर्नशिप',education:'पिछली पढ़ाई और रिज़ल्ट',resume:'रिज़्यूमे / CV का लिंक (हो तो)'}:{business:'कंपनी / संस्था का नाम (हो तो)',designation:'आपका पद / प्रोफ़ेशन, जैसे Software Engineer',about:'अपने बारे में (छोटा परिचय)',tagline:'एक लाइन परिचय',address:'शहर / पता (वैकल्पिक)',skills:'मेरी स्किल्स (कॉमा , से अलग करें)',experience:'अनुभव: कहाँ, कौन सा पद, कितने साल',education:'पढ़ाई / योग्यता',resume:'रिज़्यूमे / CV का लिंक'};
+  var PFONLY={skills:1,experience:1,education:1,resume:1,github:1,achievements:1,certifications:1},BIZONLY={industry:1,industry_other:1,dealsin:1,hours:1,since:1,products:1},PFL=KD==='student'?{business:'स्कूल / कॉलेज का नाम',designation:'कक्षा / कोर्स, जैसे B.Tech 2nd Year',about:'अपने बारे में (छोटा परिचय)',tagline:'एक लाइन परिचय',address:'शहर / पता (वैकल्पिक)',skills:'रुचियाँ / स्किल्स (कॉमा , से अलग करें)',experience:'उपलब्धियाँ / प्रोजेक्ट / इंटर्नशिप',education:'पिछली पढ़ाई और रिज़ल्ट',resume:'रिज़्यूमे / CV का लिंक (हो तो)'}:{business:'कंपनी / संस्था का नाम (हो तो)',designation:'आपका पद / प्रोफ़ेशन, जैसे Software Engineer',about:'अपने बारे में (छोटा परिचय)',tagline:'एक लाइन परिचय',address:'शहर / पता (वैकल्पिक)',skills:'मेरी स्किल्स (कॉमा , से अलग करें)',experience:'अनुभव: कहाँ, कौन सा पद, कितने साल',education:'पढ़ाई / योग्यता',resume:'रिज़्यूमे / CV का लिंक'};
   var root=p,more=h('details',{style:'margin-top:12px'}),vis=D.product_type==='visiting',ESS=PF?{name:1,designation:1,business:1,mobile:1,whatsapp:1,skills:1,about:1,experience:1,education:1,resume:1}:{name:1,designation:1,business:1,mobile:1,whatsapp:1,industry:1,industry_other:1,city:1,address:1};
   more.appendChild(h('summary',{text:'➕ और जानकारी भरें (वैकल्पिक)',style:'font-weight:700;cursor:pointer;padding:8px 0'}));
   if(window.__mOpen)more.open=true;more.ontoggle=function(){window.__mOpen=more.open};
-  var WEBONLY={about:1,tagline:1,hours:1,since:1},cardOnly=vis&&!webMode&&!(C.style&&C.style.site===true);
+  var WEBONLY={about:1,tagline:1,hours:1,since:1,products:1,testimonials:1},cardOnly=vis&&!webMode&&!(C.style&&C.style.site===true);
   R.fieldsFor(D.product_type,cfg()).forEach(function(d){
     if(cardOnly&&(WEBONLY[d[0]]||PFONLY[d[0]]))return;
     if(vis&&PF&&BIZONLY[d[0]])return;
@@ -255,7 +255,7 @@ function range(label,min,max,val,on){var i=h('input',{type:'range',min:min,max:m
 function pPhoto(p){
   var msg=h('div',{class:'e',id:'uperr'});
   R.IMAGES[D.product_type].forEach(function(d){
-    if(/^g\d$/.test(d[0])&&C.style.site!==true)return;
+    if(/^(g\d|cover)$/.test(d[0])&&C.style.site!==true)return;
     if((d[0]==='bride'||d[0]==='groom')&&(cfg().occasion||'wedding')!=='wedding')return;
     var k=d[0],im=C.images[k],box=h('div',{class:'item ph'});
     var file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});file.style.display='none';
