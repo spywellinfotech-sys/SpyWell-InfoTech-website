@@ -316,13 +316,13 @@
       (d.events || []).slice(0, 6).forEach(function (e) { if (e && V.date(e.date)) rem.push({ t: nmz + ' – ' + (e.title || 'Function'), d: e.date, m: V.time(e.time) || '', p: e.place || plc }); });
       try { window.__INV_BASE = { t: nmz, p: plc }; } catch (e5) {}
       try { window.__INV_REM = rem.map(function (e) { return { t: e.t, d: e.d, m: e.m, p: e.p, l: location.href.split('#')[0] }; }); } catch (e4) {}
-      if (rem.length && !(opts && opts.noShagun)) {
+      if (rem.length) {
         var rw = el('div', 'sr-cs'); rw.appendChild(el('div', 'sr-sub', '\uD83D\uDD14 ' + T('function याद रखें')));
         var pad = function (n) { return (n < 10 ? '0' : '') + n; };
         var lt = function (x) { return x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00'; };
-        var ie = function (x) { return String(x || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
+        var ie = function (x) { return String(x || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
         var b1 = el('button', 'sr-save', '\uD83D\uDCC5 ' + T('Calendar में reminder जोड़ें')); b1.type = 'button';
-        b1.onclick = function () {
+        var mkIcs = function () {
           var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LiveCard//Invitation//HI', 'CALSCALE:GREGORIAN'];
           rem.forEach(function (e, i) {
             L.push('BEGIN:VEVENT', 'UID:inv' + Date.now() + i + '@livecard.in', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''));
@@ -330,12 +330,33 @@
             if (e.m) { var st = new Date(e.d + 'T' + e.m + ':00'), en = new Date(st.getTime() + 2 * 3600e3); L.push('DTSTART:' + lt(st), 'DTEND:' + lt(en)); }
             else { var d0 = new Date(e.d + 'T00:00:00'), d1 = new Date(d0.getTime() + 864e5 + 3600e3); L.push('DTSTART;VALUE=DATE:' + lt(d0).slice(0, 8), 'DTEND;VALUE=DATE:' + lt(d1).slice(0, 8)); }
             L.push('SUMMARY:' + ie('\uD83C\uDF8A ' + e.t)); if (e.p) L.push('LOCATION:' + ie(e.p)); L.push('DESCRIPTION:' + ie(location.href));
-            if (e.m) { al('-P1D', 'Kal function hai: ' + e.t); al('-PT3H', 'Aaj function hai: ' + e.t); al('-PT1H', '1 ghante baad: ' + e.t); } else { al('-PT15H', 'Kal function hai: ' + e.t); al('PT8H', 'Aaj function hai: ' + e.t); }
+            if (e.m) { var hh = +e.m.slice(0, 2), mm = +e.m.slice(3, 5), bm = hh * 60 + mm - 480; al('-P1D', 'Kal function hai: ' + e.t); al(bm >= 120 ? '-PT' + bm + 'M' : '-PT2H', 'Aaj function hai: ' + e.t); al('-PT1H', '1 ghante baad: ' + e.t); } else { al('-PT15H', 'Kal function hai: ' + e.t); al('PT8H', 'Aaj function hai: ' + e.t); }
             L.push('END:VEVENT');
           });
           L.push('END:VCALENDAR');
-          var bl = new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = 'function.ics'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000);
-          b1.textContent = '\u2713 ' + T('Calendar में जुड़ गया');
+          return L.join('\r\n');
+        };
+        var icsDl = function () {
+          var tx = mkIcs(), bl = new Blob([tx], { type: 'text/calendar;charset=utf-8' });
+          try { var fl = new File([bl], 'function.ics', { type: 'text/calendar' }); if (/Android/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl], title: nmz }).catch(function () {}); return; } } catch (e6) {}
+          var u = URL.createObjectURL(bl), a = document.createElement('a'); a.href = u; a.download = 'function.ics'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 4000);
+        };
+        var gUrl = function (e) {
+          var ds; if (e.m) { var st = new Date(e.d + 'T' + e.m + ':00'), en = new Date(st.getTime() + 2 * 3600e3); ds = lt(st) + '/' + lt(en); } else { var d0 = new Date(e.d + 'T00:00:00'), d1 = new Date(d0.getTime() + 864e5 + 3600e3); ds = lt(d0).slice(0, 8) + '/' + lt(d1).slice(0, 8); }
+          return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('\uD83C\uDF8A ' + e.t) + '&dates=' + ds + '&ctz=Asia/Kolkata' + (e.p ? '&location=' + encodeURIComponent(e.p) : '') + '&details=' + encodeURIComponent(location.href.split('#')[0]);
+        };
+        b1.onclick = function () {
+          var ov = el('div', ''); ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+          var bx = el('div', ''); bx.style.cssText = 'background:#fff;color:#222;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;box-sizing:border-box;font:15px system-ui,sans-serif;text-align:left'; ov.appendChild(bx);
+          ov.addEventListener('click', function (ev) { if (ev.target === ov) ov.remove(); });
+          var hd = el('div', '', '\uD83D\uDCC5 ' + T('फ़ोन के Calendar में सेव करें')); hd.style.cssText = 'font-weight:800;font-size:17px;margin-bottom:4px'; bx.appendChild(hd);
+          var sb2 = el('div', '', T('function से 1 दिन पहले और उसी दिन सुबह reminder आएगा।')); sb2.style.cssText = 'font-size:13px;color:#555;margin-bottom:12px'; bx.appendChild(sb2);
+          var bst = 'display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px;border-radius:12px;font:800 15px system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer';
+          var p1 = el('button', '', '\uD83D\uDCF2 ' + T('फ़ोन Calendar (reminder के साथ)')); p1.type = 'button'; p1.style.cssText = bst + ';border:0;background:#8b1a2b;color:#fff'; p1.onclick = function () { icsDl(); p1.textContent = '\u2713 ' + T('Calendar खोलकर सेव/Add दबाएँ'); }; bx.appendChild(p1);
+          rem.forEach(function (e) { var g = el('a', '', 'G  ' + T('Google Calendar') + (rem.length > 1 ? ' – ' + e.t.split(' – ').pop() : '')); g.href = gUrl(e); g.target = '_blank'; g.rel = 'noopener'; g.style.cssText = bst + ';border:1.5px solid #1a73e8;color:#1a73e8;background:#fff'; bx.appendChild(g); });
+          var nt = el('div', '', T('Google Calendar में सेव करते समय "Notification" में 1 दिन पहले चुन लें।')); nt.style.cssText = 'font-size:12px;color:#666;margin:2px 0 10px'; bx.appendChild(nt);
+          var cl = el('button', '', T('बंद करें')); cl.type = 'button'; cl.style.cssText = bst + ';border:1.5px solid #cfd4dc;background:#fff;color:#333'; cl.onclick = function () { ov.remove(); }; bx.appendChild(cl);
+          document.body.appendChild(ov); b1.textContent = '\u2713 ' + T('Calendar में सेव करें');
         };
         rw.appendChild(b1);
         box.appendChild(rw);
