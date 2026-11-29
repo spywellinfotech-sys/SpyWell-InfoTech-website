@@ -98,10 +98,11 @@ async function cartQuote(userId: string, raw: any[], st: any): Promise<{ items: 
         if (!cs || new Date(cs.paid_until) < new Date()) { const q = (await sb.rpc("studio_sub_quote", { p_id: did, p_target: "card" })).data as any;
           if (q && q.amount >= 1) { out.push({ kind: "card", design_id: did, amount: cardAmt(q), until: q.until, title: d.title }); subPlan[did] = "card"; } } }
     } else if (k === "inv") {
-      if (d.product_type !== "invitation" || !(st.pub.invitation >= 1)) { skipped.push(key); continue; }
+      const ip = d.product_type === "invitation" ? (((await sb.rpc("studio_inv_price", { p_id: did })).data as number) || 0) : 0;
+      if (d.product_type !== "invitation" || !(ip >= 1)) { skipped.push(key); continue; }
       const { data: paid } = await sb.from("studio_pub_paid").select("design_id").eq("design_id", did).maybeSingle();
       if (paid) { skipped.push(key); continue; }
-      out.push({ kind: "inv", design_id: did, amount: st.pub.invitation, title: d.title });
+      out.push({ kind: "inv", design_id: did, amount: ip, title: d.title });
     } else skipped.push(key);
   }
   return { items: out, total: out.reduce((a, b) => a + b.amount, 0), skipped };
@@ -227,7 +228,7 @@ Deno.serve(async (req) => {
       const did = clip(b.design_id, 60);
       const { data: d } = await sb.from("studio_designs").select("user_id,product_type,template_id").eq("id", did).maybeSingle();
       if (!d || d.user_id !== user.id) return json({ code: "design_not_found" }, 404);
-      let price = st.pub[d.product_type] || 0, plan: string | null = null, newUntil: string | null = null;
+      let price = d.product_type === "invitation" ? (((await sb.rpc("studio_inv_price", { p_id: did })).data as number) || 0) : (st.pub[d.product_type] || 0), plan: string | null = null, newUntil: string | null = null;
       if (st.bypass) return json({ code: "free" }, 400);
       let tplId: string | null = null;
       if (clip(b.plan, 10) === "nfc") {

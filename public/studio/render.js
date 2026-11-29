@@ -82,7 +82,7 @@
   var MAX_EVENTS = 8, MAX_SERVICES = 12, MAX_HIGH = 8;
   var OCCASIONS = {
     wedding: { name: 'विवाह', presets: EVENT_PRESETS_W },
-    engagement: { name: 'सगाई / रोका', presets: ['रोका', 'सगाई', 'रिंग सेरेमनी', 'भोज'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'पहला नाम', bride_parents: 'परिवार / परिचय (पहले नाम के लिए)', groom: 'दूसरा नाम', groom_parents: 'परिवार / परिचय (दूसरे नाम के लिए)', date: 'कार्यक्रम की तारीख', time: 'कार्यक्रम का समय', venue: 'कार्यक्रम स्थल का नाम', address: 'स्थल का पता' },
+    engagement: { name: 'सगाई / रिंग सेरेमनी', presets: ['रोका', 'सगाई', 'रिंग सेरेमनी', 'भोज'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'पहला नाम', bride_parents: 'परिवार / परिचय (पहले नाम के लिए)', groom: 'दूसरा नाम', groom_parents: 'परिवार / परिचय (दूसरे नाम के लिए)', date: 'कार्यक्रम की तारीख', time: 'कार्यक्रम का समय', venue: 'कार्यक्रम स्थल का नाम', address: 'स्थल का पता' },
       sample: { heading: '॥ सगाई समारोह ॥', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'हमारे बच्चों की सगाई में पधारकर आशीर्वाद दें।' } },
     birthday: { name: 'जन्मदिन', presets: ['केक कटिंग', 'डिनर'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'जन्मदिन किसका है (नाम)', bride_parents: 'उम्र / परिचय (जैसे "पहला जन्मदिन")', date: 'जन्मदिन की तारीख', time: 'समय', venue: 'स्थल का नाम', address: 'स्थल का पता', message: 'बुलावा संदेश' },
       sample: { heading: '🎂 जन्मदिन की पार्टी 🎂', bride: 'आरव', bride_parents: 'पहला जन्मदिन', message: 'हमारे लाडले के जन्मदिन पर आप सपरिवार आमंत्रित हैं।' } },
@@ -90,9 +90,9 @@
       sample: { heading: '💞 शादी की वर्षगाँठ 💞', bride: 'सुनीता', bride_parents: '25वीं वर्षगाँठ', groom: 'अनिल', message: 'हमारी खुशी में शामिल होकर इसे यादगार बनाएँ।' } },
     griha: { name: 'गृह प्रवेश', presets: ['हवन', 'पूजा', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'परिवार / गृह स्वामी का नाम', bride_parents: 'परिचय / नए घर का नाम', date: 'गृह प्रवेश की तारीख', time: 'मुहूर्त / समय', venue: 'नए घर का नाम', address: 'नए घर का पता', message: 'बुलावा संदेश' },
       sample: { heading: '॥ श्री गणेशाय नमः ॥', bride: 'श्री रमेश शर्मा परिवार', bride_parents: 'गृह प्रवेश', message: 'हमारे नए घर के गृह प्रवेश पर आप सपरिवार पधारें।' } },
-    baby: { name: 'नामकरण / मुंडन / बेबी शावर', presets: ['पूजा', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'बच्चे का नाम (या कार्यक्रम)', bride_parents: 'माता-पिता / परिचय', date: 'कार्यक्रम की तारीख', venue: 'स्थल का नाम', message: 'बुलावा संदेश' },
+    baby: { name: 'नामकरण', presets: ['पूजा', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'बच्चे का नाम (या कार्यक्रम)', bride_parents: 'माता-पिता / परिचय', date: 'कार्यक्रम की तारीख', venue: 'स्थल का नाम', message: 'बुलावा संदेश' },
       sample: { heading: '🍼 नामकरण संस्कार', bride: 'नन्हा आरव', bride_parents: 'सुपुत्र श्री अमित एवं श्रीमती नेहा', message: 'हमारे नन्हे मेहमान के नामकरण पर आशीर्वाद देने पधारें।' } },
-    puja: { name: 'पूजा / जागरण / कथा', presets: ['कलश यात्रा', 'कथा', 'आरती', 'भंडारा'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'कार्यक्रम का नाम (जैसे श्री सत्यनारायण कथा)', bride_parents: 'आयोजक परिवार', date: 'कार्यक्रम की तारीख', venue: 'स्थल का नाम', message: 'बुलावा संदेश' },
+    puja: { name: 'पूजा / कथा', presets: ['कलश यात्रा', 'कथा', 'आरती', 'भंडारा'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'कार्यक्रम का नाम (जैसे श्री सत्यनारायण कथा)', bride_parents: 'आयोजक परिवार', date: 'कार्यक्रम की तारीख', venue: 'स्थल का नाम', message: 'बुलावा संदेश' },
       sample: { heading: '॥ जय श्री राम ॥', bride: 'श्री सत्यनारायण कथा', bride_parents: 'आयोजक: श्री रमेश शर्मा परिवार', message: 'कथा श्रवण और प्रसाद ग्रहण करने पधारें।' } },
     opening: { name: 'उद्घाटन', presets: ['रिबन कटिंग', 'पूजा', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'दुकान / संस्था का नाम', bride_parents: 'विवरण (जैसे "शुभ उद्घाटन")', date: 'उद्घाटन की तारीख', venue: 'दुकान का नाम / स्थल', address: 'पता', message: 'बुलावा संदेश' },
       sample: { heading: '॥ शुभ उद्घाटन ॥', bride: 'शर्मा इलेक्ट्रॉनिक्स', bride_parents: 'हमारे नए शोरूम का उद्घाटन', message: 'आप सभी सादर आमंत्रित हैं।' } },
@@ -101,6 +101,31 @@
     party: { name: 'पार्टी / अन्य कार्यक्रम', presets: ['स्वागत', 'डिनर'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'कार्यक्रम का नाम', bride_parents: 'आयोजक', date: 'कार्यक्रम की तारीख', venue: 'स्थल का नाम', message: 'बुलावा संदेश' },
       sample: { heading: '✨ आप आमंत्रित हैं ✨', bride: 'गेट-टुगेदर पार्टी', bride_parents: 'आयोजक: शर्मा परिवार', message: 'आपके आने से रौनक बढ़ जाएगी।' } }
   };
+  (function () {
+    var X = function (b, name, presets, sample) { var o = OCCASIONS[b], r = { name: name, presets: presets || o.presets, hide: o.hide, labels: o.labels, sample: sample }; return r; };
+    var N = {
+      kitty: X('party', 'किटी पार्टी', ['स्वागत', 'गेम्स', 'लंच / डिनर'], { heading: '💃 किटी पार्टी 💃', bride: 'सखी किटी क्लब', bride_parents: 'मेज़बान: श्रीमती नेहा शर्मा', message: 'इस बार की किटी में आप सादर आमंत्रित हैं।' }),
+      jagran: X('puja', 'जागरण / चौकी', ['ज्योत प्रचंड', 'भजन संध्या', 'आरती', 'भंडारा'], { heading: '॥ जय माता दी ॥', bride: 'माता का जागरण', bride_parents: 'आयोजक: श्री रमेश शर्मा परिवार', message: 'माँ के जागरण में पधारकर पुण्य के भागी बनें।' }),
+      akhand: X('puja', 'अखंड पाठ', ['पाठ आरंभ', 'भोग', 'अरदास', 'लंगर'], { heading: '॥ ੴ सतनाम ॥', bride: 'श्री अखंड पाठ साहिब', bride_parents: 'आयोजक: सरदार गुरमीत सिंह परिवार', message: 'पाठ के भोग एवं लंगर में सादर आमंत्रित हैं।' }),
+      roka: X('engagement', 'रोका', ['रोका', 'भोज'], { heading: '॥ रोका समारोह ॥', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'रोका की रस्म में पधारकर आशीर्वाद दें।' }),
+      tilak: X('engagement', 'तिलक', ['तिलक', 'भोज'], { heading: '॥ तिलक समारोह ॥', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'तिलक की शुभ रस्म में आप सादर आमंत्रित हैं।' }),
+      haldi: X('engagement', 'हल्दी', ['हल्दी', 'लंच'], { heading: '💛 हल्दी की रस्म 💛', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'हल्दी की रस्म में रंग जमाने ज़रूर आएँ।' }),
+      mehndi: X('engagement', 'मेहंदी', ['मेहंदी', 'संगीत', 'डिनर'], { heading: '🌿 मेहंदी की रस्म 🌿', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'मेहंदी की शाम में आप सादर आमंत्रित हैं।' }),
+      sangeet: X('engagement', 'संगीत', ['संगीत', 'डांस', 'डिनर'], { heading: '🎶 संगीत संध्या 🎶', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'संगीत की शाम में नाचने-गाने ज़रूर आएँ।' }),
+      babyshower: X('baby', 'बेबी शावर / गोद भराई', ['गोद भराई', 'गेम्स', 'लंच'], { heading: '🤰 गोद भराई 🤰', bride: 'श्रीमती नेहा शर्मा', bride_parents: 'गोद भराई की रस्म', message: 'होने वाली माँ को आशीर्वाद देने पधारें।' }),
+      mundan: X('baby', 'मुंडन', ['मुंडन संस्कार', 'पूजा', 'भोज'], { heading: '॥ मुंडन संस्कार ॥', bride: 'नन्हा आरव', bride_parents: 'सुपुत्र श्री अमित एवं श्रीमती नेहा', message: 'मुंडन संस्कार में आशीर्वाद देने पधारें।' }),
+      annaprashan: X('baby', 'अन्नप्राशन', ['पूजा', 'अन्नप्राशन', 'भोज'], { heading: '॥ अन्नप्राशन संस्कार ॥', bride: 'नन्ही परी', bride_parents: 'सुपुत्री श्री अमित एवं श्रीमती नेहा', message: 'पहले अन्न ग्रहण के शुभ अवसर पर पधारें।' }),
+      bhoomi: X('griha', 'भूमि पूजन', ['भूमि पूजन', 'हवन', 'प्रसाद'], { heading: '॥ भूमि पूजन ॥', bride: 'श्री रमेश शर्मा परिवार', bride_parents: 'नए भवन का भूमि पूजन', message: 'भूमि पूजन के शुभ अवसर पर सादर आमंत्रित हैं।' }),
+      reception: X('engagement', 'रिसेप्शन', ['स्वागत', 'डिनर'], { heading: '✨ प्रीतिभोज / रिसेप्शन ✨', bride: 'प्रिया', bride_parents: 'सुपुत्री श्री रमेश शर्मा', groom: 'राहुल', groom_parents: 'सुपुत्र श्री सुरेश वर्मा', message: 'नवदंपती को आशीर्वाद देने प्रीतिभोज में पधारें।' }),
+      school: X('opening', 'स्कूल फ़ंक्शन', ['स्वागत', 'सांस्कृतिक कार्यक्रम', 'पुरस्कार वितरण'], { heading: '🎓 वार्षिकोत्सव 🎓', bride: 'सरस्वती पब्लिक स्कूल', bride_parents: 'वार्षिक समारोह 2027', message: 'आप अभिभावक एवं अतिथि सादर आमंत्रित हैं।' }),
+      corporate: X('opening', 'कॉर्पोरेट इवेंट', ['रजिस्ट्रेशन', 'मुख्य सत्र', 'नेटवर्किंग डिनर'], { heading: 'You are invited', bride: 'शर्मा इंडस्ट्रीज़', bride_parents: 'वार्षिक डीलर मीट 2027', message: 'हमारे वार्षिक कार्यक्रम में आप सादर आमंत्रित हैं।' })
+    };
+    var ORD = ['wedding', 'birthday', 'kitty', 'puja', 'jagran', 'akhand', 'roka', 'tilak', 'haldi', 'mehndi', 'sangeet', 'anniversary', 'babyshower', 'baby', 'mundan', 'annaprashan', 'griha', 'bhoomi', 'engagement', 'opening', 'reception', 'school', 'corporate', 'party', 'terahvi'];
+    var all = {}; Object.keys(OCCASIONS).forEach(function (k) { all[k] = OCCASIONS[k]; }); Object.keys(N).forEach(function (k) { all[k] = N[k]; });
+    Object.keys(OCCASIONS).forEach(function (k) { delete OCCASIONS[k]; });
+    ORD.forEach(function (k) { if (all[k]) OCCASIONS[k] = all[k]; }); Object.keys(all).forEach(function (k) { if (!OCCASIONS[k]) OCCASIONS[k] = all[k]; });
+  })();
+  var INV_PRICE = { birthday: 199, kitty: 199, puja: 199, jagran: 199, akhand: 199, roka: 249, tilak: 249, haldi: 249, mehndi: 249, sangeet: 249, anniversary: 249, babyshower: 249, baby: 249, mundan: 249, annaprashan: 249, griha: 249, bhoomi: 249, engagement: 299, opening: 299, reception: 399, school: 499, wedding: 999, corporate: 1499, party: 199, terahvi: 199 };
   function occ(cfg) { var k = cfg && typeof cfg === 'object' ? cfg.occasion : ''; return OCCASIONS[k] || OCCASIONS.wedding; }
   function fieldsFor(type, cfg) {
     var base = FIELDS[type] || []; if (type !== 'invitation') return base; var o = occ(cfg); if (!o.labels && !o.hide) return base;
@@ -1194,6 +1219,6 @@
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
-  window.StudioRender = { saveVcard: saveVcard, FLIPTH: FLIPTH, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
+  window.StudioRender = { saveVcard: saveVcard, FLIPTH: FLIPTH, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
     FIELDS: FIELDS, IMAGES: IMAGES, FONTS: FONTS, SAMPLE: SAMPLE, EVENT_PRESETS: EVENT_PRESETS, MAX_EVENTS: MAX_EVENTS, MAX_SERVICES: MAX_SERVICES, MAX_HIGH: MAX_HIGH, svParts: svParts, BUCKET: BUCKET };
 })();
