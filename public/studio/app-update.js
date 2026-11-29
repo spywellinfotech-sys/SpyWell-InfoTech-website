@@ -2,7 +2,7 @@
 (function () {
   var NV = window.ViNative; if (!NV) return;
   var cur = 0; try { cur = NV.versionCode ? (+NV.versionCode() || 0) : 0; } catch (e) { }
-  var APK = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK_SITE = 'https://livecard.in/app/LiveCard.apk';
+  var APK = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK_SITE = 'https://livecard.in/app/';
   function show(lat) {
     if (document.getElementById('lc-upd')) return;
     var ov = document.createElement('div'); ov.id = 'lc-upd';
