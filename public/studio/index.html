@@ -1698,7 +1698,7 @@ async function dash(user){
     await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});
   }
   $('d-name').textContent=prof.full_name||'ग्राहक';try{var _fn=(prof.full_name||'').trim().split(/\s+/)[0];$('hl-n').textContent=_fn?', '+_fn+'!':'!'}catch(e){}
-  PFP=prof;try{setTimeout(function(){pfComplete(user,prof)},1500)}catch(e){}
+  PFP=prof;try{setTimeout(function(){pfComplete(user,prof)},3500)}catch(e){}
   var a=await sb.rpc('studio_is_admin');
   $('d-admin').hidden=true;
   try{var _ob=document.getElementById('adm-sw');if(_ob)_ob.remove()}catch(e){}
@@ -2156,10 +2156,10 @@ function drawAddr(edit,k){
   box.appendChild(f)}
 var PFP=null,PFD=null,PFV=null;
 async function pfComplete(user,prof){
-  try{if(document.getElementById('pc-ov'))return;var k='sp_pc_skip_'+user.id,sk=+localStorage.getItem(k)||0;if(Date.now()-sk<3*864e5)return}catch(e){}
+  try{if(document.getElementById('pc-ov')||document.querySelector('.wz')||localStorage.getItem('sw_wz')||/[?&#](wz|wizard|new)/.test(location.search+location.hash))return;var k='sp_pc_skip_'+user.id,sk=+localStorage.getItem(k)||0;if(Date.now()-sk<3*864e5)return}catch(e){}
   var p=await sb.from('studio_profiles').select('full_name,phone,card_json').eq('id',user.id).maybeSingle();var pd=p.data||{},cj=pd.card_json||{};
   var hasV=false;try{hasV=(LIST||[]).some(function(x){return x.product_type==='visiting'})}catch(e){}
-  if((pd.phone&&pd.full_name)||hasV)return;
+  if((pd.phone&&pd.full_name)||hasV||document.querySelector('.wz'))return;
   var ov=mk('div');ov.id='pc-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9990;display:flex;align-items:flex-end;justify-content:center';
   var sh=mk('div');sh.style.cssText='background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto;box-sizing:border-box';ov.appendChild(sh);
   var h=mk('b','','👋 स्वागत है! अपनी प्रोफ़ाइल पूरी करें');h.style.cssText='font-size:17px;display:block';sh.appendChild(h);
