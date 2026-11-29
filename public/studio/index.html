@@ -597,7 +597,7 @@ async function loadSaved(){
   try{await fuLoad()}catch(e){FU=[];FUL={}}
   drawUns();drawBc();drawChatBtn();
   CT.sort(function(p,q){return String(q.t).localeCompare(String(p.t))});var tn=$('tb-n');if(tn){tn.textContent=CT.length>99?'99+':CT.length;tn.hidden=!CT.length}drawContacts()}
-var COLS=['सप्लायर','ग्राहक','डीलर','बिज़नेस पार्टनर','सर्विस प्रोवाइडर','पर्सनल'];
+var COLS=['सप्लायर','ग्राहक','डीलर','बिज़नेस पार्टनर','सर्विस प्रोवाइडर','पर्सनल'];function myCols(){var c=COLS.slice(),ad=function(k){k=String(k||'').trim();if(k&&c.indexOf(k)<0)c.push(k)};try{JSON.parse(localStorage.getItem('sp_cols_'+(ME&&ME.id))||'[]').forEach(ad)}catch(e){}try{CT.forEach(function(x){ad(x.coll)})}catch(e){}return c}function addCol(k){try{var key='sp_cols_'+(ME&&ME.id),a=JSON.parse(localStorage.getItem(key)||'[]');if(a.indexOf(k)<0){a.push(k);localStorage.setItem(key,JSON.stringify(a))}}catch(e){}}
 
 /* ===== FollowUp (open to every logged-in user) ===== */
 var FUADM=null,FU=[],FUL={},FUC=[];
@@ -719,7 +719,7 @@ function drawContacts(){
   var T=function(x){return window.I18N&&I18N.tr?I18N.tr(x):x},fl2=$('ct-flt2');if(!fl2){fl2=mk('div','chips');fl2.id='ct-flt2';fl.parentNode.insertBefore(fl2,fl.nextSibling)}fl2.textContent='';
   var chips=[['all',T('सभी')+' ('+CT.length+')']].concat(Object.keys(used).map(function(k){return [k,(INDN[k]||(k==='other'?T('अन्य'):k))+' ('+used[k]+')']}));
   if(chips.length>1)chips.forEach(function(c){var bt=mk('button',CTF===c[0]?'on':'',c[1]);bt.type='button';bt.onclick=function(){CTF=c[0];drawContacts()};fl.appendChild(bt)});
-  var cs=COLS.slice();CT.forEach(function(x){if(x.coll&&cs.indexOf(x.coll)<0)cs.push(x.coll)});
+  var cs=myCols();
   var fav=CT.filter(function(x){return x.fav}).length,cc=[['all','📁 '+T('सभी कलेक्शन')]].concat(fav?[['fav','⭐ '+T('पसंदीदा')+' ('+fav+')']]:[]).concat(cs.filter(function(k){return CT.some(function(x){return x.coll===k})}).map(function(k){return [k,'📁 '+T(k)]}));
   if(CT.length&&cc.length>1)cc.forEach(function(c){var bt=mk('button',CTC===c[0]?'on':'',c[1]);bt.type='button';bt.onclick=function(){CTC=c[0];drawContacts()};fl2.appendChild(bt)});
   if(!CT.length){box.appendChild(mk('div','k','अभी कोई कॉन्टैक्ट नहीं है।'));return}
@@ -740,8 +740,8 @@ function drawContacts(){
     try{fuRow(x,ac,det)}catch(e){}
     var ex=mk('div','acts');ex.hidden=true;if(ADM&&x.mob){try{sendBtns(ex,x.mob,x.title)}catch(e){}}var mb=mk('button','','⋯ और');mb.type='button';mb.style.order=9;
     var fb=mk('button','',x.fav?'★ पसंदीदा हटाएँ':'☆ पसंदीदा');fb.type='button';fb.onclick=async function(){fb.disabled=true;await sb.rpc('studio_lib_set',{p_src:x.src,p_id:x.id,p_fav:!x.fav});loadSaved()};ex.appendChild(fb);
-    var cl=mk('select');cl.style.cssText='width:auto;margin:0;padding:6px';var c0=mk('option','','📁 कलेक्शन');c0.value='';cl.appendChild(c0);COLS.concat(x.coll&&COLS.indexOf(x.coll)<0?[x.coll]:[]).forEach(function(k){var o=mk('option','',k);o.value=k;cl.appendChild(o)});var cn=mk('option','','➕ नया कलेक्शन…');cn.value='__new';cl.appendChild(cn);cl.value=x.coll||'';
-    cl.onchange=async function(){var v=cl.value;if(v==='__new'){v=(prompt('कलेक्शन का नाम')||'').trim().slice(0,30);if(!v){cl.value=x.coll||'';return}}await sb.rpc('studio_lib_set',{p_src:x.src,p_id:x.id,p_coll:v});loadSaved()};ex.appendChild(cl);
+    var cl=mk('select');cl.style.cssText='width:auto;margin:0;padding:6px';var c0=mk('option','','📁 कलेक्शन');c0.value='';cl.appendChild(c0);myCols().forEach(function(k){var o=mk('option','',k);o.value=k;cl.appendChild(o)});var cn=mk('option','','➕ नया कलेक्शन…');cn.value='__new';cl.appendChild(cn);cl.value=x.coll||'';
+    cl.onchange=async function(){var v=cl.value;if(v==='__new'){v=(prompt('कलेक्शन का नाम')||'').trim().slice(0,30);if(!v){cl.value=x.coll||'';return}addCol(v)}await sb.rpc('studio_lib_set',{p_src:x.src,p_id:x.id,p_coll:v});loadSaved()};ex.appendChild(cl);
     var dl=mk('button','danger','हटाएँ');dl.style.cssText='background:#fff;color:#b00020;border:1px solid #b00020';dl.type='button';dl.onclick=async function(){if(!confirm('यह कॉन्टैक्ट हटाएँ?'))return;dl.disabled=true;if(x.photo)try{await sb.storage.from('studio-cardpics').remove([x.photo])}catch(e){}await sb.from(x.src==='card'?'studio_saved_cards':'studio_contacts').delete().eq('id',x.id);loadSaved()};ex.appendChild(dl);
     det.appendChild(ac);det.appendChild(ex);row.appendChild(det);var chv=mk('span','','▾');chv.style.cssText='float:right;color:#9d0b12;font-size:15px';t.insertBefore(chv,t.firstChild);function tg(){det.hidden=!det.hidden;ex.hidden=det.hidden;chv.textContent=det.hidden?'▾':'▴'}t.style.cursor='pointer';t.onclick=tg;if(nl){nl.style.cursor='pointer';nl.onclick=tg}box.appendChild(row)})}
 $('ct-q').oninput=drawContacts;
