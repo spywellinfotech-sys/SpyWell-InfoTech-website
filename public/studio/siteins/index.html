@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>LiveCard इनसाइट्स (एडमिन)</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--w:#8b1a2b;--r:#d4141c;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a;--b:#1a56db}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:1000px;margin:auto;padding:12px}
+.seg{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.seg button{flex:1;min-width:70px;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:8px;font-weight:700;font-size:14px}.seg button.on{background:var(--w);color:#fff}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:720px){.kp{grid-template-columns:repeat(4,1fr)}}
+.k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.k i{font-style:normal;font-size:12.5px;color:var(--mut);display:block}.k b{font-size:24px;display:block;margin-top:2px}.k s{text-decoration:none;font-size:12px;font-weight:700}
+.up{color:var(--g)}.dn{color:#b00020}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.c h3{margin:0 0 10px;font-size:16px}
+.g2{display:grid;grid-template-columns:1fr;gap:0 12px}@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}}
+.bars{display:flex;align-items:flex-end;gap:3px;height:140px;border-bottom:1px solid var(--line);padding-top:6px}.bars div{flex:1;background:linear-gradient(180deg,#ef4444,#8b1a2b);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bars div span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);white-space:nowrap}
+.bx{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:4px}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}.row .l{flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .t{flex:1;height:10px;background:#f1f2f6;border-radius:99px;overflow:hidden}.row .t i{display:block;height:100%;background:var(--b);border-radius:99px}.row .n{flex:0 0 auto;font-weight:700;min-width:34px;text-align:right}
+.fn .row .t i{background:var(--g)}
+.top10 a{color:var(--w);text-decoration:none}
+.muted{color:var(--mut);font-size:13px}.err{color:#b00020;padding:30px;text-align:center}
+</style></head><body>
+<div class="top"><a href="/studio/">←</a><b>📈 livecard.in इनसाइट्स</b></div>
+<div class="wrap"><div class="seg" id="seg"></div><div id="out"><div class="muted" style="padding:30px;text-align:center">लोड हो रहा है…</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},D=30,sb;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nf(n){return Number(n||0).toLocaleString('en-IN')}
+function ch(a,b){if(!b)return a?'<s class="up">नया</s>':'';var p=Math.round((a-b)/b*100);return '<s class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'%</s>'}
+function kpi(t,v,extra){return '<div class="k"><i>'+t+'</i><b>'+nf(v)+'</b>'+(extra||'')+'</div>'}
+function fill(series,days){var m={};(series||[]).forEach(function(x){m[x.d]=x});var out=[],t=new Date();for(var i=days-1;i>=0;i--){var d=new Date(t.getTime()-i*864e5),k=new Date(d.getTime()+5.5*3600e3).toISOString().slice(0,10);out.push(m[k]||{d:k,n:0,u:0})}return out}
+function bars(series,days,key){var s=fill(series,Math.min(days,60)),mx=Math.max(1,Math.max.apply(null,s.map(function(x){return x[key||'n']||0})));
+  var h='<div class="bars">'+s.map(function(x){var v=x[key||'n']||0;return '<div title="'+x.d+': '+v+'" style="height:'+Math.max(2,Math.round(v/mx*100))+'%">'+(v&&s.length<=31?'<span>'+v+'</span>':'')+'</div>'}).join('')+'</div>';
+  return h+'<div class="bx"><span>'+s[0].d.slice(5)+'</span><span>'+s[s.length-1].d.slice(5)+'</span></div>'}
+function list(arr,lab,cls){arr=arr||[];if(!arr.length)return '<div class="muted">अभी कोई डेटा नहीं।</div>';var mx=Math.max.apply(null,arr.map(function(x){return x.n}))||1;
+  return '<div class="'+(cls||'')+'">'+arr.map(function(x){return '<div class="row"><span class="l" title="'+esc(lab?lab(x):x.k)+'">'+esc(lab?lab(x):x.k)+'</span><span class="t"><i style="width:'+Math.round(x.n/mx*100)+'%"></i></span><span class="n">'+nf(x.n)+'</span></div>'}).join('')+'</div>'}
+function card(t,body){return '<div class="c"><h3>'+t+'</h3>'+body+'</div>'}
+var TN={visiting:'📇 विज़िटिंग कार्ड',website:'🌐 मिनी वेबसाइट',invitation:'💌 इनविटेशन'},CK={website:'🌐 वेबसाइट बटन',whatsapp:'💬 WhatsApp',savecontact:'👤 कॉन्टैक्ट सेव',call:'📞 कॉल',map:'📍 मैप',savecard:'💾 कार्ड सेव',email:'✉️ ईमेल'};
+var FN=[['/studio/#login','लॉगिन स्क्रीन देखी'],['/studio/#signup-code-sent','Sign up: कोड भेजा'],['/studio/#otp-code-sent','Login: कोड भेजा'],['/studio/#otp-ok','कोड सही डाला'],['/studio/#otp-wrong','कोड गलत / पुराना'],['/studio/#google-inapp','FB/Insta में Google दबाया'],['/studio/#open-chrome','Chrome में खोला'],['/studio/#new-user','✅ नया यूज़र बना']];
+function draw(r){var s=r.site||{},u=r.users||{},dz=r.designs||{},c=r.cards||{},m=r.money||{},f=r.funnel||{},days=r.days;
+  var cr=dz.created||{},pb=dz.published||{},sumO=function(o){return Object.keys(o).reduce(function(a,k){return a+(o[k]||0)},0)};
+  var rev=(m.pub||0)+(m.cart||0)+(m.carqr||0)+(m.ai||0);
+  var h='<div class="kp">'+kpi('🌐 वेबसाइट विज़िट',s.visits,ch(s.visits,s.visits_prev))+kpi('👥 यूनिक विज़िटर',s.uniq,ch(s.uniq,s.uniq_prev))+kpi('🆕 नए यूज़र',u.new,ch(u.new,u.new_prev))+kpi('👤 कुल यूज़र',u.total)
+   +kpi('✏️ नए कार्ड/डिज़ाइन',sumO(cr))+kpi('🚀 प्रकाशित',sumO(pb))+kpi('👁 कार्ड व्यूज़',c.views,ch(c.views,c.views_prev))+kpi('💰 कमाई (₹)',rev,'<s class="muted">'+nf(m.orders)+' ऑर्डर</s>')+'</div>';
+  h+='<div class="muted" style="margin:6px 2px">पिछले '+days+' दिन · बदलाव उससे पहले के '+days+' दिन से तुलना। वेबसाइट ट्रैकिंग 28 नवंबर 2026 से चालू है।</div>';
+  h+=card('📊 रोज़ की विज़िट (livecard.in)',bars(s.series,days,'n'));
+  h+='<div class="g2">'+card('🔗 लोग कहाँ से आए',list(s.sources))+card('📄 सबसे ज़्यादा देखे पेज',list(s.pages))+'</div>';
+  h+='<div class="g2">'+card('📱 डिवाइस',list(s.devices))+card('🌏 भाषा',list(s.langs,function(x){return {en:'English',hi:'हिंदी'}[x.k]||x.k}))+'</div>';
+  var hr=[];for(var i=0;i<24;i++)hr.push({d:String(i),n:0});(s.hours||[]).forEach(function(x){hr[x.h].n=x.n});var mx=Math.max(1,Math.max.apply(null,hr.map(function(x){return x.n})));
+  h+=card('🕐 दिन में किस समय ज़्यादा लोग आते हैं',' <div class="bars" style="height:90px">'+hr.map(function(x){return '<div title="'+x.d+':00 – '+x.n+'" style="height:'+Math.max(2,Math.round(x.n/mx*100))+'%"></div>'}).join('')+'</div><div class="bx"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>');
+  h+=card('🧭 लॉगिन / Sign up फ़नल (कितने लोग किस कदम तक पहुँचे)',list(FN.map(function(x){return {k:x[1],n:f[x[0]]||0}}),null,'fn')+'<div class="muted">यह गिनती 30 नवंबर 2026 से शुरू हुई है।</div>');
+  h+='<div class="g2">'+card('🆕 रोज़ के नए यूज़र',bars(u.series,days,'n')+'<div style="margin-top:10px">'+list(u.providers,function(x){return {google:'Google',email:'ईमेल कोड'}[x.k]||x.k})+'</div><div class="muted">इस दौरान एक्टिव यूज़र (कार्ड बदला): '+nf(u.active)+'</div>')
+    +card('✏️ रोज़ बने कार्ड/डिज़ाइन',bars(dz.series,days,'n')+'<div style="margin-top:10px">'+list(Object.keys(cr).map(function(k){return {k:TN[k]||k,n:cr[k]}}))+'</div><div class="muted">अभी कुल लाइव: '+nf(dz.live_total)+'</div>')+'</div>';
+  h+='<div class="g2">'+card('👁 रोज़ के कार्ड व्यूज़',bars(c.series,days,'n')+'<div class="muted">यूनिक देखने वाले: '+nf(c.uniq)+' · कार्ड: '+nf((c.surface||{}).card)+' · वेबसाइट: '+nf((c.surface||{}).site)+' · नाम-मोबाइल देने वाले: '+nf(c.leads)+'</div>')
+    +card('👆 कार्ड पर क्या दबाया',list((c.clicks||[]).map(function(x){return {k:CK[x.k]||x.k,n:x.n}})))+'</div>';
+  h+=card('🏆 सबसे ज़्यादा देखे गए कार्ड','<div class="top10">'+((c.top||[]).map(function(x,i){var u=(x.p==='invitation'?'/inv/':'/v/')+encodeURIComponent(x.s);return '<div class="row"><span class="n" style="min-width:22px;text-align:left">'+(i+1)+'.</span><span class="l" style="flex:1"><a href="'+u+'" target="_blank">'+esc(x.t||x.s)+'</a> <span class="muted">'+(x.p==='invitation'?'💌':'📇')+'</span></span><span class="n">'+nf(x.n)+'</span></div>'}).join('')||'<div class="muted">अभी कोई डेटा नहीं।</div>')+'</div>');
+  h+=card('💰 कमाई का हिसाब (₹)',list([{k:'प्रकाशन / प्लान',n:m.pub||0},{k:'कार्ट',n:m.cart||0},{k:'कार QR',n:m.carqr||0},{k:'AI रीड',n:m.ai||0}])+'<div class="muted">अभी पेमेंट बंद (फ़्री) है, इसलिए कमाई 0 दिख सकती है।</div>');
+  $('out').innerHTML=h}
+async function load(){$('out').innerHTML='<div class="muted" style="padding:30px;text-align:center">लोड हो रहा है…</div>';var r=await sb.rpc('lc_admin_insights',{p_days:D});if(r.error){$('out').innerHTML='<div class="err">'+(/admin/.test(r.error.message)?'यह पेज सिर्फ़ एडमिन के लिए है।':'डेटा नहीं मिल पाया। दोबारा खोलें।')+'</div>';return}draw(r.data||{})}
+function seg(){$('seg').innerHTML='';[[1,'आज'],[7,'7 दिन'],[30,'30 दिन'],[90,'90 दिन'],[365,'1 साल']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];if(x[0]===D)b.className='on';b.onclick=function(){D=x[0];seg();load()};$('seg').appendChild(b)})}
+(async function(){try{sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}seg();load()}catch(e){$('out').innerHTML='<div class="err">लोड नहीं हो पाया।</div>'}})();
+})();
+</script></body></html>

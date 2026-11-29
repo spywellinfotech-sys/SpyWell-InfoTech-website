@@ -1,0 +1,2 @@
+-- lc_admin_insights(p_days): super-admin analytics for livecard.in (site visits, sources, pages, devices, hours,
+-- login funnel, users, designs, card views/clicks/leads, top cards, revenue). Applied via MCP; see function in DB.

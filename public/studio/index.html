@@ -1079,7 +1079,7 @@ function openIns(x){var o=document.createElement('div');o.style.cssText='positio
   var det=mk('div','','लोड हो रहा है…');bx.appendChild(det);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
   Promise.all([sb.rpc('studio_my_stats',{p_design:x.id}),sb.rpc('studio_my_stats_detail',{p_design:x.id})]).then(function(r){det.textContent='';try{drawIns(det,(r[0]&&r[0].data)||{},(r[1]&&r[1].data)||{})}catch(e){det.textContent='इनसाइट नहीं खुल पाए'}})}
 
-function lcSiteIns(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:230;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
+function lcSiteIns(){location.href='/studio/siteins/';return;var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:230;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
  var bx=document.createElement('div');bx.style.cssText='background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 24px;box-sizing:border-box;font-size:15px';o.appendChild(bx);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
  bx.innerHTML='<b style="font-size:17px">📊 livecard.in इनसाइट</b><p>लोड हो रहा है…</p>';
  sb.rpc('lc_site_stats').then(function(r){var d=r&&r.data;if(!d){bx.innerHTML='<p>इनसाइट नहीं खुल पाए</p>';return}
