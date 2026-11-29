@@ -262,10 +262,35 @@ function galMulti(p){var G=R.IMAGES[D.product_type].filter(function(d){return /^
   var bt=h('button',{type:'button',class:'btn',text:free.length?'＋ एक साथ कई फ़ोटो चुनें (और '+free.length+' जुड़ सकती हैं)':'✅ गैलरी भर गई ('+G.length+'/'+G.length+')',onclick:function(){fi.click()}});if(!free.length)bt.disabled=true;
   if(used){var gr=h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0'});G.forEach(function(d){var im=C.images[d[0]];if(!(im&&im.url))return;var c=h('div',{style:'position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee'});c.appendChild(h('img',{src:im.url,alt:'',style:'width:100%;height:100%;object-fit:cover;display:block'}));c.appendChild(h('button',{type:'button',text:'✕',title:'हटाएँ',style:'position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:28px',onclick:function(){delete C.images[d[0]];panel();changed()}}));gr.appendChild(c)});box.appendChild(gr)}
   box.appendChild(bt);box.appendChild(fi);p.appendChild(box)}
+function webAsk(){
+  var F=C.fields||(C.fields={}),S=[
+    {k:'tagline',q:'एक लाइन में अपना काम बताइए',h:'जैसे: भरोसे की सर्विस, सही दाम',t:'text',m:120},
+    {k:'about',q:'अपने व्यवसाय के बारे में 2-3 लाइन',h:'जैसे: 10 साल से सहारनपुर में CCTV लगाने का काम',t:'area',m:400},
+    {k:'dealsin',q:'आप किस चीज़ का काम करते हैं?',h:'जैसे: CCTV, इन्वर्टर, कंप्यूटर',t:'text',m:160},
+    {k:'__svc',q:'आपकी सेवाएँ / सामान (हर लाइन में एक)',h:'जैसे:\nCCTV लगाना\nरिपेयर और सर्विस\nAMC',t:'area',m:800},
+    {k:'hours',q:'दुकान खुलने का समय',h:'जैसे: सोम–शनि · 10 AM – 7 PM',t:'text',m:100}],i=0;
+  var ov=h('div',{style:'position:fixed;inset:0;background:rgba(20,8,8,.6);z-index:99990;display:flex;align-items:flex-end;justify-content:center'}),bx=h('div',{style:'background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:18px;box-sizing:border-box;max-height:90vh;overflow:auto'});ov.appendChild(bx);document.body.appendChild(ov);
+  function done(){ov.remove();tabs();panel();draw&&draw()}
+  function step(){bx.textContent='';
+    if(i>=S.length){bx.appendChild(h('div',{style:'font-size:40px;text-align:center',text:'🎉'}));bx.appendChild(h('h3',{style:'margin:6px 0;text-align:center;color:#7a0a10',text:'वेबसाइट की जानकारी भर गई!'}));bx.appendChild(h('div',{class:'k',style:'text-align:center;margin-bottom:12px',text:'अब दुकान / काम की कुछ फ़ोटो लगाएँ, वेबसाइट और अच्छी दिखेगी।'}));
+      bx.appendChild(h('button',{type:'button',class:'btn',text:'📸 फ़ोटो लगाएँ',onclick:function(){ov.remove();tab='photo';tabs();panel();window.scrollTo(0,0)}}));
+      bx.appendChild(h('button',{type:'button',class:'btn alt',style:'margin-top:8px',text:'🚀 फ़ोटो बाद में, अभी प्रकाशित करें',onclick:function(){ov.remove();tab='design';tabs();panel();setTimeout(function(){var g=document.getElementById('pubgo');if(g)g.scrollIntoView({behavior:'smooth',block:'center'})},200)}}));return}
+    var q=S[i];bx.appendChild(h('div',{class:'k',style:'display:flex;justify-content:space-between',text:'🌐 मिनी वेबसाइट · सवाल '+(i+1)+' / '+S.length}));
+    var bar=h('div',{style:'height:6px;border-radius:9px;background:#f3e3cc;margin:6px 0 10px;overflow:hidden'});bar.appendChild(h('div',{style:'height:100%;width:'+Math.round((i+1)/S.length*100)+'%;background:linear-gradient(90deg,#f59a1a,#d4141c)'}));bx.appendChild(bar);
+    bx.appendChild(h('h3',{style:'margin:0 0 8px;font-size:19px;color:#7a0a10',text:q.q}));
+    var inp=q.t==='area'?h('textarea',{rows:q.k==='__svc'?5:3,maxlength:q.m}):h('input',{type:'text',maxlength:q.m});inp.placeholder=q.h;inp.style.cssText='width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1.5px solid #e6c9a8;border-radius:12px';
+    inp.value=q.k==='__svc'?(C.services||[]).map(function(x){return R.svParts(x)[0]}).join('\n'):(F[q.k]||'');bx.appendChild(inp);setTimeout(function(){try{inp.focus()}catch(e){}},50);
+    var row=h('div',{style:'display:flex;gap:8px;margin-top:12px'});
+    row.appendChild(h('button',{type:'button',class:'btn alt',style:'flex:1',text:i?'⬅ पीछे':'बंद करें',onclick:function(){if(i){i--;step()}else done()}}));
+    row.appendChild(h('button',{type:'button',class:'btn',style:'flex:2',text:'आगे ➡',onclick:function(){var v=inp.value.trim();
+      if(q.k==='__svc'){var old={};(C.services||[]).forEach(function(x){old[R.svParts(x)[0]]=x});C.services=v?v.split(/\n+/).map(function(x){x=x.replace(/\|/g,' ').trim().slice(0,60);return old[x]||x}).filter(Boolean).slice(0,R.MAX_SERVICES||12):[]}
+      else{if(v)F[q.k]=v;else delete F[q.k]}changed();i++;step()}}));
+    bx.appendChild(row);bx.appendChild(h('div',{class:'k',style:'text-align:center;margin-top:8px;font-size:12px',text:'नहीं पता तो खाली छोड़कर "आगे" दबाएँ।'}))}
+  step()}
 function pPhoto(p){
   var msg=h('div',{class:'e',id:'uperr'}),galDone=0;
   R.IMAGES[D.product_type].forEach(function(d){
-    if(/^(g\d|cover)$/.test(d[0])&&(D.product_type==='visiting'||C.style.site!==true))return;
+    if(/^(g\d|cover)$/.test(d[0])&&C.style.site!==true)return;
     if(/^g\d$/.test(d[0])){if(!galDone){galDone=1;galMulti(p)}return}
     if((d[0]==='bride'||d[0]==='groom')&&(cfg().occasion||'wedding')!=='wedding')return;
     var k=d[0],im=C.images[k],box=h('div',{class:'item ph'});
@@ -566,7 +591,7 @@ function pExtra(p){
   if(D.product_type==='visiting'){
     var on=C.style.site===true;
     var cb=h('input',{type:'checkbox'});cb.checked=on;cb.style.cssText='width:auto;margin-right:8px';
-    cb.onchange=function(){C.style.site=cb.checked?true:undefined;if(!cb.checked)delete C.style.site;changed()};
+    cb.onchange=function(){C.style.site=cb.checked?true:undefined;if(!cb.checked)delete C.style.site;changed();if(cb.checked)webAsk()};
     p.appendChild(h('div',{class:'item'},[h('label',{style:'display:flex;align-items:center'},[cb,h('b',{text:'🌐 मिनी वेबसाइट मोड'})]),h('div',{class:'k',text:'चालू करने पर आपको अलग वेबसाइट लिंक (livecard.in/web/आपका-नाम) मिलेगा: हमारे बारे में, सेवाएँ, संपर्क, QR और कॉन्टैक्ट सेव। विज़िटिंग कार्ड का /v/ लिंक वैसा ही रहेगा।'})]));
     return}
   var box=h('div',{class:'item'});p.appendChild(box);
