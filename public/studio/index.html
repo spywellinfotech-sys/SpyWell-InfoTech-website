@@ -155,7 +155,7 @@ body{padding:0 0 24px 220px}
 <form class="card" id="v-otp" hidden>
 <h1>✉️ ईमेल कोड (OTP) से लॉगिन</h1>
 <div class="k" style="margin-bottom:10px">अपना ईमेल लिखें। हम 6 अंकों का कोड भेजेंगे। पासवर्ड की ज़रूरत नहीं। नया हो तो खाता भी बन जाएगा।</div>
-<div id="ot-nmw" hidden><label>आपका नाम</label><input id="ot-n" maxlength="80" autocomplete="name"><label>मोबाइल नंबर (ज़रूरी नहीं)</label><input id="ot-m" inputmode="numeric" maxlength="10"></div><label>ईमेल</label><input id="ot-e" type="email" autocomplete="email" required>
+<div id="ot-nmw" hidden><label>आपका नाम</label><input id="ot-n" maxlength="80" autocomplete="name"></div><label>ईमेल</label><input id="ot-e" type="email" autocomplete="email" required>
 <div id="ot-c" hidden><label>ईमेल में आया कोड</label><input id="ot-k" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="123456"></div>
 <div class="err" id="ot-err"></div><div class="ok" id="ot-ok"></div>
 <button type="submit" id="ot-go">कोड भेजें</button>
@@ -1698,7 +1698,7 @@ async function dash(user){
     await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});
   }
   $('d-name').textContent=prof.full_name||'ग्राहक';try{var _fn=(prof.full_name||'').trim().split(/\s+/)[0];$('hl-n').textContent=_fn?', '+_fn+'!':'!'}catch(e){}
-  PFP=prof;
+  PFP=prof;try{setTimeout(function(){pfComplete(user,prof)},1500)}catch(e){}
   var a=await sb.rpc('studio_is_admin');
   $('d-admin').hidden=true;
   try{var _ob=document.getElementById('adm-sw');if(_ob)_ob.remove()}catch(e){}
@@ -1738,7 +1738,7 @@ function otReset(){OTSENT=false;$('ot-c').hidden=true;$('ot-go').textContent='�
 $('ot-re').onclick=otReset;
 $('v-otp').onsubmit=async function(e){e.preventDefault();var er=$('ot-err');er.textContent='';var em=$('ot-e').value.trim().toLowerCase();busy(this,true);
   try{
-    if(!OTSENT){if(OTSUP&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);var om=$('ot-m').value.replace(/\D/g,'').slice(-10);if(om)otd.phone=om;try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
+    if(!OTSENT){if(OTSUP&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
       if(r.error){er.textContent=/rate|too many|seconds/i.test(r.error.message)?'बहुत जल्दी-जल्दी कोशिश हुई, थोड़ी देर बाद करें':msg(r.error)}
       else{OTSENT=true;$('ot-c').hidden=false;$('ot-go').textContent='कोड जाँचें और लॉगिन करें';$('ot-re').hidden=false;$('ot-e').readOnly=true;$('ot-ok').textContent='कोड भेज दिया। ईमेल (स्पैम भी) देखें। अगर कोड की जगह लिंक आए तो उस लिंक को खोलें।'}}
     else{var k=$('ot-k').value.replace(/\s/g,'');if(k.length<6){er.textContent='ईमेल में आया कोड लिखें';busy(this,false);return}
@@ -2155,6 +2155,26 @@ function drawAddr(edit,k){
   if(edit){var cn=mk('button','alt','रद्द करें');cn.type='button';cn.onclick=function(){if(XT&&!(ADH.cj&&ADH.cj[k])){box.remove();addrSync()}else drawAddr(false,k)};f.appendChild(cn)}
   box.appendChild(f)}
 var PFP=null,PFD=null,PFV=null;
+async function pfComplete(user,prof){
+  try{if(document.getElementById('pc-ov'))return;var k='sp_pc_skip_'+user.id,sk=+localStorage.getItem(k)||0;if(Date.now()-sk<3*864e5)return}catch(e){}
+  var p=await sb.from('studio_profiles').select('full_name,phone,card_json').eq('id',user.id).maybeSingle();var pd=p.data||{},cj=pd.card_json||{};
+  var hasV=false;try{hasV=(LIST||[]).some(function(x){return x.product_type==='visiting'})}catch(e){}
+  if((pd.phone&&pd.full_name)||hasV)return;
+  var ov=mk('div');ov.id='pc-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9990;display:flex;align-items:flex-end;justify-content:center';
+  var sh=mk('div');sh.style.cssText='background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto;box-sizing:border-box';ov.appendChild(sh);
+  var h=mk('b','','👋 स्वागत है! अपनी प्रोफ़ाइल पूरी करें');h.style.cssText='font-size:17px;display:block';sh.appendChild(h);
+  sh.appendChild(mk('div','k','ये जानकारी आपके डिजिटल कार्ड में अपने आप भर जाएगी। बाद में भी बदल सकते हैं।'));
+  var F=[['name','आपका नाम *',pd.full_name||(user.user_metadata||{}).full_name||(user.user_metadata||{}).name||''],['mobile','मोबाइल नंबर *',pd.phone||''],['business','व्यवसाय / दुकान का नाम',cj.business||''],['designation','पद (जैसे मालिक, मैनेजर)',cj.designation||''],['city','शहर',cj.city||'']],I={};
+  F.forEach(function(f){sh.appendChild(mk('label','',f[1]));var i=mk('input');i.value=f[2];if(f[0]==='mobile'){i.setAttribute('inputmode','numeric');i.maxLength=10}else i.maxLength=80;I[f[0]]=i;sh.appendChild(i)});
+  var er=mk('div','err');sh.appendChild(er);
+  var sv=mk('button','','✅ सेव करें');sv.type='button';sv.style.cssText='margin-top:10px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border:0';sh.appendChild(sv);
+  var lt=mk('button','','बाद में');lt.type='button';lt.className='link';lt.onclick=function(){try{localStorage.setItem('sp_pc_skip_'+user.id,String(Date.now()))}catch(e){}ov.remove()};sh.appendChild(lt);
+  sv.onclick=async function(){er.textContent='';var nm=I.name.value.trim(),mb=I.mobile.value.replace(/\D/g,'').slice(-10);if(!nm){er.textContent='नाम लिखें';return}if(!/^[6-9][0-9]{9}$/.test(mb)){er.textContent='सही 10 अंकों का मोबाइल नंबर लिखें';return}
+    sv.disabled=true;var c2=Object.assign({},cj,{name:nm,mobile:mb,whatsapp:cj.whatsapp||mb,email:cj.email||user.email||''});['business','designation','city'].forEach(function(z){var v=I[z].value.trim();if(v)c2[z]=v});
+    var r=await sb.from('studio_profiles').update({full_name:nm.slice(0,80),phone:mb,card_json:c2}).eq('id',user.id);if(r.error){er.textContent='सेव नहीं हुआ, दोबारा कोशिश करें';sv.disabled=false;return}
+    try{PFP={full_name:nm,phone:mb};$('d-name').textContent=nm;$('hl-n').textContent=', '+nm.split(/\s+/)[0]+'!'}catch(e){}ov.remove();try{pfLoad()}catch(e){}};
+  document.body.appendChild(ov)}
+
 var PF=[['name','नाम','text',60],['business','व्यवसाय / दुकान का नाम','text',80],['designation','पद','text',60],['dealsin','Deals in (जैसे TV, फ्रिज, मोबाइल)','text',160],['mobile','मोबाइल नंबर','tel',10],['whatsapp','WhatsApp नंबर','tel',10],['email','ईमेल','email',100],['address','पता','area',200],['city','शहर','text',40],['state','राज्य','text',40],['pin','पिन कोड','tel',6],['website','वेबसाइट','url',150]];
 function pfPrimary(){var vis=LIST.filter(function(x){return x.product_type==='visiting'});return vis.filter(function(v){return v.status==='published'})[0]||vis[0]||null}
 async function pfLoad(){
