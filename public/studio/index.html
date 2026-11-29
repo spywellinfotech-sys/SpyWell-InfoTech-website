@@ -138,6 +138,22 @@ body{padding:0 0 24px 220px}
 <button type="submit">लॉगिन करें</button>
 </div>
 </form>
+<script>(function(){var ua=navigator.userAgent||'',IA=!window.ViNative&&/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|MicroMessenger|Snapchat|; wv\)/i.test(ua),AND=/Android/i.test(ua);
+  var src=/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'Facebook':/Instagram/i.test(ua)?'Instagram':'इस ऐप';
+  window.lcHit=function(path){try{if(location.hostname.indexOf('livecard.in')<0)return;var v=localStorage.getItem('lc_vid')||'';if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('lc_vid',v)}
+    fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_site_hit',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify({p_path:path,p_ref:(IA?'inapp:'+src:(document.referrer||'')).slice(0,200),p_vid:v,p_dev:(window.ViNative?'LiveCard ऐप':AND?'Android':/iphone|ipad/i.test(ua)?'iPhone':'कंप्यूटर'),p_lang:'hi'})}).catch(function(){})}catch(e){}};
+  var f=document.getElementById('v-login');if(!f)return;var seen=false;
+  var mo=new MutationObserver(function(){if(!f.hidden&&!seen){seen=true;lcHit('/studio/#login')}});mo.observe(f,{attributes:true,attributeFilter:['hidden']});if(!f.hidden){seen=true;lcHit('/studio/#login')}
+  if(!IA)return;
+  var bx=document.createElement('div');bx.style.cssText='background:#fff7ed;border:1.5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;color:#7c2d12;line-height:1.5';
+  bx.innerHTML='⚠️ आप <b>'+src+'</b> के अंदर हैं। यहाँ <b>Google लॉगिन नहीं चलता</b>।<br>नीचे <b>"नया खाता बनाएँ"</b> से ईमेल कोड द्वारा खाता बनाएँ, या Chrome में खोलें।';
+  var cb=document.createElement('button');cb.type='button';cb.textContent='🌐 Chrome में खोलें';cb.style.cssText='margin:8px 0 0;width:100%;padding:11px;border:0;border-radius:10px;background:#1a73e8;color:#fff;font-weight:800;font-size:15px';
+  cb.onclick=function(){lcHit('/studio/#open-chrome');var u=location.href.replace(/^https?:\/\//,'');if(AND)location.href='intent://'+u+'#Intent;scheme=https;package=com.android.chrome;end';else{try{navigator.clipboard.writeText(location.href)}catch(e){}alert('लिंक कॉपी हो गया। ऊपर ⋯ मेनू से "Open in browser / Safari" चुनें।')}};
+  bx.appendChild(cb);var h1=f.querySelector('h1');h1.parentNode.insertBefore(bx,h1.nextSibling);
+  var g=document.getElementById('g-btn');if(g){g.style.opacity='.5';g.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();lcHit('/studio/#google-inapp');bx.scrollIntoView({block:'center'});bx.style.boxShadow='0 0 0 3px #f59e0b'},true)}
+  var su=document.getElementById('li-sup');if(su&&g&&su.parentNode===g.parentNode){g.parentNode.insertBefore(su,g)}
+  [].forEach.call(f.querySelectorAll('div'),function(d){if(/^— नए हैं\? —$/.test(d.textContent.trim())||/^अपने Google खाते से/.test(d.textContent.trim()))d.style.display='none'});
+})();</script>
 
 <form class="card" id="v-mob" hidden>
 <h1>📱 मोबाइल नंबर से खाता</h1>
@@ -1699,7 +1715,7 @@ async function dash(user){
   if(!prof){
     var sun={};try{sun=JSON.parse(localStorage.getItem('sp_su_name')||'{}')}catch(e){}
     prof={full_name:(meta.full_name||sun.full_name||'').slice(0,80)||null,phone:meta.phone||sun.phone||null};
-    await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});
+    await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});try{lcHit('/studio/#new-user')}catch(e){}
   }
   $('d-name').textContent=prof.full_name||'ग्राहक';try{var _fn=(prof.full_name||'').trim().split(/\s+/)[0];$('hl-n').textContent=_fn?', '+_fn+'!':'!'}catch(e){}
   PFP=prof;try{setTimeout(function(){pfComplete(user,prof)},3500)}catch(e){}
@@ -1744,9 +1760,9 @@ $('v-otp').onsubmit=async function(e){e.preventDefault();var er=$('ot-err');er.t
   try{
     if(!OTSENT){if(OTSUP&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
       if(r.error){er.textContent=/rate|too many|seconds/i.test(r.error.message)?'बहुत जल्दी-जल्दी कोशिश हुई, थोड़ी देर बाद करें':msg(r.error)}
-      else{OTSENT=true;$('ot-c').hidden=false;$('ot-go').textContent='कोड जाँचें और लॉगिन करें';$('ot-re').hidden=false;$('ot-e').readOnly=true;$('ot-ok').textContent='कोड भेज दिया। ईमेल (स्पैम भी) देखें। अगर कोड की जगह लिंक आए तो उस लिंक को खोलें।'}}
+      else{try{lcHit(OTSUP?'/studio/#signup-code-sent':'/studio/#otp-code-sent')}catch(e){}OTSENT=true;$('ot-c').hidden=false;$('ot-go').textContent='कोड जाँचें और लॉगिन करें';$('ot-re').hidden=false;$('ot-e').readOnly=true;$('ot-ok').textContent='कोड भेज दिया। ईमेल (स्पैम भी) देखें। अगर कोड की जगह लिंक आए तो उस लिंक को खोलें।'}}
     else{var k=$('ot-k').value.replace(/\s/g,'');if(k.length<6){er.textContent='ईमेल में आया कोड लिखें';busy(this,false);return}
-      var v=await sb.auth.verifyOtp({email:em,token:k,type:'email'});if(v.error)er.textContent=/expired|invalid/i.test(v.error.message)?'कोड गलत है या पुराना हो गया। दोबारा कोड भेजें।':msg(v.error)}
+      var v=await sb.auth.verifyOtp({email:em,token:k,type:'email'});try{lcHit(v.error?'/studio/#otp-wrong':'/studio/#otp-ok')}catch(e){}if(v.error)er.textContent=/expired|invalid/i.test(v.error.message)?'कोड गलत है या पुराना हो गया। दोबारा कोड भेजें।':msg(v.error)}
   }catch(x){er.textContent='नेटवर्क की दिक्कत, दोबारा कोशिश करें'}
   busy(this,false)};
 var MBNEW=false;
