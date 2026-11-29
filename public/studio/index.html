@@ -909,6 +909,11 @@ function pick(type){
   $('c-new').hidden=true;$('c-pick').hidden=false;$('pk-err').textContent='';$('pk-title').textContent=(type==='invitation'?R.OCCASIONS[OCCSEL].name+' · ':TYN[type]+' · ')+'टेम्पलेट चुनें';
   var g=$('pk-grid');g.textContent='';var rows=TPL.filter(function(t){return t.product_type===type&&(type!=='invitation'||((t.config&&t.config.occasion)||'wedding')===OCCSEL)});
   if(!rows.length)g.appendChild(mk('div','k','अभी कोई टेम्पलेट उपलब्ध नहीं है।'));
+  if(rows.length){var t0=rows[0];$('pk-title').textContent=(type==='invitation'?R.OCCASIONS[OCCSEL].name+' · ':TYN[type]+' · ')+'नया कार्ड बन रहा है…';g.appendChild(mk('div','k','⏳ एडिटर खुल रहा है। डिज़ाइन/टेम्पलेट वहीं बदल सकते हैं।'));
+    (async function(){var r=await sb.from('studio_designs').insert({user_id:ME.id,template_id:t0.id,product_type:type,title:type==='invitation'?'नया '+R.OCCASIONS[OCCSEL].name+' कार्ड':'नया विज़िटिंग कार्ड',content_json:(type==='visiting'&&PFV&&(PFV.name||PFV.mobile))?{fields:(NEWCO?{name:PFV.name,mobile:PFV.mobile,whatsapp:PFV.whatsapp,email:PFV.email}:PFV)}:{}}).select('id').single();
+      if(r.error||!r.data){$('pk-err').textContent='नया डिज़ाइन नहीं बन पाया। दोबारा कोशिश करें।';return}
+      location.href='/studio/editor/?v=20261129&id='+r.data.id})();
+    $('c-pick').scrollIntoView({block:'start'});return}
   rows.forEach(function(t){
     var b=mk('button','mini');b.type='button';var box=mk('div','box'),inn=mk('div','in2');R.render(inn,type,t.config,{},{demo:true});box.appendChild(inn);b.appendChild(box);
     var cap=mk('div','cap',(t.tno?'№'+t.tno+' · ':'')+t.name);cap.appendChild(mk('span','',(t.config&&t.config.style)||''));b.appendChild(cap);
