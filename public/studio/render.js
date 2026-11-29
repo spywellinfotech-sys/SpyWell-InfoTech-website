@@ -409,6 +409,19 @@
     var t = vcardText(f, false); if (!t) return;
     var NV = null; try { NV = window.ViNative || (window.parent && window.parent !== window && window.parent.ViNative) || null; } catch (x) { }
     if (NV && NV.addContact) { try { NV.addContact(JSON.stringify({ name: f.name || f.business || '', phone: V.tel(f.mobile) ? '+91' + V.tel(f.mobile) : '', wa: V.tel(f.whatsapp) && V.tel(f.whatsapp) !== V.tel(f.mobile) ? '+91' + V.tel(f.whatsapp) : '', email: V.email(f.email) || '', org: f.business || '', title: f.designation || '', web: V.url(f.website) || '', addr: f.address || '' })); return; } catch (x2) { } }
+    try {
+      if (/Android/i.test(navigator.userAgent) && !/; wv\)/.test(navigator.userAgent)) {
+        var E = function (k, v) { return v ? 'S.' + k + '=' + encodeURIComponent(v) + ';' : ''; }, tl = V.tel(f.mobile), wl = V.tel(f.whatsapp);
+        var iu = 'intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/raw_contact;' + E('name', f.name || f.business || '') + E('phone', tl ? '+91' + tl : '') + E('phone_type', tl ? '2' : '') + E('secondary_phone', wl && wl !== tl ? '+91' + wl : '') + E('email', V.email(f.email) || '') + E('company', f.business || '') + E('job_title', f.designation || '') + E('postal', f.address || '') + 'end';
+        var gone = false, hv = function () { if (document.hidden) gone = true; }; document.addEventListener('visibilitychange', hv);
+        try { window.top.location.href = iu; } catch (x4) { location.href = iu; }
+        setTimeout(function () { document.removeEventListener('visibilitychange', hv); if (!gone && !document.hidden) dlVcf(f, t); }, 1800);
+        return;
+      }
+    } catch (x3) { }
+    dlVcf(f, t);
+  }
+  function dlVcf(f, t) {
     var nm = (f.name || f.business || 'contact').replace(/[^\w\u0900-\u097F ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'contact';
     try {
       var b = new Blob([t], { type: 'text/vcard;charset=utf-8' }), a = document.createElement('a');
