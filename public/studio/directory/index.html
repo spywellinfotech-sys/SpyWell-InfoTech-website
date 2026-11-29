@@ -42,9 +42,9 @@ function pick(id,v){if(id==='city')setTimeout(function(){try{sponsored()}catch(e
 function drawChips(){var cc=$('cch'),ic=$('ich'),ac=$('act');cc.textContent='';ic.textContent='';ac.textContent='';
   var cv=$('city').value,iv=$('ind').value,cl=CITIES.slice();if(MYC&&cl.indexOf(MYC)>0){cl.splice(cl.indexOf(MYC),1);cl.unshift(MYC)}
   cc.appendChild(chip('सभी',!cv,function(){pick('city','')}));cl.forEach(function(c){cc.appendChild(chip((c===MYC?'📍 ':'')+c,cv===c,function(){pick('city',c)}))});
-  ic.appendChild(chip('सभी',!iv,function(){pick('ind','')}));INDS.forEach(function(o){ic.appendChild(chip(emo(o.name_hi)+' '+o.name_hi,iv===o.id,function(){pick('ind',o.id)}))});
+  ic.appendChild(chip('सभी',!iv,function(){pick('ind','')}));INDS.forEach(function(o){ic.appendChild(chip(emo(o.name_hi)+' '+(o.name_en||o.name_hi),iv===o.id,function(){pick('ind',o.id)}))});
   if(cv){ac.appendChild(chip('📍 '+cv+' ✕',true,function(){pick('city','')}))}
-  if(iv){var o=INDS.filter(function(x){return x.id===iv})[0];ac.appendChild(chip(emo(o?o.name_hi:'')+' '+(o?o.name_hi:'')+' ✕',true,function(){pick('ind','')}))}}
+  if(iv){var o=INDS.filter(function(x){return x.id===iv})[0];ac.appendChild(chip(emo(o?o.name_hi:'')+' '+(o?(o.name_en||o.name_hi):'')+' ✕',true,function(){pick('ind','')}))}}
 var OFF=0,LIM=20,TOT=0,TM=null,ISADM=false,CITIES=[],SAVED={};
 async function loadSaved(){try{var u=await sb.auth.getUser();if(!u.data||!u.data.user)return;var r=await sb.from('studio_saved_cards').select('slug').eq('product_type','visiting');SAVED={};(r.data||[]).forEach(function(x){SAVED[x.slug]=1})}catch(e){}}
 async function go(more){
@@ -112,7 +112,7 @@ async function admin(){
     bt(x.suspended?'चालू करें':'बंद करें',function(){return sb.rpc('studio_dir_admin_set',{p_design:x.design_id,p_suspended:!x.suspended})});
     w.appendChild(r)})}
 async function init(){
-  var si=await sb.from('studio_industries').select('id,name_hi,sort').order('sort',{ascending:true});INDS=si.data||[];drawChips();
+  var si=await sb.from('studio_industries').select('id,name_hi,name_en,sort').order('sort',{ascending:true});INDS=si.data||[];drawChips();
   $('q').oninput=function(){clearTimeout(TM);TM=setTimeout(function(){go(false)},350)};$('fb').onclick=function(){$('fp').hidden=!$('fp').hidden;$('fb').style.background=$('fp').hidden?'#fff':'#fff1f0'};$('more').onclick=function(){go(true)};
   try{var lo=await sb.rpc('studio_lead_ok_me');$('bl').hidden=!(lo&&lo.data===true)}catch(e){}
   await loadSaved();await go(false);sponsored();admin()}

@@ -604,7 +604,7 @@ function openChat(target){
   start()}
 async function loadSaved(){
   try{var pend=localStorage.getItem('sp_pending_save');if(pend){localStorage.removeItem('sp_pending_save');var pp=pend.split('|');if((pp[0]==='invitation'||pp[0]==='visiting')&&pp[1])await sb.rpc('studio_save_card',{p_type:pp[0],p_slug:pp[1]})}}catch(e){}
-  if(!IND.length){var ir=await sb.from('studio_industries').select('id,name_hi,name_en,sort').order('sort',{ascending:true});IND=ir.data||[];IND.forEach(function(o){INDN[o.id]=(window.I18N&&I18N.lang==='en'&&o.name_en)?o.name_en:o.name_hi});
+  if(!IND.length){var ir=await sb.from('studio_industries').select('id,name_hi,name_en,sort').order('sort',{ascending:true});IND=ir.data||[];IND.forEach(function(o){INDN[o.id]=o.name_en||o.name_hi});
     var si=$('ct-i');if(si){si.textContent='';var o0=mk('option','','— व्यवसाय चुनें —');o0.value='';si.appendChild(o0);IND.forEach(function(o){var op=mk('option','',o.name_en||o.name_hi);op.value=o.id;si.appendChild(op)})}}
   var a=await sb.from('studio_saved_cards').select('id,product_type,slug,title,subtitle,industry,mobile,whatsapp,created_at,fav,coll').eq('user_id',ME.id).order('created_at',{ascending:false});
   var b=await sb.from('studio_contacts').select('id,name,business,mobile,industry,note,src,created_at,fav,coll,photo').eq('user_id',ME.id).order('created_at',{ascending:false});
@@ -1022,7 +1022,7 @@ async function discGo(more){
       sv.textContent=q.error?'दोबारा कोशिश करें':q.data==='ok'?'✓ सेव हो गया':q.data==='own'?'आपका अपना कार्ड':q.data==='limit'?'सीमा पूरी':'हो गया';if(!q.error&&q.data==='ok')loadSaved()};ac.appendChild(sv);
     row.appendChild(ac);B.appendChild(row)});
   DOFF+=rows.length;$('dmore').hidden=DOFF>=DTOT}
-function discFill(){var si=$('dind');if(si.options.length)return;var o0=mk('option','','सभी व्यवसाय');o0.value='';si.appendChild(o0);IND.forEach(function(o){var op=mk('option','',o.name_hi);op.value=o.id;si.appendChild(op)})}
+function discFill(){var si=$('dind');if(si.options.length)return;var o0=mk('option','','सभी व्यवसाय');o0.value='';si.appendChild(o0);IND.forEach(function(o){var op=mk('option','',o.name_en||o.name_hi);op.value=o.id;si.appendChild(op)})}
 $('dq').oninput=function(){clearTimeout(DTM);DTM=setTimeout(function(){discGo(false)},350)};$('dind').onchange=$('dsort').onchange=function(){discGo(false)};$('dmore').onclick=function(){discGo(true)};
 var VO={on:false,lang:'hi',rate:1},CRB=null;
 try{var vs=JSON.parse(localStorage.getItem('vc_voice')||'{}');VO.on=!!vs.on;VO.lang=vs.lang==='en'?'en':'hi';VO.rate=+vs.rate||1}catch(e){}

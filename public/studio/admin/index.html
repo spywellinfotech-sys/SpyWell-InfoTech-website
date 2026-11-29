@@ -278,7 +278,7 @@ async function auditPanel(box){
     c.appendChild(h('div',{class:'k',style:'border-top:1px solid #e8d5ad;padding:5px 0;word-break:break-all'},[h('b',{text:x.action+' · '+x.target}),h('div',{text:t.slice(0,160)}),h('div',{text:new Date(x.created_at).toLocaleString('en-IN')})]))});
   box.appendChild(c)}
 async function indPanel(box){
-  var r=await sb.rpc('studio_industry_stats'),ir=await sb.from('studio_industries').select('id,name_hi'),nm={};(ir.data||[]).forEach(function(o){nm[o.id]=o.name_hi});
+  var r=await sb.rpc('studio_industry_stats'),ir=await sb.from('studio_industries').select('id,name_hi,name_en'),nm={};(ir.data||[]).forEach(function(o){nm[o.id]=o.name_en||o.name_hi});
   box.textContent='';if(r.error||!r.data)return;var c=h('div',{class:'card'});c.appendChild(h('b',{text:'🏭 Industry-wise विज़िटिंग कार्ड'}));
   if(!r.data.length)c.appendChild(h('div',{class:'k',text:'अभी कोई डेटा नहीं।'}));
   r.data.forEach(function(x){c.appendChild(h('div',{class:'k',style:'display:flex;justify-content:space-between;border-top:1px solid #e8d5ad;padding:5px 0',text:''},[h('span',{text:nm[x.industry]||x.industry}),h('b',{text:x.n+' (प्रकाशित '+x.published+')'})]))});
