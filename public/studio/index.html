@@ -1047,10 +1047,10 @@ function openVw(slug,pt,title,tab){
   var bk=mk('button','','⬅ वापस');bk.type='button';bk.style.cssText='width:auto;margin:0;min-height:40px;padding:6px 12px;background:#fff;color:#d4141c';bk.onclick=function(){history.back()};hd.appendChild(bk);
   var tt=mk('b','',(title||'कार्ड').slice(0,28));tt.style.cssText='flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';hd.appendChild(tt);o.appendChild(hd);
   var fr=document.createElement('iframe');fr.style.cssText='flex:1 1 0;min-height:0;border:0;width:100%;background:#fff;overflow:auto;-webkit-overflow-scrolling:touch';
-  var base=pt==='invitation'?'/inv/':'/v/';fr.src=base+encodeURIComponent(slug);
+  var VU=function(t){return '/studio/view/?t='+t+'&s='+encodeURIComponent(slug)};fr.src=VU(pt==='invitation'?'i':'v');
   if(pt!=='invitation'){var sg=document.createElement('div');sg.style.cssText='display:flex;gap:6px;padding:6px 10px;background:#fff1f0';
-    [['c','📇 कार्ड','/v/'],['w','🌐 मिनी वेबसाइट','/web/']].forEach(function(z,i){var b=mk('button','',z[1]);b.type='button';b.style.cssText='margin:0;min-height:38px;padding:6px;font-size:14px;flex:1;'+(i?'background:#fff;color:#d4141c;border:1px solid #d4141c':'');b.dataset.k=z[0];
-      b.onclick=function(){fr.src=z[2]+encodeURIComponent(slug);sg.querySelectorAll('button').forEach(function(q){var on=q===b;q.style.background=on?'#d4141c':'#fff';q.style.color=on?'#fff':'#d4141c'})};sg.appendChild(b)});o.appendChild(sg)}
+    [['c','📇 कार्ड','v'],['w','🌐 मिनी वेबसाइट','w']].forEach(function(z,i){var b=mk('button','',z[1]);b.type='button';b.style.cssText='margin:0;min-height:38px;padding:6px;font-size:14px;flex:1;'+(i?'background:#fff;color:#d4141c;border:1px solid #d4141c':'');b.dataset.k=z[0];
+      b.onclick=function(){fr.src=VU(z[2]);sg.querySelectorAll('button').forEach(function(q){var on=q===b;q.style.background=on?'#d4141c':'#fff';q.style.color=on?'#fff':'#d4141c'})};sg.appendChild(b)});o.appendChild(sg)}
   o.appendChild(fr);document.body.appendChild(o);VWO=o;if(tab==='w'&&pt!=='invitation'){try{var sgb=o.querySelectorAll('button');sgb[sgb.length-1].click()}catch(e){}}try{history.pushState({vw:1},'')}catch(e){}}
 function closeVw(silent){var o=document.getElementById('vw');if(o)o.remove();VWO=null}
 window.addEventListener('popstate',function(){if(document.getElementById('vw'))closeVw(true)});
