@@ -618,9 +618,11 @@ function addCol(k){try{var key='sp_cols_'+(ME&&ME.id),a=JSON.parse(localStorage.
 /* ===== FollowUp (open to every logged-in user) ===== */
 var FUADM=null,FU=[],FUL={},FUC=[];var FURES=['रुचि है','ऑर्डर मिला','कोटेशन/रेट भेजा','मीटिंग तय','पेमेंट बाकी','बाद में कॉल','व्यस्त था','फ़ोन नहीं उठा','स्विच ऑफ़','ग़लत नंबर','रुचि नहीं'];
 function fuDt(s){try{return new Date(s).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true})}catch(e){return ''}}
+function fuOn(){try{if(ME&&ME.user_metadata&&ME.user_metadata.fu_on===true)return true;if(ME&&ME.user_metadata&&ME.user_metadata.fu_on===false)return localStorage.getItem('sp_fu_on_'+ME.id)==='1';return localStorage.getItem('sp_fu_on_'+ME.id)==='1'}catch(e){return false}}
+function fuSet(on){try{localStorage.setItem('sp_fu_on_'+ME.id,on?'1':'0')}catch(e){}try{ME.user_metadata=Object.assign({},ME.user_metadata||{},{fu_on:on});sb.auth.updateUser({data:{fu_on:on}})}catch(e){}FUADM=on;loadSaved()}
 async function fuLoad(){
-  if(FUADM===null){FUADM=!!(typeof ME!=='undefined'&&ME&&ME.id)}
-  FU=[];FUL={};FUC=[];if(!FUADM)return;
+  if(FUADM===null){FUADM=!!(typeof ME!=='undefined'&&ME&&ME.id)&&fuOn()}
+  FU=[];FUL={};FUC=[];if(!FUADM&&ME&&ME.id&&!(ME.user_metadata&&ME.user_metadata.fu_on===false)&&localStorage.getItem('sp_fu_on_'+ME.id)!=='0'){try{var hx=await sb.from('studio_followups').select('id').limit(1);if(hx.data&&hx.data.length){FUADM=true;try{localStorage.setItem('sp_fu_on_'+ME.id,'1')}catch(e){}}}catch(e){}}if(!FUADM)return;
   var r=await sb.from('studio_followups').select('*').eq('status','open').eq('kind','task').order('due_at',{ascending:true}).limit(2000);FU=r.data||[];
   var l=await sb.from('studio_followups').select('ref_src,ref_id,outcome,note,done_at').eq('kind','call').order('done_at',{ascending:false}).limit(1000);(l.data||[]).forEach(function(c){var k=c.ref_src+':'+c.ref_id;if(!FUL[k])FUL[k]=c});var d7=new Date();d7.setDate(d7.getDate()-6);d7.setHours(0,0,0,0);var cc=await sb.from('studio_followups').select('outcome,done_at').eq('kind','call').gte('done_at',d7.toISOString()).limit(3000);FUC=cc.data||[]}
 function fuNote(x){window._fuPend={s:x.src||x.ref_src,i:x.id||x.ref_id,n:x.title||x.name,m:x.mob||x.mobile,t:Date.now()};try{localStorage.setItem('fu_call',JSON.stringify(window._fuPend))}catch(e){}}
@@ -742,7 +744,9 @@ function drawContacts(){
   if(!CT.length){box.appendChild(mk('div','k','अभी कोई कॉन्टैक्ट नहीं है।'));return}
   (function(){var nd=CT.filter(function(x){return x.src==='card'}).length,ns=CT.filter(function(x){return x.scan}).length,nm=CT.length-nd-ns,T=function(x){return window.I18N&&I18N.tr?I18N.tr(x):x};
     var sm=mk('div','',T('कुल')+' '+CT.length+' '+T('कॉन्टैक्ट')+(nd?' · ✅ '+nd+' LiveCard':'')+(ns?' · 📷 '+ns+' Scanned':'')+(nm?' · ✍️ '+nm+' '+T('हाथ से'):''));sm.style.cssText='font-weight:700;color:#9d0b12;font-size:14px;margin:10px 2px 0';box.appendChild(sm)})();
-  try{var ft=$('fu-top');if(ft){ft.textContent='';fuInfo(ft);fuTools(ft);fuToday(ft)}}catch(e){}
+  try{var ft=$('fu-top');if(ft){ft.textContent='';var clb=$('cl-btn');if(clb)clb.style.display=FUADM?'block':'none';
+    if(FUADM){fuInfo(ft);fuTools(ft);fuToday(ft);var off=mk('button','','⏰ फ़ॉलो-अप टूल बंद करें');off.type='button';off.className='link';off.style.cssText='display:block;margin:6px auto 0;font-size:12px;color:#888';off.onclick=function(){if(confirm('फ़ॉलो-अप / टेलीकॉलिंग टूल छिपा दें? आपका डेटा सुरक्षित रहेगा, कभी भी फिर चालू कर सकते हैं।'))fuSet(false)};ft.appendChild(off)}
+    else{var on=mk('button','','⏰ फ़ॉलो-अप / टेलीकॉलिंग चालू करें');on.type='button';on.style.cssText='display:block;width:100%;margin:8px 0 0;min-height:0;padding:9px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;font-weight:700;border-radius:10px;font-size:13px';on.onclick=function(){fuSet(true)};ft.appendChild(on);ft.appendChild(mk('div','k','ग्राहकों को कॉल, नतीजा और अगली तारीख़ याद रखने के लिए। ज़रूरत हो तभी चालू करें।'))}}}catch(e){}
   var rows=CT.filter(function(x){return (CTF==='all'||x.ind===CTF)&&(CTC==='all'||(CTC==='fav'?x.fav:x.coll===CTC))&&(!q||(x.title+' '+(x.sub||'')+' '+(x.mob||'')+' '+(x.ind?(INDN[x.ind]||x.ind):'')).toLowerCase().indexOf(q)>=0)});
   if(!rows.length){box.appendChild(mk('div','k','कोई कॉन्टैक्ट नहीं मिला।'));return}
   rows.sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)});
@@ -809,7 +813,7 @@ $('ct-pk').onclick=async function(){var m=$('ct-pkm');m.textContent='';if(window
     if(web){try{var res=await navigator.contacts.select(['name','tel'],{multiple:true}),L=[];(res||[]).forEach(function(c){var nm=(c.name&&c.name[0])||'';(c.tel||[]).forEach(function(t){L.push({n:t,name:nm})})});if(!L.length)return;L.__pre=true;sheet(L)}catch(e){$('ct-scanm').textContent='कॉन्टैक्ट नहीं चुने जा सके।'}return}
     $('ct-scanm').textContent=window.ViNative?'यह सुविधा ऐप के नए वर्ज़न में है। ऐप अपडेट करें।':'यह ब्राउज़र कॉन्टैक्ट नहीं देता। LiveCard ऐप या Android Chrome में खोलें।'};
 })();
-(function(){if(!(window.ViNative&&ViNative.recentCalls))return;var h=$('ct-scanm');if(!h)return;var b=mk('button','','📞 कॉल लॉग से फ़ॉलो-अप');b.type='button';b.style.cssText='display:block;width:100%;margin:8px 0 0;min-height:0;padding:10px;border:1.5px solid #0f766e;background:#f0fdfa;color:#0f766e;font-weight:800;border-radius:10px;font-size:14px';h.parentNode.insertBefore(b,h);
+(function(){if(!(window.ViNative&&ViNative.recentCalls))return;var h=$('ct-scanm');if(!h)return;var b=mk('button','','📞 कॉल लॉग से फ़ॉलो-अप');b.type='button';b.id='cl-btn';b.style.cssText='display:block;width:100%;margin:8px 0 0;min-height:0;padding:10px;border:1.5px solid #0f766e;background:#f0fdfa;color:#0f766e;font-weight:800;border-radius:10px;font-size:14px';h.parentNode.insertBefore(b,h);
   var TY={1:'📥 आया',2:'📤 गया',3:'❌ मिस्ड',5:'🚫 रिजेक्ट',6:'🚫 ब्लॉक'};
   function dayKey(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
   function dayLbl(k){var n=dayKey(Date.now());if(k===n)return 'आज';if(k===n-864e5)return 'कल';return new Date(k).toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}
