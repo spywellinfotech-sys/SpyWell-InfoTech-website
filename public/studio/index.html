@@ -757,6 +757,41 @@ function scanShrink(f){return new Promise(function(res,rej){var u=URL.createObje
 $('ct-pk').onclick=async function(){var m=$('ct-pkm');m.textContent='';if(window.ViNative&&ViNative.pickContact){window.__vcContact=function(nm,tel){var ph=String(tel||'').replace(/\D/g,'').slice(-10);if(!nm&&!tel)return;if(ph.length!==10){m.textContent='इस कॉन्टैक्ट में 10 अंक का मोबाइल नंबर नहीं मिला।';return}$('ct-n').value=String(nm||'').slice(0,80);$('ct-m').value=ph;m.textContent='✓ भर दिया। अब "कॉन्टैक्ट सेव करें" दबाएँ।'};try{ViNative.pickContact();return}catch(x){}}if(!(navigator.contacts&&navigator.contacts.select)){m.textContent='यह फ़ोन/ब्राउज़र कॉन्टैक्ट चुनने नहीं देता। Android Chrome में आज़माएँ, या नंबर हाथ से लिखें।';return}
   try{var r=await navigator.contacts.select(['name','tel'],{multiple:false});if(!r||!r.length)return;var q=r[0],nm=(q.name&&q.name[0])||'',ph=((q.tel||[]).map(function(t){return String(t).replace(/\D/g,'').slice(-10)}).filter(function(t){return t.length===10})[0])||'';
     if(!ph){m.textContent='इस कॉन्टैक्ट में 10 अंक का मोबाइल नंबर नहीं मिला।';return}$('ct-n').value=nm.slice(0,80);$('ct-m').value=ph;m.textContent='✓ भर दिया। अब "कॉन्टैक्ट सेव करें" दबाएँ।'}catch(e){m.textContent='कॉन्टैक्ट नहीं चुना जा सका।'}};
+(function(){var h=$('ct-scanm');if(!h)return;var nat=!!(window.ViNative&&ViNative.allContacts),web=!!(navigator.contacts&&navigator.contacts.select);
+  var b=mk('button','','📇 फ़ोन कॉन्टैक्ट से एक साथ कई जोड़ें');b.type='button';b.style.cssText='display:block;width:100%;margin:8px 0 0;min-height:0;padding:10px;border:1.5px solid #1a56db;background:#eef4ff;color:#1a56db;font-weight:800;border-radius:10px;font-size:14px';h.parentNode.insertBefore(b,h);
+  function nrm(t){var n=String(t||'').replace(/\D/g,'');if(n.length>10)n=n.slice(-10);return /^[6-9][0-9]{9}$/.test(n)?n:''}
+  async function sheet(L){var ov=document.getElementById('bk-ov');if(ov)ov.remove();var have={};try{var q=await sb.from('studio_contacts').select('mobile').eq('user_id',ME.id).limit(5000);(q.data||[]).forEach(function(z){have[z.mobile]=1})}catch(e){}
+    var seen={},R=[];L.forEach(function(c){var n=nrm(c.n);if(!n||seen[n])return;seen[n]=1;R.push({n:n,name:String(c.name||'').trim().slice(0,80),old:!!have[n]})});
+    ov=mk('div');ov.id='bk-ov';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;align-items:flex-end;justify-content:center';
+    var sh=mk('div');sh.style.cssText='background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px;height:88vh;display:flex;flex-direction:column;box-sizing:border-box';ov.appendChild(sh);
+    var top=mk('div');top.style.cssText='display:flex;align-items:center;gap:8px';var hd=mk('b','','📇 मेरा नेटवर्क में जोड़ें');hd.style.cssText='flex:1;font-size:16px';top.appendChild(hd);
+    var x=mk('button','','बंद करें');x.type='button';x.style.cssText='width:auto;margin:0;padding:4px 10px;min-height:0;background:#fff;color:#555;border:1px solid #ccc;font-size:12px';x.onclick=function(){ov.remove()};top.appendChild(x);sh.appendChild(top);
+    var nw=R.filter(function(r){return !r.old}).length;sh.appendChild(mk('div','k',R.length+' नंबर मिले · '+nw+' नए · '+(R.length-nw)+' पहले से जुड़े'));
+    var qi=document.createElement('input');qi.type='search';qi.placeholder='🔍 नाम या नंबर खोजें';qi.style.cssText='margin:8px 0 6px';sh.appendChild(qi);
+    var ar=mk('div');ar.style.cssText='display:flex;gap:8px;margin-bottom:6px';var sa=mk('button','','☑ सभी चुनें');sa.type='button';var sn=mk('button','','☐ कोई नहीं');sn.type='button';[sa,sn].forEach(function(z){z.style.cssText='flex:1;margin:0;min-height:0;padding:7px;font-size:13px;background:#fff;color:#1a56db;border:1px solid #1a56db';ar.appendChild(z)});sh.appendChild(ar);
+    var ls=mk('div');ls.style.cssText='flex:1;overflow:auto;border:1px solid #eee;border-radius:10px';sh.appendChild(ls);
+    var SEL={},rows=[];
+    R.forEach(function(r){var lb=document.createElement('label');lb.style.cssText='display:flex;align-items:center;gap:10px;padding:9px 10px;border-bottom:1px solid #f2f2f2;font-size:14px;'+(r.old?'opacity:.5':'');
+      var cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:20px;height:20px;margin:0;flex:none';cb.disabled=r.old;cb.onchange=function(){if(cb.checked)SEL[r.n]=r;else delete SEL[r.n];cnt()};
+      var tx=mk('div');tx.style.cssText='flex:1;min-width:0';var nm=mk('b','',r.name||'(बिना नाम)');nm.style.cssText='display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';tx.appendChild(nm);tx.appendChild(mk('span','k','+91 '+r.n+(r.old?' · पहले से जुड़ा':'')));
+      lb.appendChild(cb);lb.appendChild(tx);ls.appendChild(lb);rows.push({r:r,el:lb,cb:cb,k:(r.name+' '+r.n).toLowerCase()})});
+    function vis(){return rows.filter(function(z){return z.el.style.display!=='none'&&!z.r.old})}
+    qi.oninput=function(){var v=qi.value.trim().toLowerCase();rows.forEach(function(z){z.el.style.display=!v||z.k.indexOf(v)>=0?'flex':'none'})};
+    sa.onclick=function(){vis().forEach(function(z){z.cb.checked=true;SEL[z.r.n]=z.r});cnt()};sn.onclick=function(){rows.forEach(function(z){z.cb.checked=false});SEL={};cnt()};
+    var msg=mk('div','k','');sh.appendChild(msg);
+    var go=mk('button','','');go.type='button';go.style.cssText='margin:8px 0 0;background:#d4141c;color:#fff;border:0;font-weight:800;font-size:16px';sh.appendChild(go);
+    function cnt(){var n=Object.keys(SEL).length;go.textContent=n?'✅ '+n+' कॉन्टैक्ट जोड़ें':'कॉन्टैक्ट चुनें';go.disabled=!n}cnt();
+    if(L.__pre){R.forEach(function(r,i){if(!r.old){rows[i].cb.checked=true;SEL[r.n]=r}});cnt()}
+    go.onclick=async function(){var a=Object.keys(SEL).map(function(k){var r=SEL[k];return{user_id:ME.id,name:r.name||('+91 '+r.n),mobile:r.n,src:'manual',note:'फ़ोन कॉन्टैक्ट से'}});if(!a.length)return;go.disabled=true;var ok=0;
+      for(var i=0;i<a.length;i+=200){msg.textContent='जोड़ रहे हैं… '+Math.min(i+200,a.length)+'/'+a.length;var e=await sb.from('studio_contacts').upsert(a.slice(i,i+200),{onConflict:'user_id,mobile',ignoreDuplicates:true});if(e.error){msg.textContent='कुछ कॉन्टैक्ट नहीं जुड़ पाए। दोबारा कोशिश करें।';go.disabled=false;return}ok+=Math.min(200,a.length-i)}
+      ov.remove();$('ct-scanm').textContent='✅ '+ok+' कॉन्टैक्ट मेरा नेटवर्क में जुड़ गए। नाम/व्यवसाय बाद में एडिट कर सकते हैं।';try{loadSaved()}catch(e){}};
+    document.body.appendChild(ov)}
+  window.__vcAllContacts=function(js){b.disabled=false;b.textContent='📇 फ़ोन कॉन्टैक्ट से एक साथ कई जोड़ें';if(js==='denied'){alert('कॉन्टैक्ट की अनुमति नहीं मिली। फ़ोन Settings → Apps → LiveCard → Permissions में Contacts चालू करें।');return}var L=[];try{L=JSON.parse(js)}catch(e){}if(!L.length){$('ct-scanm').textContent='फ़ोन में कोई मोबाइल नंबर नहीं मिला।';return}sheet(L)};
+  b.onclick=async function(){$('ct-scanm').textContent='';
+    if(nat){b.disabled=true;b.textContent='⏳ कॉन्टैक्ट पढ़ रहे हैं…';try{ViNative.allContacts();return}catch(e){b.disabled=false}}
+    if(web){try{var res=await navigator.contacts.select(['name','tel'],{multiple:true}),L=[];(res||[]).forEach(function(c){var nm=(c.name&&c.name[0])||'';(c.tel||[]).forEach(function(t){L.push({n:t,name:nm})})});if(!L.length)return;L.__pre=true;sheet(L)}catch(e){$('ct-scanm').textContent='कॉन्टैक्ट नहीं चुने जा सके।'}return}
+    $('ct-scanm').textContent=window.ViNative?'यह सुविधा ऐप के नए वर्ज़न में है। ऐप अपडेट करें।':'यह ब्राउज़र कॉन्टैक्ट नहीं देता। LiveCard ऐप या Android Chrome में खोलें।'};
+})();
 (function(){if(!(window.ViNative&&ViNative.recentCalls))return;var h=$('ct-scanm');if(!h)return;var b=mk('button','','📞 कॉल लॉग से फ़ॉलो-अप');b.type='button';b.style.cssText='display:block;width:100%;margin:8px 0 0;min-height:0;padding:10px;border:1.5px solid #0f766e;background:#f0fdfa;color:#0f766e;font-weight:800;border-radius:10px;font-size:14px';h.parentNode.insertBefore(b,h);
   var TY={1:'📥 आया',2:'📤 गया',3:'❌ मिस्ड',5:'🚫 रिजेक्ट',6:'🚫 ब्लॉक'};
   function dayKey(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
