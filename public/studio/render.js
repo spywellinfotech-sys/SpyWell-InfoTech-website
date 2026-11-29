@@ -407,6 +407,8 @@
   }
   function saveVcard(f) {
     var t = vcardText(f, false); if (!t) return;
+    var NV = null; try { NV = window.ViNative || (window.parent && window.parent !== window && window.parent.ViNative) || null; } catch (x) { }
+    if (NV && NV.addContact) { try { NV.addContact(JSON.stringify({ name: f.name || f.business || '', phone: V.tel(f.mobile) ? '+91' + V.tel(f.mobile) : '', wa: V.tel(f.whatsapp) && V.tel(f.whatsapp) !== V.tel(f.mobile) ? '+91' + V.tel(f.whatsapp) : '', email: V.email(f.email) || '', org: f.business || '', title: f.designation || '', web: V.url(f.website) || '', addr: f.address || '' })); return; } catch (x2) { } }
     var nm = (f.name || f.business || 'contact').replace(/[^\w\u0900-\u097F ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'contact';
     try {
       var b = new Blob([t], { type: 'text/vcard;charset=utf-8' }), a = document.createElement('a');
