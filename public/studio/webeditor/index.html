@@ -57,7 +57,7 @@ input[type=checkbox]:not([data-ck]){-webkit-appearance:none!important;appearance
 .row2>*,.row3>*{min-width:0}#panel label{font-size:11.5px;margin-top:7px}#panel select,#panel input,#panel textarea{min-height:34px!important;padding:5px 8px!important;font-size:13px!important;border-radius:8px!important}#panel input[type=color]{height:34px!important;padding:1px!important}#panel .row2,#panel .row3{gap:6px}#panel .btn{min-height:0;padding:8px 10px;font-size:13px}#panel .k{font-size:11.5px}#panel .seg button{padding:6px 4px;font-size:13px;min-height:0}#panel input[type=range]{min-height:0!important;height:22px}#panel textarea{min-height:60px!important}#panel input[type=file]{padding:4px 6px!important;font-size:12px!important;min-height:0!important}#panel input[type=file]::file-selector-button{font-size:12px;padding:5px 8px}#panel .item{padding:10px!important;margin-top:8px}#panel .step{padding:9px 11px;font-size:13px}#panel .step b{font-size:14px}#panel .thumb{max-width:110px;max-height:110px}#panel .btn.sm,#panel .btn.alt{font-size:13px}#panel h3,#panel .item b{font-size:14px}#panel .k{margin-top:4px}
 #panel .ph .phr{display:flex;gap:10px;align-items:center}#panel .ph .thumb{width:64px;height:64px;object-fit:cover;flex:none;border-radius:10px;margin:0}#panel .ph .phs{flex:1;min-width:0}#panel .ph .phb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#panel .ph .phb .btn{margin:0;padding:6px 10px;width:auto;min-height:0}#panel .ph .phd{margin-top:6px}#panel .ph .phd summary{font-size:12.5px;color:var(--mut);cursor:pointer;padding:4px 0}
 #panel .rg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}#panel .rg2 label{margin-top:0}#panel .rg2 input[type=range]{margin:2px 0 0;height:20px}#panel .ph .phd{margin-top:2px}#panel .ph .phd summary{padding:2px 0}
-</style><script src="/studio/i18n-data.js?v=20261128a"></script><script src="/studio/i18n-extra.js?v=20261128c"></script><script src="/studio/i18n.js?v=20261128a"></script><script src="/studio/appback.js"></script><script src="/studio/wizard.js?v=20261119a"></script><link rel="preconnect" href="https://checkout.razorpay.com"><link rel="preconnect" href="https://api.razorpay.com"></head><body>
+</style><script>window.I18N_PICKER=false</script><script src="/studio/i18n-data.js?v=20261128a"></script><script src="/studio/i18n-extra.js?v=20261128c"></script><script src="/studio/i18n.js?v=20261128a"></script><script src="/studio/appback.js"></script><script src="/studio/wizard.js?v=20261119a"></script><link rel="preconnect" href="https://checkout.razorpay.com"><link rel="preconnect" href="https://api.razorpay.com"></head><body>
 <div class="top"><a href="/studio/" id="back">←</a><b id="ttl">एडिटर</b>
 <button id="undo" disabled title="Undo">↶</button><button id="redo" disabled title="Redo">↷</button><button id="save">सेव</button></div>
 <div class="wrap">
@@ -139,7 +139,7 @@ function panel(){var p=$('panel');p.textContent='';resetArmed=false;
     if(ix<ORD.length-1)row.appendChild(h('button',{class:'btn',text:'अगला ➡',onclick:function(){tab=ORD[ix+1];tabs();panel();window.scrollTo(0,0)}}));
     p.appendChild(row)}
   pubBar()}
-function pubBar(){var b=$('pubbar'),bt=$('pubbtn');if(!b||!bt)return;var live=D&&D.status==='published';b.hidden=!D||$('main').hidden||live;bt.textContent=live?'📊 इनसाइट देखें':'🚀 प्रकाशित करें';var pn=$('pinbtn');if(pn)pn.hidden=true;document.documentElement.style.setProperty('--i18n-lift',b.hidden?'0px':'72px')}
+function pubBar(){var b=$('pubbar'),bt=$('pubbtn');if(!b||!bt)return;var live=D&&D.status==='published';b.hidden=!D||$('main').hidden||live||tab!=='design';bt.textContent=live?'📊 इनसाइट देखें':'🚀 प्रकाशित करें';var pn=$('pinbtn');if(pn)pn.hidden=true;document.documentElement.style.setProperty('--i18n-lift',b.hidden?'0px':'72px')}
 (function(){var pn=document.getElementById('pinbtn');if(pn)pn.onclick=function(){tab='ins';tabs();panel();setTimeout(function(){var x=document.getElementById('pinbox');if(x)x.scrollIntoView({behavior:'smooth',block:'center'})},150)};var bt=document.getElementById('pubbtn');if(bt)bt.onclick=function(){if(tab!=='design'){tab='design';tabs();panel();window.scrollTo(0,0);toast('लिंक का नाम चुनें, फिर "प्रकाशित करें" दबाएँ');setTimeout(function(){var g0=document.getElementById('pubgo');if(g0)g0.scrollIntoView({behavior:'smooth',block:'center'})},200);return}var g=document.getElementById('pubgo');if(g)g.click()}})();
 
 var URLERR={bad_url:'यह वेबसाइट लिंक सही नहीं है। पूरा लिंक डालें (जैसे www.aapkidukan.com)।',fetch_failed:'यह वेबसाइट खुल नहीं पाई या इसमें पढ़ने लायक जानकारी नहीं मिली।',limit:'आज के लिए URL से भरने की सीमा पूरी हो गई। कल फिर कोशिश करें।',ai_off:'यह सुविधा अभी बंद है। थोड़ी देर बाद कोशिश करें।',unauthorized:'लॉगिन पूरा नहीं है। पेज दोबारा खोलकर लॉगिन करें।',ai_busy:'सर्वर व्यस्त है। थोड़ी देर बाद कोशिश करें।'};
@@ -252,10 +252,20 @@ function pList(p){
   }
 }
 function range(label,min,max,val,on){var i=h('input',{type:'range',min:min,max:max,step:(max-min)<=2?0.05:1});i.value=val;i.oninput=function(){on(+i.value)};return h('div',{},[h('label',{text:label}),i])}
+function galMulti(p){var G=R.IMAGES[D.product_type].filter(function(d){return /^g\d$/.test(d[0])});if(!G.length)return;var free=G.filter(function(d){return !(C.images[d[0]]&&C.images[d[0]].url)}),used=G.length-free.length;
+  var box=h('div',{class:'item'});box.appendChild(h('b',{text:'📸 गैलरी फ़ोटो ('+used+'/'+G.length+')'}));box.appendChild(h('div',{class:'k',text:'फ़ोन से एक बार में कई फ़ोटो चुनें। अधिकतम '+G.length+' फ़ोटो।'}));
+  var fi=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',multiple:'multiple'});fi.style.display='none';
+  fi.onchange=async function(){var fs=[].slice.call(fi.files||[]);if(!fs.length)return;var fr=free.slice(),take=fs.slice(0,fr.length),skip=fs.length-take.length,ok=0;
+    for(var i=0;i<take.length;i++){toast('⏳ फ़ोटो अपलोड हो रही है '+(i+1)+'/'+take.length);var before=C.images[fr[i][0]];var em=h('div');await upload(fr[i][0],take[i],fr[i][2],em);if(C.images[fr[i][0]]&&C.images[fr[i][0]]!==before)ok++}
+    toast('✅ '+ok+' फ़ोटो जुड़ गईं'+(skip?' · '+skip+' छोड़ दीं (अधिकतम '+G.length+')':''))};
+  var bt=h('button',{type:'button',class:'btn',text:free.length?'＋ एक साथ कई फ़ोटो चुनें (और '+free.length+' जुड़ सकती हैं)':'✅ गैलरी भर गई ('+G.length+'/'+G.length+')',onclick:function(){fi.click()}});if(!free.length)bt.disabled=true;
+  if(used){var gr=h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0'});G.forEach(function(d){var im=C.images[d[0]];if(!(im&&im.url))return;var c=h('div',{style:'position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee'});c.appendChild(h('img',{src:im.url,alt:'',style:'width:100%;height:100%;object-fit:cover;display:block'}));c.appendChild(h('button',{type:'button',text:'✕',title:'हटाएँ',style:'position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:28px',onclick:function(){delete C.images[d[0]];panel();changed()}}));gr.appendChild(c)});box.appendChild(gr)}
+  box.appendChild(bt);box.appendChild(fi);p.appendChild(box)}
 function pPhoto(p){
-  var msg=h('div',{class:'e',id:'uperr'});
+  var msg=h('div',{class:'e',id:'uperr'}),galDone=0;
   R.IMAGES[D.product_type].forEach(function(d){
     if(/^(g\d|cover)$/.test(d[0])&&C.style.site!==true)return;
+    if(/^g\d$/.test(d[0])){if(!galDone){galDone=1;galMulti(p)}return}
     if((d[0]==='bride'||d[0]==='groom')&&(cfg().occasion||'wedding')!=='wedding')return;
     var k=d[0],im=C.images[k],box=h('div',{class:'item ph'});
     var file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});file.style.display='none';

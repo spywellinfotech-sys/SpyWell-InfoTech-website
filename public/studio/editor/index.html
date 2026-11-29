@@ -253,10 +253,20 @@ function pList(p){
   }
 }
 function range(label,min,max,val,on){var i=h('input',{type:'range',min:min,max:max,step:(max-min)<=2?0.05:1});i.value=val;i.oninput=function(){on(+i.value)};return h('div',{},[h('label',{text:label}),i])}
+function galMulti(p){var G=R.IMAGES[D.product_type].filter(function(d){return /^g\d$/.test(d[0])});if(!G.length)return;var free=G.filter(function(d){return !(C.images[d[0]]&&C.images[d[0]].url)}),used=G.length-free.length;
+  var box=h('div',{class:'item'});box.appendChild(h('b',{text:'📸 गैलरी फ़ोटो ('+used+'/'+G.length+')'}));box.appendChild(h('div',{class:'k',text:'फ़ोन से एक बार में कई फ़ोटो चुनें। अधिकतम '+G.length+' फ़ोटो।'}));
+  var fi=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',multiple:'multiple'});fi.style.display='none';
+  fi.onchange=async function(){var fs=[].slice.call(fi.files||[]);if(!fs.length)return;var fr=free.slice(),take=fs.slice(0,fr.length),skip=fs.length-take.length,ok=0;
+    for(var i=0;i<take.length;i++){toast('⏳ फ़ोटो अपलोड हो रही है '+(i+1)+'/'+take.length);var before=C.images[fr[i][0]];var em=h('div');await upload(fr[i][0],take[i],fr[i][2],em);if(C.images[fr[i][0]]&&C.images[fr[i][0]]!==before)ok++}
+    toast('✅ '+ok+' फ़ोटो जुड़ गईं'+(skip?' · '+skip+' छोड़ दीं (अधिकतम '+G.length+')':''))};
+  var bt=h('button',{type:'button',class:'btn',text:free.length?'＋ एक साथ कई फ़ोटो चुनें (और '+free.length+' जुड़ सकती हैं)':'✅ गैलरी भर गई ('+G.length+'/'+G.length+')',onclick:function(){fi.click()}});if(!free.length)bt.disabled=true;
+  if(used){var gr=h('div',{style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0'});G.forEach(function(d){var im=C.images[d[0]];if(!(im&&im.url))return;var c=h('div',{style:'position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee'});c.appendChild(h('img',{src:im.url,alt:'',style:'width:100%;height:100%;object-fit:cover;display:block'}));c.appendChild(h('button',{type:'button',text:'✕',title:'हटाएँ',style:'position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;line-height:28px',onclick:function(){delete C.images[d[0]];panel();changed()}}));gr.appendChild(c)});box.appendChild(gr)}
+  box.appendChild(bt);box.appendChild(fi);p.appendChild(box)}
 function pPhoto(p){
-  var msg=h('div',{class:'e',id:'uperr'});
+  var msg=h('div',{class:'e',id:'uperr'}),galDone=0;
   R.IMAGES[D.product_type].forEach(function(d){
     if(/^(g\d|cover)$/.test(d[0])&&(D.product_type==='visiting'||C.style.site!==true))return;
+    if(/^g\d$/.test(d[0])){if(!galDone){galDone=1;galMulti(p)}return}
     if((d[0]==='bride'||d[0]==='groom')&&(cfg().occasion||'wedding')!=='wedding')return;
     var k=d[0],im=C.images[k],box=h('div',{class:'item ph'});
     var file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});file.style.display='none';
