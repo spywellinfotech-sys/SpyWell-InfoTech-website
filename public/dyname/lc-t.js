@@ -1,4 +1,4 @@
-(function(){try{if(navigator.webdriver||/bot|crawl|spider|preview/i.test(navigator.userAgent))return;var h=location.hostname;if(h&&h.indexOf('livecard.in')<0)return;
+(function(){try{if(localStorage.getItem('lc_notrack')==='1')return;if(navigator.webdriver||/bot|crawl|spider|preview/i.test(navigator.userAgent))return;var h=location.hostname;if(h&&h.indexOf('livecard.in')<0)return;
 var k='lc_vid',v;try{v=localStorage.getItem(k);if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(k,v)}}catch(e){v='x'+Math.random().toString(36).slice(2)}
 var ua=navigator.userAgent,d=/iphone|ipad/i.test(ua)?'iPhone':/android/i.test(ua)?'Android':/mobi/i.test(ua)?'मोबाइल':'कंप्यूटर';
 var r=document.referrer;if(r&&r.indexOf(location.host)>-1)r='';
