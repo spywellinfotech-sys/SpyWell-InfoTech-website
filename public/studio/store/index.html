@@ -54,7 +54,7 @@ function draw(){app.textContent='';
   if(DS.length>1){var sel=h('select',{});DS.forEach(function(x){var o=h('option',{value:x.id,text:'📇 '+((x.content_json&&x.content_json.fields&&x.content_json.fields.business)||x.title||'कार्ड')+(x.status==='published'?'':' (ड्राफ़्ट)')});if(x.id===D.id)o.selected=true;sel.appendChild(o)});sel.onchange=async function(){D=DS.filter(function(x){return x.id===sel.value})[0];await load();draw()};app.appendChild(h('div',{style:'margin-top:4px'},[sel]))}
   if(!ST){var c=h('div',{class:'c'});c.appendChild(h('b',{style:'font-size:18px;display:block',text:'🛒 अपना ऑनलाइन स्टोर शुरू करें'}));
     c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'प्रोडक्ट की फ़ोटो और कीमत डालें। ग्राहक आपकी मिनी वेबसाइट से ऑर्डर करेगा, ऑर्डर आपके WhatsApp और इस ऐप में आएगा। पेमेंट UPI से सीधे आपके खाते में या कैश ऑन डिलीवरी।'}));
-    c.appendChild(h('div',{style:'margin-top:10px'},[h('span',{class:'pill',text:'स्टोर प्लान '+rs(PRICE)+' / साल'})]));
+    c.appendChild(h('div',{style:'margin-top:10px'},[h('span',{class:'pill',text:'🎉 अभी फ़्री'})]));
     if(D.status!=='published')c.appendChild(h('div',{class:'e',text:'पहले यह कार्ड प्रकाशित करें, तभी ग्राहक स्टोर देख पाएँगे।'}));
     var m=h('div',{});c.appendChild(h('button',{class:'btn g',text:'🚀 स्टोर चालू करें',onclick:async function(){this.disabled=true;var f=(D.content_json&&D.content_json.fields)||{};var r=await sb.from('studio_store').insert({design_id:D.id,user_id:UID,enabled:true,cod:true,upi:BU[0]||null,whatsapp:f.whatsapp||f.mobile||null});if(r.error){m.className='e';m.textContent='चालू नहीं हुआ। दोबारा कोशिश करें।';this.disabled=false;return}await setStyleFlag(true);await load();TAB='set';draw()}}));c.appendChild(m);app.appendChild(c);return}
   var tp=h('div',{class:'c',style:'display:flex;align-items:center;gap:10px'});tp.appendChild(h('div',{style:'flex:1;min-width:0'},[h('b',{text:ST.enabled?'🟢 स्टोर चालू है':'⚪ स्टोर बंद है'}),h('div',{class:'k',style:'word-break:break-all',text:shopUrl()})]));
@@ -129,7 +129,7 @@ function setView(){var c=h('div',{class:'c'});
     if(!u&&!cod.checked){m.className='e';m.textContent='UPI ID डालें या कैश ऑन डिलीवरी चालू रखें';return}
     var r=await sb.from('studio_store').update({enabled:en.checked,upi:u||null,whatsapp:w,cod:cod.checked,note:nt.value.trim()||null,updated_at:new Date().toISOString()}).eq('design_id',D.id);
     if(r.error){m.className='e';m.textContent='सेव नहीं हुआ';return}await setStyleFlag(en.checked&&PR.length>0);m.className='ok';m.textContent='✓ सेव हो गया';await load()}}));c.appendChild(m);
-  c.appendChild(h('div',{style:'margin-top:12px'},[h('span',{class:'pill',text:'स्टोर प्लान '+rs(PRICE)+' / साल'})]));app.appendChild(c)}
+  c.appendChild(h('div',{style:'margin-top:12px'},[h('span',{class:'pill',text:'🎉 अभी फ़्री'})]));app.appendChild(c)}
 await load();draw();
 })();
 </script><script src="/studio/lc-live.js?v=1" async></script></body></html>
