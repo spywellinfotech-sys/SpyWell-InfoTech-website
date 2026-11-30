@@ -526,8 +526,19 @@ async function aiTile(box){
   c.appendChild(h('div',{style:'font-size:13px;opacity:.95',text:empty?'अभी बैलेंस भरा नहीं है। दबाकर कंसोल का बैलेंस डालें।':(low?'बैलेंस कम है! console.anthropic.com पर क्रेडिट जोड़ें।':'बचा हुआ अनुमानित बैलेंस')}));
   var st=h('div',{style:'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap'});
   [['📞 कॉल',x.total_calls],['✅ सफल',x.ok_calls],['💸 कुल खर्च','$'+x.total_spent_usd]].forEach(function(z){st.appendChild(h('span',{style:'background:rgba(255,255,255,.18);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700',text:z[0]+' '+z[1]}))});
-  c.appendChild(st);c.appendChild(h('div',{style:'font-size:11px;opacity:.85;margin-top:8px',text:'बैलेंस बदलने या कीमत ठीक करने के लिए दबाएँ (सर्विस चार्जेज़ में खुलेगा)'}));
-  c.onclick=function(){var g0=document.querySelectorAll('.gh')[0];if(g0&&g0.nextElementSibling&&g0.nextElementSibling.hidden)g0.click();var t=document.querySelector('.svcw .svc div');var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];var gbx=hd.closest('.gb');if(gbx&&gbx.hidden&&gbx.previousElementSibling)gbx.previousElementSibling.click();if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();hd.scrollIntoView({behavior:'smooth',block:'start'})}};
+  c.appendChild(st);c.appendChild(h('div',{style:'font-size:11px;opacity:.85;margin-top:8px',text:'बैलेंस भरने/बदलने के लिए यहाँ दबाएँ'}));
+  var fm=h('div',{style:'display:none;margin-top:12px;background:rgba(255,255,255,.14);border-radius:12px;padding:10px'});
+  var bal=h('input',{type:'number',step:'0.01',min:'0',placeholder:'जैसे 5.00'}),lw=h('input',{type:'number',step:'0.5',min:'0'});lw.value=x.low_usd;
+  [bal,lw].forEach(function(i){i.style.cssText='display:block;width:100%;box-sizing:border-box;margin:4px 0 8px;color:#111';i.onclick=function(e){e.stopPropagation()}});
+  var fmm=h('div',{style:'font-size:13px;font-weight:700'});
+  var sv=h('button',{type:'button',text:'💾 बैलेंस सेव करें',style:'width:100%;margin:2px 0 0;min-height:44px;border:0;border-radius:10px;background:#fff;color:#4a1a8c;font-weight:800;font-size:15px'});
+  sv.onclick=async function(e){e.stopPropagation();var b=parseFloat(bal.value);if(!(b>=0)){fmm.textContent='बैलेंस डालें';return}sv.disabled=true;
+    var r2=await sb.rpc('studio_admin_set_anthropic',{p_balance:b,p_low:parseFloat(lw.value)||0,p_in:parseFloat(x.price_in),p_out:parseFloat(x.price_out)});
+    if(r2.error){sv.disabled=false;fmm.textContent='सेव नहीं हुआ';return}aiTile(box)};
+  var ln=h('a',{href:'https://console.anthropic.com/settings/billing',target:'_blank',text:'console.anthropic.com पर असली बैलेंस देखें ›',style:'display:block;color:#fff;font-size:13px;font-weight:700;margin-bottom:8px'});ln.onclick=function(e){e.stopPropagation()};
+  fm.appendChild(ln);fm.appendChild(h('div',{style:'font-size:13px;font-weight:700',text:'कंसोल में अभी का बैलेंस ($)'}));fm.appendChild(bal);
+  fm.appendChild(h('div',{style:'font-size:13px;font-weight:700',text:'चेतावनी: बैलेंस इससे कम होने पर ($)'}));fm.appendChild(lw);fm.appendChild(sv);fm.appendChild(fmm);c.appendChild(fm);
+  c.onclick=function(){fm.style.display=fm.style.display==='none'?'block':'none';if(fm.style.display==='block')setTimeout(function(){try{bal.focus()}catch(e){}},50)};
   box.appendChild(c)}
 async function trialPanel(box){box.textContent='';
   var c=h('div',{style:'background:linear-gradient(135deg,#6d28d9,#db2777);color:#fff;border-radius:0;padding:16px 14px;margin:10px -12px 0;font-weight:700'});box.appendChild(c);
