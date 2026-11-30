@@ -1,0 +1,1 @@
+-- grants for store tables to authenticated. Applied via MCP.
