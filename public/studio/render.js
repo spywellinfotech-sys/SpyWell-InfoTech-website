@@ -855,7 +855,7 @@
     type = type === 'visiting' ? 'visiting' : 'invitation';
     var src = content;
     if (opts.demo && isEmpty(type, content)) { src = JSON.parse(JSON.stringify(SAMPLE[type])); if (type === 'invitation' && occ(t).sample) { var os = occ(t).sample; src.fields = Object.assign({}, src.fields, { groom: '', groom_parents: '' }, os); src.events = []; } src.style = (content && content.style) || {}; src.images = (content && content.images) || {}; }
-    var d = normalize(type, src), s = d.style; CARDL = s.lang || 'hi';
+    var d = normalize(type, src), s = d.style; CARDL = s.lang || (type === 'invitation' ? 'hi' : 'en');
     var bg = s.bg || col(pal.bg, '#ffffff'), fg = s.fg || col(pal.fg, '#222222'), ac = s.ac || col(pal.ac, '#8b1a2b');
     var layout = s.layout ? s.layout : LAYOUTS.indexOf(t.layout) >= 0 ? t.layout : (type === 'visiting' ? 'band' : 'frame'); var bzv = 1; if (type === 'visiting') { var BZMAP = { plain: 5, side: 2, diag: 4, ring: 3, dots: 6, ribbon: 5, card: 2 }, srcL = s.layout || t.layout; bzv = (+t.bz >= 1 && +t.bz <= 7) ? +t.bz : (BZMAP[srcL] || 1); layout = 'biz'; }
     var root = el('div', 'sr ' + (type === 'visiting' ? 'sr-vc' : 'sr-inv') + ' l-' + layout + (type === 'visiting' ? ' bzv-' + bzv : '')); root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
@@ -975,7 +975,7 @@
   function site(mount, tplConfig, content, opts) {
     ensureAssets(); opts = opts || {};
     var t = tplConfig && typeof tplConfig === 'object' ? tplConfig : {}, pal = t.palette || {};
-    var d = normalize('visiting', content), s = d.style, f = d.fields, PF = s.kind === 'portfolio' || s.kind === 'student', ST = s.kind === 'student'; CARDL = s.lang || 'hi';
+    var d = normalize('visiting', content), s = d.style, f = d.fields, PF = s.kind === 'portfolio' || s.kind === 'student', ST = s.kind === 'student'; CARDL = s.lang || 'en';
     var bg = s.bg || col(pal.bg, '#ffffff'), fg = s.fg || col(pal.fg, '#222222'), ac = s.ac || col(pal.ac, '#8b1a2b');
     var root = el('div', 'sr sr-site'), st = root.style; root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
     st.setProperty('--bg', bg); st.setProperty('--fg', fg); st.setProperty('--ac', ac);

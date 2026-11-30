@@ -2,6 +2,8 @@
    SWWizard.open({mode:'new'})                       -> pick kind, answer questions, then Studio creates the draft
    SWWizard.open({mode:'fill',type,occ,fields,done}) -> asks the key questions for an existing card, calls done(fields) */
 (function () {
+var _EN={"क्या है?": "?", " क्या है?": "?", "10 अंक": "10 digits", "10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे": "10 digits — your Call and WhatsApp buttons use this", "अपने बारे में दो लाइन लिखें": "Write two lines about yourself", "आगे →": "Next →", "आप किस चीज़ का काम करते हैं?": "What does your business do?", "आप किस शहर में हैं?": "Which city are you in?", "आप क्या बनाना चाहते हैं?": "What do you want to create?", "आपका ईमेल?": "Your email?", "आपका कार्ड बन रहा है…": "Creating your card…", "आपका नाम क्या है?": "What is your name?", "आपका पद या काम?": "Your designation or role?", "आपका मोबाइल नंबर?": "Your mobile number?", "कार्यक्रम की तारीख?": "Date of the function?", "कुछ आसान सवालों में आपका कार्ड तैयार हो जाएगा।": "Answer a few easy questions and your card is ready.", "कैलेंडर से चुनें": "Pick from calendar", "कॉल, WhatsApp, लोकेशन, QR सब एक जगह": "Call, WhatsApp, location, QR — all in one place", "कौन सा कार्यक्रम है?": "Which function is it?", "गली, मोहल्ला, शहर": "Street, area, city", "छोड़ें": "Skip", "जैसे: 10 साल का अनुभव, भरोसे की सर्विस": "e.g. 10 years of experience, trusted service", "जैसे: CCTV, सॉफ़्टवेयर, कंप्यूटर": "e.g. CCTV, software, computers", "जैसे: naam@gmail.com": "e.g. name@gmail.com", "जैसे: प्रिया": "e.g. Priya", "जैसे: प्रोपराइटर, डॉक्टर, इलेक्ट्रीशियन": "e.g. Proprietor, Doctor, Electrician", "जैसे: राहुल": "e.g. Rahul", "जैसे: विनीत कुमार": "e.g. Vineet Kumar", "जैसे: शुभ लॉन, सहारनपुर": "e.g. Shubh Lawn, Saharanpur", "जैसे: श्री श्याम ट्रेडर्स": "e.g. Shri Shyam Traders", "जैसे: सहारनपुर": "e.g. Saharanpur", "दुकान / ऑफ़िस का पूरा पता?": "Full shop / office address?", "दुकान / व्यवसाय का नाम?": "Shop / business name?", "दुकान / सर्विस की छोटी वेबसाइट": "A small website for your shop / service", "दुल्हन का नाम": "Bride's name", "दूल्हे का नाम": "Groom's name", "मोबाइल नंबर 10 अंकों का होना चाहिए।": "Mobile number must be 10 digits.", "यह जानकारी ज़रूरी है।": "This is required.", "शादी, जन्मदिन, सगाई और हर फ़ंक्शन": "Wedding, birthday, engagement and every function", "संपर्क के लिए मोबाइल नंबर?": "Mobile number for contact?", "सवाल ": "Question ", "स्थल का नाम?": "Venue name?", "← पीछे": "← Back", "✅ तैयार करें": "✅ Create", "🌐 मिनी वेबसाइट": "🌐 Mini website", "🎉 बहुत बढ़िया!": "🎉 Great!", "💌 इनविटेशन कार्ड": "💌 Invitation card", "📇 डिजिटल विज़िटिंग कार्ड": "📇 Digital visiting card", "🎬 LiveCard से ऐसा कार्ड बनाएँ": "🎬 Make a card like this with LiveCard", "🔊 आवाज़ चालू करें": "🔊 Turn on sound", "🚀 अपना कार्ड बनाएँ": "🚀 Create your card", "विवाह": "Wedding", "सगाई / रिंग सेरेमनी": "Engagement / Ring ceremony", "जन्मदिन": "Birthday", "वर्षगाँठ": "Anniversary", "गृह प्रवेश": "Griha Pravesh (housewarming)", "नामकरण": "Naming ceremony", "पूजा / कथा": "Puja / Katha", "उद्घाटन": "Opening / Inauguration", "तेरहवीं / रस्म पगड़ी / शोक सभा": "Terahvi / Rasm Pagdi / Prayer meet", "पार्टी / अन्य कार्यक्रम": "Party / other function"};function _lg(){var l='';try{l=localStorage.getItem('sp_lang')||localStorage.getItem('dy_lang')||''}catch(e){}if(!l)try{l=window.I18N&&I18N.lang||''}catch(e){}return l||'en'}function _t(x){if(_lg()==='hi')return x;var v=_EN[x];if(v!=null)return v;try{if(window.I18N&&I18N.trText){var y=I18N.trText(x);if(y)return y}}catch(e){}return x}
+
   var KEY = 'sw_wz';
   var css = '.wz{position:fixed;inset:0;background:rgba(20,8,8,.6);z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;font-family:inherit}' +
     '.wz>div{background:#fff;width:100%;max-width:460px;border-radius:22px 22px 0 0;padding:18px 18px 22px;box-shadow:0 -8px 30px rgba(0,0,0,.3);max-height:92vh;overflow:auto;box-sizing:border-box}' +
@@ -27,23 +29,23 @@
     var O = (R && R.OCCASIONS && R.OCCASIONS[occ]) || {}, L = O.labels || {}, hide = O.hide || [];
     if (type === 'invitation') {
       var s = [];
-      s.push({ k: 'bride', q: (L.bride || 'दुल्हन का नाम') + ' क्या है?', h: 'जैसे: प्रिया', t: 'text', req: 1 });
-      if (hide.indexOf('groom') < 0) s.push({ k: 'groom', q: (L.groom || 'दूल्हे का नाम') + ' क्या है?', h: 'जैसे: राहुल', t: 'text', req: 1 });
-      s.push({ k: 'date', q: 'कार्यक्रम की तारीख?', h: 'कैलेंडर से चुनें', t: 'date', skip: 1 });
-      s.push({ k: 'venue', q: 'स्थल का नाम?', h: 'जैसे: शुभ लॉन, सहारनपुर', t: 'text', skip: 1 });
-      s.push({ k: 'c1_phone', q: 'संपर्क के लिए मोबाइल नंबर?', h: '10 अंक', t: 'tel', skip: 1 });
+      s.push({ k: 'bride', q: (L.bride || _t('दुल्हन का नाम')) + _t(' क्या है?'), h: _t('जैसे: प्रिया'), t: 'text', req: 1 });
+      if (hide.indexOf('groom') < 0) s.push({ k: 'groom', q: (L.groom || _t('दूल्हे का नाम')) + _t(' क्या है?'), h: _t('जैसे: राहुल'), t: 'text', req: 1 });
+      s.push({ k: 'date', q: _t('कार्यक्रम की तारीख?'), h: _t('कैलेंडर से चुनें'), t: 'date', skip: 1 });
+      s.push({ k: 'venue', q: _t('स्थल का नाम?'), h: _t('जैसे: शुभ लॉन, सहारनपुर'), t: 'text', skip: 1 });
+      s.push({ k: 'c1_phone', q: _t('संपर्क के लिए मोबाइल नंबर?'), h: _t('10 अंक'), t: 'tel', skip: 1 });
       return s;
     }
     return [
-      { k: 'name', q: 'आपका नाम क्या है?', h: 'जैसे: विनीत कुमार', t: 'text', req: 1 },
-      { k: 'business', q: 'दुकान / व्यवसाय का नाम?', h: 'जैसे: श्री श्याम ट्रेडर्स', t: 'text', skip: 1 },
-      { k: 'designation', q: 'आपका पद या काम?', h: 'जैसे: प्रोपराइटर, डॉक्टर, इलेक्ट्रीशियन', t: 'text', skip: 1 },
-      { k: 'mobile', q: 'आपका मोबाइल नंबर?', h: '10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे', t: 'tel', req: 1 },
-      { k: 'city', q: 'आप किस शहर में हैं?', h: 'जैसे: सहारनपुर', t: 'text', skip: 1 },
-      { k: 'address', q: 'दुकान / ऑफ़िस का पूरा पता?', h: 'गली, मोहल्ला, शहर', t: 'area', skip: 1 },
-      { k: 'email', q: 'आपका ईमेल?', h: 'जैसे: naam@gmail.com', t: 'text', skip: 1 },
-      { k: 'dealsin', q: 'आप किस चीज़ का काम करते हैं?', h: 'जैसे: CCTV, सॉफ़्टवेयर, कंप्यूटर', t: 'text', skip: 1 },
-      { k: 'about', q: 'अपने बारे में दो लाइन लिखें', h: 'जैसे: 10 साल का अनुभव, भरोसे की सर्विस', t: 'area', skip: 1, web: 1 }
+      { k: 'name', q: _t('आपका नाम क्या है?'), h: _t('जैसे: विनीत कुमार'), t: 'text', req: 1 },
+      { k: 'business', q: _t('दुकान / व्यवसाय का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', skip: 1 },
+      { k: 'designation', q: _t('आपका पद या काम?'), h: _t('जैसे: प्रोपराइटर, डॉक्टर, इलेक्ट्रीशियन'), t: 'text', skip: 1 },
+      { k: 'mobile', q: _t('आपका मोबाइल नंबर?'), h: _t('10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे'), t: 'tel', req: 1 },
+      { k: 'city', q: _t('आप किस शहर में हैं?'), h: _t('जैसे: सहारनपुर'), t: 'text', skip: 1 },
+      { k: 'address', q: _t('दुकान / ऑफ़िस का पूरा पता?'), h: _t('गली, मोहल्ला, शहर'), t: 'area', skip: 1 },
+      { k: 'email', q: _t('आपका ईमेल?'), h: _t('जैसे: naam@gmail.com'), t: 'text', skip: 1 },
+      { k: 'dealsin', q: _t('आप किस चीज़ का काम करते हैं?'), h: _t('जैसे: CCTV, सॉफ़्टवेयर, कंप्यूटर'), t: 'text', skip: 1 },
+      { k: 'about', q: _t('अपने बारे में दो लाइन लिखें'), h: _t('जैसे: 10 साल का अनुभव, भरोसे की सर्विस'), t: 'area', skip: 1, web: 1 }
     ].filter(function (q) { return !q.web || site; });
   }
 
@@ -63,7 +65,7 @@
     function close() { ov.remove(); }
     function shell(title, hint, idx, total) {
       box.textContent = '';
-      var top = el('div', 'wz-st'); top.appendChild(el('span', '', total ? 'सवाल ' + (idx + 1) + ' / ' + total : '🚀 Get Started'));
+      var top = el('div', 'wz-st'); top.appendChild(el('span', '', total ? _t('सवाल ') + (idx + 1) + ' / ' + total : '🚀 Get Started'));
       var x = el('button', 'wz-x', '✕'); x.type = 'button'; x.onclick = close; top.appendChild(x); box.appendChild(top);
       if (total) { var b = el('div', 'wz-bar'), f = el('i'); f.style.width = Math.round((idx + 1) / total * 100) + '%'; b.appendChild(f); box.appendChild(b); }
       box.appendChild(el('h3', '', title)); if (hint) box.appendChild(el('p', 'wz-hn', hint));
@@ -71,16 +73,16 @@
     function choice(label, sub, fn) { var b = el('button', 'wz-ch', label); b.type = 'button'; if (sub) b.appendChild(el('small', '', sub)); b.onclick = fn; box.appendChild(b); }
 
     function pickKind() {
-      shell('आप क्या बनाना चाहते हैं?', 'कुछ आसान सवालों में आपका कार्ड तैयार हो जाएगा।');
-      choice('📇 डिजिटल विज़िटिंग कार्ड', 'कॉल, WhatsApp, लोकेशन, QR सब एक जगह', function () { A.type = 'visiting'; begin(); });
-      choice('🌐 मिनी वेबसाइट', 'दुकान / सर्विस की छोटी वेबसाइट', function () { A.type = 'visiting'; A.site = true; begin(); });
-      choice('💌 इनविटेशन कार्ड', 'शादी, जन्मदिन, सगाई और हर फ़ंक्शन', function () { A.type = 'invitation'; pickOcc(); });
+      shell(_t('आप क्या बनाना चाहते हैं?'), _t('कुछ आसान सवालों में आपका कार्ड तैयार हो जाएगा।'));
+      choice(_t('📇 डिजिटल विज़िटिंग कार्ड'), _t('कॉल, WhatsApp, लोकेशन, QR सब एक जगह'), function () { A.type = 'visiting'; begin(); });
+      choice(_t('🌐 मिनी वेबसाइट'), _t('दुकान / सर्विस की छोटी वेबसाइट'), function () { A.type = 'visiting'; A.site = true; begin(); });
+      choice(_t('💌 इनविटेशन कार्ड'), _t('शादी, जन्मदिन, सगाई और हर फ़ंक्शन'), function () { A.type = 'invitation'; pickOcc(); });
     }
     function pickOcc() {
-      var O = (R && R.OCCASIONS) || { wedding: { name: 'विवाह' } };
-      shell('कौन सा कार्यक्रम है?', '');
-      Object.keys(O).forEach(function (k) { choice(O[k].name, '', function () { A.occ = k; begin(); }); });
-      var b = el('div', 'wz-nv'), bk = el('button', 'wz-bk', '← पीछे'); bk.type = 'button'; bk.onclick = pickKind; b.appendChild(bk); box.appendChild(b);
+      var O = (R && R.OCCASIONS) || { wedding: { name: _t('विवाह') } };
+      shell(_t('कौन सा कार्यक्रम है?'), '');
+      Object.keys(O).forEach(function (k) { choice(_t(O[k].name), '', function () { A.occ = k; begin(); }); });
+      var b = el('div', 'wz-nv'), bk = el('button', 'wz-bk', _t('← पीछे')); bk.type = 'button'; bk.onclick = pickKind; b.appendChild(bk); box.appendChild(b);
     }
     function begin() { steps = stepsFor(A.type, A.occ, R, A.site); i = 0; started = true; ask(); }
 
@@ -91,17 +93,17 @@
       inp.placeholder = s.t === 'date' ? '' : (s.h || ''); inp.value = A.fields[s.k] || ''; box.appendChild(inp);
       var er = el('div', 'wz-er'); box.appendChild(er);
       var nv = el('div', 'wz-nv');
-      var bk = el('button', 'wz-bk', '← पीछे'); bk.type = 'button'; bk.onclick = function () { if (i === 0) { if (mode === 'new') { A.fields = {}; pickKind(); } else close(); } else { save(); i--; ask(); } }; nv.appendChild(bk);
-      var nx = el('button', 'wz-nx', i === steps.length - 1 ? '✅ तैयार करें' : 'आगे →'); nx.type = 'button';
+      var bk = el('button', 'wz-bk', _t('← पीछे')); bk.type = 'button'; bk.onclick = function () { if (i === 0) { if (mode === 'new') { A.fields = {}; pickKind(); } else close(); } else { save(); i--; ask(); } }; nv.appendChild(bk);
+      var nx = el('button', 'wz-nx', i === steps.length - 1 ? _t('✅ तैयार करें') : _t('आगे →')); nx.type = 'button';
       function save() { var v = inp.value.trim(); if (s.t === 'tel') v = digits(v).slice(-10); if (v) A.fields[s.k] = v; else if (!s.skipKeep) delete A.fields[s.k]; return v; }
       nx.onclick = function () {
         var v = save();
-        if (s.req && !v) { er.textContent = 'यह जानकारी ज़रूरी है।'; return; }
-        if (s.t === 'tel' && v && v.length !== 10) { er.textContent = 'मोबाइल नंबर 10 अंकों का होना चाहिए।'; return; }
+        if (s.req && !v) { er.textContent = _t('यह जानकारी ज़रूरी है।'); return; }
+        if (s.t === 'tel' && v && v.length !== 10) { er.textContent = _t('मोबाइल नंबर 10 अंकों का होना चाहिए।'); return; }
         next();
       };
       nv.appendChild(nx);
-      if (s.skip) { var sk = el('button', 'wz-sk', 'छोड़ें'); sk.type = 'button'; sk.onclick = function () { delete A.fields[s.k]; next(); }; nv.appendChild(sk); }
+      if (s.skip) { var sk = el('button', 'wz-sk', _t('छोड़ें')); sk.type = 'button'; sk.onclick = function () { delete A.fields[s.k]; next(); }; nv.appendChild(sk); }
       box.appendChild(nv);
       inp.onkeydown = function (e) { if (e.key === 'Enter' && s.t !== 'area') { e.preventDefault(); nx.click(); } };
       setTimeout(function () { try { inp.focus(); } catch (e) { } }, 60);
@@ -112,7 +114,7 @@
       if (A.type === 'visiting' && A.fields.mobile && !A.fields.whatsapp) A.fields.whatsapp = A.fields.mobile;
       if (mode === 'fill') { close(); if (o.done) o.done(A.fields); return; }
       try { localStorage.setItem(KEY, JSON.stringify({ type: A.type, occ: A.occ, site: A.site, fields: A.fields, t: Date.now() })); } catch (e) { }
-      shell('🎉 बहुत बढ़िया!', 'आपका कार्ड बन रहा है…');
+      shell(_t('🎉 बहुत बढ़िया!'), _t('आपका कार्ड बन रहा है…'));
       if (window.SWWZ_RUN) { close(); window.SWWZ_RUN(); } else location.href = '/studio/?wz=1';
     }
 

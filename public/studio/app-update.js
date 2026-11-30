@@ -8,22 +8,22 @@
     var ov = document.createElement('div'); ov.id = 'lc-upd';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(20,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:system-ui,sans-serif';
     ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:22px;text-align:center;color:#222">' +
-      '<div style="font-size:44px">🚀</div><div style="font-weight:800;font-size:19px;margin:6px 0">LiveCard का नया वर्ज़न आया है</div>' +
-      '<div style="font-size:14px;color:#555;margin-bottom:14px">नई सुविधाओं के लिए ऐप अपडेट करना ज़रूरी है' + (lat ? ' (1.0.' + lat + ')' : '') + '।</div>' +
-      '<button id="lc-updb" style="width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-weight:800;font-size:16px">⬇️ अभी अपडेट करें</button>' +
-      '<div style="font-size:12px;color:#777;margin-top:10px">डाउनलोड होने के बाद फ़ाइल खोलें और <b>Update / Install</b> दबाएँ। आपका डेटा सुरक्षित रहेगा।</div></div>';
+      '<div style="font-size:44px">🚀</div><div style="font-weight:800;font-size:19px;margin:6px 0">A new version of LiveCard is available</div>' +
+      '<div style="font-size:14px;color:#555;margin-bottom:14px">Please update the app to get the new features' + (lat ? ' (1.0.' + lat + ')' : '') + '.</div>' +
+      '<button id="lc-updb" style="width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-weight:800;font-size:16px">⬇️ Update now</button>' +
+      '<div style="font-size:12px;color:#777;margin-top:10px">After the download, open the file and tap <b>Update / Install</b>. Your data stays safe.</div></div>';
     document.body.appendChild(ov);
     var bt = document.getElementById('lc-updb'), info = bt.nextElementSibling;
     window.__lcUpd = function (p) {
-      if (p >= 0 && p < 100) { bt.disabled = true; bt.textContent = '⏳ Downloading update… ' + p + '%'; bt.style.background = 'linear-gradient(90deg,#16a34a ' + p + '%,#9ca3af ' + p + '%)'; info.textContent = 'कृपया इंतज़ार करें, ऐप बंद न करें।'; }
-      else if (p === 100) { bt.textContent = '✅ डाउनलोड पूरा · इंस्टॉल हो रहा है…'; bt.style.background = '#16a34a'; info.innerHTML = 'अगली स्क्रीन पर <b>Update / Install</b> दबाएँ।'; bt.disabled = false; bt.onclick = function () { try { NV.installUpdate(); } catch (e) { } }; }
-      else if (p === -2) { bt.disabled = false; bt.textContent = '✅ अनुमति देकर यहाँ दबाएँ'; bt.style.background = '#16a34a'; info.innerHTML = 'Settings में <b>"Allow from this source"</b> चालू करें, फिर वापस आकर यह बटन दबाएँ।'; bt.onclick = function () { try { NV.installUpdate(); } catch (e) { } }; }
-      else { bt.disabled = false; bt.textContent = '🔁 दोबारा कोशिश करें'; bt.style.background = 'linear-gradient(135deg,#d4141c,#8b1a2b)'; info.textContent = 'डाउनलोड नहीं हो पाया। इंटरनेट देखें और दोबारा दबाएँ।'; bt.onclick = start; }
+      if (p >= 0 && p < 100) { bt.disabled = true; bt.textContent = '⏳ Downloading update… ' + p + '%'; bt.style.background = 'linear-gradient(90deg,#16a34a ' + p + '%,#9ca3af ' + p + '%)'; info.textContent = 'Please wait, do not close the app.'; }
+      else if (p === 100) { bt.textContent = '✅ Download complete · installing…'; bt.style.background = '#16a34a'; info.innerHTML = 'Tap <b>Update / Install</b> on the next screen.'; bt.disabled = false; bt.onclick = function () { try { NV.installUpdate(); } catch (e) { } }; }
+      else if (p === -2) { bt.disabled = false; bt.textContent = '✅ Allow, then tap here'; bt.style.background = '#16a34a'; info.innerHTML = 'Turn on <b>"Allow from this source"</b> in Settings, then come back and tap this button.'; bt.onclick = function () { try { NV.installUpdate(); } catch (e) { } }; }
+      else { bt.disabled = false; bt.textContent = '🔁 Try again'; bt.style.background = 'linear-gradient(135deg,#d4141c,#8b1a2b)'; info.textContent = 'Download failed. Check your internet and tap again.'; bt.onclick = start; }
     };
     function start() {
       if (NV.downloadUpdate) { window.__lcUpd(0); try { NV.downloadUpdate(APK); return; } catch (e) { } }
-      bt.textContent = '⏳ Downloading update…'; bt.disabled = true; info.innerHTML = 'डाउनलोड होने के बाद ऊपर नोटिफ़िकेशन से फ़ाइल खोलें और <b>Update</b> दबाएँ।';
-      try { if (NV.openAuth) { NV.openAuth(APK_SITE); setTimeout(function () { bt.disabled = false; bt.textContent = '⬇️ फिर से डाउनलोड करें'; }, 8000); return; } } catch (e) { }
+      bt.textContent = '⏳ Downloading update…'; bt.disabled = true; info.innerHTML = 'After the download, open the file from the notification and tap <b>Update</b>.';
+      try { if (NV.openAuth) { NV.openAuth(APK_SITE); setTimeout(function () { bt.disabled = false; bt.textContent = '⬇️ Download again'; }, 8000); return; } } catch (e) { }
       location.href = APK_SITE;
     }
     bt.onclick = start;
