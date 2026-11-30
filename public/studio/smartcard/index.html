@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Visiting Card — QR & NFC | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<meta property="og:title" content="LiveCard Smart Visiting Card — QR & NFC"><meta property="og:description" content="Free digital QR card, printed QR PVC card, or premium NFC + QR card."><meta property="og:image" content="https://livecard.in/dyname/og.jpg">
+<style>
+:root{--r:#d4141c;--w:#8b1a2b;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:10px 4px;font-weight:800;font-size:14px}.tabs button.on{background:var(--w);color:#fff}
+.pd{border:2px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:#fff;position:relative}
+.pd.rec{border-color:#16a34a;background:#f3fbf6}.pd .badge{position:absolute;top:-11px;right:12px;background:#16a34a;color:#fff;font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 10px}
+.pd h3{margin:0;font-size:17px}.pd .pr{font-size:24px;font-weight:900;color:var(--r);margin:2px 0}.pd .pr small{font-size:12px;color:var(--mut);font-weight:700}
+.pd ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pd .tag{font-size:13px;color:var(--mut);margin-top:2px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;margin-top:10px;text-align:center;text-decoration:none}
+.btn.g{background:linear-gradient(135deg,#16a34a,#0f7a37)}.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{border:1px solid var(--line);padding:7px;text-align:center}th{background:#8b1a2b;color:#fff}td:first-child{text-align:left}
+label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}input,textarea,select{width:100%;padding:11px;border:1.5px solid #d6d9e0;border-radius:12px;font:16px system-ui,sans-serif;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13.5px;margin-top:6px}
+.note{background:#eef4ff;border:1px solid #c7d7fe;border-radius:12px;padding:10px;font-size:13.5px;margin-top:10px}
+.pv{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.card{width:300px;max-width:100%;aspect-ratio:85.6/54;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.18);position:relative;overflow:hidden;color:#fff;padding:14px 16px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,#7a0a10,#d4141c)}
+.card .bz{position:absolute;top:12px;left:16px;font-weight:800;font-size:15px;max-width:70%}.card .lg{position:absolute;top:10px;right:12px;width:42px;height:42px;border-radius:10px;background:#fff center/cover no-repeat}
+.card .nm{font-weight:900;font-size:19px}.card .ds{font-size:12.5px;opacity:.95}.card .ph{font-size:13px;margin-top:4px}
+.card.bk{background:#fff;color:#1f2430;border:1px solid #eee;align-items:center;justify-content:center;flex-direction:row;gap:12px}.card.bk canvas{width:110px;height:110px}.card.bk .t{font-size:12.5px;line-height:1.35}
+.nfcico{position:absolute;bottom:10px;right:12px;font-size:20px;opacity:.9}
+.sum{display:flex;justify-content:space-between;padding:4px 0}.sum.t{font-weight:900;font-size:17px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.ship{display:flex;gap:6px}.ship button{flex:1;border:1.5px solid #d6d9e0;background:#fff;border-radius:12px;padding:10px 4px;font-weight:800;font-size:13px}.ship button.on{border-color:var(--g);background:#e7f6ec;color:#0f7a37}
+.o{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;background:#eef4ff;color:#1d4ed8}
+.tl{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:var(--mut)}
+</style><script src="/studio/lc-theme.js?v=1"></script></head><body>
+<div class="top"><a href="/studio/">←</a><b>💳 Smart Visiting Card</b></div>
+<div class="wrap" id="app"><div class="c k" style="text-align:center;padding:30px">Loading…</div></div>
+<script src="/studio/qr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+var $=function(i){return document.getElementById(i)},app=$('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+var HI=(function(){try{return localStorage.getItem('sp_lang')==='hi'}catch(e){return false}})();function T(en,hi){return HI?hi:en}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var ses=await sb.auth.getSession();var USER=ses.data&&ses.data.session&&ses.data.session.user;
+var CAT={products:[],ship:{}};try{var c0=await sb.rpc('smart_catalog');if(c0.data)CAT=c0.data}catch(e){}
+var P={};(CAT.products||[]).forEach(function(p){P[p.slug]=p});
+var DS=[];if(USER){var d0=await sb.from('studio_designs').select('id,slug,title,status,content_json').eq('user_id',USER.id).eq('product_type','visiting').eq('status','published').order('updated_at',{ascending:false});DS=(d0.data||[]).filter(function(x){return x.slug&&!/^demo/.test(x.slug)})}
+var TAB=new URLSearchParams(location.search).get('t')||'shop',SEL=null,D=DS[0]||null;
+function cardUrl(d){return 'https://livecard.in/v/'+(d?d.slug:'')}
+function f(d){return (d&&d.content_json&&d.content_json.fields)||{}}
+function logo(d){var i=d&&d.content_json&&d.content_json.images||{};return (i.logo&&i.logo.url)||(i.photo&&i.photo.url)||''}
+/* branded printable QR PNG */
+function qrPng(d){var F=f(d),W=1200,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);var g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#7a0a10');g.addColorStop(1,'#d4141c');x.fillStyle=g;x.fillRect(0,0,W,190);
+  x.fillStyle='#fff';x.font='bold 64px system-ui,sans-serif';x.textAlign='center';x.fillText('Scan to open my LiveCard',W/2,120);
+  var q=document.createElement('canvas');StudioQR.draw(q,cardUrl(d),900);x.imageSmoothingEnabled=false;x.drawImage(q,(W-900)/2,240,900,900);
+  x.fillStyle='#1f2430';x.font='bold 62px system-ui,sans-serif';x.fillText((F.name||d.title||'').slice(0,28),W/2,1250);
+  x.fillStyle='#6b7280';x.font='42px system-ui,sans-serif';x.fillText([F.designation,F.business].filter(Boolean).join(' · ').slice(0,44),W/2,1320);
+  x.fillStyle='#d4141c';x.font='bold 44px system-ui,sans-serif';x.fillText(cardUrl(d).replace('https://',''),W/2,1410);
+  x.fillStyle='#9ca3af';x.font='32px system-ui,sans-serif';x.fillText('LiveCard.in',W/2,1470);
+  var a=document.createElement('a');a.download='LiveCard-QR-'+(d.slug||'card')+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
+function cardPick(onCh){if(!DS.length)return h('div',{class:'note',html:T('Publish your digital visiting card first. <a href="/studio/">Create card →</a>','पहले अपना डिजिटल विज़िटिंग कार्ड प्रकाशित करें। <a href="/studio/">कार्ड बनाएँ →</a>')});
+  var s=h('select',{});DS.forEach(function(x){var o=h('option',{value:x.id,text:'📇 '+(f(x).business||f(x).name||x.title)});if(D&&x.id===D.id)o.selected=true;s.appendChild(o)});s.onchange=function(){D=DS.filter(function(x){return x.id===s.value})[0];onCh&&onCh()};return s}
+function draw(){app.textContent='';
+  var tb=h('div',{class:'tabs'});[['shop',T('🛍️ Get a card','🛍️ कार्ड लें')],['orders',T('📦 My orders','📦 मेरे ऑर्डर')]].forEach(function(t){tb.appendChild(h('button',{class:TAB===t[0]?'on':'',text:t[1],onclick:function(){TAB=t[0];SEL=null;draw()}}))});app.appendChild(tb);
+  if(TAB==='orders')return orders();if(SEL)return orderForm();
+  var qr=P['qr-pvc']||{price:249},nf=P['nfc-qr-pvc']||{price:699};
+  var A=h('div',{class:'pd'});A.appendChild(h('h3',{text:T('A · Digital QR Card','A · डिजिटल QR कार्ड')}));A.appendChild(h('div',{class:'pr',html:T('FREE','फ़्री')}));A.appendChild(h('div',{class:'tag',text:T('Download and share.','डाउनलोड करें और शेयर करें।')}));
+  A.appendChild(h('ul',{html:T('<li>Your digital visiting card & unique link</li><li>QR code — download PNG, print anywhere</li><li>Call, WhatsApp, email, location, save contact</li>','<li>आपका डिजिटल विज़िटिंग कार्ड और लिंक</li><li>QR कोड — PNG डाउनलोड करें, कहीं भी प्रिंट करें</li><li>कॉल, WhatsApp, ईमेल, लोकेशन, कॉन्टैक्ट सेव</li>')}));
+  if(USER&&DS.length){var cp=cardPick();A.appendChild(h('div',{style:'margin-top:8px'},[cp]));A.appendChild(h('button',{class:'btn g',text:T('⬇️ Download QR (PNG)','⬇️ QR डाउनलोड करें (PNG)'),onclick:function(){qrPng(D)}}))}
+  else A.appendChild(h('a',{class:'btn g',href:'/studio/',text:T('Create free card','फ़्री कार्ड बनाएँ')}));app.appendChild(A);
+  var B=h('div',{class:'pd rec'});B.appendChild(h('span',{class:'badge',text:T('⭐ RECOMMENDED','⭐ सबसे बढ़िया')}));B.appendChild(h('h3',{text:T('B · Smart QR PVC Card','B · स्मार्ट QR PVC कार्ड')}));B.appendChild(h('div',{class:'pr',html:rs(qr.price)+' <small>'+T('+ delivery','+ डिलीवरी')+'</small>'}));
+  B.appendChild(h('div',{class:'tag',text:T('Physical card — scan to open your digital identity.','छपा हुआ कार्ड — स्कैन करो, डिजिटल पहचान खुले।')}));
+  B.appendChild(h('ul',{html:T('<li>Professional printed PVC card</li><li>QR printed on card — works on every smartphone camera</li><li>Name, designation, business, contact</li><li>Update your profile anytime — same QR keeps working</li>','<li>प्रोफ़ेशनल छपा PVC कार्ड</li><li>कार्ड पर QR — हर स्मार्टफ़ोन कैमरे से चलता है</li><li>नाम, पद, बिज़नेस, संपर्क</li><li>प्रोफ़ाइल कभी भी बदलें — वही QR चलता रहेगा</li>')}));
+  B.appendChild(h('button',{class:'btn g',text:T('Order QR PVC card →','QR PVC कार्ड ऑर्डर करें →'),onclick:function(){go('qr-pvc')}}));app.appendChild(B);
+  var C=h('div',{class:'pd'});C.appendChild(h('h3',{text:T('C · NFC + QR Premium Card','C · NFC + QR प्रीमियम कार्ड')}));C.appendChild(h('div',{class:'pr',html:rs(nf.price)+' <small>'+T('+ delivery','+ डिलीवरी')+'</small>'}));
+  C.appendChild(h('div',{class:'tag',text:T('Tap or scan — two ways to open your digital identity.','टैप या स्कैन — डिजिटल पहचान खोलने के दो तरीके।')}));
+  C.appendChild(h('ul',{html:T('<li>Premium PVC card with NFC chip</li><li>Tap on NFC phones to open your card</li><li>QR printed as backup — always works</li>','<li>NFC चिप वाला प्रीमियम PVC कार्ड</li><li>NFC वाले फ़ोन पर टच करते ही कार्ड खुले</li><li>बैकअप के लिए QR भी छपा — हमेशा चलता है</li>')}));
+  C.appendChild(h('button',{class:'btn',text:T('Order NFC + QR card →','NFC + QR कार्ड ऑर्डर करें →'),onclick:function(){go('nfc-qr-pvc')}}));app.appendChild(C);
+  var cm=h('div',{class:'c'});cm.appendChild(h('b',{text:T('Compare','तुलना')}));
+  cm.appendChild(h('table',{style:'margin-top:8px',html:'<tr><th></th><th>A '+T('Digital','डिजिटल')+'</th><th>B QR PVC</th><th>C NFC+QR</th></tr><tr><td>'+T('Price','कीमत')+'</td><td>'+T('Free','फ़्री')+'</td><td>'+rs(qr.price)+'</td><td>'+rs(nf.price)+'</td></tr><tr><td>'+T('Physical card','छपा कार्ड')+'</td><td>–</td><td>✔</td><td>✔</td></tr><tr><td>'+T('QR scan','QR स्कैन')+'</td><td>✔</td><td>✔</td><td>✔</td></tr><tr><td>'+T('NFC tap','NFC टैप')+'</td><td>–</td><td>–</td><td>✔*</td></tr><tr><td>'+T('Delivery','डिलीवरी')+'</td><td>–</td><td>'+T('extra','अलग से')+'</td><td>'+T('extra','अलग से')+'</td></tr>'}));
+  cm.appendChild(h('div',{class:'note',html:T('* NFC works only on phones that have NFC turned on (most mid/high-range Android phones and iPhone XS or newer — hold near the top of the iPhone). Many budget phones have no NFC, so <b>every card also has a QR</b>, which works on any smartphone camera.','* NFC सिर्फ़ उन फ़ोन में चलता है जिनमें NFC है और चालू है (ज़्यादातर मिड/हाई-रेंज Android और iPhone XS या नए — iPhone के ऊपरी हिस्से से लगाएँ)। कई सस्ते फ़ोन में NFC नहीं होता, इसलिए <b>हर कार्ड पर QR भी छपा होता है</b>, जो हर स्मार्टफ़ोन कैमरे से चलता है।')}));app.appendChild(cm)}
+function go(slug){if(!USER){location.href='/studio/';return}SEL={slug:slug,qty:1,ship:'courier',step:1};var F=f(D);SEL.card={name:F.name||'',designation:F.designation||'',business:F.business||'',phone:F.mobile||'',email:F.email||''};draw();window.scrollTo(0,0)}
+function preview(box){var p=P[SEL.slug]||{},F=SEL.card,lg=logo(D);var pv=h('div',{class:'pv'});
+  var fr=h('div',{class:'card'});if(F.business)fr.appendChild(h('div',{class:'bz',text:F.business}));if(lg){var l=h('div',{class:'lg'});l.style.backgroundImage='url("'+lg+'")';fr.appendChild(l)}
+  fr.appendChild(h('div',{class:'nm',text:F.name||'—'}));if(F.designation)fr.appendChild(h('div',{class:'ds',text:F.designation}));fr.appendChild(h('div',{class:'ph',text:'📞 '+(F.phone||'')+(F.email?'  ✉ '+F.email:'')}));if(p.nfc)fr.appendChild(h('div',{class:'nfcico',text:'📶'}));pv.appendChild(fr);
+  var bk=h('div',{class:'card bk'});var q=h('canvas');try{StudioQR.draw(q,cardUrl(D),220)}catch(e){}bk.appendChild(q);bk.appendChild(h('div',{class:'t',html:'<b>'+T('Scan me','मुझे स्कैन करें')+'</b><br>'+(p.nfc?T('or tap your phone','या फ़ोन टच करें')+' 📶<br>':'')+'<span style="color:#d4141c;font-weight:700">LiveCard.in</span>'}));pv.appendChild(bk);
+  box.appendChild(pv);box.appendChild(h('div',{class:'k',style:'text-align:center',text:T('Front & back preview. Final print may differ slightly in colours.','आगे और पीछे का प्रीव्यू। छपाई में रंग थोड़े अलग हो सकते हैं।')}))}
+function orderForm(){var p=P[SEL.slug]||{price:0,name:''};var c=h('div',{class:'c'});app.appendChild(c);
+  c.appendChild(h('b',{style:'font-size:17px;display:block',text:p.name+' — '+rs(p.price)}));
+  if(!DS.length){c.appendChild(cardPick());return}
+  c.appendChild(h('label',{text:T('1. Choose your digital card','1. अपना डिजिटल कार्ड चुनें')}));c.appendChild(cardPick(function(){var F=f(D);SEL.card={name:F.name||'',designation:F.designation||'',business:F.business||'',phone:F.mobile||'',email:F.email||''};draw()}));
+  c.appendChild(h('label',{text:T('2. Preview','2. प्रीव्यू')}));var pvb=h('div');c.appendChild(pvb);preview(pvb);
+  c.appendChild(h('label',{text:T('3. Details printed on card','3. कार्ड पर छपने वाली डिटेल')}));
+  [['name',T('Name','नाम')],['designation',T('Designation','पद')],['business',T('Business name','बिज़नेस का नाम')],['phone',T('Mobile','मोबाइल')],['email',T('Email (optional)','ईमेल (ज़रूरी नहीं)')]].forEach(function(z){var i=h('input',{maxlength:'60',placeholder:z[1]});i.value=SEL.card[z[0]]||'';i.oninput=function(){SEL.card[z[0]]=i.value;pvb.textContent='';preview(pvb)};c.appendChild(i);i.style.marginTop='6px'});
+  var c2=h('div',{class:'c'});app.appendChild(c2);c2.appendChild(h('label',{style:'margin-top:0',text:T('4. Delivery address','4. डिलीवरी का पता')}));
+  var nm=h('input',{placeholder:T('Receiver name','लेने वाले का नाम')});nm.value=SEL.card.name||'';var ph=h('input',{type:'tel',maxlength:'13',placeholder:T('Mobile for delivery','डिलीवरी के लिए मोबाइल')});ph.value=SEL.card.phone||'';
+  var ad=h('textarea',{placeholder:T('House / shop no., street, area, city, state','मकान/दुकान नं., गली, इलाका, शहर, राज्य')});var pin=h('input',{type:'tel',maxlength:'6',placeholder:T('PIN code','पिन कोड')});
+  [nm,ph,ad,pin].forEach(function(e){e.style.marginTop='6px';c2.appendChild(e)});
+  c2.appendChild(h('label',{text:T('Quantity','संख्या')}));var qt=h('select',{});[1,2,3,5,10].forEach(function(n){qt.appendChild(h('option',{value:n,text:n+' '+T('card(s)','कार्ड')}))});qt.value=SEL.qty;c2.appendChild(qt);
+  c2.appendChild(h('label',{text:T('Delivery','डिलीवरी')}));var sp=h('div',{class:'ship'});c2.appendChild(sp);var SH=CAT.ship||{};
+  var sm=h('div',{style:'margin-top:10px'});c2.appendChild(sm);
+  function calc(){var q=+qt.value,pp=p.price*q,s=SH[SEL.ship]||0;sm.innerHTML='';[[T('Card','कार्ड')+' × '+q,rs(pp)],[T('Delivery','डिलीवरी')+' ('+SEL.ship+')',rs(s)]].forEach(function(r){sm.appendChild(h('div',{class:'sum'},[h('span',{text:r[0]}),h('b',{text:r[1]})]))});sm.appendChild(h('div',{class:'sum t'},[h('span',{text:T('Total','कुल')}),h('span',{text:rs(pp+s)})]));if(SEL.ship==='express')sm.appendChild(h('div',{class:'k',text:T('Express: shown rate is an estimate; we confirm actual charges before dispatch.','एक्सप्रेस: यह अनुमानित रेट है; भेजने से पहले असली चार्ज बताएँगे।')}))}
+  function ds(){sp.textContent='';[['local',T('Local','लोकल')],['courier',T('Courier','कूरियर')],['express',T('Express','एक्सप्रेस')]].forEach(function(z){sp.appendChild(h('button',{class:SEL.ship===z[0]?'on':'',html:z[1]+'<br>'+rs(SH[z[0]]||0),onclick:function(){SEL.ship=z[0];ds();calc()}}))})}ds();calc();qt.onchange=calc;
+  var ok=h('input',{type:'checkbox',style:'width:auto;margin-right:8px'});c2.appendChild(h('label',{style:'display:flex;align-items:center;font-weight:600'},[ok,T('I checked the preview and details — please print.','मैंने प्रीव्यू और डिटेल देख ली — छाप दीजिए।')]));
+  var m=h('div',{});c2.appendChild(h('button',{class:'btn g',text:T('Place order & pay','ऑर्डर करें और पेमेंट करें'),onclick:async function(){m.className='e';
+    if(!SEL.card.name.trim()){m.textContent=T('Enter the name to print','छपने वाला नाम लिखें');return}if(!ok.checked){m.textContent=T('Please confirm the preview','कृपया प्रीव्यू की पुष्टि करें');return}
+    var b=this;b.disabled=true;var r=await sb.rpc('smart_order_create',{p_product:SEL.slug,p_design:D.id,p_qty:+qt.value,p_card:SEL.card,p_name:nm.value.trim(),p_phone:ph.value,p_email:SEL.card.email||'',p_addr:ad.value.trim(),p_pin:pin.value.trim(),p_ship:SEL.ship});var d=r.data||{};
+    if(r.error||!d.ok){b.disabled=false;var E={phone:T('Enter a valid 10-digit mobile','सही 10 अंक का मोबाइल डालें'),addr:T('Enter full address','पूरा पता लिखें'),pin:T('Enter 6-digit PIN code','6 अंक का पिन कोड डालें'),many:T('Too many pending orders','बहुत सारे पेंडिंग ऑर्डर हैं')};m.textContent=E[d.error]||T('Could not place order. Try again.','ऑर्डर नहीं हुआ। दोबारा कोशिश करें।');return}
+    pay(d)}}));c2.appendChild(m);
+  app.appendChild(h('button',{class:'btn alt',text:T('← Back','← वापस'),onclick:function(){SEL=null;draw()}}))}
+function pay(d){app.textContent='';var c=h('div',{class:'c',style:'text-align:center'});app.appendChild(c);
+  c.appendChild(h('div',{style:'font-size:46px',text:'🧾'}));c.appendChild(h('b',{style:'font-size:18px;display:block',text:T('Order created — pay ','ऑर्डर बन गया — भुगतान करें ')+rs(d.total)}));
+  c.appendChild(h('div',{class:'k',text:T('Card ','कार्ड ')+rs(d.product)+' + '+T('delivery ','डिलीवरी ')+rs(d.ship)}));
+  var upi=CAT.upi||'';if(upi){c.appendChild(h('a',{class:'btn g',href:'upi://pay?pa='+encodeURIComponent(upi)+'&pn=LiveCard&am='+d.total+'&cu=INR&tn='+encodeURIComponent('Smart card '+String(d.id).slice(0,8)),text:'💳 '+T('Pay by UPI app','UPI ऐप से पे करें')}));c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'UPI ID: '+upi}))}
+  c.appendChild(h('label',{style:'text-align:left',text:T('After paying, enter UPI reference / UTR no.','पेमेंट के बाद UPI रेफ़रेंस / UTR नंबर डालें')}));var u=h('input',{maxlength:'22',placeholder:'e.g. 433512345678'});c.appendChild(u);var m=h('div',{});
+  c.appendChild(h('button',{class:'btn',text:T('✅ Submit payment','✅ पेमेंट जमा करें'),onclick:async function(){var r=await sb.rpc('smart_order_utr',{p_id:d.id,p_utr:u.value});var x=r.data||{};if(r.error||!x.ok){m.className='e';m.textContent=x.error==='dup'?T('This UTR is already used','यह UTR पहले इस्तेमाल हो चुका है'):T('Check the UTR number','UTR नंबर जाँचें');return}TAB='orders';SEL=null;draw()}}));c.appendChild(m);
+  c.appendChild(h('div',{class:'k',style:'margin-top:10px',text:T('We verify the payment and start printing. You can track the order in "My orders".','हम पेमेंट जाँचकर छपाई शुरू करेंगे। ऑर्डर "मेरे ऑर्डर" में ट्रैक करें।')}))}
+var SN={placed:T('Pending payment','पेमेंट बाकी'),paid:T('Paid · processing','पेमेंट मिला · प्रोसेसिंग'),design_ok:T('Design approved','डिज़ाइन पक्का'),mfg:T('Printing','छपाई'),encode:T('NFC programming','NFC प्रोग्रामिंग'),qr_ok:T('QR checked','QR जाँचा'),qc:T('Quality check','क्वालिटी चेक'),packed:T('Ready to dispatch','भेजने को तैयार'),dispatched:T('Shipped','भेज दिया'),delivered:T('Delivered','डिलीवर'),activated:T('Activated','चालू'),cancelled:T('Cancelled','रद्द'),refunded:T('Refunded','रिफ़ंड')};
+async function orders(){if(!USER){app.appendChild(h('div',{class:'c',text:T('Log in to see your orders.','ऑर्डर देखने के लिए लॉगिन करें।')}));return}
+  var r=await sb.from('nfc_orders').select('id,status,amount_inr,product_inr,ship_inr,ship_method,courier,tracking_no,utr,created_at,card_json,history').eq('user_id',USER.id).order('created_at',{ascending:false});var L=r.data||[];
+  if(!L.length){app.appendChild(h('div',{class:'c k',text:T('No orders yet.','अभी कोई ऑर्डर नहीं।')}));return}
+  L.forEach(function(o){var b=h('div',{class:'o'});b.appendChild(h('div',{style:'display:flex;justify-content:space-between;gap:8px'},[h('b',{text:'#'+String(o.id).slice(0,8)+' · '+rs(o.amount_inr)}),h('span',{class:'st',text:SN[o.status]||o.status})]));
+    b.appendChild(h('div',{class:'k',text:new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+((o.card_json&&o.card_json.name)||'')}));
+    if(o.status==='placed'&&!o.utr)b.appendChild(h('button',{class:'btn',text:T('Pay now','अभी पे करें'),onclick:function(){pay({id:o.id,total:o.amount_inr,product:o.product_inr,ship:o.ship_inr})}}));
+    if(o.status==='placed'&&o.utr)b.appendChild(h('div',{class:'k',text:'UTR '+o.utr+' · '+T('verifying payment','पेमेंट जाँच हो रही है')}));
+    if(o.tracking_no)b.appendChild(h('div',{style:'margin-top:6px;font-weight:700',text:'🚚 '+(o.courier||'')+' · '+o.tracking_no}));
+    var tl=h('ol',{class:'tl'});(o.history||[]).forEach(function(e){if(e.s==='utr')return;tl.appendChild(h('li',{text:(SN[e.s]||e.s)+' — '+new Date(e.at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}))});b.appendChild(tl);app.appendChild(b)})}
+draw();
+})();
+</script><script src="/studio/lc-live.js?v=1" async></script></body></html>

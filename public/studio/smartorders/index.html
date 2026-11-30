@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Smart Card Orders (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#8b1a2b;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:900px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:9px 4px;font-weight:800;font-size:13.5px}.tabs button.on{background:var(--w);color:#fff}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13px}.ok{color:var(--g);font-weight:700;font-size:13px}
+.o{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;background:#eef4ff;color:#1d4ed8}
+.btn{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff}
+.btn.g{background:linear-gradient(135deg,#16a34a,#0f7a37)}.btn.b{background:#1d4ed8}.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input,select{padding:9px;border:1.5px solid #d6d9e0;border-radius:10px;font:15px system-ui,sans-serif;background:#fff}
+.chk{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:14px}.chk label{display:flex;align-items:center;gap:5px}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:640px){.kp{grid-template-columns:repeat(4,1fr)}}
+.kp div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.kp b{display:block;font-size:20px}.kp i{font-style:normal;font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td{border-bottom:1px solid var(--line);padding:6px 4px}td.r{text-align:right;font-weight:700}
+</style></head><body>
+<div class="top"><a href="/studio/#adm">←</a><b>💳 Smart Card Orders</b><a href="/studio/nfc/">NFC</a></div>
+<div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
+<script src="/studio/qr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+var app=document.getElementById('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
+var ST=[['placed','⏳ पेमेंट बाकी'],['paid','💰 पेमेंट मिला'],['design_ok','🎨 डिज़ाइन पक्का'],['mfg','🖨️ छपाई'],['encode','📶 NFC प्रोग्रामिंग'],['qr_ok','🔳 QR जाँचा'],['qc','✅ क्वालिटी चेक'],['packed','📦 भेजने को तैयार'],['dispatched','🚚 भेज दिया'],['delivered','🏠 डिलीवर'],['activated','🟢 चालू'],['cancelled','❌ रद्द'],['refunded','↩️ रिफ़ंड']];
+var SN={};ST.forEach(function(x){SN[x[0]]=x[1]});
+var SET={};var sr=await sb.from('studio_settings').select('k,v').in('k',['pack_cost_inr','gateway_pct','ship_local_inr','ship_courier_inr','ship_express_inr','smart_pay_upi']);(sr.data||[]).forEach(function(x){SET[x.k]=x.v});
+var PR={};var pq=await sb.from('nfc_products').select('id,slug,name,price_inr,cost_inr,has_nfc,active');(pq.data||[]).forEach(function(p){PR[p.id]=p;PR[p.slug]=p});
+var TAB='open',OR=[],DES={},CARDS={};
+async function load(){var r=await sb.from('nfc_orders').select('*').order('created_at',{ascending:false}).limit(300);OR=r.data||[];
+  var ids=OR.map(function(o){return o.design_id}).filter(Boolean);if(ids.length){var d=await sb.from('studio_designs').select('id,slug,title').in('id',ids);(d.data||[]).forEach(function(x){DES[x.id]=x})}
+  var it=await sb.from('nfc_order_items').select('order_id,product_id,qty').in('order_id',OR.map(function(o){return o.id}).concat(['00000000-0000-0000-0000-000000000000']));OR.forEach(function(o){o.items=(it.data||[]).filter(function(i){return i.order_id===o.id})});
+  var cids=OR.map(function(o){return o.nfc_card_id}).filter(Boolean);if(cids.length){var c=await sb.from('nfc_cards').select('id,token,chip_uid,written_at,status').in('id',cids);(c.data||[]).forEach(function(x){CARDS[x.id]=x})}}
+function prod(o){var i=(o.items||[])[0];return i?PR[i.product_id]:null}
+function gw(o){return o.pay_method==='upi'?0:Math.round((o.amount_inr||0)*(+SET.gateway_pct||2)/100)}
+function net(o){var p=(o.product_inr!=null?o.product_inr:o.amount_inr)||0,shipIn=o.ship_inr||0,shipOut=o.ship_cost_inr!=null?o.ship_cost_inr:shipIn,pack=o.pack_cost_inr!=null?o.pack_cost_inr:(+SET.pack_cost_inr||0);return p+shipIn-(o.cost_inr||0)-shipOut-pack-gw(o)-(o.commission_inr||0)-(o.refund_inr||0)}
+function link(o,qr){var c=o.nfc_card_id&&CARDS[o.nfc_card_id];if(c)return 'https://livecard.in/n/'+c.token+(qr?'?q':'');var d=DES[o.design_id];return d?'https://livecard.in/v/'+d.slug:''}
+function qrDl(o){var u=link(o,true);if(!u)return;var c=document.createElement('canvas');StudioQR.draw(c,u,1200);var a=document.createElement('a');a.download='QR-'+String(o.id).slice(0,8)+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
+async function save(o,patch,msg){var r=await sb.from('nfc_orders').update(Object.assign({updated_at:new Date().toISOString()},patch)).eq('id',o.id);if(msg){msg.className=r.error?'e':'ok';msg.textContent=r.error?'सेव नहीं हुआ':'✓ सेव'}if(!r.error)Object.assign(o,patch)}
+function draw(){app.textContent='';var tb=h('div',{class:'tabs'});[['open','🟡 चालू ऑर्डर'],['all','📋 सभी'],['report','📊 रिपोर्ट'],['set','⚙️ कीमत/डिलीवरी']].forEach(function(t){tb.appendChild(h('button',{class:TAB===t[0]?'on':'',text:t[1],onclick:function(){TAB=t[0];draw()}}))});app.appendChild(tb);
+  if(TAB==='report')return report();if(TAB==='set')return settings();
+  var L=OR.filter(function(o){return TAB==='all'||['delivered','activated','cancelled','refunded'].indexOf(o.status)<0});
+  if(!L.length){app.appendChild(h('div',{class:'c k',text:'कोई ऑर्डर नहीं।'}));return}L.forEach(row)}
+function row(o){var b=h('div',{class:'o'}),p=prod(o),cj=o.card_json||{},d=DES[o.design_id],cd=o.nfc_card_id&&CARDS[o.nfc_card_id];app.appendChild(b);
+  b.appendChild(h('div',{style:'display:flex;justify-content:space-between;gap:8px'},[h('b',{text:'#'+String(o.id).slice(0,8)+' · '+(p?p.name:'Card')+' × '+((o.items[0]||{}).qty||1)}),h('span',{class:'st',text:SN[o.status]||o.status})]));
+  b.appendChild(h('div',{class:'k',text:new Date(o.created_at).toLocaleString('en-IN')+' · '+rs(o.amount_inr)+' (कार्ड '+rs(o.product_inr)+' + डिलीवरी '+rs(o.ship_inr)+' '+(o.ship_method||'')+')'}));
+  b.appendChild(h('div',{html:'👤 <b>'+(o.cust_name||'')+'</b> · <a href="tel:+91'+o.cust_phone+'">'+o.cust_phone+'</a> · <a target="_blank" href="https://wa.me/91'+o.cust_phone+'">WhatsApp</a><br>📍 '+(o.ship_address||'')+' — '+(o.ship_pin||'')}));
+  b.appendChild(h('div',{class:'k',html:'🖨️ छपेगा: <b>'+[cj.name,cj.designation,cj.business,cj.phone,cj.email].filter(Boolean).join(' · ')+'</b>'+(d?' · <a target="_blank" href="/v/'+d.slug+'">कार्ड देखें</a>':'')}));
+  b.appendChild(h('div',{class:o.utr?'ok':'k',text:o.utr?'💳 UTR: '+o.utr+(o.paid_at?' · ✓ पेमेंट पक्का':' · जाँचें'):(o.rzp_payment_id?'💳 Razorpay '+o.rzp_payment_id:'💳 अभी पेमेंट नहीं')}));
+  var m=h('span',{});
+  var r1=h('div',{class:'row'});var se=h('select',{});ST.forEach(function(x){var op=h('option',{value:x[0],text:x[1]});if(x[0]===o.status)op.selected=true;se.appendChild(op)});
+  r1.appendChild(se);r1.appendChild(h('button',{class:'btn',text:'स्टेटस बदलें',onclick:async function(){var r=await sb.rpc('smart_order_status',{p_id:o.id,p_status:se.value});m.className=r.error?'e':'ok';m.textContent=r.error?'नहीं हुआ':'✓';if(!r.error){o.status=se.value;await load();draw()}}}));
+  if(o.status==='placed'&&o.utr)r1.appendChild(h('button',{class:'btn g',text:'✓ पेमेंट मिला',onclick:async function(){await sb.rpc('smart_order_status',{p_id:o.id,p_status:'paid',p_note:'UTR '+o.utr});await load();draw()}}));
+  r1.appendChild(m);b.appendChild(r1);
+  /* QR + NFC */
+  var r2=h('div',{class:'row'});
+  if(!cd&&o.design_id)r2.appendChild(h('button',{class:'btn b',text:'🔗 स्थायी लिंक बनाएँ (QR/NFC)',onclick:async function(){var r=await sb.rpc('nfc_admin_issue',{p_design:o.design_id,p_product:p?p.id:null,p_label:'Order '+String(o.id).slice(0,8)});if(r.error||!r.data){alert('नहीं बना');return}await save(o,{nfc_card_id:r.data.id});await load();draw()}}));
+  if(cd)r2.appendChild(h('span',{class:'k',text:'🔗 livecard.in/n/'+cd.token}));
+  r2.appendChild(h('button',{class:'btn alt',text:'⬇️ QR PNG',onclick:function(){qrDl(o)}}));
+  if(cd&&p&&p.has_nfc){r2.appendChild(h('button',{class:'btn g',text:'📲 NFC टैग लिखें',onclick:function(){writeNfc(o,cd)}}))}
+  b.appendChild(r2);
+  if(p&&p.has_nfc&&cd){var r3=h('div',{class:'row'});var uid=h('input',{placeholder:'NFC टैग UID / ID',style:'flex:1;min-width:150px'});uid.value=cd.chip_uid||'';var um=h('span',{});
+    r3.appendChild(uid);r3.appendChild(h('button',{class:'btn alt',text:'सेव',onclick:async function(){var r=await sb.from('nfc_cards').update({chip_uid:uid.value.trim()||null,written_at:cd.written_at||new Date().toISOString()}).eq('id',cd.id);um.className=r.error?'e':'ok';um.textContent=r.error?(String(r.error.message).indexOf('duplicate')>=0?'यह टैग पहले किसी और कार्ड पर है':'नहीं हुआ'):'✓'}}));r3.appendChild(um);b.appendChild(r3)}
+  var ck=h('div',{class:'chk'});[['qr_ok','🔳 QR जाँचा'],['nfc_ok','📶 NFC जाँचा'],['test_android','🤖 Android टेस्ट'],['test_iphone','🍎 iPhone टेस्ट']].forEach(function(z){if(z[0]!=='qr_ok'&&!(p&&p.has_nfc))return;var c=h('input',{type:'checkbox'});c.checked=!!o[z[0]];c.onchange=function(){var x={};x[z[0]]=c.checked;save(o,x)};ck.appendChild(h('label',{},[c,z[1]]))});b.appendChild(ck);
+  var r4=h('div',{class:'row'});var cr=h('input',{placeholder:'कूरियर',style:'width:120px'});cr.value=o.courier||'';var tn=h('input',{placeholder:'ट्रैकिंग नंबर',style:'flex:1;min-width:140px'});tn.value=o.tracking_no||'';
+  var sc=h('input',{type:'number',placeholder:'असली डिलीवरी खर्च ₹',style:'width:150px'});sc.value=o.ship_cost_inr!=null?o.ship_cost_inr:'';var m4=h('span',{});
+  [cr,tn,sc].forEach(function(e){r4.appendChild(e)});r4.appendChild(h('button',{class:'btn alt',text:'सेव',onclick:async function(){var x={courier:cr.value.trim()||null,tracking_no:tn.value.trim()||null,ship_cost_inr:sc.value===''?null:+sc.value};await save(o,x,m4);if(x.tracking_no){try{await sb.from('nfc_shipments').insert({order_id:o.id,courier:x.courier,tracking_no:x.tracking_no,shipped_at:new Date().toISOString()})}catch(e){}}}}));r4.appendChild(m4);b.appendChild(r4);
+  b.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'💹 बचत (अनुमान): '+rs(net(o))+'  = कीमत '+rs(o.product_inr)+' + डिलीवरी '+rs(o.ship_inr)+' − लागत '+rs(o.cost_inr)+' − डिलीवरी खर्च '+rs(o.ship_cost_inr!=null?o.ship_cost_inr:o.ship_inr)+' − पैकिंग '+rs(o.pack_cost_inr!=null?o.pack_cost_inr:SET.pack_cost_inr)+' − गेटवे '+rs(gw(o))+(o.commission_inr?' − कमीशन '+rs(o.commission_inr):'')+(o.refund_inr?' − रिफ़ंड '+rs(o.refund_inr):'')}))}
+function writeNfc(o,cd){var url='https://livecard.in/n/'+cd.token;var N=window.ViNative;
+  if(N&&N.writeNfc){window.__nfcW=async function(res){var j={};try{j=JSON.parse(res)}catch(e){j={ok:false,err:res}}
+      if(j.ok){var x={chip_uid:j.uid||cd.chip_uid||null,written_at:new Date().toISOString()};var r=await sb.from('nfc_cards').update(x).eq('id',cd.id);await save(o,{nfc_ok:true});alert('✅ टैग लिख दिया और पढ़कर जाँच लिया'+(j.uid?'\nUID: '+j.uid:'')+(r.error?'\n(UID सेव नहीं हुई — शायद ये टैग पहले किसी कार्ड पर है)':''));await load();draw()}
+      else alert('❌ '+(j.err==='nonfc'?'इस फ़ोन में NFC नहीं है':j.err==='off'?'फ़ोन का NFC चालू करें':j.err==='readonly'?'यह टैग लॉक है, नहीं लिखा जा सकता':j.err==='small'?'टैग की मेमोरी कम है':j.err==='verify'?'लिखा गया पर जाँच में मेल नहीं खाया, दोबारा लिखें':'नहीं लिखा गया, टैग को फ़ोन के पीछे बीच में रखें और दोबारा कोशिश करें'))};
+    try{if(N.writeNfc(url)===false){var ns=N.nfcState?N.nfcState():'none';alert(ns==='off'?'फ़ोन की Settings में NFC चालू करें':'इस फ़ोन में NFC नहीं है');return}alert('📲 अब NFC टैग को फ़ोन के पीछे बीच में लगाकर रखें…')}catch(e){alert('नहीं चला')}return}
+  if('NDEFReader' in window){var w=new NDEFReader();w.write({records:[{recordType:'url',data:url}]}).then(function(){save(o,{nfc_ok:true});alert('✅ लिख दिया')}).catch(function(e){alert('❌ '+e.message)});alert('📲 टैग को फ़ोन के पीछे लगाएँ…');return}
+  prompt('इस फ़ोन/ब्राउज़र से NFC नहीं लिखा जा सकता। "NFC Tools" ऐप खोलें → Write → Add a record → URL → यह लिंक डालें → Write → टैग फ़ोन से लगाएँ। लिंक:',url)}
+function report(){var paid=OR.filter(function(o){return ['placed','cancelled'].indexOf(o.status)<0});var S=function(f){return paid.reduce(function(a,o){return a+(f(o)||0)},0)};
+  var k=h('div',{class:'kp'});[[paid.length,'पेड ऑर्डर'],[rs(S(function(o){return o.product_inr})),'कार्ड बिक्री'],[rs(S(function(o){return o.ship_inr})),'डिलीवरी ली'],[rs(S(net)),'कुल बचत (अनुमान)']].forEach(function(x){k.appendChild(h('div',{},[h('b',{text:String(x[0])}),h('i',{text:x[1]})]))});app.appendChild(k);
+  var t=h('table',{});[['कार्ड बिक्री (कीमत)',S(function(o){return o.product_inr})],['डिलीवरी ग्राहक से',S(function(o){return o.ship_inr})],['− बनाने की लागत (PVC/NFC)',-S(function(o){return o.cost_inr})],['− असली डिलीवरी खर्च',-S(function(o){return o.ship_cost_inr!=null?o.ship_cost_inr:o.ship_inr})],['− पैकिंग',-S(function(o){return o.pack_cost_inr!=null?o.pack_cost_inr:+SET.pack_cost_inr||0})],['− गेटवे फ़ीस',-S(gw)],['− रीसेलर कमीशन',-S(function(o){return o.commission_inr})],['− रिफ़ंड/रिप्लेसमेंट',-S(function(o){return o.refund_inr})],['= बचत',S(net)]].forEach(function(r){t.appendChild(h('tr',{},[h('td',{text:r[0]}),h('td',{class:'r',text:rs(r[1])})]))});
+  var c=h('div',{class:'c'});c.appendChild(h('b',{text:'📊 Smart Card मुनाफ़ा (रद्द/बिना पेमेंट वाले छोड़कर)'}));c.appendChild(t);
+  var byP={};paid.forEach(function(o){var p=prod(o);var n=p?p.name:'?';byP[n]=byP[n]||{n:0,v:0,s:0};byP[n].n+=((o.items[0]||{}).qty||1);byP[n].v+=o.product_inr||0;byP[n].s+=net(o)});
+  Object.keys(byP).forEach(function(n){c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:n+': '+byP[n].n+' कार्ड · बिक्री '+rs(byP[n].v)+' · बचत '+rs(byP[n].s)}))});
+  c.appendChild(h('div',{class:'k',style:'margin-top:8px',text:'नोट: ₹56 (PVC ₹50 + NFC ₹6) सिर्फ़ बनाने की लागत है; पैकिंग, असली डिलीवरी, गेटवे, कमीशन और रिफ़ंड अलग घटाए गए हैं। UPI से सीधे आए पेमेंट पर गेटवे फ़ीस 0 मानी है।'}));app.appendChild(c)}
+function settings(){var c=h('div',{class:'c'});c.appendChild(h('b',{text:'⚙️ प्रोडक्ट और डिलीवरी'}));
+  ['qr-pvc','nfc-qr-pvc'].forEach(function(sl){var p=PR[sl];if(!p)return;var pr=h('input',{type:'number',style:'width:100px'});pr.value=p.price_inr;var co=h('input',{type:'number',style:'width:90px'});co.value=p.cost_inr;var ac=h('input',{type:'checkbox'});ac.checked=!!p.active;var m=h('span',{});
+    c.appendChild(h('div',{class:'row'},[h('b',{style:'flex-basis:100%',text:p.name}),'कीमत ₹',pr,'लागत ₹',co,h('label',{},[ac,' चालू']),h('button',{class:'btn alt',text:'सेव',onclick:async function(){var r=await sb.from('nfc_products').update({price_inr:+pr.value,cost_inr:+co.value,active:ac.checked}).eq('id',p.id);m.className=r.error?'e':'ok';m.textContent=r.error?'नहीं हुआ':'✓'}}),m]))});
+  var IN={};[['ship_local_inr','लोकल डिलीवरी ₹'],['ship_courier_inr','कूरियर ₹'],['ship_express_inr','एक्सप्रेस (अनुमान) ₹'],['pack_cost_inr','पैकिंग खर्च ₹'],['gateway_pct','गेटवे %'],['smart_pay_upi','पेमेंट UPI ID']].forEach(function(z){var i=h('input',{style:'width:170px'});i.value=SET[z[0]]||'';IN[z[0]]=i;c.appendChild(h('div',{class:'row'},[h('span',{style:'width:170px',text:z[1]}),i]))});
+  var m=h('span',{});c.appendChild(h('div',{class:'row'},[h('button',{class:'btn',text:'💾 सेटिंग सेव',onclick:async function(){var p={};['ship_local_inr','ship_courier_inr','ship_express_inr','pack_cost_inr','gateway_pct','smart_pay_upi'].forEach(function(k){p[k]=IN[k].value.trim()});var r=await sb.rpc('smart_admin_settings',{p:p});m.className=r.error?'e':'ok';m.textContent=r.error?'नहीं हुआ':'✓ सेव';if(!r.error)Object.assign(SET,p)}}),m]));
+  c.appendChild(h('div',{class:'k',style:'margin-top:8px',text:'पुराने ऑर्डर की कीमत नहीं बदलती — हर ऑर्डर में उस समय की कीमत सेव रहती है।'}));app.appendChild(c)}
+await load();draw();
+})();
+</script></body></html>
