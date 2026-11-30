@@ -755,7 +755,7 @@
     if (row.children.length) { row.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:12px 6px;margin:12px 0 2px'; w.appendChild(row); }
     var yv = ytBox(f, P('मेरा वीडियो', 'My Video')); if (yv) w.appendChild(yv);
     if (vcardText(f, false)) { var sv0 = el('button', 'fl-bt', '👤 ' + P('कॉन्टैक्ट सेव करें', 'Save Contact')); sv0.type = 'button'; sv0.style.background = '#fff'; sv0.style.color = '#4a0000'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; w.appendChild(sv0); }
-    if (mini) { var mb = actA(link('fl-bt', '🌐 ' + P('मिनी वेबसाइट देखें', 'Mini Website'), mini), 'miniweb'); mb.style.background = 'transparent'; mb.style.color = '#fff'; mb.style.border = '2px solid #fff'; w.appendChild(mb); }
+    if (mini) { var mb = actA(link('fl-bt', '🌐 ' + P('मिनी वेबसाइट देखें', 'Mini Website'), mini), 'miniweb'); mb.style.background = 'linear-gradient(135deg,#1d4ed8,#3b82f6)'; mb.style.color = '#fff'; mb.style.border = '2px solid #fff'; w.appendChild(mb); }
     var shp = el('div', 'pf-sharep'); shp.hidden = true; var built = false;
     var shb = el('button', 'fl-bt', '🔗 ' + P('LiveCard शेयर करें', 'Share LiveCard')); shb.type = 'button'; shb.style.background = 'linear-gradient(90deg,#f39a1f,#d4141c)'; shb.style.color = '#fff';
     shb.onclick = function () { if (!built) { built = true; var acts = el('div', 'sr-act'); acts.appendChild(saveCardBtn(root, f)); shp.appendChild(acts); shp.appendChild(shareBar(f, opts, root)); } shp.hidden = !shp.hidden; };
