@@ -2326,8 +2326,8 @@ window.lcHelp=(function(){var H=[];try{H=JSON.parse(sessionStorage.getItem('lc_h
         H.push({r:'a',t:d.a});save();draw()}catch(e){w.textContent=T('Network problem. Please try again.','इंटरनेट की दिक्कत है। दोबारा कोशिश करें।')}finally{busy=false;sd.disabled=false}}
     sd.onclick=function(){ask(ta.value)};ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(ta.value)}});
     draw();if(pre)ask(pre)}
-  function fab(){if(document.getElementById('lc-help-fab'))return;var b=document.createElement('button');b.type='button';b.id='lc-help-fab';b.setAttribute('aria-label','Help');b.textContent='🤖';
-    b.style.cssText='position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:59;width:52px;height:52px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;font-size:26px;box-shadow:0 6px 16px rgba(109,40,217,.45);cursor:pointer';
+  function fab(){if(document.getElementById('lc-help-fab'))return;var b=document.createElement('button');b.type='button';b.id='lc-help-fab';b.setAttribute('aria-label','Help');b.textContent='🤖 Help';
+    b.style.cssText='position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:59;width:auto;height:46px;min-height:0;margin:0;padding:0 16px;border:0;border-radius:23px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(109,40,217,.45);cursor:pointer';
     b.onclick=function(){open()};document.body.appendChild(b)}
   return {open:open,fab:fab}})();
 window.lcNewU=(function(){var D=null,days=7;
