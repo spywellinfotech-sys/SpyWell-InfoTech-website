@@ -35,7 +35,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}
   var a=await sb.rpc('studio_is_admin');
   if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।',true);return}
-  var st=await sb.rpc('studio_admin_stats');app.textContent='';var aiTop=h('div');app.appendChild(aiTop);aiTile(aiTop);var hpTop=h('div');app.appendChild(hpTop);helpTile(hpTop);var svBtn=h('button',{type:'button',style:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 10px;min-height:0;padding:14px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#0e5a6b,#1a8a9e);color:#fff;font-weight:800;font-size:16px;text-align:left;box-shadow:0 6px 16px rgba(14,90,107,.3)'},[h('span',{text:'💰',style:'font-size:22px'}),h('span',{style:'flex:1',text:'सर्विस चार्जेज़ और कीमतें'}),h('span',{text:'›',style:'font-size:22px'})]);
+  var st=await sb.rpc('studio_admin_stats');app.textContent='';var aiTop=h('div');app.appendChild(aiTop);aiTile(aiTop);var hpTop=h('div');app.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');app.appendChild(stTop);storeTile(stTop);var svBtn=h('button',{type:'button',style:'display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 10px;min-height:0;padding:14px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#0e5a6b,#1a8a9e);color:#fff;font-weight:800;font-size:16px;text-align:left;box-shadow:0 6px 16px rgba(14,90,107,.3)'},[h('span',{text:'💰',style:'font-size:22px'}),h('span',{style:'flex:1',text:'सर्विस चार्जेज़ और कीमतें'}),h('span',{text:'›',style:'font-size:22px'})]);
   svBtn.onclick=function(){var g0=document.querySelectorAll('.gh')[0];if(g0&&g0.nextElementSibling&&g0.nextElementSibling.hidden)g0.click();var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();setTimeout(function(){hd.scrollIntoView({behavior:'smooth',block:'start'})},60)}};app.appendChild(svBtn);
   if(!st.error&&st.data){var g=h('div',{class:'stats'});[['customers','ग्राहक'],['invitations','इनविटेशन कार्ड'],['visiting','विज़िटिंग'],['published','प्रकाशित'],['drafts','ड्राफ़्ट'],['ai_calls_7d','AI (7 दिन)']].forEach(function(x){g.appendChild(h('div',{class:'stat'},[h('b',{text:String(st.data[x[0]]==null?0:st.data[x[0]])}),h('span',{text:x[1]})]))});app.appendChild(g)}
   var vc=await sb.rpc('studio_admin_view_counts');VC={};var tv=0,tc=0;(vc.data||[]).forEach(function(x){VC[x.design_id]=x;tv+=Number(x.views);tc+=Number(x.clicks)});
@@ -509,6 +509,14 @@ async function cardsView(){
       h('div',{id:'dt-'+d.id,style:'margin-top:6px'}),
       h('div',{id:'ins-'+d.id,style:'margin-top:6px'}),
       del,m]);row.insertBefore(bkRow,del);if(plRow)row.insertBefore(plRow,del);list.appendChild(row)})}
+async function storeTile(box){var r=await sb.rpc('studio_admin_store_info');box.textContent='';if(r.error||!r.data)return;var x=r.data,on=!!x.open;
+  var c=h('div',{style:'display:flex;align-items:center;gap:10px;background:#fff;border:2px solid '+(on?'#ea580c':'#ddd')+';border-radius:16px;padding:12px 14px;margin:0 0 10px'});
+  var t=h('div',{style:'flex:1;min-width:0'},[h('b',{style:'display:block;font-size:16px',text:'🛒 मिनी स्टोर — '+(on?'सबके लिए चालू':'सिर्फ़ एडमिन के लिए')}),
+    h('div',{class:'k',text:x.stores+' स्टोर · '+x.products+' प्रोडक्ट · '+x.orders+' ऑर्डर'})]);
+  var sw=h('button',{type:'button',text:on?'बंद करें':'सबके लिए खोलें',style:'flex:none;width:auto;margin:0;min-height:0;padding:10px 14px;border:0;border-radius:12px;font-weight:800;color:#fff;background:'+(on?'#b00020':'#16a34a')});
+  sw.onclick=async function(){sw.disabled=true;var e=await sb.rpc('studio_admin_set_store_open',{p_on:!on});if(e.error){sw.disabled=false;sw.textContent='नहीं हुआ';return}storeTile(box)};
+  var go=h('a',{href:'/studio/store/',target:'_top',text:'खोलें ›',style:'flex:none;font-weight:800;color:#ea580c;text-decoration:none'});
+  c.appendChild(t);c.appendChild(go);c.appendChild(sw);box.appendChild(c)}
 async function helpTile(box){var r=await sb.rpc('studio_admin_help_stats');box.textContent='';if(r.error||!r.data)return;var x=r.data,on=!!x.on;
   var c=h('div',{style:'display:flex;align-items:center;gap:10px;background:#fff;border:2px solid '+(on?'#a855f7':'#ddd')+';border-radius:16px;padding:12px 14px;margin:0 0 10px'});
   var t=h('div',{style:'flex:1;min-width:0'},[h('b',{style:'display:block;font-size:16px',text:'🤖 Help चैट (एडिटर में) — '+(on?'चालू':'बंद')}),

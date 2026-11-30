@@ -1,0 +1,1 @@
+-- Store gate: store_open setting, studio_store_allowed, admin toggle + info. Applied via MCP.

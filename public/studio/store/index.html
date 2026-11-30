@@ -41,6 +41,8 @@ var DS=(ds.data||[]);
 if(!DS.length){app.innerHTML='';app.appendChild(h('div',{class:'c'},[h('b',{text:'पहले अपना विज़िटिंग कार्ड बनाएँ'}),h('div',{class:'k',text:'मिनी स्टोर आपके कार्ड / मिनी वेबसाइट के साथ जुड़ता है।'}),h('a',{href:'/studio/',class:'btn',style:'text-align:center;text-decoration:none',text:'कार्ड बनाएँ'})]));return}
 var qd=new URLSearchParams(location.search).get('d');var D=DS.filter(function(x){return x.id===qd})[0]||DS.filter(function(x){return x.status==='published'})[0]||DS[0];
 var PRICE=499;try{var pp=await sb.rpc('studio_store_price');if(pp.data!=null)PRICE=pp.data}catch(e){}
+var OKS=false;try{var al=await sb.rpc('studio_store_allowed');OKS=al.data===true}catch(e){}
+if(!OKS){app.innerHTML='';app.appendChild(h('div',{class:'c',style:'text-align:center;padding:26px'},[h('div',{style:'font-size:44px',text:'🛒'}),h('b',{style:'font-size:18px;display:block',text:'ऑनलाइन स्टोर जल्द आ रहा है'}),h('div',{class:'k',style:'margin-top:6px',text:'यह सुविधा अभी कुछ चुने हुए यूज़र्स के लिए है।'})]));return}
 var ST=null,PR=[],OR=[],TAB=new URLSearchParams(location.search).get('t')||'prod';
 async function load(){var a=await sb.from('studio_store').select('*').eq('design_id',D.id).maybeSingle();ST=a.data;
   var b=await sb.from('studio_store_products').select('*').eq('design_id',D.id).order('sort').order('created_at');PR=b.data||[];
