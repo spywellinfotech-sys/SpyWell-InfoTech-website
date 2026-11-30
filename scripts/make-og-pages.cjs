@@ -59,21 +59,27 @@ function page(kind, slug, d) {
     const br = await fetch(B + '/rest/v1/rpc/studio_brand', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: '{}' });
     if (br.ok) { const j = await br.json(); if (j && j.name) BRAND = String(j.name).slice(0, 60); if (j && /^https:\/\//.test(j.icon || '')) FALLBACK = j.icon; }
   } catch (e) { console.warn('brand default used:', e.message); }
+  const TCACHE = path.join(process.env.OG_CACHE || '.ogcache', 'thumbs'), TUSED = new Set(); let hits = 0;
   if (sharp) {
-    fs.mkdirSync(path.join('dist', 'og'), { recursive: true });
+    fs.mkdirSync(path.join('dist', 'og'), { recursive: true }); fs.mkdirSync(TCACHE, { recursive: true });
     for (const d of rows) {
       const slug = String(d.slug || '').toLowerCase();
       if (d.product_type === 'invitation' || !/^[a-z0-9-]{1,60}$/.test(slug)) continue;
       const im = (d.content_json && d.content_json.images) || {}, src = okImg(im.photo && im.photo.url) || okImg(im.logo && im.logo.url);
       if (!src) continue;
       try {
+        // storage file names are unique per upload, so a thumbnail made once is reused (no repeat download)
+        const ck = path.join(TCACHE, require('crypto').createHash('sha1').update(src).digest('hex') + '.jpg');
+        if (fs.existsSync(ck)) { fs.copyFileSync(ck, path.join('dist', 'og', slug + '.jpg')); TUSED.add(path.basename(ck)); THUMB[slug] = ORIGIN + '/og/' + slug + '.jpg'; hits++; continue; }
         const r = await fetch(src); if (!r.ok) continue;
         const buf = Buffer.from(await r.arrayBuffer());
         await sharp(buf).rotate().resize(200, 200, { fit: 'cover', position: 'attention' }).jpeg({ quality: 80 }).toFile(path.join('dist', 'og', slug + '.jpg'));
+        fs.copyFileSync(path.join('dist', 'og', slug + '.jpg'), ck); TUSED.add(path.basename(ck));
         THUMB[slug] = ORIGIN + '/og/' + slug + '.jpg';
       } catch (e) { console.warn('thumb skipped', slug, e.message); }
     }
   }
+  if (sharp) { for (const f of fs.readdirSync(TCACHE)) if (!TUSED.has(f)) fs.rmSync(path.join(TCACHE, f)); console.log('thumbnails from cache:', hits, '/', TUSED.size); }
   let n = 0;
   for (const d of rows) {
     const slug = String(d.slug || '').toLowerCase();

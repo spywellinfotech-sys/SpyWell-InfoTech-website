@@ -1,7 +1,12 @@
 // Link previews that look like the real card: screenshots every published visiting card (/v) and mini website (/web)
 // from the built site, puts the picture on a 1200x630 canvas, and points og:image of the preview pages at it.
 // Needs playwright + chromium (installed by the workflow). Any failure just leaves the old small photo preview in place.
-const fs = require('fs'), path = require('path'), http = require('http');
+const fs = require('fs'), path = require('path'), http = require('http'), crypto = require('crypto');
+// Cache: a card is screenshotted again only when the card (updated_at), its template or the viewer code changed,
+// or the cached picture is over 7 days old. Everything else is copied from .ogcache (kept between runs by the workflow).
+const B = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+const CACHE = process.env.OG_CACHE || '.ogcache', SHOTS = path.join(CACHE, 'shots'), NEWSHOTS = path.join(CACHE, 'shots.new'), MAXAGE = 7 * 864e5;
+const sha = (x) => crypto.createHash('sha1').update(x).digest('hex');
 const ORIGIN = process.env.SITE_ORIGIN || 'https://spywell.in', DIST = 'dist', LIMIT = 400;
 let chromium, sharp;
 try { chromium = require('playwright').chromium; } catch (e) { console.warn('playwright missing, shots skipped'); process.exit(0); }
@@ -19,10 +24,51 @@ const server = http.createServer((req, res) => {
     const dir = path.join(DIST, k); if (!fs.existsSync(dir)) continue;
     for (const slug of fs.readdirSync(dir)) { if (fs.existsSync(path.join(dir, slug, 'index.html')) && /^[a-z0-9-]+$/.test(slug)) jobs.push([k, slug]); }
   }
+  // what a card looks like depends on: the card row, its template, and the viewer code
+  let UPD = {}, TPL = '', CODE = '';
+  try {
+    const r = await fetch(B + '/rest/v1/studio_designs?status=eq.published&slug=not.is.null&select=slug,updated_at,template_id&limit=2000', { headers: { apikey: K, Authorization: 'Bearer ' + K } });
+    if (r.ok) for (const d of await r.json()) UPD[String(d.slug).toLowerCase()] = (d.updated_at || '') + '|' + (d.template_id || '');
+    const t = await fetch(B + '/rest/v1/studio_templates?select=id,config&order=id.asc', { headers: { apikey: K, Authorization: 'Bearer ' + K } });
+    if (t.ok) TPL = sha(await t.text());
+  } catch (e) { console.warn('cache info unavailable, shooting all:', e.message); UPD = {}; }
+  try { const h = crypto.createHash('sha1'); h.update(fs.readFileSync(path.join(DIST, 'studio/view/index.html'))); for (const f of fs.readdirSync(path.join(DIST, 'studio')).filter((x) => x.endsWith('.js')).sort()) h.update(fs.readFileSync(path.join(DIST, 'studio', f))); CODE = h.digest('hex'); } catch (e) { CODE = String(Date.now()); }
+  fs.rmSync(NEWSHOTS, { recursive: true, force: true }); fs.mkdirSync(NEWSHOTS, { recursive: true });
+  const sigOf = (k, slug) => UPD[slug] && TPL ? sha([CODE, TPL, k, slug, UPD[slug]].join('#')) : null;
+  const outs = (k, slug) => k === 'inv' ? ['inv-' + slug + '.jpg'] : [k + '-' + slug + '.jpg', 't-' + k + '-' + slug + '.jpg'];
+  function fromCache(k, slug) {
+    const sig = sigOf(k, slug); if (!sig) return false;
+    const dir = path.join(SHOTS, sig); const meta = path.join(dir, 'at');
+    if (!fs.existsSync(meta) || Date.now() - +fs.readFileSync(meta, 'utf8') > MAXAGE) return false;
+    const need = outs(k, slug).slice(0, 1); if (!need.every((f) => fs.existsSync(path.join(dir, f)))) return false;
+    for (const f of outs(k, slug)) if (fs.existsSync(path.join(dir, f))) fs.copyFileSync(path.join(dir, f), path.join(DIST, 'og', f));
+    fs.cpSync(dir, path.join(NEWSHOTS, sig), { recursive: true });
+    return true;
+  }
+  function toCache(k, slug) {
+    const sig = sigOf(k, slug); if (!sig) return;
+    const dir = path.join(NEWSHOTS, sig); fs.mkdirSync(dir, { recursive: true });
+    for (const f of outs(k, slug)) if (fs.existsSync(path.join(DIST, 'og', f))) fs.copyFileSync(path.join(DIST, 'og', f), path.join(dir, f));
+    fs.writeFileSync(path.join(dir, 'at'), String(Date.now()));
+  }
+  function metaInv(slug) {
+    const u2 = ORIGIN + '/og/inv-' + slug + '.jpg';
+    for (const kk of ['inv', 'i']) { const pf2 = path.join(DIST, kk, slug, 'index.html'); if (!fs.existsSync(pf2)) continue; let h2 = fs.readFileSync(pf2, 'utf8');
+      h2 = h2.replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u2 + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="360"><meta property="og:image:height" content="360">')
+        .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u2 + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary$2'); fs.writeFileSync(pf2, h2); }
+  }
+  function metaCard(k, slug) {
+    const pf = path.join(DIST, k, slug, 'index.html'); let h = fs.readFileSync(pf, 'utf8'); const u = ORIGIN + '/og/' + k + '-' + slug + '.jpg';
+    h = h.replace(/<meta property="og:image:type"[^>]*><meta property="og:image:width"[^>]*><meta property="og:image:height"[^>]*>/, '')
+      .replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+      .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary_large_image$2');
+    fs.writeFileSync(pf, h);
+  }
   const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, deviceScaleFactor: 2, locale: 'hi-IN' });
   fs.mkdirSync(path.join(DIST, 'og'), { recursive: true });
-  let ok = 0;
+  let ok = 0, cached = 0;
   for (const [k, slug] of jobs.slice(0, LIMIT)) {
+    if (fromCache(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); ok++; cached++; continue; }
     const page = await ctx.newPage();
     try {
       await page.goto('http://localhost:8799/studio/view/?t=' + (k === 'web' ? 'w' : k === 'inv' ? 'i' : 'v') + '&s=' + slug + '&nt=1', { waitUntil: 'networkidle', timeout: 25000 });
@@ -33,10 +79,7 @@ const server = http.createServer((req, res) => {
         await page.waitForTimeout(1800);
         const sq = await page.screenshot({ clip: { x: 0, y: 0, width: 408, height: 408 } });
         await sharp(sq).resize(360, 360, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(path.join(DIST, 'og', 'inv-' + slug + '.jpg'));
-        const u2 = ORIGIN + '/og/inv-' + slug + '.jpg';
-        for (const kk of ['inv', 'i']) { const pf2 = path.join(DIST, kk, slug, 'index.html'); if (!fs.existsSync(pf2)) continue; let h2 = fs.readFileSync(pf2, 'utf8');
-          h2 = h2.replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u2 + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="360"><meta property="og:image:height" content="360">')
-            .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u2 + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary$2'); fs.writeFileSync(pf2, h2); }
+        metaInv(slug); toCache(k, slug);
         ok++; await page.close(); continue;
       }
       try { const th = await page.screenshot({ clip: { x: 0, y: 0, width: 420, height: k === 'v' ? 600 : 672 } }); await sharp(th).resize({ width: 300 }).jpeg({ quality: 70, mozjpeg: true }).toFile(path.join(DIST, 'og', 't-' + k + '-' + slug + '.jpg')); } catch (e) { }
@@ -46,13 +89,12 @@ const server = http.createServer((req, res) => {
       const card = await sharp(buf).resize({ height: 600, fit: 'inside' }).png().toBuffer(); const m = await sharp(card).metadata();
       const bg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a0a10"/><stop offset="1" stop-color="#d4141c"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/></svg>');
       await sharp(bg).composite([{ input: card, left: Math.round((1200 - m.width) / 2), top: Math.round((630 - m.height) / 2) }]).jpeg({ quality: 82 }).toFile(path.join(DIST, 'og', k + '-' + slug + '.jpg'));
-      const pf = path.join(DIST, k, slug, 'index.html'); let h = fs.readFileSync(pf, 'utf8'); const u = ORIGIN + '/og/' + k + '-' + slug + '.jpg';
-      h = h.replace(/<meta property="og:image:type"[^>]*><meta property="og:image:width"[^>]*><meta property="og:image:height"[^>]*>/, '')
-        .replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
-        .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary_large_image$2');
-      fs.writeFileSync(pf, h); ok++;
+      metaCard(k, slug); toCache(k, slug);
+      ok++;
     } catch (e) { console.warn('shot skipped', k, slug, String(e.message).split('\n')[0]); }
     await page.close();
   }
-  await browser.close(); server.close(); console.log('card shots:', ok, '/', jobs.length);
+  await browser.close(); server.close();
+  fs.rmSync(SHOTS, { recursive: true, force: true }); fs.renameSync(NEWSHOTS, SHOTS); // keep only what this run used
+  console.log('card shots:', ok, '/', jobs.length, '· from cache:', cached, '· new:', ok - cached);
 })().catch((e) => { console.warn('og shots failed:', e.message); try { server.close(); } catch (x) { } process.exit(0); });
