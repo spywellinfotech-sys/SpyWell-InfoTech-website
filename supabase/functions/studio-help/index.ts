@@ -1,5 +1,5 @@
 // LiveCard: AI help assistant for app users. Answers "how do I…" questions about the app.
-// Auth: any logged-in user. Limit: 40 questions per user per day. Secret: ANTHROPIC_API_KEY. Log: studio_help_log (service role only).
+// Auth: any logged-in user. Limit: 15 questions per user per day. Secret: ANTHROPIC_API_KEY. Log: studio_help_log (service role only).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -8,7 +8,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-const DAILY = 40;
+const DAILY = 15;
 
 const GUIDE = `LiveCard (livecard.in) is an Indian app to make a digital visiting card, a mini website and invitation cards, and share them on WhatsApp.
 App layout (bottom bar): Home · Directory · + New (big red button) · My Circle · Menu. Top header: scan QR, my QR, chat (messages), notifications bell, refresh.
@@ -52,12 +52,21 @@ Deno.serve(async (req) => {
   if (!q) return json({ code: "empty" }, 400);
   const lang = LANGS[String(body?.lang || "en")] ? String(body.lang) : "en";
   const page = String(body?.page || "").slice(0, 80);
-  const hist = Array.isArray(body?.history) ? body.history.slice(-8) : [];
+  const hist = Array.isArray(body?.history) ? body.history.slice(-4) : [];
+  const qn = q.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, " ").trim().slice(0, 300);
 
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await svc.from("studio_help_log").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("created_at", since);
   if ((count || 0) >= DAILY) return json({ code: "limit" }, 429);
 
+  // free answer: same question (no earlier chat) asked before in the same language
+  if (!hist.length && qn) {
+    const { data: hit } = await svc.from("studio_help_log").select("a").eq("qn", qn).eq("lang", lang).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", { ascending: false }).limit(1);
+    if (hit && hit[0]?.a) {
+      await svc.from("studio_help_log").insert({ user_id: uid, q, a: hit[0].a, page, qn, lang, cached: true });
+      return json({ a: hit[0].a, left: Math.max(0, DAILY - (count || 0) - 1), cached: true });
+    }
+  }
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return json({ code: "off" }, 503);
   const msgs: any[] = [];
@@ -78,13 +87,13 @@ Deno.serve(async (req) => {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: Deno.env.get("STUDIO_HELP_MODEL") || "claude-haiku-5-5", max_tokens: 600, system: sys, messages: msgs }),
+      body: JSON.stringify({ model: Deno.env.get("STUDIO_HELP_MODEL") || "claude-haiku-5-5", max_tokens: 350, system: sys, messages: msgs }),
     });
     const j = await r.json();
     if (!r.ok) { console.error("help ai", r.status, JSON.stringify(j).slice(0, 300)); return json({ code: "ai" }, 502); }
     answer = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
   } catch (e) { console.error("help ai", String(e)); return json({ code: "ai" }, 502); }
   if (!answer) return json({ code: "ai" }, 502);
-  await svc.from("studio_help_log").insert({ user_id: uid, q, a: answer.slice(0, 4000), page });
+  await svc.from("studio_help_log").insert({ user_id: uid, q, a: answer.slice(0, 4000), page, qn, lang });
   return json({ a: answer, left: Math.max(0, DAILY - (count || 0) - 1) });
 });
