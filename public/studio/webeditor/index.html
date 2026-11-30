@@ -396,7 +396,7 @@ async function fnCall(name,body){
   if(!r.ok){var e=new Error(j.code||'ai_error');e.code=j.code;throw e}return j}
 async function loadCredits(sync){
   try{
-    var a=await sb.rpc('studio_is_admin');CR.admin=a.data===true;try{var bp=await sb.from('studio_settings').select('v').eq('k','pay_bypass').maybeSingle();CR.free=!!(bp.data&&bp.data.v==='1')}catch(e){CR.free=false}
+    var a=await sb.rpc('studio_is_admin');CR.admin=a.data===true;try{var bp=await sb.from('studio_settings').select('k,v').in('k',['pay_bypass','ai_free']);CR.free=(bp.data||[]).some(function(x){return x.v==='1'})}catch(e){CR.free=false}
     if(sync&&!CR.admin){try{var sy=await fnCall('studio-pay',{action:'sync'});CR.bal=sy.balance}catch(e){}}
     if(CR.bal==null||!sync){var c=await sb.from('studio_ai_credits').select('balance').eq('user_id',UID).maybeSingle();CR.bal=c.data?c.data.balance:0}
     try{CR.info=await fnCall('studio-pay',{action:'info'})}catch(e){CR.info=null}
