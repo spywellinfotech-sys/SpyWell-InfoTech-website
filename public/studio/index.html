@@ -1163,7 +1163,7 @@ function drawIns(box,st,dd){box.textContent='';var root=box;
       var n=mk('span','',d.n?String(d.n):'');n.style.cssText='font-size:9px;color:#9d0b12;font-weight:700';var bar=mk('div','');bar.style.cssText='width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#ef3b34,#b30e15);height:'+Math.max(3,Math.round(d.n/mx2*88))+'px;opacity:'+(d.n?1:.25);
       var l=mk('span','',String(d.d).slice(0,2));l.style.cssText='font-size:9px;color:var(--mut);margin:2px 0';col.appendChild(n);col.appendChild(bar);col.appendChild(l);ch.appendChild(col)});box.appendChild(ch)}
   var vs=dd.visitors||[];sec('👥 किसने खोला');if(!vs.length){box.appendChild(mk('div','k','अभी किसी ने नाम/मोबाइल नहीं डाला।'))}
-  vs.forEach(function(v){var r=mk('div','');r.style.cssText='display:flex;gap:10px;align-items:center;padding:8px;margin-top:6px;background:#fff;border:1px solid #f0d6d4;border-radius:12px';
+  vs.forEach(function(v){var r=mk('div','');r.style.cssText='box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:8px;margin-top:6px;background:#fff;border:1px solid #f0d6d4;border-radius:12px';
     var av=mk('div','',((v.name||'?').trim()[0]||'?').toUpperCase());av.style.cssText='width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#b30e15,#ef3b34);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none';r.appendChild(av);
     var tx=mk('div','');tx.style.cssText='flex:1;min-width:0';var a1=mk('div','');a1.style.cssText='display:flex;justify-content:space-between;gap:6px';a1.appendChild(mk('b','',v.name||'(बिना नाम)'));a1.appendChild(mk('span','k',v.last?new Date(v.last).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')).style.fontSize='11px';tx.appendChild(a1);
     if(v.mobile){var m=mk('a','',v.mobile);m.href='tel:'+v.mobile;m.style.cssText='color:#d4141c;font-weight:600;font-size:14px';tx.appendChild(m)}
@@ -2306,14 +2306,14 @@ window.lcNotif=(function(){var ITEMS=[],busy=false;
     try{var pubs=LIST.filter(function(x){return x.status==='published'&&x.slug&&!/^demo/.test(x.slug)}).slice(0,6);
       var rs=await Promise.all(pubs.map(function(x){return sb.rpc('studio_my_stats',{p_design:x.id}).then(function(r){return r&&r.data},function(){return null})}));
       rs.forEach(function(d,i){if(!d)return;var x=pubs[i],c=d.card||{},nm=x.title||(x.product_type==='invitation'?'इनविटेशन':'कार्ड'),ic=x.product_type==='invitation'?'💌':'🪪';
-        if(c.today)L.push({k:'vw_'+x.id+td+'_'+c.today,i:'👁',t:'आज '+c.today+' बार देखा गया',s:ic+' '+nm+' · कुल '+(c.total||0),go:function(){openIns(x)}});
-        if(d.leads)L.push({k:'ld_'+x.id+'_'+d.leads,i:'🤝',t:d.leads+' लोगों ने आपका कार्ड लिया / नंबर दिया',s:ic+' '+nm,go:function(){openIns(x)}})})}catch(e){}
+        if(c.today)L.push({k:'vw_'+x.id+td+'_'+c.today,i:'👁',t:'👁 आज '+c.today+' व्यू',s:ic+' '+nm+' · कुल '+(c.total||0),go:function(){openIns(x)}});
+        if(d.leads)L.push({k:'ld_'+x.id+'_'+d.leads,i:'🤝',t:d.leads+' नए संपर्क (नंबर मिला)',s:ic+' '+nm,go:function(){openIns(x)}})})}catch(e){}
     ITEMS=L;busy=false;badge()}
   function open(){var S=seen();var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
     var bx=document.createElement('div');bx.style.cssText='background:#fff;width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 26px;box-sizing:border-box';o.appendChild(bx);
     function draw(){bx.textContent='';var h=mk('div','');h.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px';var t=mk('b','','🔔 सूचनाएँ');t.style.cssText='flex:1;font-size:18px';h.appendChild(t);
-      var th=mk('button','','🎨 थीम');th.type='button';th.style.cssText='width:auto;margin:0;min-height:0;padding:6px 12px;border-radius:10px;font-size:13px';th.onclick=function(){o.remove();LCTheme.open()};h.appendChild(th);
-      var x=mk('button','alt','✕');x.type='button';x.style.cssText='width:auto;margin:0;min-height:0;padding:6px 12px';x.onclick=function(){o.remove()};h.appendChild(x);bx.appendChild(h);
+      
+      var x=mk('button','alt','✕');x.type='button';x.style.cssText='width:auto;flex:none;margin:0;min-height:0;padding:6px 12px';x.onclick=function(){o.remove()};h.appendChild(x);bx.appendChild(h);
       if(!ITEMS.length){var e=mk('div','','🙂 अभी कोई नई सूचना नहीं है।');e.style.cssText='text-align:center;color:#777;padding:30px 10px';bx.appendChild(e);if(busy)e.textContent='लोड हो रहा है…';return}
       ITEMS.forEach(function(it){var r=mk('div','');var nw=!S[it.k];r.style.cssText='display:flex;gap:10px;align-items:center;padding:11px 10px;margin-top:6px;border-radius:12px;cursor:pointer;border:1px solid '+(nw?'#f5c2bf':'#eee')+';background:'+(nw?'#fff4f3':'#fff');
         var i=mk('div','',it.i);i.style.cssText='font-size:22px;flex:none;width:30px;text-align:center';r.appendChild(i);var tx=mk('div','');tx.style.cssText='flex:1;min-width:0';var b=mk('b','',it.t);b.style.cssText='display:block;font-size:15px;line-height:1.35';tx.appendChild(b);if(it.s){var s2=mk('div','k',it.s);s2.style.fontSize='12.5px';tx.appendChild(s2)}r.appendChild(tx);
