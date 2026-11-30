@@ -588,7 +588,7 @@ function openChat(target){
     a.forEach(function(m){var w=document.createElement('div');w.style.cssText='display:flex;justify-content:'+(m.mine?'flex-end':'flex-start')+';margin-bottom:6px';var b=document.createElement('div');b.textContent=m.body;b.style.cssText='max-width:80%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap;word-break:break-word;'+(m.mine?'background:#25d366;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#222;border-bottom-left-radius:4px');w.appendChild(b);bd.appendChild(w)});
     if(!keep||atEnd)bd.scrollTop=bd.scrollHeight}
   async function start(){
-    if(target&&target.slug){tt.textContent=target.name||'चैट';bd.appendChild(msg('खुल रहा है…'));
+    if(target&&target.peer&&!target.slug){await thread(target.peer,target.name||'चैट')}else if(target&&target.slug){tt.textContent=target.name||'चैट';bd.appendChild(msg('खुल रहा है…'));
       var r=await sb.rpc('studio_chat_peer_of',{p_slug:target.slug});var p=r&&r.data&&r.data[0];
       if(!p){bd.textContent='';bd.appendChild(msg('यह कार्ड LiveCard यूज़र का नहीं है, चैट नहीं हो सकती।','#b00020'));mode='x';return}
       var ib=await sb.rpc('studio_chat_inbox');var f=((ib&&ib.data)||[]).filter(function(q){return q.peer===p.peer})[0];
@@ -1738,7 +1738,7 @@ async function dash(user){
   var a=await sb.rpc('studio_is_admin');
   $('d-admin').hidden=true;
   try{var _ob=document.getElementById('adm-sw');if(_ob)_ob.remove()}catch(e){}
-  try{var MD='user';try{MD=localStorage.getItem('st_mode')||'user'}catch(e){}var isA=!!(a&&a.data===true);window.__lcAdm=isA;try{window.lcHelp&&lcHelp.fab()}catch(e){}try{if(isA&&window.lcNewU)lcNewU.init()}catch(e){}try{if(isA)localStorage.setItem('lc_notrack','1')}catch(e){}if(!isA)MD='user';try{['c-plans','c-sub'].forEach(function(i){var e=$(i);if(e)e.style.setProperty('display',isA?'':'none',isA?'':'important')})}catch(e){}
+  try{var MD='user';try{MD=localStorage.getItem('st_mode')||'user'}catch(e){}var isA=!!(a&&a.data===true);window.__lcAdm=isA;try{var CQ=new URLSearchParams(location.search);if(isA&&CQ.get('chat')){setTimeout(function(){openChat({peer:CQ.get('chat'),name:CQ.get('cn')||'User'})},800);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}try{if(!isA)lcSupPoll()}catch(e){}try{window.lcHelp&&lcHelp.fab()}catch(e){}try{if(isA&&window.lcNewU)lcNewU.init()}catch(e){}try{if(isA)localStorage.setItem('lc_notrack','1')}catch(e){}if(!isA)MD='user';try{['c-plans','c-sub'].forEach(function(i){var e=$(i);if(e)e.style.setProperty('display',isA?'':'none',isA?'':'important')})}catch(e){}
     var tba=$('tb-adm');if(tba)tba.hidden=!(isA&&MD==='both');if(isA&&MD==='both'&&H0==='#adm'&&!ADMR){ADMR=1;setTab('adm',true)}
     var _gc=$('pf-th'),_o2=document.getElementById('adm-top');if(_o2)_o2.remove();
     if(isA&&_gc){var tp=document.createElement('div');tp.id='adm-top';tp.style.cssText='display:flex;gap:4px;margin-top:6px;background:#fff1f0;border-radius:10px;padding:3px;border:1px solid #f0b4b0';
@@ -2297,6 +2297,14 @@ sb.auth.onAuthStateChange(function(ev,session){
 });
 /* 🔔 Notifications bell */
 /* Admin: new users today (header chip) */
+/* user side: popup when LiveCard Support (admin) sends a message */
+function lcSupPoll(){if(window.__supP)return;window.__supP=1;
+  async function chk(){if(document.hidden||document.getElementById('chat-ov'))return;try{var r=await sb.rpc('studio_chat_support_new');var m=r&&r.data;if(!m||!m.id)return;var k='lc_sup_seen';if(localStorage.getItem(k)===String(m.id))return;localStorage.setItem(k,String(m.id));
+    var old=document.getElementById('sup-pop');if(old)old.remove();var p=document.createElement('div');p.id='sup-pop';p.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(100px + env(safe-area-inset-bottom));z-index:400;background:#fff;border:2px solid #1d4ed8;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:540px;margin:0 auto';
+    var t=mk('b','','🛟 LiveCard Support');t.style.cssText='display:block;color:#1d4ed8;font-size:15px';p.appendChild(t);var b=mk('div','',String(m.body||'').slice(0,240));b.style.cssText='margin:6px 0 10px;font-size:15px;white-space:pre-wrap';p.appendChild(b);
+    var row=mk('div','');row.style.cssText='display:flex;gap:8px';var y=mk('button','','💬 Reply');y.type='button';y.style.cssText='flex:1;margin:0;min-height:42px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800';y.onclick=function(){p.remove();openChat({peer:m.from,name:'🛟 LiveCard Support'})};
+    var n=mk('button','alt','Later');n.type='button';n.style.cssText='flex:none;width:auto;margin:0;min-height:42px;padding:0 16px;border-radius:10px';n.onclick=function(){p.remove()};row.appendChild(y);row.appendChild(n);p.appendChild(row);document.body.appendChild(p);try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}try{drawChatBtn()}catch(e){}}catch(e){}}
+  setTimeout(chk,4000);setInterval(chk,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()})}
 window.lcNewU=(function(){var D=null,days=7;
   function fmt(t){try{var d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
   async function load(){var r=await sb.rpc('studio_admin_new_users',{p_days:days});if(r.error)return null;D=r.data||{};var b=document.getElementById('hnewu'),n=document.getElementById('hnewu-n');if(b){b.hidden=false;n.textContent=String(D.today||0);b.title='New users today: '+(D.today||0)}return D}
@@ -2310,7 +2318,7 @@ window.lcNewU=(function(){var D=null,days=7;
       var ad=mk('button','','🛠 Admin panel खोलें ›');ad.type='button';ad.style.cssText='margin:0 0 10px;min-height:46px;border-radius:12px;background:linear-gradient(135deg,#b30e15,#ef3b34);color:#fff;font-weight:800;font-size:15px';ad.onclick=function(){o.remove();openU(null)};bx.appendChild(ad);if(!D){bx.appendChild(mk('div','k','Loading…'));return}
       var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px';[[D.today,'Today'],[D.yday,'Yesterday'],[D.week,'7 days'],[D.total,'Total']].forEach(function(p){var c=mk('div','');c.style.cssText='background:#fff4f3;border:1px solid #f5c2bf;border-radius:12px;padding:8px 2px;text-align:center';var n=mk('b','',String(p[0]||0));n.style.cssText='display:block;font-size:20px;color:#b30e15';c.appendChild(n);c.appendChild(mk('div','k',p[1]));g.appendChild(c)});bx.appendChild(g);
       var L=D.list||[];if(!L.length)bx.appendChild(mk('div','k','No new users in the last 7 days.'));
-      L.forEach(function(u){var r=mk('div','');r.style.cssText='box-sizing:border-box;width:100%;padding:10px;margin-top:6px;border:1px solid #eee;border-radius:12px;cursor:pointer;position:relative';r.onclick=function(){openU(u)};var ar=mk('span','','›');ar.style.cssText='position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:26px;color:#b30e15';r.appendChild(ar);
+      L.forEach(function(u){var r=mk('div','');r.style.cssText='box-sizing:border-box;width:100%;padding:10px;margin-top:6px;border:1px solid #eee;border-radius:12px;cursor:pointer;position:relative';r.onclick=function(){openU(u)};var cb=mk('button','','💬');cb.type='button';cb.title='Message';cb.style.cssText='position:absolute;right:34px;top:50%;transform:translateY(-50%);width:auto;margin:0;min-height:0;padding:6px 10px;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-size:16px';cb.onclick=function(ev){ev.stopPropagation();o.remove();openChat({peer:u.id,name:u.name||u.email||'User'})};r.appendChild(cb);var ar=mk('span','','›');ar.style.cssText='position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:26px;color:#b30e15';r.appendChild(ar);
         var a=mk('b','',(u.name||'(no name)'));a.style.cssText='display:block;font-size:15px';r.appendChild(a);
         r.appendChild(mk('div','k',[u.email||'',u.phone||''].filter(Boolean).join(' · ')));
         var m=mk('div','k',fmt(u.at)+' · '+String(u.prov||'').replace('google','Google').replace('email','Email')+' · '+(u.cards?('🪪 '+u.cards+' cards, '+u.pub+' live'):'⚠️ nothing created yet'));m.style.fontSize='12px';r.appendChild(m);bx.appendChild(r)});

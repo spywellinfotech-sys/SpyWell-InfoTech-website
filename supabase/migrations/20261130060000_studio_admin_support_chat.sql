@@ -1,0 +1,1 @@
+-- Admin support chat: studio_chat_send admin bypass, inbox 'LiveCard Support' name, studio_chat_support_new, lc_admin_live uid. Applied via MCP.
