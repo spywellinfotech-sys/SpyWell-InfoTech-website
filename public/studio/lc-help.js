@@ -1,0 +1,37 @@
+/* 🤖 AI Help assistant */
+(function(){if(window.lcHelp)return;window.lcHelp=(function(){var H=[];try{H=JSON.parse(sessionStorage.getItem('lc_help_h')||'[]')}catch(e){}
+  function lg(){try{return (window.I18N&&I18N.lang)||localStorage.getItem('sp_lang')||'en'}catch(e){return 'en'}}
+  function T(en,hi){return lg()==='hi'?hi:en}
+  function where(){try{if(window.__lcHelpWhere)return window.__lcHelpWhere();var p=location.pathname;if(/\/editor\//.test(p))return 'Card editor (creating/editing a card)';if(/\/webeditor\//.test(p))return 'Mini website editor';var t=window.__lcTab||'home';return {home:'Home',saved:'My Circle',me:'Menu',dir:'Directory',adm:'Admin'}[t]||t}catch(e){return ''}}
+  async function token(){try{var c=window.__sb||window.__lcSb;if(c&&c.auth){var s=await c.auth.getSession();if(s&&s.data&&s.data.session)return s.data.session.access_token}}catch(e){}try{var j=JSON.parse(localStorage.getItem('spywell-studio-auth')||'null');if(j&&j.currentSession)j=j.currentSession;if(j&&j.access_token)return j.access_token}catch(e){}return ''}
+  function open(pre){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147482000;background:#f4f4f8;display:flex;flex-direction:column;font-family:system-ui,sans-serif';
+    var hd=document.createElement('div');hd.style.cssText='flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff';
+    var bk=document.createElement('button');bk.type='button';bk.textContent='←';bk.style.cssText='flex:none;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:22px;min-height:0';bk.onclick=function(){o.remove()};
+    var tt=document.createElement('div');tt.style.cssText='flex:1;min-width:0';tt.innerHTML='<b style="font-size:18px">🤖 '+T('LiveCard Help','LiveCard मदद')+'</b><div style="font-size:12px;opacity:.9">'+T('Ask anything about using the app','ऐप चलाने के बारे में कुछ भी पूछें')+'</div>';
+    var cl=document.createElement('button');cl.type='button';cl.textContent='🗑';cl.title='Clear';cl.style.cssText='flex:none;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:17px;min-height:0';cl.onclick=function(){H=[];save();draw()};
+    hd.appendChild(bk);hd.appendChild(tt);hd.appendChild(cl);
+    var bd=document.createElement('div');bd.style.cssText='flex:1;overflow:auto;padding:12px';
+    var ft=document.createElement('div');ft.style.cssText='flex:none;display:flex;gap:8px;padding:10px;background:#fff;border-top:1px solid #ddd';
+    var ta=document.createElement('textarea');ta.rows=1;ta.maxLength=800;ta.placeholder=T('Type your question…','अपना सवाल लिखें…');ta.style.cssText='flex:1;min-width:0;box-sizing:border-box;margin:0;padding:10px;border:1.5px solid #ccd;border-radius:12px;font:16px system-ui,sans-serif;resize:none;max-height:110px';
+    var sd=document.createElement('button');sd.type='button';sd.textContent=T('Ask','पूछें');sd.style.cssText='flex:none;width:auto;margin:0;min-height:0;padding:0 18px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:800;font-size:16px';
+    ft.appendChild(ta);ft.appendChild(sd);o.appendChild(hd);o.appendChild(bd);o.appendChild(ft);document.body.appendChild(o);
+    var busy=false;
+    function save(){try{sessionStorage.setItem('lc_help_h',JSON.stringify(H.slice(-20)))}catch(e){}}
+    function bub(t,me){var w=document.createElement('div');w.style.cssText='display:flex;margin:6px 0;justify-content:'+(me?'flex-end':'flex-start');var b=document.createElement('div');b.textContent=t;b.style.cssText='max-width:85%;white-space:pre-wrap;padding:10px 12px;border-radius:16px;font-size:15px;line-height:1.45;'+(me?'background:#7c3aed;color:#fff;border-bottom-right-radius:4px':'background:#fff;color:#1a1212;border:1px solid #e5e0f5;border-bottom-left-radius:4px');w.appendChild(b);bd.appendChild(w);return b}
+    var QS=lg()==='hi'?['नया विज़िटिंग कार्ड कैसे बनाएँ?','कार्ड में फ़ोटो कैसे बदलें?','मिनी वेबसाइट कैसे चालू करें?','शादी का कार्ड कैसे बनाएँ?','कार्ड WhatsApp पर कैसे भेजें?','My Circle क्या है?']:['How do I make a visiting card?','How do I change my photo?','How do I turn on the mini website?','How do I make a wedding invitation?','How do I share my card on WhatsApp?','What is My Circle?'];
+    function draw(){bd.textContent='';bub(T('Hi! 👋 I am the LiveCard assistant. Ask me how to do anything in the app.','नमस्ते! 👋 मैं LiveCard सहायक हूँ। ऐप में कुछ भी करना हो तो पूछिए।'),0);
+      if(!H.length){var g=document.createElement('div');g.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin:8px 0';QS.forEach(function(q){var c=document.createElement('button');c.type='button';c.textContent=q;c.style.cssText='width:auto;margin:0;min-height:0;padding:8px 12px;border-radius:99px;border:1.5px solid #c4b5fd;background:#f5f3ff;color:#5b21b6;font-weight:700;font-size:13.5px';c.onclick=function(){ask(q)};g.appendChild(c)});bd.appendChild(g)}
+      H.forEach(function(m){bub(m.t,m.r==='u')});
+      var hm=document.createElement('div');hm.style.cssText='text-align:center;margin:14px 0 4px;font-size:12.5px;color:#777';hm.innerHTML=T('Need a person? ','इंसान से बात करनी है? ')+'<a href="mailto:info@spywell.in" style="color:#7c3aed;font-weight:700">info@spywell.in</a>';bd.appendChild(hm);
+      bd.scrollTop=bd.scrollHeight}
+    async function ask(q){q=String(q||'').trim();if(!q||busy)return;busy=true;sd.disabled=true;ta.value='';H.push({r:'u',t:q});save();draw();var w=bub('…',0);
+      try{var tk=await token();if(!tk){w.textContent=T('Please log in first.','पहले लॉगिन करें।');return}
+        var rs=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/studio-help',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',Authorization:'Bearer '+tk},body:JSON.stringify({q:q,lang:lg(),page:where(),history:H.slice(-9,-1)})});var d=null;try{d=await rs.json()}catch(e){}
+        if(!rs.ok||!d||!d.a){var c=d&&d.code||'';w.textContent=c==='limit'?T('Daily question limit reached. Please try tomorrow, or email info@spywell.in.','आज के सवालों की सीमा पूरी हो गई। कल पूछें या info@spywell.in पर ईमेल करें।'):T('Sorry, I could not answer right now. Please try again.','माफ़ कीजिए, अभी जवाब नहीं मिल पाया। दोबारा कोशिश करें।');return}
+        H.push({r:'a',t:d.a});save();draw()}catch(e){w.textContent=T('Network problem. Please try again.','इंटरनेट की दिक्कत है। दोबारा कोशिश करें।')}finally{busy=false;sd.disabled=false}}
+    sd.onclick=function(){ask(ta.value)};ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(ta.value)}});
+    draw();if(pre)ask(pre)}
+  function fab(){if(document.getElementById('lc-help-fab'))return;var b=document.createElement('button');b.type='button';b.id='lc-help-fab';b.setAttribute('aria-label','Help');b.textContent='🤖 Help';
+    b.style.cssText='position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:59;width:auto;height:46px;min-height:0;margin:0;padding:0 16px;border:0;border-radius:23px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(109,40,217,.45);cursor:pointer';
+    b.onclick=function(){open()};document.body.appendChild(b)}
+  return {open:open,fab:fab}})();})();
