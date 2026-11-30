@@ -50,7 +50,9 @@ var CAT='all';
 function total(){var t=0,n=0;Object.keys(CART).forEach(function(k){if(P[k]){t+=P[k].price*CART[k];n+=CART[k]}});return {t:t,n:n}}
 function draw(){app.textContent='';
   var hd=h('div',{class:'hd'});var lg=S.logo||S.photo;if(lg)hd.appendChild(h('img',{src:lg,alt:''}));hd.appendChild(h('h1',{text:S.title||''}));
-  hd.appendChild(h('div',{class:'k',text:'🛒 '+T('Online Store','ऑनलाइन स्टोर')+(S.city?' · '+S.city:'')}));app.appendChild(hd);
+  hd.appendChild(h('div',{class:'k',text:'🛒 '+T('Online Store','ऑनलाइन स्टोर')+(S.city?' · '+S.city:'')}));var nv=h('div',{style:'display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap'});var ls='background:rgba(255,255,255,.95);color:#8b1a2b;text-decoration:none;font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px';
+  if(S.site)nv.appendChild(h('a',{href:'/web/'+encodeURIComponent(slug),style:ls,text:'🌐 '+T('Our website','हमारी वेबसाइट')}));nv.appendChild(h('a',{href:'/v/'+encodeURIComponent(slug),style:ls,text:'📇 '+T('Contact card','कॉन्टैक्ट कार्ड')}));
+  if(S.wa)nv.appendChild(h('a',{href:'https://wa.me/91'+String(S.wa).replace(/\D/g,'').slice(-10),target:'_blank',style:ls.replace('#8b1a2b','#0f7a37'),text:'💬 WhatsApp'}));hd.appendChild(nv);app.appendChild(hd);
   var w=h('div',{class:'wrap'});app.appendChild(w);
   if(S.note)w.appendChild(h('div',{style:'background:#fff7e6;border:1px solid #fde1a6;border-radius:12px;padding:10px;margin:8px 0;font-size:14px',text:'📝 '+S.note}));
   var cats=Array.from(new Set((S.products||[]).map(function(p){return p.cat}).filter(Boolean)));
