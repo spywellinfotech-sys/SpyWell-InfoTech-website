@@ -2,7 +2,7 @@
    The page DOM is translated at runtime (outside .sr cards); cards use I18N.tr(text, cardLang). */
 (function () {
   var LANGS = { hi: ['हिन्दी', 'ltr'], en: ['English', 'ltr'], pa: ['ਪੰਜਾਬੀ', 'ltr'], mr: ['मराठी', 'ltr'], gu: ['ગુજરાતી', 'ltr'], ur: ['اردو', 'rtl'] };
-  var D = window.I18N_DATA || {}, cur = 'hi', origText = new WeakMap(), lastWritten = new WeakMap(), keys = null, busy = false, obs = null;
+  var D = window.I18N_DATA || {}, cur = 'en', origText = new WeakMap(), lastWritten = new WeakMap(), keys = null, busy = false, obs = null;
   try { var s = localStorage.getItem('sp_lang'); if (s && LANGS[s]) cur = s; } catch (e) { }
   function tr(hi, lang) {
     lang = lang || cur; if (lang === 'hi' || typeof hi !== 'string') return hi;
@@ -80,7 +80,7 @@
     Object.keys(LANGS).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = LANGS[k][0]; s.appendChild(o); });
     s.value = cur; s.onchange = function () { setLang(s.value); }; document.body.appendChild(s);
   }
-  window.I18N = { LANGS: LANGS, tr: tr, setLang: setLang, get lang() { return cur; }, apply: applyAll };
+  window.I18N = { LANGS: LANGS, tr: tr, trText: trText, setLang: setLang, get lang() { return cur; }, apply: applyAll };
   function reveal() { var st = document.getElementById('i18n-hide'); if (st) st.remove(); }
   if (cur !== 'hi') { try { var hs = document.createElement('style'); hs.id = 'i18n-hide'; hs.textContent = 'body{visibility:hidden}'; (document.head || document.documentElement).appendChild(hs); setTimeout(reveal, 1500); } catch (e) { } }
   /* keyboard: let the person switch Hindi/English freely in every field */
@@ -88,4 +88,4 @@
   function init() { document.documentElement.lang = cur; document.documentElement.dir = LANGS[cur][1]; picker(); applyAll(); start(); reveal(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
-;window.spLoc=function(){try{var l=localStorage.getItem('sp_lang')||'hi';return({hi:'hi-IN',en:'en-IN',pa:'pa-IN',mr:'mr-IN',gu:'gu-IN',ur:'ur-PK'})[l]||'hi-IN'}catch(e){return'hi-IN'}};
+;window.spLoc=function(){try{var l=localStorage.getItem('sp_lang')||'en';return({hi:'hi-IN',en:'en-IN',pa:'pa-IN',mr:'mr-IN',gu:'gu-IN',ur:'ur-PK'})[l]||'hi-IN'}catch(e){return'hi-IN'}};

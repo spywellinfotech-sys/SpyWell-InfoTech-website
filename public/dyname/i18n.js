@@ -29,8 +29,6 @@ function apply(l){
 function pick(){
   var q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1];if(q&&NAMES[q])return q;
   var s=store('dy_lang');if(s&&NAMES[s])return s;
-  var nl=(navigator.languages||[navigator.language||'en']);
-  for(var i=0;i<nl.length;i++){var c=String(nl[i]).slice(0,2).toLowerCase();if(NAMES[c])return c}
   return 'en'}
 if(sel){Object.keys(NAMES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=NAMES[k];sel.appendChild(o)});
   sel.onchange=function(){store('dy_lang',sel.value);apply(sel.value);if(window.gtag)try{gtag('event','lang_'+sel.value)}catch(e){}}}
