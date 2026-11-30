@@ -61,12 +61,25 @@ Deno.serve(async (req) => {
   const { count } = await svc.from("studio_help_log").select("id", { count: "exact", head: true }).eq("user_id", uid).gte("created_at", since);
   if ((count || 0) >= DAILY) return json({ code: "limit" }, 429);
 
-  // free answer: same question (no earlier chat) asked before in the same language
+  // free answer: same or very similar question (no earlier chat) asked before in the same language
   if (!hist.length && qn) {
-    const { data: hit } = await svc.from("studio_help_log").select("a").eq("qn", qn).eq("lang", lang).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()).order("created_at", { ascending: false }).limit(1);
-    if (hit && hit[0]?.a) {
-      await svc.from("studio_help_log").insert({ user_id: uid, q, a: hit[0].a, page, qn, lang, cached: true });
-      return json({ a: hit[0].a, left: Math.max(0, DAILY - (count || 0) - 1), cached: true });
+    const { data: rows } = await svc.from("studio_help_log").select("qn,a").eq("lang", lang).eq("cached", false).not("qn", "is", null)
+      .gte("created_at", new Date(Date.now() - 60 * 86400000).toISOString()).order("created_at", { ascending: false }).limit(400);
+    const STOP = new Set(["kaise", "kya", "hai", "ho", "me", "mein", "ka", "ki", "ke", "ko", "se", "how", "do", "i", "my", "the", "a", "to", "is", "can", "what", "कैसे", "क्या", "है", "हो", "में", "का", "की", "के", "को", "से", "मैं", "मेरा", "मेरे", "अपना", "करें", "करे", "कर", "please", "plz"]);
+    const toks = (t: string) => new Set(t.split(" ").filter((w) => w && !STOP.has(w)));
+    const A = toks(qn);
+    let best = "", score = 0;
+    for (const r of rows || []) {
+      if (!r.qn || !r.a) continue;
+      if (r.qn === qn) { best = r.a; score = 1; break; }
+      const B = toks(r.qn); if (!A.size || !B.size) continue;
+      let inter = 0; A.forEach((w) => { if (B.has(w)) inter++; });
+      const j = inter / (A.size + B.size - inter);
+      if (j > score) { score = j; best = r.a; }
+    }
+    if (best && (score === 1 || (score >= 0.75 && A.size >= 2))) {
+      await svc.from("studio_help_log").insert({ user_id: uid, q, a: best, page, qn, lang, cached: true });
+      return json({ a: best, left: Math.max(0, DAILY - (count || 0) - 1), cached: true });
     }
   }
   const key = Deno.env.get("ANTHROPIC_API_KEY");
