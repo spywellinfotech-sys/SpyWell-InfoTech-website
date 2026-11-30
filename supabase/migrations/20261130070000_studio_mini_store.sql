@@ -1,0 +1,1 @@
+-- Mini store: studio_store, studio_store_products, studio_store_orders, studio_store_public, studio_store_order, studio_store_price, store_price_inr=499. Applied via MCP.

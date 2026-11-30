@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online Store | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#8b1a2b;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.hd{background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:16px 14px 18px;text-align:center}
+.hd img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #fff;background:#fff}
+.hd h1{margin:8px 0 2px;font-size:21px}.hd .k{color:#ffe;opacity:.9}
+.wrap{max-width:900px;margin:auto;padding:10px 10px 110px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px}.cats button{flex:none;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px}.cats button.on{background:var(--w);color:#fff}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:640px){.g{grid-template-columns:repeat(3,1fr)}}
+.it{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.it .im{aspect-ratio:1/1;background:#f1f2f6 center/cover no-repeat}
+.it .b{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.it b{font-size:14.5px;line-height:1.3}.pr{font-weight:800;color:var(--w);font-size:16px}.mrp{color:var(--mut);text-decoration:line-through;font-size:12.5px;margin-left:6px;font-weight:600}
+.k{color:var(--mut);font-size:13px}
+.add{margin-top:auto;border:0;border-radius:10px;padding:9px;font-weight:800;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-size:14px}
+.qt{margin-top:auto;display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--w);border-radius:10px;overflow:hidden}.qt button{border:0;background:#fff;color:var(--w);font-size:20px;font-weight:800;width:40px;height:36px}.qt span{font-weight:800}
+.oos{margin-top:auto;text-align:center;color:#b00020;font-weight:700;font-size:13px;padding:8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.12);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:20}
+.bar .t{flex:1}.bar button{border:0;border-radius:12px;padding:13px 18px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px 24px}
+label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}input,textarea{width:100%;padding:11px;border:1.5px solid #d6d9e0;border-radius:12px;font:16px system-ui,sans-serif}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;margin-top:12px;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}
+.opt{display:flex;gap:8px;margin-top:6px}.opt button{flex:1;border:1.5px solid #d6d9e0;background:#fff;border-radius:12px;padding:12px 6px;font-weight:800;font-size:14px}.opt button.on{border-color:var(--g);background:#e7f6ec;color:#0f7a37}
+.e{color:#b00020;font-weight:700;font-size:13.5px;margin-top:6px}
+.foot{text-align:center;margin:24px 0 6px;font-size:12.5px;color:var(--mut)}.foot a{color:var(--w);font-weight:700}
+</style></head><body>
+<div id="app"><div class="hd"><h1>…</h1></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+var app=document.getElementById('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+var EN=(function(){try{return (localStorage.getItem('sp_lang')||localStorage.getItem('dy_lang')||'en')!=='hi'}catch(e){return true}})();
+function T(en,hi){return EN?en:hi}
+var slug=new URLSearchParams(location.search).get('s')||'';
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{persistSession:false}});
+var r=await sb.rpc('studio_store_public',{p_slug:slug});var S=r.data;
+if(!S){app.innerHTML='';app.appendChild(h('div',{class:'hd'},[h('h1',{text:T('Store not available','स्टोर उपलब्ध नहीं है')})]));return}
+document.title=(S.title||'Store')+' | Online Store';
+var CK='lc_cart_'+slug,CART={};try{CART=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
+var P={};(S.products||[]).forEach(function(p){P[p.id]=p});Object.keys(CART).forEach(function(k){if(!P[k]||!P[k].in)delete CART[k]});
+function save(){try{localStorage.setItem(CK,JSON.stringify(CART))}catch(e){}}
+var CAT='all';
+function total(){var t=0,n=0;Object.keys(CART).forEach(function(k){if(P[k]){t+=P[k].price*CART[k];n+=CART[k]}});return {t:t,n:n}}
+function draw(){app.textContent='';
+  var hd=h('div',{class:'hd'});var lg=S.logo||S.photo;if(lg)hd.appendChild(h('img',{src:lg,alt:''}));hd.appendChild(h('h1',{text:S.title||''}));
+  hd.appendChild(h('div',{class:'k',text:'🛒 '+T('Online Store','ऑनलाइन स्टोर')+(S.city?' · '+S.city:'')}));app.appendChild(hd);
+  var w=h('div',{class:'wrap'});app.appendChild(w);
+  if(S.note)w.appendChild(h('div',{style:'background:#fff7e6;border:1px solid #fde1a6;border-radius:12px;padding:10px;margin:8px 0;font-size:14px',text:'📝 '+S.note}));
+  var cats=Array.from(new Set((S.products||[]).map(function(p){return p.cat}).filter(Boolean)));
+  if(cats.length>1){var cb=h('div',{class:'cats'});[['all',T('All','सभी')]].concat(cats.map(function(c){return [c,c]})).forEach(function(c){cb.appendChild(h('button',{class:CAT===c[0]?'on':'',text:c[1],onclick:function(){CAT=c[0];draw()}}))});w.appendChild(cb)}
+  var g=h('div',{class:'g'});var L=(S.products||[]).filter(function(p){return CAT==='all'||p.cat===CAT});
+  if(!L.length)w.appendChild(h('div',{class:'k',style:'text-align:center;padding:30px',text:T('No products yet.','अभी कोई प्रोडक्ट नहीं है।')}));
+  L.forEach(function(p){var it=h('div',{class:'it'});var im=h('div',{class:'im'});if(p.img)im.style.backgroundImage='url("'+p.img+'")';it.appendChild(im);
+    var b=h('div',{class:'b'});b.appendChild(h('b',{text:p.name}));var pr=h('div',{},[h('span',{class:'pr',text:rs(p.price)})]);if(p.mrp>p.price)pr.appendChild(h('span',{class:'mrp',text:rs(p.mrp)}));b.appendChild(pr);
+    if(p.descr)b.appendChild(h('div',{class:'k',text:p.descr}));
+    if(!p.in)b.appendChild(h('div',{class:'oos',text:T('Out of stock','स्टॉक में नहीं')}));
+    else if(CART[p.id]){var q=h('div',{class:'qt'});q.appendChild(h('button',{text:'−',onclick:function(){CART[p.id]--;if(CART[p.id]<1)delete CART[p.id];save();draw()}}));q.appendChild(h('span',{text:String(CART[p.id])}));q.appendChild(h('button',{text:'+',onclick:function(){CART[p.id]=Math.min(99,CART[p.id]+1);save();draw()}}));b.appendChild(q)}
+    else b.appendChild(h('button',{class:'add',text:T('Add to cart','कार्ट में डालें'),onclick:function(){CART[p.id]=1;save();draw()}}));
+    it.appendChild(b);g.appendChild(it)});w.appendChild(g);
+  w.appendChild(h('div',{class:'foot'},[T('Store made with ','स्टोर बना है '),h('a',{href:'https://livecard.in/',text:'LiveCard'}),T('',' से')]));
+  var tt=total();if(tt.n){var bar=h('div',{class:'bar'});bar.appendChild(h('div',{class:'t'},[h('b',{style:'font-size:17px',text:rs(tt.t)}),h('div',{class:'k',text:tt.n+' '+T('items','आइटम')})]));bar.appendChild(h('button',{text:T('Order now →','ऑर्डर करें →'),onclick:checkout}));app.appendChild(bar)}}
+function checkout(){var ov=h('div',{class:'ov'}),sh=h('div',{class:'sh'});ov.appendChild(sh);ov.onclick=function(e){if(e.target===ov)ov.remove()};
+  var tt=total();sh.appendChild(h('b',{style:'font-size:18px;display:block',text:T('Your order','आपका ऑर्डर')}));
+  Object.keys(CART).forEach(function(k){if(P[k])sh.appendChild(h('div',{style:'display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee'},[h('span',{text:P[k].name+' × '+CART[k]}),h('b',{text:rs(P[k].price*CART[k])})]))});
+  sh.appendChild(h('div',{style:'display:flex;justify-content:space-between;padding:8px 0;font-size:17px'},[h('b',{text:T('Total','कुल')}),h('b',{text:rs(tt.t)})]));
+  var ls={};try{ls=JSON.parse(localStorage.getItem('lc_cust')||'{}')}catch(e){}
+  var nm=h('input',{maxlength:'60',placeholder:T('Your name','आपका नाम')});nm.value=ls.n||'';var mb=h('input',{type:'tel',maxlength:'13',placeholder:T('10-digit mobile','10 अंक का मोबाइल')});mb.value=ls.m||'';
+  var ad=h('textarea',{maxlength:'300',placeholder:T('Delivery address','डिलीवरी का पता')});ad.value=ls.a||'';var nt=h('input',{maxlength:'200',placeholder:T('Note (optional)','नोट (ज़रूरी नहीं)')});
+  [h('label',{text:T('Name *','नाम *')}),nm,h('label',{text:T('Mobile *','मोबाइल *')}),mb,h('label',{text:T('Address','पता')}),ad,h('label',{text:T('Note','नोट')}),nt].forEach(function(e){sh.appendChild(e)});
+  var PAY=S.upi?'upi':'cod';var op=h('div',{class:'opt'});function dp(){op.textContent='';if(S.upi)op.appendChild(h('button',{class:PAY==='upi'?'on':'',text:'💳 UPI',onclick:function(){PAY='upi';dp()}}));if(S.cod)op.appendChild(h('button',{class:PAY==='cod'?'on':'',text:'💵 '+T('Cash on delivery','कैश ऑन डिलीवरी'),onclick:function(){PAY='cod';dp()}}))}dp();
+  sh.appendChild(h('label',{text:T('Payment','पेमेंट')}));sh.appendChild(op);var m=h('div',{});
+  sh.appendChild(h('button',{class:'btn',text:T('✅ Place order','✅ ऑर्डर पक्का करें'),onclick:async function(){var b=this;m.className='e';m.textContent='';
+    var mob=mb.value.replace(/\D/g,'').slice(-10);if(nm.value.trim().length<2){m.textContent=T('Enter your name','नाम लिखें');return}if(!/^[6-9]\d{9}$/.test(mob)){m.textContent=T('Enter a valid 10-digit mobile','सही 10 अंक का मोबाइल डालें');return}
+    b.disabled=true;b.textContent='…';try{localStorage.setItem('lc_cust',JSON.stringify({n:nm.value.trim(),m:mob,a:ad.value.trim()}))}catch(e){}
+    var items=Object.keys(CART).map(function(k){return {id:k,q:CART[k]}});
+    var rr=await sb.rpc('studio_store_order',{p_slug:slug,p_items:items,p_name:nm.value.trim(),p_mobile:mob,p_addr:ad.value.trim(),p_note:nt.value.trim(),p_pay:PAY});var d=rr.data||{};
+    if(rr.error||!d.ok){b.disabled=false;b.textContent=T('✅ Place order','✅ ऑर्डर पक्का करें');m.textContent=d.error==='slow'?T('Too many orders, try later.','बहुत ज़्यादा ऑर्डर, थोड़ी देर बाद करें।'):T('Order could not be placed. Try again.','ऑर्डर नहीं हुआ। दोबारा कोशिश करें।');return}
+    CART={};save();done(d,nm.value.trim(),mob,ad.value.trim(),nt.value.trim(),PAY);ov.remove()}}));
+  sh.appendChild(m);sh.appendChild(h('button',{class:'btn alt',text:T('Continue shopping','और ख़रीदें'),onclick:function(){ov.remove()}}));document.body.appendChild(ov)}
+function done(d,n,mob,ad,nt,pay){app.textContent='';var w=h('div',{class:'wrap',style:'text-align:center'});app.appendChild(w);
+  w.appendChild(h('div',{style:'font-size:56px;margin-top:20px',text:'🎉'}));w.appendChild(h('h2',{text:T('Order placed!','ऑर्डर हो गया!')}));w.appendChild(h('div',{class:'k',text:T('Order no. ','ऑर्डर नं. ')+'#'+d.order+' · '+rs(d.total)}));
+  var txt='🛒 '+T('New order','नया ऑर्डर')+' #'+d.order+'\n'+(d.items||[]).map(function(i){return '• '+i.name+' × '+i.q+' = ₹'+(i.price*i.q)}).join('\n')+'\n'+T('Total','कुल')+': ₹'+d.total+'\n'+T('Payment','पेमेंट')+': '+(pay==='upi'?'UPI':T('Cash on delivery','कैश ऑन डिलीवरी'))+'\n'+n+' · '+mob+(ad?'\n📍 '+ad:'')+(nt?'\n📝 '+nt:'');
+  var wa=String(S.wa||'').replace(/\D/g,'').slice(-10);
+  if(pay==='upi'&&S.upi){w.appendChild(h('a',{class:'btn',href:'upi://pay?pa='+encodeURIComponent(S.upi)+'&pn='+encodeURIComponent(S.title||'Store')+'&am='+d.total+'&cu=INR&tn='+encodeURIComponent('Order #'+d.order),text:'💳 '+T('Pay ','पे करें ')+rs(d.total)+T(' by UPI',' (UPI)')}));w.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'UPI ID: '+S.upi}))}
+  if(wa)w.appendChild(h('a',{class:'btn',style:'background:linear-gradient(135deg,#25d366,#128c7e)',href:'https://wa.me/91'+wa+'?text='+encodeURIComponent(txt),text:'📲 '+T('Send order on WhatsApp','WhatsApp पर ऑर्डर भेजें')}));
+  w.appendChild(h('a',{class:'btn alt',href:location.href,text:T('Back to store','स्टोर पर वापस')}))}
+draw();
+})();
+</script></body></html>
