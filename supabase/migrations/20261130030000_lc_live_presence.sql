@@ -1,0 +1,1 @@
+-- Live presence: lc_live table, lc_live_ping(), lc_admin_live(). Applied via MCP.

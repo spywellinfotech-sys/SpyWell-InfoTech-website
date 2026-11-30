@@ -1701,7 +1701,7 @@ setInterval(function(){if(!document.hidden&&ME&&$('c-enq'))loadEnq()},25000);$('
 function shTick(id){try{if(id)sb.rpc('studio_inv_share',{p_id:id}).then(function(){},function(){})}catch(e){}}
 var TABMAP=null;
 var CURT=null;var H0=location.hash,ADMR=0;
-function setTab(t,nopush){
+function setTab(t,nopush){try{window.__lcTab=t;setTimeout(function(){window.lcLivePing&&lcLivePing()},300)}catch(e){}
   if(!TABMAP){var dc=$('v-dash').children;TABMAP=[];
     var items=[[$('d-name').closest('.card'),'me'],[$('c-hello'),'home'],[$('c-plan'),'home'],[$('c-welcome'),'home'],[$('c-qa'),'home'],[$('c-my'),'home'],[$('c-plans'),'me'],[$('c-ref'),'home'],[$('c-lb'),'me'],[$('c-inv'),'home'],[$('c-insall'),'me'],[$('c-corp'),'me'],[$('c-info'),'home'],[$('c-trial'),'home'],[$('c-sendaddr'),'home'],[$('c-addr'),'home'],[$('c-addr2'),'home'],[$('c-greet'),'home'],[$('c-bill'),'home'],[$('c-fn'),'home'],[$('c-loc'),'home'],[$('c-enq'),'home'],[$('c-uns'),'home'],[$('c-bc'),'saved'],[$('c-chat'),'home'],[$('c-note'),'me'],[$('c-new'),'me'],[$('c-pick'),'me'],[$('c-disc'),'disc'],[$('c-dir'),'dir'],[$('c-adm'),'adm'],[$('c-saved'),'saved'],[$('d-list')&&$('d-list').parentNode,'none'],[$('d-act')&&$('d-act').parentNode,'none'],[$('c-sub'),'me'],[$('v-prof'),'me'],[$('c-apps'),'me'],[$('c-sup'),'me'],[$('out'),'me']];
     items.forEach(function(x){if(x[0])TABMAP.push(x)})}
@@ -2362,4 +2362,4 @@ c.innerHTML='<b style="font-size:18px;color:#d4141c">📲 होम स्क्
 var x=document.createElement('button');x.type='button';x.textContent='ठीक है';x.style.cssText='width:100%;margin:14px 0 0;min-height:44px;background:#d4141c;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:700';x.onclick=function(){o.remove()};
 c.appendChild(x);o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 b.onclick=function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()}})();</script><script src="/studio/qr.js"></script><script src="/studio/promo-video.js?v=20261130b"></script><script>try{window.LCPromo&&LCPromo(document.getElementById("lcpromo-s"))}catch(e){}</script>
-<script src="/studio/app-update.js?v=4"></script><script src="/studio/inweb.js?v=1"></script></body></html>
+<script src="/studio/app-update.js?v=4"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=1" async></script></body></html>
