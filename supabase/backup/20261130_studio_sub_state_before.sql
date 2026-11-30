@@ -1,0 +1,18 @@
+-- Backup of studio_sub_state before the "free card always live" change (2026-11-30)
+-- declare req text; s record; g int := studio_sub_grace(); pt text; sc int; uid uuid; lim int;
+-- begin
+--   select product_type, user_id into pt, uid from studio_designs where id=p_id;
+--   select cnt into sc from studio_inv_shares where design_id=p_id; sc := coalesce(sc,0); lim := studio_share_limit(uid);
+--   if pt='invitation' and studio_sub_enabled() and not studio_owner_is_admin(p_id) then
+--     if sc >= lim and not exists (select 1 from studio_subs where design_id=p_id) then return 'unpaid'; end if;
+--   end if;
+--   req := studio_sub_required(p_id);
+--   if req is null or not studio_sub_enabled() or studio_owner_is_admin(p_id) then return 'free'; end if;
+--   select * into s from studio_subs where design_id=p_id;
+--   if found and now() <= s.paid_until then if studio_plan_rank(s.plan) < studio_plan_rank(req) then return 'upgrade'; end if; return 'active'; end if;
+--   if pt='visiting' and studio_trial_active(uid) then return 'active'; end if;
+--   if not found then if sc < lim then return 'free'; end if; return 'unpaid'; end if;
+--   if now() > s.paid_until + make_interval(days=>g) then return 'expired'; end if;
+--   if studio_plan_rank(s.plan) < studio_plan_rank(req) then return 'upgrade'; end if;
+--   return 'grace';
+-- end

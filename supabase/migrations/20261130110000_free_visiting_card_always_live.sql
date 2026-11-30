@@ -1,0 +1,1 @@
+-- Free visiting card always live (studio_sub_state). Applied via MCP. Old version in supabase/backup/20261130_studio_sub_state_before.sql
