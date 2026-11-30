@@ -740,10 +740,9 @@ function fuInfo(box){
   c.appendChild(cw);var op=true;try{op=localStorage.getItem('fu_chart')!=='0'}catch(e){}function ap(){cw.hidden=!op;tg.textContent=op?'▲ चार्ट छुपाएँ':'▼ चार्ट देखें'}ap();tg.onclick=function(){op=!op;try{localStorage.setItem('fu_chart',op?'1':'0')}catch(e){}ap()};
   box.appendChild(c)}
 function fuTools(box){
-  if(!FUADM)return;var w=mk('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin-top:8px';
-  function bt(t,fn,pri){var b=mk('button','',t);b.type='button';b.style.cssText='margin:0;width:auto;min-height:0;padding:5px 11px;font-size:13px;'+(pri?'background:#0f766e;color:#fff;border:0':'background:#fff;color:#0b4f4a;border:1px solid #0f766e');b.onclick=fn;w.appendChild(b)}
+  if(!FUADM)return;var w=mk('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:10px';
+  function bt(t,fn,pri){var b=mk('button','',t);b.type='button';b.style.cssText='margin:0;width:auto;flex:1 1 40%;min-height:48px;padding:10px 12px;font-size:15px;font-weight:800;border-radius:12px;'+(pri?'background:#0f766e;color:#fff;border:0':'background:#fff;color:#0b4f4a;border:1px solid #0f766e');b.onclick=fn;w.appendChild(b)}
   bt('📞 टेलीकॉलिंग',fuTele,1);
-  bt('📱 Call log',function(){if(window.ViNative&&ViNative.recentCalls){try{ViNative.recentCalls()}catch(e){alert('Call log नहीं खुल पाया।')}}else alert('ब्राउज़र फ़ोन की कॉल लिस्ट नहीं पढ़ने देता, यह Android सुरक्षा का नियम है। Call log के लिए LiveCard ऐप में यह बटन दबाइए। यहाँ कॉन्टैक्ट से हाथ से फ़ॉलो-अप बना सकते हैं।')},1);
   bt('📅 Calendar में जोड़ें',function(){var L=(FU||[]).filter(function(f){return f.due_at&&new Date(f.due_at)>=new Date(new Date().setHours(0,0,0,0))}).slice(0,60);
     if(!L.length){alert('कैलेंडर में जोड़ने लायक कोई आगे का फ़ॉलो-अप नहीं है।');return}
     var ev=L.map(function(f){var d=new Date(f.due_at),p=function(n){return (n<10?'0':'')+n};return {id:'fu'+(f.id||d.getTime()),title:'📞 फ़ॉलो-अप: '+(f.title||f.name||'कॉल'),place:'',note:(f.note||''),fdate:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),ftime:p(d.getHours())+':'+p(d.getMinutes())}});
@@ -769,8 +768,8 @@ function drawContacts(){
   if(!CT.length){box.appendChild(mk('div','k','अभी कोई कॉन्टैक्ट नहीं है।'));return}
   (function(){var nd=CT.filter(function(x){return x.src==='card'}).length,ns=CT.filter(function(x){return x.scan}).length,nm=CT.length-nd-ns,T=function(x){return window.I18N&&I18N.tr?I18N.tr(x):x};
     var sm=mk('div','',T('कुल')+' '+CT.length+' '+T('कॉन्टैक्ट')+(nd?' · ✅ '+nd+' LiveCard':'')+(ns?' · 📷 '+ns+' Scanned':'')+(nm?' · ✍️ '+nm+' '+T('हाथ से'):''));sm.style.cssText='font-weight:700;color:#9d0b12;font-size:14px;margin:10px 2px 0';box.appendChild(sm)})();
-  try{var ft=$('fu-top');if(ft){ft.textContent='';var clb=$('cl-btn');if(clb)clb.style.display=FUADM?'block':'none';
-    if(FUADM){fuInfo(ft);fuTools(ft);fuToday(ft);var off=mk('button','','⏰ फ़ॉलो-अप टूल बंद करें');off.type='button';off.className='link';off.style.cssText='display:block;margin:6px auto 0;font-size:12px;color:#888';off.onclick=function(){if(confirm('फ़ॉलो-अप / टेलीकॉलिंग टूल छिपा दें? आपका डेटा सुरक्षित रहेगा, कभी भी फिर चालू कर सकते हैं।'))fuSet(false)};ft.appendChild(off)}
+  try{var ft=$('fu-top');if(ft){var clb=$('cl-btn')||window.__clbEl;if(clb)window.__clbEl=clb;ft.textContent='';if(clb)clb.style.display=FUADM?'block':'none';
+    if(FUADM){fuInfo(ft);fuTools(ft);if(clb){clb.style.margin='10px 0 0';clb.style.display='block';ft.appendChild(clb)}fuToday(ft);var off=mk('button','','⏰ फ़ॉलो-अप टूल बंद करें');off.type='button';off.className='link';off.style.cssText='display:block;margin:6px auto 0;font-size:12px;color:#888';off.onclick=function(){if(confirm('फ़ॉलो-अप / टेलीकॉलिंग टूल छिपा दें? आपका डेटा सुरक्षित रहेगा, कभी भी फिर चालू कर सकते हैं।'))fuSet(false)};ft.appendChild(off)}
     else{var on=mk('button','','⏰ फ़ॉलो-अप / टेलीकॉलिंग चालू करें');on.type='button';on.style.cssText='display:block;width:100%;margin:8px 0 0;min-height:0;padding:9px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;font-weight:700;border-radius:10px;font-size:13px';on.onclick=function(){fuSet(true)};ft.appendChild(on);ft.appendChild(mk('div','k','ग्राहकों को कॉल, नतीजा और अगली तारीख़ याद रखने के लिए। ज़रूरत हो तभी चालू करें।'))}}}catch(e){}
   var rows=CT.filter(function(x){return (CTF==='all'||x.ind===CTF)&&(CTC==='all'||(CTC==='fav'?x.fav:x.coll===CTC))&&(!q||(x.title+' '+(x.sub||'')+' '+(x.mob||'')+' '+(x.ind?(INDN[x.ind]||x.ind):'')).toLowerCase().indexOf(q)>=0)});
   if(!rows.length){box.appendChild(mk('div','k','कोई कॉन्टैक्ट नहीं मिला।'));return}
