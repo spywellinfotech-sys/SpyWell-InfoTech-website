@@ -398,7 +398,7 @@ function custView(){
     var FS=SVF==='all'?null:userSet(SVF);var RD=FS?r.data.filter(function(c){return FS[c.id]}):r.data;
     var sm=SVCS.filter(function(z){return z[0]===SVF})[0];list.appendChild(h('div',{class:'k',text:(sm?sm[1]+' '+sm[2]+' · ':'')+'कुल '+RD.length+' ग्राहक',style:'margin:2px 2px 6px;font-weight:700'}));
     if(!RD.length)list.appendChild(h('div',{class:'msg',text:'कोई ग्राहक नहीं मिला'}));
-    var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}
+    var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}
     RD.forEach(function(c){var x=EX[c.id]||{};var pbx=h('div',{class:'k'});var ph=String(c.phone||'').replace(/\D/g,'').slice(-10);var msg=h('div',{class:'k',style:'margin-top:6px'});
       function act(label,cls,fn){return h('button',{class:'btn '+(cls||''),text:label,onclick:fn})}
       var bl=act(x.blocked?'✅ अनब्लॉक करें':'🚫 ब्लॉक करें',x.blocked?'':'',async function(){
@@ -418,6 +418,13 @@ function custView(){
       h('div',{class:'k',text:'कार्ड: '+c.designs+' · प्रकाशित: '+c.published+' · जुड़े: '+dtt(c.created_at)}),
       h('div',{class:'k',text:'लॉगिन: '+(x.prov||'—').replace('google','Google').replace('email','ईमेल')+' · आख़िरी बार: '+(x.last?dtt(x.last):'—')+(x.blocked?' · ब्लॉक है':'')}),
       h('div',{class:'k',text:'वॉलेट: ₹'+(x.wallet||0)}),
+      (function(){var u=US[c.id]||{},L=[];function a(k,ic,t,pk){if(u[k])L.push(ic+' '+t+(u[k]>1||pk?' '+u[k]:'')+(pk&&u[pk]?' ('+u[pk]+' लाइव)':''))}
+        a('vc','🪪','विज़िटिंग कार्ड',1);if(u.vc&&u.vcp){L[L.length-1]=L[L.length-1].replace(' (', ' (')}a('site','🌐','मिनी वेबसाइट');a('inv','💌','इनविटेशन',1);
+        if(u.inv&&u.invp)L[L.length-1]+=' ('+u.invp+' लाइव)';if(u.vc&&u.vcp){for(var i=0;i<L.length;i++)if(L[i].indexOf('विज़िटिंग')>0){L[i]+=' ('+u.vcp+' लाइव)';break}}
+        a('home','🏠','घर का पता');a('office','🏢','ऑफ़िस पता');a('places','📍','लोकेशन',1);a('bank','🏦','बैंक/बिलिंग');a('carqr','🚗','कार QR');a('greet','🎉','ग्रीटिंग',1);a('fn','📅','function',1);a('net','👥','My Circle',1);a('saved','💾','सेव किए कार्ड',1);a('fu','📞','फ़ॉलो-अप',1);
+        var box=h('div',{style:'margin-top:6px;display:flex;flex-wrap:wrap;gap:5px'});
+        if(!L.length)box.appendChild(h('span',{text:'⚠️ अभी तक कुछ नहीं बनाया',style:'font-size:12px;font-weight:700;color:#b00020;background:#fde8e8;border-radius:99px;padding:3px 9px'}));
+        L.forEach(function(t){box.appendChild(h('span',{text:t,style:'font-size:12px;font-weight:700;color:#14532d;background:#e7f7ee;border:1px solid #bfe8cf;border-radius:99px;padding:3px 9px'}))});return box})(),
       h('div',{class:'k',id:'cr-'+c.id,text:'AI क्रेडिट: '+(CRM[c.id]||0)}),
       h('div',{},[
         ph.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+ph}):null,

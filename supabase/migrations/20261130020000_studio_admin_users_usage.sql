@@ -1,0 +1,2 @@
+-- Admin: per-user usage summary (cards, invitations, info cards, facilities). Applied via MCP.
+-- See function public.studio_admin_users_usage() in the database.
