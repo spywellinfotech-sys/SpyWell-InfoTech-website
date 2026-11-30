@@ -82,7 +82,7 @@ function prodForm(p){var box=h('div',{class:'c'});p=p||{};
     if(BLOB){var path=UID+'/store/'+D.id+'/'+Date.now()+'.jpg';var up=await sb.storage.from('studio-assets').upload(path,BLOB,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});if(up.error){m.className='e';m.textContent='फ़ोटो अपलोड नहीं हुई।';b.disabled=false;return}IMG=BUCKET+path;try{await sb.from('studio_assets').insert({user_id:UID,design_id:D.id,path:path,mime:'image/jpeg',size_bytes:BLOB.size})}catch(e){}}
     var M=parseInt(mr.value,10);var row={design_id:D.id,user_id:UID,name:nm.value.trim(),price:P,mrp:M>0?M:null,cat:ct.value.trim()||null,descr:de.value.trim()||null,img:IMG,in_stock:stk.checked};
     var r=p.id?await sb.from('studio_store_products').update(row).eq('id',p.id):await sb.from('studio_store_products').insert(Object.assign(row,{sort:PR.length}));
-    if(r.error){m.className='e';m.textContent='सेव नहीं हुआ।';b.disabled=false;return}await load();draw()}}));
+    if(r.error){m.className='e';m.textContent='सेव नहीं हुआ।';b.disabled=false;return}await load();await setStyleFlag(!!(ST&&ST.enabled)&&PR.length>0);draw()}}));
   box.appendChild(h('button',{class:'btn alt',text:'रद्द करें',onclick:function(){draw()}}));box.appendChild(m);return box}
 function prodView(){var c=h('div',{class:'c'});
   c.appendChild(h('button',{class:'btn g',style:'margin-top:0',text:'➕ प्रोडक्ट जोड़ें',onclick:function(){app.appendChild(prodForm(null));window.scrollTo(0,document.body.scrollHeight)}}));
@@ -91,7 +91,7 @@ function prodView(){var c=h('div',{class:'c'});
     r.appendChild(h('div',{class:'t'},[h('b',{text:p.name}),h('span',{class:'k',text:rs(p.price)+(p.mrp>p.price?' · MRP '+rs(p.mrp):'')+(p.cat?' · '+p.cat:'')+(p.in_stock?'':' · ❌ स्टॉक ख़त्म')})]));
     r.appendChild(h('button',{class:'sm',text:p.in_stock?'स्टॉक ✓':'स्टॉक ✗',onclick:async function(){await sb.from('studio_store_products').update({in_stock:!p.in_stock}).eq('id',p.id);await load();draw()}}));
     r.appendChild(h('button',{class:'sm',text:'✏️',onclick:function(){app.appendChild(prodForm(p));window.scrollTo(0,document.body.scrollHeight)}}));
-    r.appendChild(h('button',{class:'sm',style:'color:#b00020',text:'🗑',onclick:async function(){if(!confirm('"'+p.name+'" हटाएँ?'))return;await sb.from('studio_store_products').delete().eq('id',p.id);await load();draw()}}));c.appendChild(r)});
+    r.appendChild(h('button',{class:'sm',style:'color:#b00020',text:'🗑',onclick:async function(){if(!confirm('"'+p.name+'" हटाएँ?'))return;await sb.from('studio_store_products').delete().eq('id',p.id);await load();await setStyleFlag(!!(ST&&ST.enabled)&&PR.length>0);draw()}}));c.appendChild(r)});
   app.appendChild(c)}
 var SN={new:['🆕 नया','#fde8e8','#b00020'],ok:['✅ पक्का','#e7f6ec','#0f7a37'],sent:['🚚 भेजा','#e0ecff','#1d4ed8'],done:['📦 डिलीवर','#f1f2f6','#374151'],cancel:['❌ रद्द','#f1f2f6','#6b7280']};
 function ordView(){if(!OR.length){app.appendChild(h('div',{class:'c k',text:'अभी कोई ऑर्डर नहीं आया। अपना स्टोर लिंक ग्राहकों को भेजें।'}));return}
@@ -118,7 +118,7 @@ function setView(){var c=h('div',{class:'c'});
     var w=wa.value.replace(/\D/g,'').slice(-10);if(!/^[6-9]\d{9}$/.test(w)){m.className='e';m.textContent='सही 10 अंक का WhatsApp नंबर डालें';return}
     if(!u&&!cod.checked){m.className='e';m.textContent='UPI ID डालें या कैश ऑन डिलीवरी चालू रखें';return}
     var r=await sb.from('studio_store').update({enabled:en.checked,upi:u||null,whatsapp:w,cod:cod.checked,note:nt.value.trim()||null,updated_at:new Date().toISOString()}).eq('design_id',D.id);
-    if(r.error){m.className='e';m.textContent='सेव नहीं हुआ';return}await setStyleFlag(en.checked);m.className='ok';m.textContent='✓ सेव हो गया';await load()}}));c.appendChild(m);
+    if(r.error){m.className='e';m.textContent='सेव नहीं हुआ';return}await setStyleFlag(en.checked&&PR.length>0);m.className='ok';m.textContent='✓ सेव हो गया';await load()}}));c.appendChild(m);
   c.appendChild(h('div',{style:'margin-top:12px'},[h('span',{class:'pill',text:'स्टोर प्लान '+rs(PRICE)+' / साल'})]));app.appendChild(c)}
 await load();draw();
 })();
