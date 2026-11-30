@@ -45,6 +45,8 @@ Deno.serve(async (req) => {
   const { data: au, error: ae } = await svc.auth.getUser(token);
   if (ae || !au?.user) return json({ code: "login" }, 401);
   const uid = au.user.id;
+  const { data: helpOn } = await svc.rpc("studio_help_on");
+  if (helpOn === false) return json({ code: "off" }, 503);
 
   let body: any;
   try { body = JSON.parse(await req.text()); } catch { return json({ code: "bad_request" }, 400); }

@@ -1,0 +1,1 @@
+-- Help on/off: studio_admin_set_help, studio_help_on, studio_admin_help_stats. Applied via MCP.
