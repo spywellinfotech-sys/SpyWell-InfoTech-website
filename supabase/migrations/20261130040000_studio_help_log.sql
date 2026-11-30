@@ -1,0 +1,1 @@
+-- studio_help_log for the AI help assistant (studio-help edge function). Applied via MCP.
