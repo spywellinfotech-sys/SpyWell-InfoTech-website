@@ -2340,14 +2340,14 @@ window.lcNewU=(function(){var D=null,days=7;
   async function open(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
     var bx=document.createElement('div');bx.style.cssText='background:#fff;width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 26px;box-sizing:border-box';o.appendChild(bx);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o);
     function draw(){bx.textContent='';var h=mk('div','');h.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:10px';var t=mk('b','','👤 New users');t.style.cssText='flex:1;font-size:18px';h.appendChild(t);var x=mk('button','alt','✕');x.type='button';x.style.cssText='width:auto;flex:none;margin:0;min-height:0;padding:6px 12px';x.onclick=function(){o.remove()};h.appendChild(x);bx.appendChild(h);
-      if(!D){bx.appendChild(mk('div','k','Loading…'));return}
+      var ad=mk('button','','🛠 Admin panel खोलें ›');ad.type='button';ad.style.cssText='margin:0 0 10px;min-height:46px;border-radius:12px;background:linear-gradient(135deg,#b30e15,#ef3b34);color:#fff;font-weight:800;font-size:15px';ad.onclick=function(){o.remove();location.hash='#adm';try{setTab('adm')}catch(e){}};bx.appendChild(ad);if(!D){bx.appendChild(mk('div','k','Loading…'));return}
       var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px';[[D.today,'Today'],[D.yday,'Yesterday'],[D.week,'7 days'],[D.total,'Total']].forEach(function(p){var c=mk('div','');c.style.cssText='background:#fff4f3;border:1px solid #f5c2bf;border-radius:12px;padding:8px 2px;text-align:center';var n=mk('b','',String(p[0]||0));n.style.cssText='display:block;font-size:20px;color:#b30e15';c.appendChild(n);c.appendChild(mk('div','k',p[1]));g.appendChild(c)});bx.appendChild(g);
       var L=D.list||[];if(!L.length)bx.appendChild(mk('div','k','No new users in the last 7 days.'));
       L.forEach(function(u){var r=mk('div','');r.style.cssText='box-sizing:border-box;width:100%;padding:10px;margin-top:6px;border:1px solid #eee;border-radius:12px;cursor:pointer;position:relative';r.onclick=function(){openU(u)};var ar=mk('span','','›');ar.style.cssText='position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:26px;color:#b30e15';r.appendChild(ar);
         var a=mk('b','',(u.name||'(no name)'));a.style.cssText='display:block;font-size:15px';r.appendChild(a);
         r.appendChild(mk('div','k',[u.email||'',u.phone||''].filter(Boolean).join(' · ')));
         var m=mk('div','k',fmt(u.at)+' · '+String(u.prov||'').replace('google','Google').replace('email','Email')+' · '+(u.cards?('🪪 '+u.cards+' cards, '+u.pub+' live'):'⚠️ nothing created yet'));m.style.fontSize='12px';r.appendChild(m);bx.appendChild(r)});
-      var ad=mk('button','','🛠 Open admin users');ad.type='button';ad.style.cssText='margin-top:12px';ad.onclick=function(){o.remove();location.hash='#adm';try{setTab('adm')}catch(e){}};bx.appendChild(ad)}
+      }
     draw();await load();draw();try{localStorage.setItem('lc_newu_seen',String(D&&D.total||0))}catch(e){}}
   return {init:init,open:open,load:load}})();
 window.lcNotif=(function(){var ITEMS=[],busy=false;
