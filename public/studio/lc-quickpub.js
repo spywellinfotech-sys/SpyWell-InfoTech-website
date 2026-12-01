@@ -51,8 +51,8 @@
     btn('💬 WhatsApp पर भेजें', '#25d366', function () { var w = 'https://wa.me/?text=' + encodeURIComponent(msg); if (window.ViNative && ViNative.openWeb) { try { ViNative.openWeb(w); return; } catch (e) { } } location.href = w; });
     var cp = btn('🔗 लिंक कॉपी करें', '#1d4ed8', async function () { try { await navigator.clipboard.writeText(url); cp.textContent = '✓ कॉपी हो गया'; } catch (e) { cp.textContent = url; } });
     btn('👀 अपना कार्ड देखें', 'linear-gradient(135deg,#d4141c,#8b1a2b)', function () { location.href = url; });
-    var ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✏️ फ़ोटो या डिज़ाइन बदलें'; ed.style.cssText = 'display:block;width:100%;margin:12px 0 0;border:1.5px solid #ddd;border-radius:14px;padding:13px;font-weight:700;font-size:15px;background:#fff;color:#333';
-    ed.onclick = function () { location.href = '/studio/editor/?id=' + r.id; }; b.appendChild(ed);
+    var ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✏️ फ़ोटो और जानकारी जोड़ें'; ed.style.cssText = 'display:block;width:100%;margin:12px 0 0;border:1.5px solid #ddd;border-radius:14px;padding:13px;font-weight:700;font-size:15px;background:#fff;color:#333';
+    ed.onclick = function () { if (window.LCQuickEdit && window.__sb) { ov.remove(); LCQuickEdit.open(window.__sb, r.id, { photo: true }); } else location.href = '/studio/editor/?id=' + r.id; }; b.appendChild(ed);
     var cl = document.createElement('button'); cl.type = 'button'; cl.textContent = 'बंद करें'; cl.style.cssText = 'display:block;width:100%;margin:6px 0 0;border:0;background:none;color:#777;font-size:15px;padding:10px';
     cl.onclick = function () { ov.remove(); }; b.appendChild(cl);
     ov.appendChild(b); document.body.appendChild(ov);
