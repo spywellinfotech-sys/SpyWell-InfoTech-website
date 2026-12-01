@@ -46,7 +46,8 @@
       '<div id="qp-u" style="background:#fff4f4;border:1.5px dashed #e6a0a4;border-radius:12px;padding:10px;font-weight:700;color:#7a0a10;word-break:break-all;font-size:15px"></div>';
     function btn(t, bg, fn) { var x = document.createElement('button'); x.type = 'button'; x.textContent = t; x.style.cssText = 'display:block;width:100%;margin:10px 0 0;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:17px;color:#fff;background:' + bg; x.onclick = fn; b.appendChild(x); return x; }
     b.querySelector('#qp-u').textContent = url;
-    var msg = (r.type === 'invitation' ? 'आपको सादर आमंत्रण 🙏\n' : 'यह मेरा डिजिटल विज़िटिंग कार्ड है 👇\n') + url;
+    var hi = false; try { hi = (localStorage.getItem('sp_lang') || 'en') === 'hi'; } catch (e) { }
+    var msg = (r.type === 'invitation' ? (hi ? 'आपको सादर आमंत्रण 🙏\n' : 'You are warmly invited 🙏\n') : (hi ? 'यह मेरा डिजिटल विज़िटिंग कार्ड है 👇\n' : 'Here is my digital visiting card 👇\n')) + url;
     btn('💬 WhatsApp पर भेजें', '#25d366', function () { var w = 'https://wa.me/?text=' + encodeURIComponent(msg); if (window.ViNative && ViNative.openWeb) { try { ViNative.openWeb(w); return; } catch (e) { } } location.href = w; });
     var cp = btn('🔗 लिंक कॉपी करें', '#1d4ed8', async function () { try { await navigator.clipboard.writeText(url); cp.textContent = '✓ कॉपी हो गया'; } catch (e) { cp.textContent = url; } });
     btn('👀 अपना कार्ड देखें', 'linear-gradient(135deg,#d4141c,#8b1a2b)', function () { location.href = url; });
