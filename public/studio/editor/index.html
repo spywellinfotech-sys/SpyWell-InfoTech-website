@@ -547,7 +547,7 @@ async function pIns(p){
   (async function(){var sg=await sb.from('studio_shagun').select('name,amount,message,mobile,created_at,shot').eq('design_id',D.id).order('created_at',{ascending:false}).limit(200);
     if(sg.error||!sg.data||!sg.data.length)return;var tot=0;sg.data.forEach(function(r){tot+=Number(r.amount)||0});
     var b=h('div',{class:'item'},[h('b',{text:'🎁 शगुन · '+sg.data.length+' लोग · कुल कलेक्शन ₹'+tot})]);
-    sg.data.forEach(function(r){var d=h('div',{style:'padding:8px 0;border-top:1px dashed #e6d6b8'},[h('b',{text:r.name+(r.amount?' · ₹'+r.amount:'')}),h('div',{class:'k',text:[r.mobile?'📞 '+r.mobile:'',new Date(r.created_at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})].filter(Boolean).join(' · ')})]);
+    sg.data.forEach(function(r){var d=h('div',{style:'padding:8px 0;border-top:1px dashed #e6d6b8'},[h('b',{text:r.name+(r.amount?' · ₹'+r.amount:'')}),h('div',{class:'k',text:[r.mobile?'📞 '+r.mobile:'',new Date(r.created_at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'})].filter(Boolean).join(' · ')})]);
       if(r.message)d.appendChild(h('div',{text:'💬 '+r.message}));
       if(r.shot){var sb3=h('button',{class:'btn alt',text:'📷 स्क्रीनशॉट देखें',style:'margin-top:6px'});sb3.onclick=async function(){sb3.disabled=true;var u=await sb.storage.from('studio-shagun').createSignedUrl(r.shot,300);sb3.disabled=false;if(u.data&&u.data.signedUrl)window.open(u.data.signedUrl,'_blank','noopener');else sb3.textContent='खुल नहीं पाया'};d.appendChild(sb3)}
       b.appendChild(d)});

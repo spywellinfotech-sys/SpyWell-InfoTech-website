@@ -9,13 +9,14 @@
     var e = D[hi]; if (!e) return hi; return e[lang] || e.en || hi;
   }
   function sortedKeys() { if (!keys) keys = Object.keys(D).filter(function (k) { return k.length >= 5; }).sort(function (a, b) { return b.length - a.length; }); return keys; }
-  var DEV = /[ऀ-ॿ]/;
+  var DEV = /[ऀ-ॿ]/, SW = {'आज':1,'कल':1,'नया':1,'नई':1,'कुल':1,'बार':1,'व्यू':1,'आगे':1,'क्लिक':1,'कार्ड':1,'स्कैन':1,'कार':1,'लाइफटाइम':1,'वैधता':1,'दिन':1,'बाकी':1,'देखा':1};
   function trText(t) {
     if (cur === 'hi' || !DEV.test(t)) return t;
     var m = t.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
     if (D[core]) return m[1] + tr(core) + m[3];
     var out = core, ks = sortedKeys();
     for (var i = 0; i < ks.length; i++) { var k = ks[i]; if (out.indexOf(k) >= 0) out = out.split(k).join(tr(k)); }
+    if (DEV.test(out)) out = out.replace(/[ऀ-ॿ]+/g, function (w) { return SW[w] && D[w] ? tr(w) : w; });
     return m[1] + out + m[3];
   }
   function skipEl(el) {

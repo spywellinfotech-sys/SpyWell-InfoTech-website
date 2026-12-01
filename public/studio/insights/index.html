@@ -65,7 +65,7 @@ function show(d0){
   sb.rpc('studio_insights_shagun',{p_key:k,p_pin:PINV}).then(function(r){var g2=r&&r.data;if(!g2||!(g2.rows||[]).length)return;
     var sbx=box('🎁 शगुन · '+g2.count+' लोग · कुल कलेक्शन ₹'+g2.total);
     g2.rows.forEach(function(x){var rw=el('div','r');rw.style.cssText='display:block;padding:8px 0;border-top:1px dashed #dde';var t=el('b','',x.n+(x.a?' · ₹'+x.a:'')+(x.s?' · 📷':''));rw.appendChild(t);
-      var sub=[x.m?'📞 '+x.m:'',new Date(x.at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})].filter(Boolean).join(' · ');rw.appendChild(el('div','k',sub));if(x.msg)rw.appendChild(el('div','','💬 '+x.msg));sbx.appendChild(rw)});
+      var sub=[x.m?'📞 '+x.m:'',new Date(x.at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'})].filter(Boolean).join(' · ');rw.appendChild(el('div','k',sub));if(x.msg)rw.appendChild(el('div','','💬 '+x.msg));sbx.appendChild(rw)});
     m.insertBefore(sbx,m.children[4]||null)});
   if((d.recent||[]).length){var rb=box('ताज़ा गतिविधि');d.recent.forEach(function(x){row(rb,LB[x.k]||x.k,new Date(x.at).toLocaleString((window.spLoc?spLoc():'hi-IN'),{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))})}
   m.appendChild(el('small','','हर व्यक्ति का एक ही सत्र एक बार गिना जाता है।'));

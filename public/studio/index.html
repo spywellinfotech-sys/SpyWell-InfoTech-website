@@ -276,7 +276,7 @@ function draw(){var sb=window.__sb;if(!sb)return;sb.auth.getSession().then(funct
    else if(L<=1){msg='⏰ आपका प्रीमियम ट्रायल कल ख़त्म हो रहा है। सुविधाएँ चालू रखने के लिए प्लान ले लें।';bg='linear-gradient(135deg,#dc2626,#f97316)';key='d6'}
    else if(L<=2){msg='⏳ प्रीमियम ट्रायल के 2 दिन बाकी हैं।';bg='linear-gradient(135deg,#ea580c,#f59e0b)';key='d5'}
    else msg='💎 प्रीमियम ट्रायल चालू है · '+L+' दिन बाकी';
-   wrap(bg,'<b style="display:block;font-size:17px">'+msg+'</b><div style="font-size:12.5px;opacity:.9;margin-top:4px">'+new Date(t.ends_at).toLocaleDateString('hi-IN',{day:'numeric',month:'long'})+' तक · कोई ऑटो-पेमेंट नहीं</div>'+(L<=2?'<a href="/studio/shop/" style="display:inline-block;margin-top:10px;background:#fff;color:#b91c1c;border-radius:99px;padding:9px 16px;font-weight:800;text-decoration:none">प्लान देखें →</a>':''));
+   wrap(bg,'<b style="display:block;font-size:17px">'+msg+'</b><div style="font-size:12.5px;opacity:.9;margin-top:4px">'+new Date(t.ends_at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'long'})+' तक · कोई ऑटो-पेमेंट नहीं</div>'+(L<=2?'<a href="/studio/shop/" style="display:inline-block;margin-top:10px;background:#fff;color:#b91c1c;border-radius:99px;padding:9px 16px;font-weight:800;text-decoration:none">प्लान देखें →</a>':''));
    if(key)try{sb.rpc('studio_trial_seen',{p_key:key})}catch(e){}return}
  if(t.state==='expired'){var ago=(Date.now()-new Date(t.ends_at).getTime())/86400000;if(ago>14){c.hidden=true;return}
    wrap('linear-gradient(135deg,#334155,#0f172a)','<b style="display:block;font-size:17px">✅ आपका 7 दिन का प्रीमियम ट्रायल पूरा हुआ</b><div style="font-size:13px;opacity:.9;margin-top:4px">आपका डेटा, लिंक और QR सुरक्षित हैं। प्रीमियम सुविधाएँ अब बंद हैं, प्लान लेते ही फिर चालू।</div><a href="/studio/shop/" style="display:inline-block;margin-top:10px;background:#fbbf24;color:#3a2a00;border-radius:99px;padding:9px 16px;font-weight:800;text-decoration:none">प्लान चुनें →</a>');
@@ -941,7 +941,7 @@ async function loadSubs(){
   drawList();subDraw();loadEnq();if(ADH){try{drawAddr(false);drawAddr(false,'office');addrSync();locTile();billTile()}catch(e){}}}
 function subLine(x){var i=SUBI[x.id];if(!i||!i.enabled&&!i.plan)return null;
   var pu=i.paid_until?new Date(i.paid_until):null,life=pu&&pu.getFullYear()>=2099,
-  dt=life?'लाइफटाइम':(pu?pu.toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'}):'');
+  dt=life?'लाइफटाइम':(pu?pu.toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'numeric'}):'');
   var t=(i.plan?'प्लान: '+(PLN2[i.plan]||i.plan):'प्लान: कोई नहीं')+' · '+(STX[i.state]||i.state||'');
   if(dt)t+=' · '+(life?dt:'तक '+dt);
   if(i.next_amount&&(i.state==='unpaid'||i.state==='expired'||i.state==='grace'||i.state==='upgrade'))t+=' · देय ₹'+i.next_amount;
@@ -1064,7 +1064,7 @@ function subDraw(){var L=$('sub-list');if(!L)return;L.textContent='';
   if(!vis.length)L.appendChild(mk('div','k','अभी कोई विज़िटिंग कार्ड नहीं है।'));
   vis.forEach(function(x){var i=SUBI[x.id],row=mk('div','des');row.appendChild(mk('b','',x.title||'बिना नाम'));
     if(!i||(!i.enabled&&!i.plan)){row.appendChild(mk('div','k','इस कार्ड पर कोई शुल्क लागू नहीं।'))}
-    else{var pu=i.paid_until?new Date(i.paid_until):null,life=pu&&pu.getFullYear()>=2099,loc='hi-IN',f=function(d){return d.toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'})};
+    else{var pu=i.paid_until?new Date(i.paid_until):null,life=pu&&pu.getFullYear()>=2099,loc=(window.spLoc?spLoc():'en-IN'),f=function(d){return d.toLocaleDateString(loc,{day:'numeric',month:'short',year:'numeric'})};
       var ln=[['वर्तमान प्लान',i.plan?(PLN2[i.plan]||i.plan):'कोई नहीं'],['स्थिति',STX[i.state]||i.state||'—']];
       if(i.plan&&i.prices&&i.prices[i.plan]!=null&&!life)ln.push(['प्लान की कीमत','₹'+i.prices[i.plan]+' / वर्ष']);
       if(pu)ln.push(['समाप्ति / रिन्यू की तारीख',life?'लाइफटाइम':f(pu)]);
@@ -1159,7 +1159,7 @@ function drawIns(box,st,dd){box.textContent='';var root=box;
   try{var VS=(dd&&dd.visitors)||[];if(VS.length){var lw=mk('div','');lw.style.cssText='margin:0 0 12px;border:1.5px solid #0a7a5a;border-radius:12px;padding:10px;background:#effaf5';
     lw.appendChild(mk('b','','👤 नाम-मोबाइल देने वाले ('+VS.length+')'));lw.appendChild(mk('div','k','कार्ड खोलने से पहले जिन्होंने नाम और नंबर दिया'));
     VS.forEach(function(v){var r=mk('div','');r.style.cssText='display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px dashed #b9dccb';var t=mk('div','');t.style.cssText='flex:1;min-width:0';t.appendChild(mk('b','',v.name||'—'));
-      var when='';try{when=v.last?new Date(v.last).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):''}catch(e){}t.appendChild(mk('div','k',[v.mobile,(v.views||1)+' बार देखा',v.clicks?v.clicks+' क्लिक':'',when].filter(Boolean).join(' · ')));r.appendChild(t);
+      var when='';try{when=v.last?new Date(v.last).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'}):''}catch(e){}t.appendChild(mk('div','k',[v.mobile,(v.views||1)+' बार देखा',v.clicks?v.clicks+' क्लिक':'',when].filter(Boolean).join(' · ')));r.appendChild(t);
       if(v.mobile){var c=mk('a','','📞');c.href='tel:+91'+v.mobile;c.style.cssText='text-decoration:none;font-size:18px;padding:4px 6px';r.appendChild(c);var w=mk('a','','💬');w.href='https://wa.me/91'+v.mobile;w.target='_blank';w.rel='noopener';w.style.cssText='text-decoration:none;font-size:18px;padding:4px 6px';r.appendChild(w)}
       lw.appendChild(r)});root.appendChild(lw)}}catch(e){}
   function sec(t){box=mk('div','');box.style.cssText='margin-top:12px;padding:10px;border:1px solid #f0d6d4;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(212,20,28,.08)';box.setAttribute('data-k',t.indexOf('🌐')===0?'site':'card');root.appendChild(box);var h=mk('b','',t);h.style.cssText='display:block;margin:0 0 8px;color:#9d0b12;font-size:15px;border-left:4px solid #d4141c;padding-left:8px';box.appendChild(h)}
@@ -1180,7 +1180,7 @@ function drawIns(box,st,dd){box.textContent='';var root=box;
   var vs=dd.visitors||[];sec('👥 किसने खोला');if(!vs.length){box.appendChild(mk('div','k','अभी किसी ने नाम/मोबाइल नहीं डाला।'))}
   vs.forEach(function(v){var r=mk('div','');r.style.cssText='box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:8px;margin-top:6px;background:#fff;border:1px solid #f0d6d4;border-radius:12px';
     var av=mk('div','',((v.name||'?').trim()[0]||'?').toUpperCase());av.style.cssText='width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#b30e15,#ef3b34);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none';r.appendChild(av);
-    var tx=mk('div','');tx.style.cssText='flex:1;min-width:0';var a1=mk('div','');a1.style.cssText='display:flex;justify-content:space-between;gap:6px';a1.appendChild(mk('b','',v.name||'(बिना नाम)'));a1.appendChild(mk('span','k',v.last?new Date(v.last).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')).style.fontSize='11px';tx.appendChild(a1);
+    var tx=mk('div','');tx.style.cssText='flex:1;min-width:0';var a1=mk('div','');a1.style.cssText='display:flex;justify-content:space-between;gap:6px';a1.appendChild(mk('b','',v.name||'(बिना नाम)'));a1.appendChild(mk('span','k',v.last?new Date(v.last).toLocaleString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')).style.fontSize='11px';tx.appendChild(a1);
     if(v.mobile){var m=mk('a','',v.mobile);m.href='tel:'+v.mobile;m.style.cssText='color:#d4141c;font-weight:600;font-size:14px';tx.appendChild(m)}
     var chp=mk('div','');chp.style.cssText='margin-top:3px;font-size:12px;color:var(--mut)';chp.textContent='👁 '+(v.views||1)+' बार खोला  ·  👆 '+(v.clicks||0)+' क्लिक';tx.appendChild(chp);r.appendChild(tx);box.appendChild(r)});
   var dv=dd.devices||{},dk=Object.keys(dv);if(dk.length){sec('📱 फ़ोन / कंप्यूटर');var tt=dk.reduce(function(a,k){return a+dv[k]},0)||1,mob=dv.mobile||0,pm=Math.round(mob/tt*100);
@@ -1188,7 +1188,7 @@ function drawIns(box,st,dd){box.textContent='';var root=box;
     var lg=mk('div','');lg.style.cssText='flex:1';dk.forEach(function(k){var x=mk('div','');x.style.cssText='display:flex;justify-content:space-between;font-size:14px;padding:3px 0';x.appendChild(mk('span','',(k==='mobile'?'📱 मोबाइल':k==='desktop'?'💻 कंप्यूटर':k)));x.appendChild(mk('b','',dv[k]+' ('+Math.round(dv[k]/tt*100)+'%)'));lg.appendChild(x)});rw2.appendChild(lg);box.appendChild(rw2)}
   var sr=dd.sources||[];if(sr.length){sec('🔗 कहाँ से आए');var sm=Math.max.apply(null,sr.map(function(q){return q.n}));sr.forEach(function(q){hbar(box,q.src==='direct'?'सीधे लिंक से':q.src,q.n,sm,'linear-gradient(90deg,#7a0a10,#d4141c)')})}
   var rc=[];if(rc.length){sec('🕒 ताज़ा गतिविधि');var tl=mk('div','');tl.style.cssText='border-left:2px solid #f0d6d4;margin-left:6px;padding-left:12px';
-    rc.forEach(function(q){var l=q.kind==='click'?('👆 क्लिक: '+(CLK[q.what]||q.what)):(q.what==='site'?'🌐 मिनी वेबसाइट खुली':'📇 कार्ड खुला');var r=mk('div','');r.style.cssText='position:relative;display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px';var dot=mk('span','');dot.style.cssText='position:absolute;left:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:'+(q.kind==='click'?'#d4141c':'#f0a6a3');r.appendChild(dot);r.appendChild(mk('span','',l));r.appendChild(mk('span','k',new Date(q.t).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))).style.fontSize='11px';tl.appendChild(r)});box.appendChild(tl)}
+    rc.forEach(function(q){var l=q.kind==='click'?('👆 क्लिक: '+(CLK[q.what]||q.what)):(q.what==='site'?'🌐 मिनी वेबसाइट खुली':'📇 कार्ड खुला');var r=mk('div','');r.style.cssText='position:relative;display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px';var dot=mk('span','');dot.style.cssText='position:absolute;left:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:'+(q.kind==='click'?'#d4141c':'#f0a6a3');r.appendChild(dot);r.appendChild(mk('span','',l));r.appendChild(mk('span','k',new Date(q.t).toLocaleString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))).style.fontSize='11px';tl.appendChild(r)});box.appendChild(tl)}
   if(st.enq||st.leads){sec('📩 संपर्क');grid([[st.enq||0,'पूछताछ','📩'],[st.leads||0,'कार्ड लेने वाले','🤝']])}}
 function foldBox(w,title,sum){var bd=mk('div','');while(w.firstChild)bd.appendChild(w.firstChild);bd.hidden=true;var hd=mk('div','');hd.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:10px;padding:9px 12px;border:1px solid #f0d6d4;border-radius:12px;background:#fff7f6;font-weight:700;color:#9d0b12;font-size:15px';
   var a=mk('span','',title);a.style.flex='1';var b=mk('span','',sum);b.style.cssText='font-size:13px;font-weight:600;color:#5a1a1a';var c=mk('span','','▼');c.style.fontSize='13px';hd.appendChild(a);hd.appendChild(b);hd.appendChild(c);
@@ -1232,10 +1232,10 @@ async function invHome(){
     var tx=mk('div','');tx.style.cssText='flex:1;min-width:0';
     var t1=mk('b','',x.title||'इनविटेशन');t1.style.cssText='display:block;font-size:16px;line-height:1.3;padding-right:64px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical';tx.appendChild(t1);
     var t2=mk('div','','आपका कार्ड लाइव है ✅');t2.style.cssText='font-size:13px;margin-top:4px;opacity:.95';tx.appendChild(t2);
-    var pd=x.published_at?new Date(x.published_at).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+    var pd=x.published_at?new Date(x.published_at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'numeric'}):'';
     var chips=mk('div','');chips.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px';
     var cv=mk('span','','👁 …');cv.style.cssText='background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700';
-    (function(){var ar=AR[x.id],vt,ln;if(ar&&ar.end_date){var ed=new Date(ar.end_date+'T00:00:00');ed.setDate(ed.getDate()+1);var dl=Math.round((ed-new Date(new Date().toDateString()))/864e5);vt=ed.toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'});ln='🗓️ '+vt+' तक चालू'+(dl>=0&&dl<=10?' · '+dl+' दिन बाकी':'')}else ln='🗓️ Validity: function की तारीख़ डालें';
+    (function(){var ar=AR[x.id],vt,ln;if(ar&&ar.end_date){var ed=new Date(ar.end_date+'T00:00:00');ed.setDate(ed.getDate()+1);var dl=Math.round((ed-new Date(new Date().toDateString()))/864e5);vt=ed.toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'numeric'});ln='🗓️ '+vt+' तक चालू'+(dl>=0&&dl<=10?' · '+dl+' दिन बाकी':'')}else ln='🗓️ Validity: function की तारीख़ डालें';
       var vc2=mk('span','',ln);vc2.style.cssText='background:'+(ar&&ar.end_date?'rgba(255,255,255,.2)':'rgba(255,194,26,.35)')+';border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700';chips.appendChild(vc2)})();
     var cv2=mk('span','','🗓️ लिंक हमेशा चालू');cv2.style.cssText='background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700';
     tx.appendChild(chips);
@@ -1281,7 +1281,7 @@ async function invHome(){
     var show=rows.filter(function(q){return!f||(q.name||'').toLowerCase().indexOf(f)>=0||q.mobile.indexOf(f)>=0});
     if(!show.length){var em=mk('div','',rows.length?'कोई नहीं मिला':'अभी कोई कॉन्टैक्ट नहीं। नीचे "फ़ोन के कॉन्टैक्ट से चुनें" दबाएँ।');em.style.cssText='font-size:12px;opacity:.9;margin-top:8px';lst.appendChild(em);return}
     show.slice(0,150).forEach(function(q){var row=mk('div','');row.style.cssText='display:flex;align-items:center;gap:6px;margin-top:8px;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 8px';
-      var tx=mk('div','');tx.style.cssText='flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis';tx.textContent=(q.name?q.name+' · ':'')+q.mobile;var dt=mk('div','');dt.style.cssText='font-size:11px;font-weight:400;opacity:.85';if(q.status==='pending')dt.textContent='⏳ भेजना बाकी';else try{dt.textContent='✅ भेजा '+new Date(q.sent_at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}catch(e){}tx.appendChild(dt);
+      var tx=mk('div','');tx.style.cssText='flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis';tx.textContent=(q.name?q.name+' · ':'')+q.mobile;var dt=mk('div','');dt.style.cssText='font-size:11px;font-weight:400;opacity:.85';if(q.status==='pending')dt.textContent='⏳ भेजना बाकी';else try{dt.textContent='✅ भेजा '+new Date(q.sent_at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'})}catch(e){}tx.appendChild(dt);
       function bt(t,fn){var b=mk('button','',t);b.type='button';b.style.cssText='margin:0;width:auto;min-height:0;padding:7px 10px;border:0;border-radius:9px;background:#fff;color:#0b3d5c;font-weight:800;font-size:13px';b.onclick=fn;return b}
       row.appendChild(tx);
       row.appendChild(bt('💬',function(){window.open('https://wa.me/91'+q.mobile+'?text='+encodeURIComponent(shTx),'_blank','noopener');markSent(q)}));
@@ -1341,7 +1341,7 @@ async function invHome(){
       if(!rows.length)bd.appendChild(mk('div','k','अभी किसी ने जानकारी नहीं भरी। शगुन सीधे आपकी UPI ID पर आता है; यहाँ सिर्फ़ वही दिखता है जो मेहमान "मैंने शगुन भेज दिया" दबाकर भरते हैं।'));
       rows.forEach(function(r){var d=mk('div','');d.style.cssText='padding:8px 0;border-top:1px dashed #eadfc9';
         var t=mk('b','',r.name+(r.amount?' · ₹'+r.amount:''));d.appendChild(t);
-        var sub=[r.mobile?'📞 '+r.mobile:'',new Date(r.created_at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})].filter(Boolean).join(' · ');d.appendChild(mk('div','k',sub));
+        var sub=[r.mobile?'📞 '+r.mobile:'',new Date(r.created_at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'})].filter(Boolean).join(' · ');d.appendChild(mk('div','k',sub));
         if(r.message)d.appendChild(mk('div','','💬 '+r.message));
         if(r.shot){var sb3=mk('button','alt','📷 स्क्रीनशॉट देखें');sb3.type='button';sb3.style.cssText='margin:6px 0 0;padding:6px 12px;width:auto';sb3.onclick=async function(){sb3.disabled=true;var u=await sb.storage.from('studio-shagun').createSignedUrl(r.shot,300);sb3.disabled=false;if(u.data&&u.data.signedUrl)window.open(u.data.signedUrl,'_blank','noopener');else sb3.textContent='खुल नहीं पाया'};d.appendChild(sb3)}
         bd.appendChild(d)});
@@ -1355,7 +1355,7 @@ async function invHome(){
       ins.appendChild(det);vb.onclick()})})(iv[i])}
   if(arch.length){var ab=mk('div','');ab.style.cssText='margin-top:14px;border:1px dashed #b9a98a;border-radius:14px;padding:10px;background:#f6f1e6';
     var ah=mk('div','','📦 पुराने · '+arch.length+'  ▼');ah.style.cssText='font-weight:800;color:#5a4630;cursor:pointer';ab.appendChild(ah);var abd=mk('div','');abd.hidden=true;ab.appendChild(abd);
-    arch.forEach(function(x){var r=mk('div','');r.style.cssText='padding:9px 0;border-top:1px dashed #d9ccb0';r.appendChild(mk('b','',x.title||'इनविटेशन'));var ed=AR[x.id]&&AR[x.id].end_date?new Date(AR[x.id].end_date).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'}):'';r.appendChild(mk('div','k','कार्यक्रम '+ed+' को हुआ · लिंक बंद है (1 हफ़्ते बाद अपने आप)'));
+    arch.forEach(function(x){var r=mk('div','');r.style.cssText='padding:9px 0;border-top:1px dashed #d9ccb0';r.appendChild(mk('b','',x.title||'इनविटेशन'));var ed=AR[x.id]&&AR[x.id].end_date?new Date(AR[x.id].end_date).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'numeric'}):'';r.appendChild(mk('div','k','कार्यक्रम '+ed+' को हुआ · लिंक बंद है (1 हफ़्ते बाद अपने आप)'));
       var rw=mk('div','');rw.style.cssText='display:flex;gap:8px;margin-top:6px';var e2=mk('a','','✏️ तारीख़ बदलकर दोबारा चालू करें');e2.href='/studio/editor/?v=20261129&id='+x.id;e2.style.cssText='flex:2;text-align:center;background:#fff;color:#7a0a10;border:1px solid #d4141c;border-radius:10px;padding:10px 6px;text-decoration:none;font-weight:700;font-size:13px';
       var d2=mk('button','','🗑');d2.type='button';d2.style.cssText='margin:0;flex:none;width:48px;background:#fff;color:#b00020;border:1px solid #b00020;border-radius:10px';d2.onclick=function(){if(!confirm('यह इनविटेशन कार्ड हमेशा के लिए मिट जाएगा। पक्का मिटाएँ?'))return;del(x.id,d2)};rw.appendChild(e2);rw.appendChild(d2);r.appendChild(rw);abd.appendChild(r)});
     ah.onclick=function(){abd.hidden=!abd.hidden;ah.textContent=ah.textContent.replace(/[▼▲]$/,abd.hidden?'▼':'▲')};box.appendChild(ab)}
@@ -1456,7 +1456,7 @@ function shareTools(x,url,shTx){
     var show=rows.filter(function(q){return!f||(q.name||'').toLowerCase().indexOf(f)>=0||q.mobile.indexOf(f)>=0});
     if(!show.length){var em=mk('div','',rows.length?'कोई नहीं मिला':'अभी कोई कॉन्टैक्ट नहीं। नीचे "फ़ोन के कॉन्टैक्ट से चुनें" दबाएँ।');em.style.cssText='font-size:12px;opacity:.9;margin-top:8px';lst.appendChild(em);return}
     show.slice(0,150).forEach(function(q){var row=mk('div','');row.style.cssText='display:flex;align-items:center;gap:6px;margin-top:8px;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 8px';
-      var tx=mk('div','');tx.style.cssText='flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis';tx.textContent=(q.name?q.name+' · ':'')+q.mobile;var dt=mk('div','');dt.style.cssText='font-size:11px;font-weight:400;opacity:.85';if(q.status==='pending')dt.textContent='⏳ भेजना बाकी';else try{dt.textContent='✅ भेजा '+new Date(q.sent_at).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}catch(e){}tx.appendChild(dt);
+      var tx=mk('div','');tx.style.cssText='flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis';tx.textContent=(q.name?q.name+' · ':'')+q.mobile;var dt=mk('div','');dt.style.cssText='font-size:11px;font-weight:400;opacity:.85';if(q.status==='pending')dt.textContent='⏳ भेजना बाकी';else try{dt.textContent='✅ भेजा '+new Date(q.sent_at).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'})}catch(e){}tx.appendChild(dt);
       function bt(t,fn){var b=mk('button','',t);b.type='button';b.style.cssText='margin:0;width:auto;min-height:0;padding:7px 10px;border:0;border-radius:9px;background:#fff;color:#0b3d5c;font-weight:800;font-size:13px';b.onclick=fn;return b}
       row.appendChild(tx);
       row.appendChild(bt('💬',function(){window.open('https://wa.me/91'+q.mobile+'?text='+encodeURIComponent(shTx),'_blank','noopener');markSent(q)}));
@@ -1642,7 +1642,7 @@ false&&(async function(){var g=await sb.from('studio_designs').select('gt:conten
     var ci=document.createElement('input');ci.type='text';ci.maxLength=40;ci.placeholder='आपका शहर / कस्बा';ci.value=m.city||'';ci.style.marginTop='6px';
     if(m.card_city){ci.readOnly=true;ci.style.background='#fff1f0';dw.appendChild(ci);dw.appendChild(mk('div','k','आप सिर्फ़ अपने शहर/कस्बे ('+m.card_city+') की डायरेक्टरी में जुड़ेंगे। शहर बदलना हो तो कार्ड में "शहर" बदलें।'))}
     else{dw.appendChild(ci);dw.appendChild(mk('div','k','आप सिर्फ़ अपने शहर/कस्बे की डायरेक्टरी में जुड़ेंगे। सही शहर लिखें।'))}
-    var info=mk('div','k',m.listed&&m.paid_until?'वैधता: '+new Date(m.paid_until).toLocaleDateString('hi-IN'):(m.listed?'वैधता: तय नहीं':''));info.style.marginTop='4px';dw.appendChild(info);
+    var info=mk('div','k',m.listed&&m.paid_until?'वैधता: '+new Date(m.paid_until).toLocaleDateString((window.spLoc?spLoc():'en-IN')):(m.listed?'वैधता: तय नहीं':''));info.style.marginTop='4px';dw.appendChild(info);
     var sv=mk('button','alt','सेव करें');sv.type='button';sv.style.cssText='width:100%;margin-top:6px';var ms=mk('div','k','');dw.appendChild(sv);dw.appendChild(ms);
     sv.onclick=async function(){sv.disabled=true;var q=await sb.rpc('studio_dir_set',{p_design:x.id,p_listed:cb.checked,p_city:ci.value.trim()});sv.disabled=false;var d=q&&q.data;
       if(d&&d.ok&&cb.checked)setTimeout(function(){dw.remove()},1500);ms.textContent=d&&d.ok?(cb.checked?'✓ डायरेक्टरी में लिस्ट हो गया':'✓ डायरेक्टरी से हटा दिया'):(d&&d.error==='closed'?'डायरेक्टरी अभी चालू नहीं है।':d&&d.error==='city'?'पहले अपना शहर/कस्बा लिखें।':'सेव नहीं हुआ, दोबारा कोशिश करें।')};
@@ -1868,7 +1868,7 @@ function fnGrow(g,pre,badge){var r1=mk('div','pl-r'),d=mk('div','');var tt=mk('b
 async function planTile(){
   var box=$('c-plan');if(!box)return;
   try{
-    var now=new Date(),td=fnYmd(now),W=['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],M=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'];
+    var now=new Date(),td=fnYmd(now),W=(window.I18N&&I18N.lang==='hi')?['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],M=(window.I18N&&I18N.lang==='hi')?['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     var fnT=(FN||[]).filter(function(e){return e.fdate===td}),fnN=(FN||[]).filter(function(e){return fnDiff(e.fdate)===1}),fnF=(FN||[]).filter(function(e){return fnDiff(e.fdate)>1});
     var sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()),eod=new Date(sod.getTime()+864e5-1000);var fa=[];
     try{var r=await sb.from('studio_followups').select('id,name,mobile,due_at,note').eq('status','open').eq('kind','task').order('due_at',{ascending:true}).limit(150);if(r&&!r.error)fa=r.data||[]}catch(e){}
@@ -1891,7 +1891,7 @@ async function planTile(){
       ff.forEach(function(x){var dd=new Date(x.due_at),ds=fnYmd(dd),b=fnBadge(ds),r1=mk('div','pl-r'),d=mk('div','');var tt=mk('b','','📞 '+(x.name||x.mobile||'Follow-up'));var sp=mk('span','fnb',b[0]);sp.style.background=b[1];tt.appendChild(sp);d.appendChild(tt);d.appendChild(mk('div','','📆 '+fnDate(ds)+(x.note?' · '+x.note:'')));r1.appendChild(d);
         if(x.mobile){var a=mk('a','','📞');a.href='tel:+91'+String(x.mobile).replace(/\D/g,'').slice(-10);a.setAttribute('aria-label','कॉल');r1.appendChild(a)}fut.appendChild(r1)})}
     else{var e1=mk('div','pl-r');e1.appendChild(mk('div','','आगे कोई function या task नहीं है।'));fut.appendChild(e1)}
-    var nfn=(FN||[]).filter(function(e){return fnDiff(e.fdate)>=0}).length;var hint=mk('button','','🎊 सेव किए निमंत्रण'+(nfn?' ('+nfn+' आगे)':'')+' · Invitation सेव करें ▾');hint.type='button';hint.style.cssText='display:block;width:100%;margin:10px 0 0;padding:9px 10px;min-height:0;border-radius:12px;border:1px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px;text-align:left';hint.hidden=PLOPEN;
+    var nfn=(FN||[]).filter(function(e){return fnDiff(e.fdate)>=0}).length;var hint=mk('button','','🎊 सेव किए निमंत्रण'+(nfn?' ('+nfn+' '+((window.I18N&&I18N.lang==='hi')?'आगे':'upcoming')+')':'')+' · Invitation सेव करें ▾');hint.type='button';hint.style.cssText='display:block;width:100%;margin:10px 0 0;padding:9px 10px;min-height:0;border-radius:12px;border:1px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px;text-align:left';hint.hidden=PLOPEN;
     hint.onclick=function(ev){ev.stopPropagation();h.onclick();if(cfn)setTimeout(function(){cfn.scrollIntoView({behavior:'smooth',block:'start'})},60)};box.appendChild(hint);
     box.appendChild(fut);if(cfn){cfn.style.margin='12px 0 0';fut.appendChild(cfn)}
     h.onclick=function(){PLOPEN=!PLOPEN;fut.hidden=!PLOPEN;hint.hidden=PLOPEN;hr.textContent=W[now.getDay()]+', '+now.getDate()+' '+M[now.getMonth()]+'  '+(PLOPEN?'▴':'▾')};
@@ -1901,7 +1901,7 @@ var FN=null,FNOPEN=false,FNED=null,FNPHOTO=null,FNURL={};
 function fnYmd(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
 function fnDiff(ds){return Math.round((new Date(ds+'T00:00:00')-new Date(fnYmd(new Date())+'T00:00:00'))/864e5)}
 function fnBadge(ds){var d=fnDiff(ds);if(d<0)return['बीत गया','#999'];if(d===0)return['आज','#d4141c'];if(d===1)return['कल','#f08a00'];if(d<=7)return[d+' दिन बाद','#2563eb'];return[d+' दिन बाद','#6b7280']}
-function fnDate(ds){var D=new Date(ds+'T00:00:00'),W=['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'],M=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'];return W[D.getDay()]+', '+D.getDate()+' '+M[D.getMonth()]+' '+D.getFullYear()}
+function fnDate(ds){var D=new Date(ds+'T00:00:00'),W=(window.I18N&&I18N.lang==='hi')?['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],M=(window.I18N&&I18N.lang==='hi')?['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return W[D.getDay()]+', '+D.getDate()+' '+M[D.getMonth()]+' '+D.getFullYear()}
 function fnTm(t){if(!t)return'';var h=+t.slice(0,2),m=t.slice(3,5);return (h%12||12)+':'+m+' '+(h<12?'सुबह':h<16?'दोपहर':h<19?'शाम':'रात')}
 function fnIcs(e){
   function esc(t){return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
@@ -2274,7 +2274,7 @@ var _pfSeq=0;async function pfPlan(){var box=$('pf-plan');if(!box)return;var my=
   for(var k=0;k<L.length;k++){var x=L[k];var q=await sb.rpc('studio_sub_info',{p_id:x.id});if(my!==_pfSeq)return;var s=q&&q.data;if(!s||!s.enabled||!s.required)continue;
     var c=mk('div','');c.style.cssText='margin:8px 0;background:#fff7e0;border:1.5px solid #f0c24b;border-radius:12px;padding:10px 12px';
     if(s.is_admin){c.appendChild(mk('b','','👑 सुपर एडमिन · सब कुछ बिना भुगतान'));frag.appendChild(c);break}
-    var d=s.paid_until?new Date(s.paid_until).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'}):'';
+    var d=s.paid_until?new Date(s.paid_until).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'numeric'}):'';
     c.appendChild(mk('b','','🗓️ मेरा प्लान'+(L.length>1?' · '+(x.title||''):'')));
     var t=mk('div','',s.plan?(PN[s.plan]||s.plan)+' · '+d+' तक':'अभी कोई चालू प्लान नहीं');t.style.cssText='margin-top:4px;font-size:14px';
     if(s.state==='grace')t.textContent+=' · ⚠️ अवधि पूरी, छूट चल रही है';if(s.state==='expired')t.textContent+=' · ❌ ख़त्म';

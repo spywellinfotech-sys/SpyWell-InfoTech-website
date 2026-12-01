@@ -99,13 +99,13 @@ async function admin(){
   (l.data.rows||[]).forEach(function(x){var r=mk('div','');r.style.cssText='border-top:1px dashed #f0d98a;margin-top:8px;padding-top:6px;font-size:14px';
     var pu=x.paid_until?new Date(x.paid_until):null,exp=pu&&pu<new Date();
     r.appendChild(mk('div','',(x.business||x.name||x.slug)+' · '+(x.mobile||'')+(x.city?' · '+x.city:'')));
-    r.appendChild(mk('div','k',(x.listed?'लिस्टेड':'लिस्ट नहीं')+' · वैधता: '+(pu?pu.toLocaleDateString('hi-IN'):'तय नहीं')+(exp?' (खत्म)':'')+(x.suspended?' · बंद':'')));
+    r.appendChild(mk('div','k',(x.listed?'लिस्टेड':'लिस्ट नहीं')+' · वैधता: '+(pu?pu.toLocaleDateString((window.spLoc?spLoc():'en-IN')):'तय नहीं')+(exp?' (खत्म)':'')+(x.suspended?' · बंद':'')));
     function bt(t,fn){var b=mk('button','',t);b.type='button';b.onclick=async function(){b.disabled=true;await fn();location.reload()};r.appendChild(b)}
     bt('+1 साल',function(){var b=pu&&pu>new Date()?pu:new Date();b=new Date(b.getTime());b.setFullYear(b.getFullYear()+1);return sb.rpc('studio_dir_admin_set',{p_design:x.design_id,p_paid_until:b.toISOString()})});
     bt(x.verified?'वेरिफ़ाई हटाएँ':'वेरिफ़ाई',function(){return sb.rpc('studio_dir_admin_set',{p_design:x.design_id,p_verified:!x.verified})});
     bt(x.featured?'खास हटाएँ':'खास करें',function(){return sb.rpc('studio_dir_admin_set',{p_design:x.design_id,p_featured:!x.featured})});
     var sp=SPS[x.design_id],spu=sp&&sp.until?new Date(sp.until):null,spa=spu&&spu>new Date();
-    r.appendChild(mk('div','k','⭐ Sponsored: '+(spa?'चालू · '+spu.toLocaleDateString('hi-IN')+(sp.city?' · '+sp.city:'')+' तक · 👀'+((sp.stats&&sp.stats.view)||0)+' 📇'+((sp.stats&&sp.stats.card)||0)+' 📞'+((sp.stats&&sp.stats.call)||0)+' 💬'+((sp.stats&&sp.stats.wa)||0)+' 🔗'+((sp.stats&&sp.stats.link)||0):'बंद')));
+    r.appendChild(mk('div','k','⭐ Sponsored: '+(spa?'चालू · '+spu.toLocaleDateString((window.spLoc?spLoc():'en-IN'))+(sp.city?' · '+sp.city:'')+' तक · 👀'+((sp.stats&&sp.stats.view)||0)+' 📇'+((sp.stats&&sp.stats.card)||0)+' 📞'+((sp.stats&&sp.stats.call)||0)+' 💬'+((sp.stats&&sp.stats.wa)||0)+' 🔗'+((sp.stats&&sp.stats.link)||0):'बंद')));
     bt('⭐ +7 दिन',function(){return sb.rpc('studio_dir_sponsor_set',{p_design:x.design_id,p_days:7})});
     bt('⭐ +30 दिन',function(){return sb.rpc('studio_dir_sponsor_set',{p_design:x.design_id,p_days:30})});
     if(spa)bt('⭐ बंद',function(){return sb.rpc('studio_dir_sponsor_set',{p_design:x.design_id,p_days:0})});

@@ -36,8 +36,8 @@ var CU={};((rs[1]&&rs[1].data)||[]).forEach(function(c){if(c.email)CU[String(c.e
 var L=((rs[0]&&rs[0].data)||[]).filter(function(x){return x.product_type==='visiting'&&x.status==='published'&&x.slug}).map(function(x){var c=CU[String(x.email||'').toLowerCase()]||{};x.reg=c.created_at||x.published_at;x.phone=c.phone||'';x.cname=c.full_name||'';return x});
 var PR={};((rs[2]&&rs[2].data)||[]).forEach(function(r){PR[r.design_id]=r});
 function dkey(t){try{return new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})}catch(e){return ''}}
-function dlab(k){var today=dkey(new Date()),y=dkey(new Date(Date.now()-864e5));var l=new Date(k+'T12:00:00').toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'});return l+(k===today?' (आज)':k===y?' (कल)':'')}
-function sd(t){try{return new Date(t).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}catch(e){return ''}}
+function dlab(k){var today=dkey(new Date()),y=dkey(new Date(Date.now()-864e5));var l=new Date(k+'T12:00:00').toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'numeric'});return l+(k===today?' (आज)':k===y?' (कल)':'')}
+function sd(t){try{return new Date(t).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'})}catch(e){return ''}}
 var FLT='pp',SEL={};
 m.innerHTML='<p class="mut">ग्राहक जिस दिन जुड़े उस दिन के डिब्बे में; जो ☑ चुनें वही एक PDF में (सबके आगे के पेज, आख़िर में एक पीछे वाला पेज, 54 × 86 mm)। ✓ लगाएँ: 🖨️ प्रिंट, 📦 डिलीवर, 📲 NFC। ✍️ से NFC में लिंक लिखें। 📲 वाले कार्ड पर छपाई में NFC का निशान आएगा।</p><input type="search" id="q" placeholder="🔍 नाम, मोबाइल या ईमेल खोजें" aria-label="खोजें"><div class="chips" id="ch"></div><div id="l"></div>';
 function st(x,k){return !!(PR[x.design_id]&&PR[x.design_id][k])}

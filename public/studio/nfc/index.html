@@ -34,7 +34,7 @@ var a=await sb.rpc('studio_is_admin');if(!a||a.data!==true){m.innerHTML='<p>य�
 var ORIGIN='https://livecard.in';function tl(t){return ORIGIN+'/n/'+t}
 var ST={placed:'🆕 ऑर्डर आया',paid:'💰 भुगतान हुआ',design_ok:'🎨 डिज़ाइन OK',mfg:'🏭 बन रहा है',encode:'📲 NFC लिखना',qr_ok:'🔳 QR जाँचा',qc:'✅ QC',packed:'📦 पैक',dispatched:'🚚 भेजा',delivered:'🏠 पहुँचा',activated:'⚡ चालू',cancelled:'❌ रद्द',refunded:'↩️ रिफ़ंड'};
 var P=[],C=[],D=[],O=[],EV={},TAB='home';
-function sd(t){try{return new Date(t).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'2-digit'})}catch(e){return ''}}
+function sd(t){try{return new Date(t).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',year:'2-digit'})}catch(e){return ''}}
 async function load(){
   var rs=await Promise.all([sb.from('nfc_products').select('*').order('sort'),sb.from('nfc_cards').select('*').order('created_at',{ascending:false}).limit(500),sb.rpc('studio_admin_link_report'),sb.from('nfc_orders').select('*,nfc_order_items(*)').order('created_at',{ascending:false}).limit(200),sb.from('nfc_events').select('card_id,src,created_at').order('created_at',{ascending:false}).limit(5000)]);
   P=(rs[0].data||[]);C=(rs[1].data||[]);D=((rs[2].data)||[]).filter(function(x){return x.product_type==='visiting'&&x.status==='published'&&x.slug});O=(rs[3].data||[]);

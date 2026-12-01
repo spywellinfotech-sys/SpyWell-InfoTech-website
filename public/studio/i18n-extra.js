@@ -24,3 +24,7 @@
 (function(){var D=window.I18N_DATA;D["🌐 मिनी वेबसाइट बनाएँ"]={en:"🌐 Make my mini website"}})();
 
 (function(){var D=window.I18N_DATA;D["▶️ वीडियो देखें: कार्ड कैसे बनाएँ (1 मिनट)"]={en:"▶️ Watch: how to make a card (1 min)"}})();
+
+(function(){var D=window.I18N_DATA,X={"नया कॉन्टैक्ट": {"en": "New contact"}, "नया इनविटेशन कार्ड": {"en": "New invitation card"}, "नया कार QR": {"en": "New Car QR"}, "कार्ड स्कैन करें": {"en": "Scan a card"}, "आगे": {"en": "ahead"}, "बार": {"en": "times"}, "व्यू": {"en": "views"}, "कल": {"en": "Yesterday"}, "स्कैन": {"en": "Scan"}, "कार": {"en": "Car"}, "लाइफटाइम": {"en": "Lifetime"}, "वैधता": {"en": "Valid till"}, "करें": {"en": ""}, "देखा": {"en": "viewed"}, "देखें": {"en": "View"}, "दिन": {"en": "days"}, "बाकी": {"en": "left"}};for(var k in X)if(!D[k])D[k]=X[k]})();
+
+(function(){var D=window.I18N_DATA,X={"👋 स्वागत है! अपनी प्रोफ़ाइल पूरी करें": {"en": "👋 Welcome! Complete your profile"}, "ये जानकारी आपके डिजिटल कार्ड में अपने आप भर जाएगी। बाद में भी बदल सकते हैं।": {"en": "These details will fill your digital card automatically. You can change them later."}, "पद (जैसे मालिक, मैनेजर)": {"en": "Designation (e.g. Owner, Manager)"}, "बाद में": {"en": "Later"}, "आपका नाम *": {"en": "Your name *"}, "मोबाइल नंबर *": {"en": "Mobile number *"}};for(var k in X)D[k]=X[k]})();

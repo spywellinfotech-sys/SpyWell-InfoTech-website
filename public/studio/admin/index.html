@@ -574,7 +574,7 @@ async function trialPanel(box){box.textContent='';
   if(pk.length)bd.appendChild(h('div',{style:'font-size:13px;margin-top:4px',text:'🛍️ किस प्रोडक्ट में: '+pk.map(function(k){return (PN[k]||k)+' '+d.products[k]}).join(' · ')}));
   var flt='all',lw=h('div',{style:'margin-top:10px'});var fr2=h('div',{style:'display:flex;gap:6px;margin-top:10px;flex-wrap:wrap'});
   [['all','सभी'],['active','चालू'],['expired','ख़त्म'],['conv','पैसे दिए']].forEach(function(f){fr2.appendChild(h('button',{type:'button',text:f[1],style:'margin:0;padding:5px 10px;border-radius:99px;border:0;font-weight:800;font-size:12px;background:#fff;color:#6d28d9',onclick:function(){flt=f[0];lst()}}))});bd.appendChild(fr2);bd.appendChild(lw);
-  function dt(x){return x?new Date(x).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'—'}
+  function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short'}):'—'}
   function lst(){lw.textContent='';var now=Date.now();var U=(d.users||[]).filter(function(u){var a=new Date(u.ends_at).getTime()>now;return flt==='all'||(flt==='active'&&a)||(flt==='expired'&&!a)||(flt==='conv'&&u.conv_at)});
     if(!U.length){lw.appendChild(h('div',{style:'font-size:13px;opacity:.9',text:'कोई नहीं'}));return}
     U.forEach(function(u){var a=new Date(u.ends_at).getTime()>now;var x=h('div',{style:'background:#fff;color:#222;border-radius:10px;padding:9px 10px;margin-top:6px;font-weight:600'});
