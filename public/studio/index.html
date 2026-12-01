@@ -566,8 +566,8 @@ function openChat(target){
   hd.appendChild(bk);hd.appendChild(tt);hd.appendChild(mo);
   var bd=document.createElement('div');bd.style.cssText='flex:1;overflow:auto;padding:10px';
   var ft=document.createElement('div');ft.style.cssText='flex:none;display:none;gap:8px;padding:10px;background:#fff;border-top:1px solid #ddd';
-  var ta=document.createElement('textarea');ta.rows=1;ta.maxLength=1000;ta.placeholder='मैसेज लिखें…';ta.style.cssText='flex:1;min-width:0;box-sizing:border-box;margin:0;padding:10px;border:1.5px solid #ccd;border-radius:12px;font:16px system-ui,sans-serif;resize:none;max-height:110px';
-  var sd=document.createElement('button');sd.type='button';sd.textContent='भेजें';sd.style.cssText='flex:none;margin:0;min-height:0;padding:0 18px;border:0;border-radius:12px;background:#25d366;color:#fff;font-weight:800;font-size:16px';
+  var ta=document.createElement('textarea');ta.rows=1;ta.maxLength=1000;ta.placeholder='मैसेज लिखें…';ta.style.cssText='flex:1 1 auto;width:auto;min-width:0;box-sizing:border-box;margin:0;padding:10px;border:1.5px solid #ccd;border-radius:12px;font:16px system-ui,sans-serif;resize:none;max-height:110px';
+  var sd=document.createElement('button');sd.type='button';sd.textContent='भेजें';sd.style.cssText='flex:none;width:auto;max-width:34%;margin:0;min-height:0;padding:0 18px;border:0;border-radius:12px;background:#25d366;color:#fff;font-weight:800;font-size:16px';
   ft.appendChild(ta);ft.appendChild(sd);ov.appendChild(hd);ov.appendChild(bd);ov.appendChild(ft);document.body.appendChild(ov);
   var PEER=null,PNAME='',BLK=false,mode='list';
   function close(){if(CHATTM){clearInterval(CHATTM);CHATTM=null}ov.remove();drawChatBtn()}
