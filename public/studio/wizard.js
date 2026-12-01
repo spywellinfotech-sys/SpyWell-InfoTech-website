@@ -81,7 +81,6 @@ var _EN={"क्या है?": "?", " क्या है?": "?", "10 अं�
     function pickKind() {
       shell(_t('आप क्या बनाना चाहते हैं?'), _t('कुछ आसान सवालों में आपका कार्ड तैयार हो जाएगा।'));
       choice(_t('📇 डिजिटल विज़िटिंग कार्ड'), _t('कॉल, WhatsApp, लोकेशन, QR सब एक जगह'), function () { A.type = 'visiting'; begin(); });
-      choice(_t('🌐 मिनी वेबसाइट'), _t('दुकान / सर्विस की छोटी वेबसाइट'), function () { A.type = 'visiting'; A.site = true; begin(); });
       choice(_t('💌 इनविटेशन कार्ड'), _t('शादी, जन्मदिन, सगाई और हर फ़ंक्शन'), function () { A.type = 'invitation'; pickOcc(); });
     }
     function pickOcc() {
