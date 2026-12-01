@@ -25,7 +25,7 @@ var _EN={"क्या है?": "?", " क्या है?": "?", "10 अं�
     var s = document.createElement('script'); s.src = '/studio/render.js'; s.onload = cb; s.onerror = cb; document.head.appendChild(s);
   }
 
-  function stepsFor(type, occ, R, site) {
+  function stepsFor(type, occ, R, site, quick) {
     var O = (R && R.OCCASIONS && R.OCCASIONS[occ]) || {}, L = O.labels || {}, hide = O.hide || [];
     if (type === 'invitation') {
       var s = [];
@@ -36,6 +36,12 @@ var _EN={"क्या है?": "?", " क्या है?": "?", "10 अं�
       s.push({ k: 'c1_phone', q: _t('संपर्क के लिए मोबाइल नंबर?'), h: _t('10 अंक'), t: 'tel', skip: 1 });
       return s;
     }
+    // a new card asks only 3 things (like opening an account); the rest can be added later from the editor
+    if (quick && !site) return [
+      { k: 'name', q: _t('आपका नाम क्या है?'), h: _t('जैसे: विनीत कुमार'), t: 'text', req: 1 },
+      { k: 'mobile', q: _t('आपका मोबाइल नंबर?'), h: _t('10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे'), t: 'tel', req: 1 },
+      { k: 'business', q: _t('दुकान / व्यवसाय का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', skip: 1 }
+    ];
     return [
       { k: 'name', q: _t('आपका नाम क्या है?'), h: _t('जैसे: विनीत कुमार'), t: 'text', req: 1 },
       { k: 'business', q: _t('दुकान / व्यवसाय का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', skip: 1 },
@@ -84,7 +90,7 @@ var _EN={"क्या है?": "?", " क्या है?": "?", "10 अं�
       Object.keys(O).forEach(function (k) { choice(_t(O[k].name), '', function () { A.occ = k; begin(); }); });
       var b = el('div', 'wz-nv'), bk = el('button', 'wz-bk', _t('← पीछे')); bk.type = 'button'; bk.onclick = pickKind; b.appendChild(bk); box.appendChild(b);
     }
-    function begin() { steps = stepsFor(A.type, A.occ, R, A.site); i = 0; started = true; ask(); }
+    function begin() { steps = stepsFor(A.type, A.occ, R, A.site, mode === 'new'); i = 0; started = true; ask(); }
 
     function ask() {
       var s = steps[i]; shell(s.q, s.h, i, steps.length);
