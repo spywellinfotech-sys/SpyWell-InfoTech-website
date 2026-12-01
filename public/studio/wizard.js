@@ -82,6 +82,7 @@ var _EN={"क्या है?": "?", " क्या है?": "?", "10 अं�
       shell(_t('आप क्या बनाना चाहते हैं?'), _t('कुछ आसान सवालों में आपका कार्ड तैयार हो जाएगा।'));
       choice(_t('📇 डिजिटल विज़िटिंग कार्ड'), _t('कॉल, WhatsApp, लोकेशन, QR सब एक जगह'), function () { A.type = 'visiting'; begin(); });
       choice(_t('💌 इनविटेशन कार्ड'), _t('शादी, जन्मदिन, सगाई और हर फ़ंक्शन'), function () { A.type = 'invitation'; pickOcc(); });
+      if (window.lcHowTo) { var hv = el('button', '', _t('▶️ वीडियो देखें: कार्ड कैसे बनाएँ (1 मिनट)')); hv.type = 'button'; hv.style.cssText = 'display:block;width:100%;margin:10px 0 0;min-height:0;padding:10px;border:1.5px dashed #d4141c;border-radius:12px;background:#fff;color:#d4141c;font-weight:800;font-size:14.5px'; hv.onclick = function () { window.lcHowTo(); }; box.appendChild(hv); }
     }
     function pickOcc() {
       var O = (R && R.OCCASIONS) || { wedding: { name: _t('विवाह') } };

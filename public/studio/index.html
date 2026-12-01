@@ -253,7 +253,7 @@ body{padding:0 0 24px 220px}
 <div class="card" id="c-plan" hidden></div>
 <div class="card" id="c-welcome" hidden style="background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff"><b style="font-size:18px">🎉 स्वागत है! अपना डिजिटल कार्ड बनाइए</b>
 <div style="margin-top:8px;font-size:15px">1️⃣ अपनी जानकारी भरें<br>2️⃣ कार्ड प्रकाशित करें<br>3️⃣ WhatsApp पर शेयर करें और QR बाँटें</div>
-<button type="button" id="wl-go" style="background:#f59a1a;color:#7a0a10;font-size:17px">➕ अपना पहला कार्ड बनाएँ</button></div>
+<button type="button" id="wl-go" style="background:#f59a1a;color:#7a0a10;font-size:17px">➕ अपना पहला कार्ड बनाएँ</button><button type="button" id="wl-vid" onclick="window.lcHowTo&&lcHowTo()" style="background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.7);font-size:15px;margin-top:8px">▶️ वीडियो देखें: कार्ड कैसे बनाएँ (1 मिनट)</button></div>
 <div class="qa" id="c-qa" style="display:none"><button type="button" class="pri" data-tab="new"><i>➕</i>नया कार्ड बनाएँ</button><button type="button" data-tab="disc"><i>🔍</i>बिज़नेस खोजें</button><button type="button" data-tab="saved"><i>📇</i>My Circle</button><button type="button" data-tab="ref" id="qa-ref" hidden><i>🎁</i>रेफ़र करें, कमाएँ</button></div>
 <div class="card" id="c-note" hidden></div>
 <div class="card" id="c-enq" hidden style="padding:10px 14px"></div>
@@ -2392,4 +2392,4 @@ c.innerHTML='<b style="font-size:18px;color:#d4141c">📲 होम स्क्
 var x=document.createElement('button');x.type='button';x.textContent='ठीक है';x.style.cssText='width:100%;margin:14px 0 0;min-height:44px;background:#d4141c;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:700';x.onclick=function(){o.remove()};
 c.appendChild(x);o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 b.onclick=function(){if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()}})();</script><script src="/studio/qr.js"></script><script src="/studio/promo-video.js?v=20261130b"></script><script>try{window.LCPromo&&LCPromo(document.getElementById("lcpromo-s"))}catch(e){}</script>
-<script src="/studio/app-update.js?v=4"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=1" async></script><script src="/studio/lc-help.js?v=10"></script></body></html>
+<script src="/studio/app-update.js?v=4"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=1" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-help.js?v=11"></script></body></html>
