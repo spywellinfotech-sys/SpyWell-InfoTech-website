@@ -15,6 +15,20 @@
     yatra: ['Yatra One', "'Yatra One','Tiro Devanagari Hindi',serif"],
     vibes: ['Great Vibes', "'Great Vibes','Tiro Devanagari Hindi',cursive"]
   };
+  /* One font everywhere (Latin + Devanagari) and automatic sizing: long names shrink to fit. */
+  var ONEF = "'Poppins','Hind',sans-serif";
+  function autoFit(root) {
+    function fit() {
+      try {
+        root.querySelectorAll('.sr-nm,.bz-nm,.pf-nm,.fl-nm').forEach(function (e) {
+          e.style.fontSize = ''; if (!e.clientWidth) return;
+          var base = parseFloat(getComputedStyle(e).fontSize) || 16, lh = base * 1.25, f = base, n = 0, maxL = e.textContent.length > 26 ? 2 : 1;
+          while (n < 14 && f > base * 0.55 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > lh * maxL * (f / base) + 4)) { f *= 0.93; e.style.fontSize = f + 'px'; n++; }
+        });
+      } catch (x) { }
+    }
+    try { requestAnimationFrame(fit); setTimeout(fit, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); } catch (x) { }
+  }
   var FIELDS = {
     invitation: [
       ['heading', 'सबसे ऊपर की पंक्ति', 'text', 60],
@@ -861,8 +875,8 @@
     var root = el('div', 'sr ' + (type === 'visiting' ? 'sr-vc' : 'sr-inv') + ' l-' + layout + (type === 'visiting' ? ' bzv-' + bzv : '')); root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
     var st = root.style;
     st.setProperty('--bg', bg); st.setProperty('--fg', fg); st.setProperty('--ac', ac);
-    st.setProperty('--f', (FONTS[s.font || t.font] || FONTS.hind)[1]); st.setProperty('--nf', (FONTS[s.nameFont || t.nameFont] || FONTS.playfair)[1]);
-    st.setProperty('--soft', rgba(fg, 0.14)); st.fontSize = (16 * s.size) + 'px'; if (s.weight) st.fontWeight = s.weight;
+    st.setProperty('--f', ONEF); st.setProperty('--nf', ONEF);
+    st.setProperty('--soft', rgba(fg, 0.14)); st.fontSize = '16px';
     var align = s.align || (layout === 'side' || (type === 'invitation' && layout === 'plain' && t.align === 'left') ? 'left' : 'center');
     root.className += ' a-' + align;
     var fx = FXLIST.indexOf(s.fx || t.fx) >= 0 ? (s.fx || t.fx) : ''; if (fx && !(opts.demo && !opts.play)) { root.className += ' fx-' + fx; fxOverlay(root, fx); }
@@ -882,7 +896,7 @@
       }
     }
     if (typeof opts.onAct === 'function') root.addEventListener('click', function (ev) { var t = ev.target.closest ? ev.target.closest('[data-act]') : null; if (t) { try { opts.onAct(t.getAttribute('data-act')); } catch (e) { /* ignore */ } } });
-    mount.textContent = ''; mount.appendChild(root); return root;
+    mount.textContent = ''; mount.appendChild(root); autoFit(root); return root;
   }
 
   var CSS = '.sr{font-family:var(--f);color:var(--fg);background-color:var(--bg);background-size:cover;line-height:1.5;overflow:hidden;word-break:break-word}' +
@@ -979,8 +993,8 @@
     var bg = s.bg || col(pal.bg, '#ffffff'), fg = s.fg || col(pal.fg, '#222222'), ac = s.ac || col(pal.ac, '#8b1a2b');
     var root = el('div', 'sr sr-site'), st = root.style; root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
     st.setProperty('--bg', bg); st.setProperty('--fg', fg); st.setProperty('--ac', ac);
-    st.setProperty('--f', (FONTS[s.font || t.font] || FONTS.hind)[1]); st.setProperty('--nf', (FONTS[s.nameFont || t.nameFont] || FONTS.playfair)[1]);
-    st.setProperty('--soft', rgba(fg, 0.1)); st.fontSize = (16 * s.size) + 'px'; if (s.weight) st.fontWeight = s.weight;
+    st.setProperty('--f', ONEF); st.setProperty('--nf', ONEF);
+    st.setProperty('--soft', rgba(fg, 0.1)); st.fontSize = '16px';
     var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.website);
     var mapUrl = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', '))) : '';
     var nav = el('div', 'ws-nav'); nav.appendChild(el('b', '', (PF ? f.name : f.business || f.name) || 'LiveCard'));
@@ -1124,7 +1138,7 @@
       if (wan === 'rich') { var bl = el('div', 'ws-bl'); for (var n = 0; n < 6; n++) { var b = el('i', '', smo); b.style.cssText = 'left:' + (8 + n * 16) + '%;width:' + (30 + (n * 17) % 40) + 'px;height:' + (30 + (n * 17) % 40) + 'px;animation-delay:' + (-n * 1.6) + 's;animation-duration:' + (9 + n * 2) + 's'; bl.appendChild(b); } root.querySelector('.ws-hero').appendChild(bl); }
     }
     var sfx = FXLIST.indexOf(s.fx || t.fx) >= 0 ? (s.fx || t.fx) : ''; if (sfx && !(opts.demo && !opts.play)) { root.className += ' fx-' + sfx; fxOverlay(root, sfx); }
-    mount.textContent = ''; mount.appendChild(root); return root;
+    mount.textContent = ''; mount.appendChild(root); autoFit(root); return root;
   }
   CSS += '.sr[dir=rtl] .sr-row{text-align:right}.sr[dir=rtl] .sr-save,.sr[dir=rtl] .sr-act a{direction:rtl}' +
     '.sr-site{max-width:820px;margin:0 auto;min-height:100vh;text-align:center}.ws-in{padding:0 1.2em}' +

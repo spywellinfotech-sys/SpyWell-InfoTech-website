@@ -992,15 +992,21 @@ function pickOcc(){
     b.onclick=function(){OCCSEL=k;pick('invitation')};g.appendChild(b)});
 }
 var MYSEL=null,NEWCO=false,INVAR={},INVSEL=null;
+/* new card: open the simple form; on save make it live and show the share sheet */
+function lcNewQE(id){if(!window.LCQuickEdit){location.href='/studio/editor/?v=20261129&id='+id;return}
+  try{$('c-pick').hidden=true;$('c-new').hidden=false}catch(e){}
+  LCQuickEdit.open(sb,id,{isNew:true,done:async function(){try{if(window.LCQuickPub){var q=await LCQuickPub.publish(sb,id);if(q&&q.ok){LCQuickPub.sheet(q)}else if(q&&q.pay){location.href='/studio/editor/?v=20261129&id='+id+'#pub';return}}}catch(e){}try{loadList()}catch(e){}}})}
+/* every remaining "edit" link to the old editor opens the simple form instead (payment/upgrade links still go to the payment page) */
+document.addEventListener('click',function(ev){try{var a=ev.target.closest&&ev.target.closest('a[href*="/studio/editor/"]');if(!a||!window.LCQuickEdit||!sb)return;var h=a.getAttribute('href')||'';if(/[?&]upg=1|#pub/.test(h))return;var m=h.match(/[?&]id=([0-9a-f-]{8,})/i);if(!m)return;ev.preventDefault();ev.stopPropagation();LCQuickEdit.open(sb,m[1],{done:function(){try{loadList()}catch(e){}}})}catch(e){}},true);
 function pick(type){
   if(type==='invitation'&&!OCCSEL){pickOcc();return}
   $('c-new').hidden=true;$('c-pick').hidden=false;$('pk-err').textContent='';$('pk-title').textContent=(type==='invitation'?R.OCCASIONS[OCCSEL].name+' · ':TYN[type]+' · ')+'टेम्पलेट चुनें';
   var g=$('pk-grid');g.textContent='';var rows=TPL.filter(function(t){return t.product_type===type&&(type!=='invitation'||((t.config&&t.config.occasion)||'wedding')===OCCSEL)});
   if(!rows.length)g.appendChild(mk('div','k','अभी कोई टेम्पलेट उपलब्ध नहीं है।'));
-  if(rows.length){var t0=rows[0];$('pk-title').textContent=(type==='invitation'?R.OCCASIONS[OCCSEL].name+' · ':TYN[type]+' · ')+'नया कार्ड बन रहा है…';g.appendChild(mk('div','k','⏳ एडिटर खुल रहा है। डिज़ाइन/टेम्पलेट वहीं बदल सकते हैं।'));
+  if(rows.length){var t0=rows[0];$('pk-title').textContent=(type==='invitation'?R.OCCASIONS[OCCSEL].name+' · ':TYN[type]+' · ')+'नया कार्ड बन रहा है…';g.appendChild(mk('div','k','⏳ फ़ॉर्म खुल रहा है…'));
     (async function(){var r=await sb.from('studio_designs').insert({user_id:ME.id,template_id:t0.id,product_type:type,title:type==='invitation'?'नया '+R.OCCASIONS[OCCSEL].name+' कार्ड':'नया विज़िटिंग कार्ड',content_json:Object.assign((type==='visiting'&&PFV&&(PFV.name||PFV.mobile))?{fields:(NEWCO?{name:PFV.name,mobile:PFV.mobile,whatsapp:PFV.whatsapp,email:PFV.email}:PFV)}:{},(window.I18N&&I18N.lang&&I18N.lang!=='hi')?{style:{lang:I18N.lang}}:{})}).select('id').single();
       if(r.error||!r.data){$('pk-err').textContent='नया डिज़ाइन नहीं बन पाया। दोबारा कोशिश करें।';return}
-      location.href='/studio/editor/?v=20261129&id='+r.data.id})();
+      lcNewQE(r.data.id)})();
     $('c-pick').scrollIntoView({block:'start'});return}
   rows.forEach(function(t){
     var b=mk('button','mini');b.type='button';var box=mk('div','box'),inn=mk('div','in2');R.render(inn,type,t.config,{},{demo:true});box.appendChild(inn);b.appendChild(box);
@@ -1008,7 +1014,7 @@ function pick(type){
     b.onclick=async function(){b.disabled=true;
       var r=await sb.from('studio_designs').insert({user_id:ME.id,template_id:t.id,product_type:type,title:type==='invitation'?'नया '+R.OCCASIONS[OCCSEL].name+' कार्ड':'नया विज़िटिंग कार्ड',content_json:Object.assign((type==='visiting'&&PFV&&(PFV.name||PFV.mobile))?{fields:(NEWCO?{name:PFV.name,mobile:PFV.mobile,whatsapp:PFV.whatsapp,email:PFV.email}:PFV)}:{},(window.I18N&&I18N.lang&&I18N.lang!=='hi')?{style:{lang:I18N.lang}}:{})}).select('id').single();
       if(r.error||!r.data){b.disabled=false;$('pk-err').textContent='नया डिज़ाइन नहीं बन पाया। दोबारा कोशिश करें।';return}
-      location.href='/studio/editor/?v=20261129&id='+r.data.id};
+      lcNewQE(r.data.id)};
     g.appendChild(b)});
   $('c-pick').scrollIntoView({block:'start'});
 }
@@ -1770,6 +1776,7 @@ async function dash(user){
   var t=await sb.from('studio_templates').select('id,product_type,name,config,sort,tno').eq('active',true).order('sort',{ascending:true});
   TPL=t.data||[];
   await loadList();
+  try{var qu=new URLSearchParams(location.search),qe=qu.get('edit'),qph=qu.get('tab')==='photo';if(qe&&window.LCQuickEdit){history.replaceState(null,'',location.pathname);LCQuickEdit.open(sb,qe,{photo:qph,done:function(){try{loadList()}catch(e){}}})}}catch(e){}
   try{if(window.SWWizard&&SWWizard.pending()&&await window.SWWZ_RUN())return}catch(e){}
   pfLoad();addrTile();
   loadSaved();
