@@ -432,6 +432,7 @@ function custView(){
         ph.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+ph}):null,
         ph.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+ph,target:'_blank',rel:'noopener'}):null,
         c.email?h('a',{class:'btn',text:'✉️ ईमेल',href:'mailto:'+c.email}):null,
+        window.parent!==window&&c.email?h('button',{class:'btn',style:'background:#14532d;color:#fff',text:'🪪 इनका कार्ड बनाएँ',onclick:function(){window.parent.postMessage({t:'adm-cardfor',email:c.email,mobile:c.phone||'',name:c.full_name||''},location.origin)}}):null,
         window.parent!==window?h('button',{class:'btn',text:'💬 ऐप में मैसेज',onclick:function(){window.parent.postMessage({t:'adm-chat',peer:c.id,name:c.full_name||c.email||'User'},location.origin)}}):null]),
       h('button',{class:'btn',text:'कार्ड देखें',onclick:function(){sel=c;window.__draw()}}),
       c.published>0?h('button',{class:'btn',style:'background:#7a0a10;color:#fff',text:'🖨️ Print',onclick:async function(){var bx=pbx;bx.textContent='⏳…';var r=await sb.from('studio_designs').select('id,title,slug').eq('user_id',c.id).eq('product_type','visiting').eq('status','published');var D=(r.data||[]).filter(function(x){return x.slug});
