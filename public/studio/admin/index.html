@@ -25,7 +25,7 @@ function say(t,bad){app.textContent='';app.appendChild(h('div',{class:'msg'+(bad
 if(!window.supabase){say('लोड नहीं हो पाया',true);return}
 var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
 var STN={draft:'ड्राफ़्ट',published:'प्रकाशित',unpublished:'बंद'},TYN={invitation:'इनविटेशन कार्ड',visiting:'विज़िटिंग कार्ड'};
-var tab='cust',body,sel=null,tabs;
+var tab='cust',body,sel=null,tabs;window.addEventListener('message',function(e){try{if(e.origin===location.origin&&e.data&&e.data.t==='adm-refresh'&&window.__draw)window.__draw()}catch(x){}});
 var SKEY='st_adm_state',ST={},GOPEN=[];try{ST=JSON.parse(localStorage.getItem(SKEY)||'{}');if(!ST.ts||Date.now()-ST.ts>1800000)ST={}}catch(e){ST={}}GOPEN=ST.g||[];
 var FOCUS=/[?&](q|newu)=/.test(location.search),NU=(function(){try{return parseInt(new URLSearchParams(location.search).get('newu'))||0}catch(e){return 0}})();
 function saveSt(){if(FOCUS)return;try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),tab:tab,f:SVF,s:sel?{id:sel.id,full_name:sel.full_name,phone:sel.phone,email:sel.email}:null,g:GOPEN,y:window.scrollY}))}catch(e){}}
@@ -443,7 +443,7 @@ function custView(){
   q.oninput=function(){clearTimeout(tm);tm=setTimeout(load,350)};load()}
 async function cardsView(){
   var c=sel;body.appendChild(h('button',{class:'btn',text:'← वापस',onclick:function(){sel=null;window.__draw()}}));
-  body.appendChild(h('div',{class:'card'},[h('b',{text:c.full_name||'(नाम नहीं)'}),h('div',{class:'k',text:[c.phone,c.email].filter(Boolean).join(' · ')})]));
+  body.appendChild(h('div',{class:'card'},[h('b',{text:c.full_name||'(नाम नहीं)'}),h('div',{class:'k',text:[c.phone,c.email].filter(Boolean).join(' · ')}),(window.parent!==window&&c.email)?h('button',{class:'btn',style:'background:#14532d;color:#fff;margin-top:8px',text:'➕ इनका नया कार्ड बनाएँ',onclick:function(){window.parent.postMessage({t:'adm-cardfor',email:c.email,mobile:c.phone||'',name:c.full_name||''},location.origin)}}):null]));
   var list=h('div');body.appendChild(list);compact(list,true);
   var BL={};try{var bq=await sb.rpc('studio_admin_blocks');(bq.data||[]).forEach(function(x){BL[x.design_id]=x})}catch(e){}
   var SB={};try{var sq=await sb.rpc('studio_admin_subs');(sq.data||[]).forEach(function(x){SB[x.design_id]=x})}catch(e){}
@@ -452,8 +452,8 @@ async function cardsView(){
   if(!r.data.length)list.appendChild(h('div',{class:'msg',text:'इस ग्राहक का कोई कार्ड नहीं'}));
   r.data.forEach(function(d){
     var m=h('div',{class:'k'}),pub=d.status==='published',url=location.origin+'/'+(d.product_type==='invitation'?'inv':'v')+'/'+d.slug;
-    var del=h('button',{class:'btn d',text:'मिटाएँ'});
-    del.onclick=async function(){if(!del.dataset.a){del.dataset.a='1';del.textContent='पक्का मिटाएँ? वापस नहीं आएगा';return}
+    var del=h('button',{class:'btn d',text:'🗑️ कार्ड मिटाएँ'});
+    del.onclick=async function(){if(!del.dataset.a){del.dataset.a='1';del.textContent='पक्का मिटाएँ? दोबारा दबाएँ';return}
       var x=await sb.from('studio_designs').delete().eq('id',d.id).select('id');if(x.error||!x.data.length){m.textContent='मिटाया नहीं जा सका';return}window.__draw()};
     var bk=BL[d.id]||{card_off:false,site_off:false,note:''};
     function blkBtn(label,key){var on=!!bk[key],bt=h('button',{class:'btn '+(on?'':'d'),style:'margin:4px 6px 0 0',text:(on?'🟢 चालू करें: ':'🔴 बंद करें: ')+label});
@@ -486,7 +486,11 @@ async function cardsView(){
       h('div',{class:'k',text:(TYN[d.product_type]||'')+' · '+dt(d.updated_at)+(pub?' · '+url:'')}),
       pub?h('a',{class:'btn',text:'लाइव खोलें',href:url,target:'_blank',rel:'noopener'}):null,
       (pub&&d.product_type==='visiting')?(function(){var bx=h('div',{class:'k'});var b=h('button',{class:'btn',style:'background:#7a0a10;color:#fff',text:'🖨️ Print',onclick:function(){lcPrint([d],bx)}});var w=h('span',{});w.appendChild(b);w.appendChild(bx);return w})():null,
-      h('a',{class:'btn',text:'एडिटर में खोलें',href:'/studio/editor/?id='+d.id}),
+      h('button',{class:'btn',style:'background:#1d4ed8;color:#fff',text:'✏️ एडिट करें',onclick:function(){if(window.parent!==window)window.parent.postMessage({t:'adm-edit',id:d.id},location.origin);else location.href='/studio/?edit='+d.id}}),
+      d.product_type==='visiting'?(function(){var on=!!(d.content_json&&d.content_json.style&&(d.content_json.style.site===true||d.content_json.style.site==='true'));
+        var b=h('button',{class:'btn',style:on?'background:#14532d;color:#fff':'',text:on?'🌐 मिनी वेबसाइट: चालू ✅ (बंद करें)':'🌐 मिनी वेबसाइट: बंद (चालू करें)'});
+        b.onclick=async function(){b.disabled=true;var cj=JSON.parse(JSON.stringify(d.content_json||{}));if(!cj.style||typeof cj.style!=='object')cj.style={};cj.style.site=!on;
+          var x=await sb.from('studio_designs').update({content_json:cj}).eq('id',d.id).select('id');if(x.error||!x.data.length){b.disabled=false;b.textContent='नहीं हुआ';return}window.__draw()};return b})():null,
       pub?h('button',{class:'btn',text:'प्रकाशन बंद करें',onclick:async function(){var x=await sb.from('studio_designs').update({status:'unpublished'}).eq('id',d.id).select('id');if(x.error||!x.data.length){m.textContent='बंद नहीं हुआ';return}window.__draw()}}):null,
       h('div',{class:'k',text:'👁 '+((VC[d.id]&&VC[d.id].views)||0)+' बार खुला · '+((VC[d.id]&&VC[d.id].uniq)||0)+' अलग लोग · '+((VC[d.id]&&VC[d.id].clicks)||0)+' क्लिक'}),
       h('button',{class:'btn',text:'📊 इनसाइट देखें',onclick:async function(){

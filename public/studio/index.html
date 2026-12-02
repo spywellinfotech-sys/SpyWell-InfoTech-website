@@ -1162,6 +1162,7 @@ function lcCardFor(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed
       d.appendChild(row);hl.appendChild(d)})}).catch(function(){});
   document.body.appendChild(o)}
 window.lcCardFor=lcCardFor;
+window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.t!=='adm-edit'||!window.LCQuickEdit)return;LCQuickEdit.open(sb,e.data.id,{done:function(){document.querySelectorAll('iframe[src*="/studio/admin/"]').forEach(function(fr){try{fr.contentWindow.postMessage({t:'adm-refresh'},location.origin)}catch(x){}})}})}catch(x){}});
 window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.t!=='adm-cardfor')return;var x=document.getElementById('newu-w');if(x)x.remove();document.querySelectorAll('iframe[src*="/studio/admin/"]').forEach(function(fr){var p=fr.parentNode;if(p&&p.style&&p.style.position==='fixed')p.remove()});lcCardFor({email:e.data.email,mobile:e.data.mobile,name:e.data.name})}catch(x){}});
 function lcHandoverSheet(x){var url='https://livecard.in/'+(x.type==='invitation'?'inv':'v')+'/'+x.slug;
   var txt='नमस्ते '+(x.name||'')+' जी 🙏\nआपका डिजिटल '+(x.type==='invitation'?'इनविटेशन':'विज़िटिंग')+' कार्ड LiveCard पर तैयार है:\n'+url+'\n\nइसमें कुछ भी बदलना हो तो livecard.in खोलें और इसी Gmail से Google लॉगिन करें: '+x.email+'\nकार्ड अपने आप आपके खाते में आ जाएगा। 🎉';
