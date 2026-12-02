@@ -828,7 +828,7 @@ $('ct-pk').onclick=async function(){var m=$('ct-pkm');m.textContent='';if(window
     var go=mk('button','','');go.type='button';go.style.cssText='margin:8px 0 0;background:#d4141c;color:#fff;border:0;font-weight:800;font-size:16px';sh.appendChild(go);
     function cnt(){var n=Object.keys(SEL).length;go.textContent=n?'✅ '+n+' कॉन्टैक्ट जोड़ें':'कॉन्टैक्ट चुनें';go.disabled=!n}cnt();
     if(L.__pre){R.forEach(function(r,i){if(!r.old){rows[i].cb.checked=true;SEL[r.n]=r}});cnt()}
-    go.onclick=async function(){var a=Object.keys(SEL).map(function(k){var r=SEL[k];return{user_id:ME.id,name:r.name||('+91 '+r.n),mobile:r.n,src:'manual',business:r.co||null,city:r.ci||null,note:L.__from||'फ़ोन कॉन्टैक्ट से'}});if(!a.length)return;go.disabled=true;var ok=0;
+    go.onclick=async function(){var a=Object.keys(SEL).map(function(k){var r=SEL[k];return{user_id:ME.id,name:r.name||('+91 '+r.n),mobile:r.n,src:'manual',business:r.co||'',city:r.ci||null,note:L.__from||'फ़ोन कॉन्टैक्ट से'}});if(!a.length)return;go.disabled=true;var ok=0;
       for(var i=0;i<a.length;i+=200){msg.textContent='जोड़ रहे हैं… '+Math.min(i+200,a.length)+'/'+a.length;var e=await sb.from('studio_contacts').upsert(a.slice(i,i+200),{onConflict:'user_id,mobile',ignoreDuplicates:true});if(e.error){msg.textContent='कुछ कॉन्टैक्ट नहीं जुड़ पाए। दोबारा कोशिश करें।';go.disabled=false;return}ok+=Math.min(200,a.length-i)}
       ov.remove();$('ct-scanm').textContent='✅ '+ok+' कॉन्टैक्ट My Circle में जुड़ गए। नाम/व्यवसाय बाद में एडिट कर सकते हैं।';try{loadSaved()}catch(e){}};
     document.body.appendChild(ov)}
@@ -992,6 +992,13 @@ function pickOcc(){
     b.onclick=function(){OCCSEL=k;pick('invitation')};g.appendChild(b)});
 }
 var MYSEL=null,NEWCO=false,INVAR={},INVSEL=null;
+/* mobile number boxes: accept pasted "+91 96966 55353", "096966-55353" etc. and keep the 10 digits */
+(function(){function n10(v){var d=String(v||'').replace(/\D/g,'');if(d.length>10&&/^(91|0)/.test(d))d=d.slice(-10);return d.slice(0,10)}
+  function isMob(t){return t&&t.tagName==='INPUT'&&t.type==='tel'&&(t.maxLength===10||t.getAttribute('data-mob10'))}
+  document.addEventListener('focusin',function(e){var t=e.target;if(isMob(t)){t.setAttribute('data-mob10','1');t.maxLength=20}},true);
+  document.addEventListener('paste',function(e){var t=e.target;if(!isMob(t))return;var tx=(e.clipboardData||window.clipboardData).getData('text');if(!tx)return;e.preventDefault();t.value=n10(tx);t.dispatchEvent(new Event('input',{bubbles:true}))},true);
+  document.addEventListener('input',function(e){var t=e.target;if(!t||!t.getAttribute||!t.getAttribute('data-mob10'))return;var v=t.value;if(/\D/.test(v)||v.replace(/\D/g,'').length>10){var w=n10(v);if(w!==v)t.value=w}},true);
+})();
 /* new card: open the simple form; on save make it live and show the share sheet */
 function lcNewQE(id){if(!window.LCQuickEdit){location.href='/studio/editor/?v=20261129&id='+id;return}
   try{$('c-pick').hidden=true;$('c-new').hidden=false}catch(e){}
