@@ -91,6 +91,7 @@
     o = o || {};
     var q = await sb.from('studio_designs').select('id,user_id,product_type,title,status,slug,content_json,template_id').eq('id', id).single();
     if (q.error || !q.data) { alert(T('कार्ड खुल नहीं पाया। दोबारा कोशिश करें।')); return; }
+    var ME_ID = ''; try { var gu = await sb.auth.getUser(); ME_ID = (gu && gu.data && gu.data.user && gu.data.user.id) || ''; } catch (e) { }
     var D = q.data, type = D.product_type === 'invitation' ? 'invitation' : 'visiting';
     var C = JSON.parse(JSON.stringify(D.content_json || {})); C.fields = C.fields || {}; C.images = C.images || {};
     if (!C.style || typeof C.style !== 'object') C.style = {};
@@ -127,11 +128,11 @@
         var blob = CROP[k] ? await cropper(L.img, k === 'photo' || k === 'couple') : await shrink(L.img, k === 'logo' && f.type === 'image/png');
         URL.revokeObjectURL(L.u); if (!blob) return;
         bt.disabled = true; bt.textContent = '⏳';
-        var path = D.user_id + '/' + D.id + '/' + k + '-' + Date.now() + (blob.type === 'image/png' ? '.png' : '.jpg');
+        var path = (ME_ID || D.user_id) + '/' + D.id + '/' + k + '-' + Date.now() + (blob.type === 'image/png' ? '.png' : '.jpg');
         var up = await sb.storage.from('studio-assets').upload(path, blob, { contentType: blob.type, upsert: false, cacheControl: '31536000' });
         bt.disabled = false;
         if (up.error) { pmsg.textContent = T('फ़ोटो अपलोड नहीं हुई। दोबारा कोशिश करें।'); paint(); return; }
-        try { await sb.from('studio_assets').insert({ user_id: D.user_id, design_id: D.id, path: path, mime: blob.type, size_bytes: blob.size }); } catch (e) { }
+        try { await sb.from('studio_assets').insert({ user_id: ME_ID || D.user_id, design_id: D.id, path: path, mime: blob.type, size_bytes: blob.size }); } catch (e) { }
         var old = C.images[k] || {}; C.images[k] = { url: (R().BUCKET || '') + path, size: old.size || d[2] || 0, pos: 50 };
         dirty = true; paint();
       };
