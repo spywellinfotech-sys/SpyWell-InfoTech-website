@@ -104,6 +104,7 @@
     var tt = el('div', 'flex:1;font-weight:800;font-size:18px', o.isNew ? 'नया कार्ड — जानकारी भरें' : 'कार्ड की जानकारी बदलें');
     top.appendChild(bk); top.appendChild(tt); ov.appendChild(top);
     var wrap = el('div', 'max-width:560px;margin:0 auto;padding:12px 12px 110px'); ov.appendChild(wrap);
+    if (o.note) wrap.appendChild(el('div', 'background:#fff4c2;border:1.5px solid #f0c24b;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700;font-size:14px;color:#5a4500', o.note));
     wrap.appendChild(el('div', 'font-size:13px;color:#6b5b5b;margin:2px 4px 10px', '⭐ वाले खाने ज़रूरी हैं, बाकी चाहें तो खाली छोड़ दें।'));
     var dirty = false, inputs = {}, firstPick = null;
     function card(title, parent) { var c = el('div', 'background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)'); if (title) c.appendChild(el('div', 'font-weight:800;font-size:16px;color:#7a0a10;margin-bottom:8px', title)); (parent || wrap).appendChild(c); return c; }

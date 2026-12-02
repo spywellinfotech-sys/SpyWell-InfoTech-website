@@ -1034,6 +1034,42 @@ document.querySelectorAll('[data-new]').forEach(function(b){b.onclick=function()
 $('pk-back').onclick=function(){if(OCCSEL){OCCSEL='';pickOcc();return}$('c-pick').hidden=true;$('c-new').hidden=false};
 $('q').oninput=drawList;
 
+/* New visiting card from an existing paper card: photo -> AI reads it -> simple form pre-filled -> live */
+window.lcScanCard=function(kind){var INV=kind==='invitation';if(!ME||!TPL.length)return false;
+  var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.style.display='none';document.body.appendChild(fi);
+  fi.onchange=async function(){var f=fi.files&&fi.files[0];fi.remove();if(!f)return;
+    var o=mk('div','');o.style.cssText='position:fixed;inset:0;z-index:99980;background:rgba(20,10,10,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px';
+    var ic=mk('div','','🤖');ic.style.cssText='font-size:56px;animation:lcpulse 1.2s infinite';o.appendChild(ic);var tx=mk('b','','AI आपका कार्ड पढ़ रहा है…');tx.style.fontSize='18px';o.appendChild(tx);var sm=mk('div','','10-20 सेकंड लगेंगे');sm.style.opacity='.8';o.appendChild(sm);
+    var st=document.createElement('style');st.textContent='@keyframes lcpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}';o.appendChild(st);document.body.appendChild(o);
+    var F={},ok=false,OCC='wedding',EV=[];
+    try{var b64=await scanShrink(f);var ss=await sb.auth.getSession();if(!ss.data.session)throw new Error('unauthorized');
+      var r=await fetch(B+'/functions/v1/dyna-scan',{method:'POST',headers:{'content-type':'application/json',apikey:K,authorization:'Bearer '+ss.data.session.access_token},body:JSON.stringify({kind:INV?'invitation':'visiting',files:[{media_type:'image/jpeg',data:b64}]})});
+      var j=await r.json().catch(function(){return{}});if(!r.ok)throw new Error(j.code||'ai_error');
+      if(INV){OCC=j.occasion||'wedding';EV=Array.isArray(j.events)?j.events:[];['heading','bride','bride_parents','groom','groom_parents','date','time','venue','address','message','c1_name','c1_phone','c2_name','c2_phone'].forEach(function(k){if(j[k])F[k]=String(j[k]).trim()});ok=!!(F.bride||F.groom||F.date||F.venue);throw new Error('__inv_ok')}
+      var mob=String(j.mobile||'').replace(/\D/g,'');if(mob.length>10&&/^(91|0)/.test(mob))mob=mob.slice(-10);
+      [['name',j.name],['business',j.business],['designation',j.designation],['mobile',mob],['whatsapp',mob],['email',j.email],['address',j.address],['city',j.city],['website',j.website]].forEach(function(p){if(p[1])F[p[0]]=String(p[1]).trim().slice(0,200)});
+      ok=!!(F.name||F.mobile||F.business)}
+    catch(e){var c=e.message;o.remove();if(c!=='__inv_ok')
+      alert(T2(c==='limit'?'आज की स्कैन सीमा पूरी हो गई। अभी ख़ुद भर लीजिए।':c==='ai_off'?'AI अभी बंद है। अभी ख़ुद भर लीजिए।':'कार्ड पढ़ा नहीं जा सका। अभी ख़ुद भर लीजिए।'))}
+    o.remove();
+    if(INV&&!(R.OCCASIONS||{})[OCC])OCC='wedding';
+    var tpl=TPL.filter(function(t){return t.product_type===(INV?'invitation':'visiting')&&(!INV||((t.config&&t.config.occasion)||'wedding')===OCC)})[0]||TPL.filter(function(t){return t.product_type===(INV?'invitation':'visiting')})[0];if(!tpl)return;
+    var cj0={fields:F,images:{}};if(INV&&EV.length)cj0.events=EV;
+    var ins=await sb.from('studio_designs').insert({user_id:ME.id,template_id:tpl.id,product_type:INV?'invitation':'visiting',title:INV?([F.bride,F.groom].filter(Boolean).join(' ♥ ')||('नया '+R.OCCASIONS[OCC].name+' कार्ड')):(F.name||F.business||'नया विज़िटिंग कार्ड'),content_json:cj0}).select('id').single();
+    if(ins.error||!ins.data){alert(T2('कार्ड नहीं बन पाया। दोबारा कोशिश करें।'));return}
+    var id=ins.data.id;
+    LCQuickEdit.open(sb,id,{isNew:true,note:ok?'🤖 AI ने आपके कार्ड से जानकारी भर दी है। एक बार जाँच लें, फ़ोटो जोड़ें और सेव करें।':(INV?'कार्ड पूरा पढ़ा नहीं गया — नीचे ख़ुद भर दीजिए।':''),done:async function(){try{var q=await LCQuickPub.publish(sb,id);if(q&&q.ok)LCQuickPub.sheet(q);else if(q&&q.pay){location.href='/studio/editor/?v=20261129&id='+id+'#pub';return}}catch(e){}try{loadList()}catch(e){}}})};
+  fi.click();return true};
+window.lcScanCard.can=function(){return !!(ME&&TPL.length&&window.LCQuickEdit)};
+function lcHaveCard(manual,kind){var INV=kind==='invitation';if(!(window.lcScanCard&&lcScanCard.can())){manual();return}
+  var o=mk('div','');o.style.cssText='position:fixed;inset:0;z-index:340;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';o.onclick=function(e){if(e.target===o)o.remove()};
+  var b=mk('div','');b.style.cssText='background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box';o.appendChild(b);
+  var h=mk('b','',INV?'क्या आपके पास छपा हुआ इनविटेशन कार्ड है?':'क्या आपके पास पहले से विज़िटिंग कार्ड है?');h.style.cssText='display:block;font-size:18px;margin-bottom:4px';b.appendChild(h);b.appendChild(mk('div','k',INV?'कार्ड (या उसकी फ़ोटो/PDF की तस्वीर) हो तो AI नाम, तारीख, समय, स्थल सब भर देगा।':'काग़ज़ वाला कार्ड हो तो उसकी फ़ोटो से AI सारी जानकारी भर देगा।'));
+  function opt(t,sub,bg,fg,fn){var e=mk('button','');e.type='button';e.style.cssText='display:block;width:100%;text-align:left;margin:12px 0 0;padding:14px;border-radius:14px;border:1.5px solid '+bg+';background:'+bg+';color:'+fg;var tt=mk('b','',t);tt.style.cssText='display:block;font-size:16px';e.appendChild(tt);var ss=mk('span','',sub);ss.style.cssText='display:block;font-size:13px;opacity:.85;margin-top:2px';e.appendChild(ss);e.onclick=function(){o.remove();fn()};b.appendChild(e)}
+  opt('📷 हाँ, कार्ड है — फ़ोटो से भरें',INV?'AI नाम, तारीख, समय, स्थल अपने आप भर देगा':'AI नाम, मोबाइल, दुकान, पता अपने आप भर देगा','#d4141c','#fff',function(){lcScanCard(kind)});
+  opt('✍️ नहीं, ख़ुद भरूँगा','आसान फ़ॉर्म में भरें','#fff4f3','#7a0a10',manual);
+  document.body.appendChild(o)}
+function T2(h){try{return window.I18N&&I18N.tr?(I18N.tr(h,I18N.lang)||h):h}catch(e){return h}}
 window.SWWZ_RUN=async function(){var w=window.SWWizard&&SWWizard.pending();if(!w||!ME||!TPL.length)return false;
   var rows=TPL.filter(function(t){return t.product_type===w.type&&(w.type!=='invitation'||((t.config&&t.config.occasion)||'wedding')===w.occ)});if(!rows.length)return false;
   var cj=w.type==='visiting'?{fields:w.fields}:{fields:w.fields};if(w.site)cj.style={site:true};
@@ -1162,6 +1198,23 @@ function lcCardFor(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed
       d.appendChild(row);hl.appendChild(d)})}).catch(function(){});
   document.body.appendChild(o)}
 window.lcCardFor=lcCardFor;
+/* "Card banwaiye" requests from livecard.in/card-banwaiye/ */
+window.lcReqList=async function(){var o=mk('div','');o.style.cssText='position:fixed;inset:0;z-index:335;background:#f6f3f2;overflow:auto';
+  var hb=mk('div','');hb.style.cssText='position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff';var bk=mk('button','','←');bk.type='button';bk.style.cssText='width:40px;height:40px;flex:none;margin:0;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:22px';bk.onclick=function(){o.remove()};hb.appendChild(bk);var tt=mk('b','','🙋 कार्ड बनवाने की रिक्वेस्ट');tt.style.cssText='flex:1;font-size:17px';hb.appendChild(tt);o.appendChild(hb);
+  var w=mk('div','');w.style.cssText='max-width:560px;margin:0 auto;padding:10px 12px 30px';o.appendChild(w);document.body.appendChild(o);
+  async function draw(){w.textContent='';var r=await sb.rpc('studio_admin_card_requests');var L=r.data||[];if(!L.length){w.appendChild(mk('div','k','अभी कोई रिक्वेस्ट नहीं। यह पेज लोगों को भेजें: livecard.in/card-banwaiye'));return}
+    L.forEach(function(x){var c=mk('div','');c.style.cssText='background:#fff;border-radius:14px;padding:12px;margin-top:8px;border:1px solid '+(x.status==='new'?'#f59e0b':'#eee')+';opacity:'+(x.status==='new'?1:.6);
+      c.appendChild(mk('b','',(x.kind==='invitation'?'💌 ':'🪪 ')+x.name+(x.status==='done'?' · ✅ बन गया':x.status==='rejected'?' · ✖ छोड़ा':'')));
+      c.appendChild(mk('div','k',['+91 '+x.mobile,x.business,x.city,x.email].filter(Boolean).join(' · ')));
+      if(x.note)c.appendChild(mk('div','k','📝 '+x.note));c.appendChild(mk('div','k',new Date(x.created_at).toLocaleString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})));
+      var row=mk('div','');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';function bt(t,bg,fg,f){var b=mk('button','',t);b.type='button';b.style.cssText='width:auto;margin:0;min-height:0;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:800;border:0;background:'+bg+';color:'+fg;b.onclick=f;row.appendChild(b)}
+      bt('💬 WhatsApp','#16a34a','#fff',function(){window.open('https://wa.me/91'+x.mobile+'?text='+encodeURIComponent('नमस्ते '+x.name+' जी 🙏 LiveCard से बोल रहे हैं। आपका डिजिटल कार्ड बनाने के लिए अपनी फ़ोटो'+(x.kind==='invitation'?' और कार्यक्रम की जानकारी':', दुकान का लोगो और पता')+' यहाँ भेज दीजिए।'),'_blank')});
+      bt('📞 कॉल','#1d4ed8','#fff',function(){location.href='tel:+91'+x.mobile});
+      if(x.status==='new'){bt('🪪 कार्ड बनाएँ','#d4141c','#fff',function(){o.remove();lcCardFor({email:x.email||'',mobile:x.mobile,name:x.name})});
+        bt('✅ हो गया','#fff','#14532d',async function(){await sb.rpc('studio_admin_card_request_set',{p_id:x.id,p_status:'done'});draw()});
+        bt('✖ छोड़ें','#fff','#7a0a10',async function(){await sb.rpc('studio_admin_card_request_set',{p_id:x.id,p_status:'rejected'});draw()})}
+      c.appendChild(row);w.appendChild(c)})}
+  draw()};
 window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.t!=='adm-edit'||!window.LCQuickEdit)return;LCQuickEdit.open(sb,e.data.id,{done:function(){document.querySelectorAll('iframe[src*="/studio/admin/"]').forEach(function(fr){try{fr.contentWindow.postMessage({t:'adm-refresh'},location.origin)}catch(x){}})}})}catch(x){}});
 window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.t!=='adm-cardfor')return;var x=document.getElementById('newu-w');if(x)x.remove();document.querySelectorAll('iframe[src*="/studio/admin/"]').forEach(function(fr){var p=fr.parentNode;if(p&&p.style&&p.style.position==='fixed')p.remove()});lcCardFor({email:e.data.email,mobile:e.data.mobile,name:e.data.name})}catch(x){}});
 function lcHandoverSheet(x){var url='https://livecard.in/'+(x.type==='invitation'?'inv':'v')+'/'+x.slug;
@@ -1182,8 +1235,8 @@ function addSheet(){var o=document.createElement('div');o.style.cssText='positio
   var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
   function close(){o.remove()}
   [['👤','नया कॉन्टैक्ट','#0f9d58',function(){setTab('saved');setTimeout(function(){try{var d=$('ct-det');if(d&&!d.open)$('ct-addb').click();else if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},250)}],
-   ['🪪','नया विज़िटिंग कार्ड','#d4141c',function(){NEWCO=true;pick('visiting')}],
-   ['💌','नया इनविटेशन कार्ड','#c2185b',function(){pick('invitation')}],
+   ['🪪','नया विज़िटिंग कार्ड','#d4141c',function(){NEWCO=true;lcHaveCard(function(){pick('visiting')})}],
+   ['💌','नया इनविटेशन कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}],
    ['🚗','नया कार QR','#1a56db',function(){location.href='/studio/carqr/'}],
    ['🎉','शुभकामना / ऑफ़र','#ea580c',function(){try{openGr()}catch(e){}}],
    ['📷','कार्ड स्कैन करें','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]].concat(window.__lcAdm?[['🛠️','ग्राहक का कार्ड बनाएँ','#0f172a',function(){lcCardFor()}]]:[]).forEach(function(x){
@@ -1918,6 +1971,15 @@ function openGr(){location.href='/studio/greeting/'}
 async function addrTile(){
   var box=$('c-addr');if(!box)return;
   var p=await sb.from('studio_profiles').select('full_name,phone,card_json').eq('id',ME.id).maybeSingle(),pd=p.data||{},cj=pd.card_json||{};ADH={cj:cj,name:cj.name||pd.full_name||'',mob:cj.mobile||pd.phone||''};
+  /* Address card + Location card are made automatically from the person's visiting card (only when they don't have one yet) */
+  try{var vd=(LIST||[]).filter(function(x){return x.product_type==='visiting'&&!x.org_id});vd.sort(function(a,b){return (b.id===DEFID)-(a.id===DEFID)||(b.status==='published')-(a.status==='published')});
+    if(vd.length&&!cj.auto_info_done){var q=await sb.from('studio_designs').select('content_json').eq('id',vd[0].id).maybeSingle();var F=(q.data&&q.data.content_json&&q.data.content_json.fields)||{};
+      if(F.address||F.city||F.maplink){var ch=false,nc=JSON.parse(JSON.stringify(cj));
+        if(!(nc.office&&nc.office.addr)&&F.address){nc.office={co:F.business||'',addr:F.address,city:F.city||'',state:F.state||'',pin:F.pin||''};ch=true}
+        if(!(Array.isArray(nc.places)&&nc.places.length)){var full=[F.address,F.city,F.state,F.pin].filter(Boolean).join(', ');
+          nc.places=[{label:'दुकान',name:F.business||F.name||'',addr:full,mob:String(F.mobile||'').replace(/\D/g,'').slice(-10),map:F.maplink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(full))}];ch=true}
+        nc.auto_info_done=true;
+        var u=await sb.from('studio_profiles').update({card_json:nc}).eq('id',ME.id);if(!u.error){cj=nc;ADH.cj=nc}}}}catch(e){}
   drawAddr(false);drawAddr(false,'office');addrSync();locTile()}
 var BILL=null;
 var PLOPEN=false;
@@ -2397,6 +2459,8 @@ window.lcNewU=(function(){var D=null,days=7;
   async function open(){var w=document.createElement('div');w.id='newu-w';w.style.cssText='position:fixed;inset:0;z-index:320;background:#fff;display:flex;flex-direction:column';
     var hb=mk('div','');hb.style.cssText='display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#b30e15,#ef3b34);color:#fff';var bk=mk('button','','←');bk.type='button';bk.style.cssText='width:auto;flex:none;margin:0;min-height:0;padding:6px 14px;border-radius:10px;background:#fff;color:#b30e15;font-weight:800';bk.onclick=function(){w.remove()};hb.appendChild(bk);
     var tt=mk('b','','👤 New users');tt.style.cssText='flex:1;font-size:16px';hb.appendChild(tt);
+    var rq=mk('button','','🙋 रिक्वेस्ट');rq.type='button';rq.style.cssText='width:auto;flex:none;margin:0;min-height:0;padding:6px 10px;border-radius:10px;background:#ffc21a;color:#3a2a00;font-weight:800;border:0';rq.onclick=function(){lcReqList()};hb.appendChild(rq);
+    sb.rpc('studio_admin_card_requests').then(function(r){var n=(r.data||[]).filter(function(x){return x.status==='new'}).length;if(n)rq.textContent='🙋 रिक्वेस्ट ('+n+')'}).catch(function(){});
     var ad=mk('button','','🛠 Admin');ad.type='button';ad.style.cssText='width:auto;flex:none;margin:0;min-height:0;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-weight:800;border:1px solid rgba(255,255,255,.6)';ad.onclick=function(){w.remove();openU(null)};hb.appendChild(ad);w.appendChild(hb);
     var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px;background:#fff';w.appendChild(g);
     function tiles(){g.textContent='';[[D&&D.today,'Today'],[D&&D.yday,'Yesterday'],[D&&D.week,'7 days'],[D&&D.total,'Total']].forEach(function(p){var c=mk('div','');c.style.cssText='background:#fff4f3;border:1px solid #f5c2bf;border-radius:12px;padding:6px 2px;text-align:center';var n=mk('b','',p[0]==null?'…':String(p[0]));n.style.cssText='display:block;font-size:18px;color:#b30e15';c.appendChild(n);c.appendChild(mk('div','k',p[1]));g.appendChild(c)})}

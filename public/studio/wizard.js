@@ -80,9 +80,16 @@ var _EN={"क्या है?": "?", " क्या है?": "?", "10 अं�
 
     function pickKind() {
       shell(_t('आप क्या बनाना चाहते हैं?'), _t('कुछ आसान सवालों में आपका कार्ड तैयार हो जाएगा।'));
-      choice(_t('📇 डिजिटल विज़िटिंग कार्ड'), _t('कॉल, WhatsApp, लोकेशन, QR सब एक जगह'), function () { A.type = 'visiting'; begin(); });
-      choice(_t('💌 इनविटेशन कार्ड'), _t('शादी, जन्मदिन, सगाई और हर फ़ंक्शन'), function () { A.type = 'invitation'; pickOcc(); });
+      choice(_t('📇 डिजिटल विज़िटिंग कार्ड'), _t('कॉल, WhatsApp, लोकेशन, QR सब एक जगह'), function () { A.type = 'visiting'; if (window.lcScanCard && window.lcScanCard.can && window.lcScanCard.can()) haveCard(); else begin(); });
+      choice(_t('💌 इनविटेशन कार्ड'), _t('शादी, जन्मदिन, सगाई और हर फ़ंक्शन'), function () { A.type = 'invitation'; if (window.lcScanCard && window.lcScanCard.can && window.lcScanCard.can()) haveCard(); else pickOcc(); });
       if (window.lcHowTo) { var hv = el('button', '', _t('▶️ वीडियो देखें: कार्ड कैसे बनाएँ (1 मिनट)')); hv.type = 'button'; hv.style.cssText = 'display:block;width:100%;margin:10px 0 0;min-height:0;padding:10px;border:1.5px dashed #d4141c;border-radius:12px;background:#fff;color:#d4141c;font-weight:800;font-size:14.5px'; hv.onclick = function () { window.lcHowTo(); }; box.appendChild(hv); }
+    }
+    function haveCard() {
+      var INV = A.type === 'invitation';
+      shell(_t(INV ? 'क्या आपके पास छपा हुआ इनविटेशन कार्ड है?' : 'क्या आपके पास पहले से विज़िटिंग कार्ड है?'), _t(INV ? 'कार्ड (या उसकी फ़ोटो/PDF की तस्वीर) हो तो AI नाम, तारीख, समय, स्थल सब भर देगा।' : 'काग़ज़ वाला कार्ड हो तो उसकी फ़ोटो से AI सारी जानकारी भर देगा।'));
+      choice(_t('📷 हाँ, कार्ड है — फ़ोटो से भरें'), _t(INV ? 'AI नाम, तारीख, समय, स्थल अपने आप भर देगा' : 'AI नाम, मोबाइल, दुकान, पता अपने आप भर देगा'), function () { close(); try { window.lcScanCard(A.type); } catch (e) { } });
+      choice(_t('✍️ नहीं, ख़ुद भरूँगा'), _t(INV ? 'कुछ आसान सवाल' : 'सिर्फ़ 3 आसान सवाल'), function () { if (INV) pickOcc(); else begin(); });
+      var b = el('div', 'wz-nv'), bk = el('button', 'wz-bk', _t('← पीछे')); bk.type = 'button'; bk.onclick = pickKind; b.appendChild(bk); box.appendChild(b);
     }
     function pickOcc() {
       var O = (R && R.OCCASIONS) || { wedding: { name: _t('विवाह') } };
