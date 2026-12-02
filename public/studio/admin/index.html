@@ -27,7 +27,8 @@ var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}
 var STN={draft:'ड्राफ़्ट',published:'प्रकाशित',unpublished:'बंद'},TYN={invitation:'इनविटेशन कार्ड',visiting:'विज़िटिंग कार्ड'};
 var tab='cust',body,sel=null,tabs;
 var SKEY='st_adm_state',ST={},GOPEN=[];try{ST=JSON.parse(localStorage.getItem(SKEY)||'{}');if(!ST.ts||Date.now()-ST.ts>1800000)ST={}}catch(e){ST={}}GOPEN=ST.g||[];
-function saveSt(){try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),tab:tab,f:SVF,s:sel?{id:sel.id,full_name:sel.full_name,phone:sel.phone,email:sel.email}:null,g:GOPEN,y:window.scrollY}))}catch(e){}}
+var FOCUS=/[?&](q|newu)=/.test(location.search),NU=(function(){try{return parseInt(new URLSearchParams(location.search).get('newu'))||0}catch(e){return 0}})();
+function saveSt(){if(FOCUS)return;try{localStorage.setItem(SKEY,JSON.stringify({ts:Date.now(),tab:tab,f:SVF,s:sel?{id:sel.id,full_name:sel.full_name,phone:sel.phone,email:sel.email}:null,g:GOPEN,y:window.scrollY}))}catch(e){}}
 window.addEventListener('pagehide',saveSt);window.addEventListener('beforeunload',saveSt);document.addEventListener('visibilitychange',function(){if(document.hidden)saveSt()});
 function dtt(x){return x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):''}
 function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi-IN'),{day:'numeric',month:'short',year:'numeric'}):''}
@@ -55,9 +56,9 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   Array.prototype.forEach.call(app.querySelectorAll('.gb>div'),function(el){if(!el.className)compact(el)});
   (function(){var pc=document.createElement('a');pc.href='/studio/printcard/';pc.textContent='🖨️ Print Card — सभी कार्ड का QR PDF (डेबिट कार्ड साइज़)';pc.style.cssText='display:block;margin:10px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;font-weight:800;text-decoration:none;text-align:center';app.appendChild(pc)})();
   (function(){var nc=document.createElement('a');nc.href='/studio/nfc/';nc.textContent='📲 LiveCard NFC — कार्ड, टोकन, ऑर्डर, स्टॉक (सिर्फ़ एडमिन)';nc.style.cssText='display:block;margin:10px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1e1b4b,#4338ca 60%,#0ea5e9);color:#fff;font-weight:800;text-decoration:none;text-align:center';app.appendChild(nc)})();
-  tabs=h('div');app.appendChild(tabs);body=h('div');app.appendChild(body);tab=(['cust','tpl','promo'].indexOf(ST.tab)>=0?ST.tab:'cust');SVF=ST.f||'all';sel=tab==='cust'?(ST.s||null):null;if(/[?&]q=/.test(location.search)){tab='cust';sel=null;SVF='all'}
+  if(FOCUS)app.textContent='';tabs=h('div');app.appendChild(tabs);body=h('div');app.appendChild(body);tab=(['cust','tpl','promo'].indexOf(ST.tab)>=0?ST.tab:'cust');SVF=ST.f||'all';sel=tab==='cust'?(ST.s||null):null;if(FOCUS){tab='cust';sel=null;SVF='all'}
   function draw(){tabs.textContent='';body.textContent='';saveSt();
-    if(tab==='cust'){if(sel){cardsView();return}filterBar();custView();return}
+    if(tab==='cust'){if(sel){cardsView();return}if(!/[?&]q=/.test(location.search))filterBar();custView();return}
     tabs.appendChild(h('button',{class:'btn',text:'← ग्राहक',style:'margin:12px 0 0',onclick:function(){tab='cust';sel=null;draw()}}));
     if(tab==='tpl')tplView();else if(tab==='promo')promoView()}
   window.__draw=draw;draw();if(ST.y){[400,1200,2500].forEach(function(t){setTimeout(function(){if(Math.abs(window.scrollY-ST.y)>40)window.scrollTo(0,ST.y)},t)})}
@@ -391,12 +392,12 @@ function filterBar(){
 function lcLoad(){if(window.LCPrint&&window.StudioQR)return Promise.resolve();function ld(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}return (window.StudioQR?Promise.resolve():ld('/studio/qr.js')).then(function(){return window.LCPrint?null:ld('/studio/printcard.js?v=18')})}
 async function lcPrint(cards,box){box.textContent='⏳…';try{await lcLoad()}catch(e){box.textContent='❌ लोड नहीं हुआ';return}try{var ids=cards.map(function(c){return c.design_id||c.id}).filter(Boolean);var pr=await sb.from('studio_card_prints').select('design_id,nfc_at,nfc_paid_at').in('design_id',ids);var NM={};(pr.data||[]).forEach(function(r){if(r.nfc_at||r.nfc_paid_at)NM[r.design_id]=1});cards=cards.map(function(c){var y=Object.assign({},c);if(NM[c.design_id||c.id])y.nfc=true;return y})}catch(e){}LCPrint.send(sb,cards,box)}
 function custView(){
-  var q=h('input',{type:'search',placeholder:'नाम, फ़ोन या ईमेल से खोजें'}),list=h('div'),tm;var PQ=null;try{PQ=new URLSearchParams(location.search).get('q')}catch(e){}if(PQ){q.value=PQ;q.style.display='none';var one=document.getElementById('one-u');if(!one){one=h('div',{id:'one-u',style:'padding:10px'});document.body.appendChild(one);var ap=document.getElementById('app');if(ap)ap.style.display='none'}one.textContent='';one.appendChild(q);one.appendChild(list)}else{compact(list,true);body.appendChild(q);body.appendChild(list)}
+  var q=h('input',{type:'search',placeholder:'नाम, फ़ोन या ईमेल से खोजें'}),list=h('div'),tm;var PQ=null;try{PQ=new URLSearchParams(location.search).get('q')}catch(e){}if(PQ){q.value=PQ;q.style.display='none';body.appendChild(q);body.appendChild(list)}else{compact(list,true);body.appendChild(q);body.appendChild(list)}
   async function load(){list.textContent='';list.appendChild(h('div',{class:'msg',text:'लोड हो रहा है…'}));
     var r=await sb.rpc('studio_admin_customers',{p_search:q.value.trim()});var cr=await sb.rpc('studio_admin_credits');var CRM={};(cr.data||[]).forEach(function(x){CRM[x.user_id]=x.balance});list.textContent='';
     if(r.error){list.appendChild(h('div',{class:'msg bad',text:'सूची नहीं आई'}));return}
     if(SVF!=='all'&&!SVD){var sr=await sb.rpc('studio_admin_services');SVD=sr.error?[]:(sr.data||[])}
-    var FS=SVF==='all'?null:userSet(SVF);var RD=FS?r.data.filter(function(c){return FS[c.id]}):r.data;
+    var FS=SVF==='all'?null:userSet(SVF);var RD=FS?r.data.filter(function(c){return FS[c.id]}):r.data;if(NU&&!PQ){var cut=Date.now()-NU*864e5;RD=RD.filter(function(c){return new Date(c.created_at).getTime()>=cut}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)})}
     var sm=SVCS.filter(function(z){return z[0]===SVF})[0];list.appendChild(h('div',{class:'k',text:(sm?sm[1]+' '+sm[2]+' · ':'')+'कुल '+RD.length+' ग्राहक',style:'margin:2px 2px 6px;font-weight:700'}));
     if(!RD.length)list.appendChild(h('div',{class:'msg',text:'कोई ग्राहक नहीं मिला'}));
     var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}
@@ -430,7 +431,8 @@ function custView(){
       h('div',{},[
         ph.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+ph}):null,
         ph.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+ph,target:'_blank',rel:'noopener'}):null,
-        c.email?h('a',{class:'btn',text:'✉️ ईमेल',href:'mailto:'+c.email}):null]),
+        c.email?h('a',{class:'btn',text:'✉️ ईमेल',href:'mailto:'+c.email}):null,
+        window.parent!==window?h('button',{class:'btn',text:'💬 ऐप में मैसेज',onclick:function(){window.parent.postMessage({t:'adm-chat',peer:c.id,name:c.full_name||c.email||'User'},location.origin)}}):null]),
       h('button',{class:'btn',text:'कार्ड देखें',onclick:function(){sel=c;window.__draw()}}),
       c.published>0?h('button',{class:'btn',style:'background:#7a0a10;color:#fff',text:'🖨️ Print',onclick:async function(){var bx=pbx;bx.textContent='⏳…';var r=await sb.from('studio_designs').select('id,title,slug').eq('user_id',c.id).eq('product_type','visiting').eq('status','published');var D=(r.data||[]).filter(function(x){return x.slug});
         if(!D.length){bx.textContent='कोई प्रकाशित विज़िटिंग कार्ड नहीं';return}if(D.length===1){lcPrint(D,bx);return}bx.textContent='कौन सा कार्ड?';D.forEach(function(d){bx.appendChild(h('button',{class:'btn',text:'🖨️ '+(d.title||d.slug),onclick:function(){lcPrint([d],bx)}}))})}}):null,
