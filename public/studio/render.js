@@ -173,7 +173,9 @@
     time: function (v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : ''; }
   };
   function col(v, d) { return /^#[0-9a-fA-F]{6}$/.test(v || '') ? v : d; }
-  function img(u) { return typeof u === 'string' && u.indexOf(BUCKET) === 0 && u.indexOf('..') < 0 ? u : ''; }
+  function img(u) { if (!(typeof u === 'string' && u.indexOf(BUCKET) === 0 && u.indexOf('..') < 0)) return ''; return (typeof window !== 'undefined' && window.LC_IMG_PROXY) ? proxied(u) : u; }
+  /* Public pages: photos come through a free image CDN (resized webp, cached) instead of straight from Supabase storage, to keep storage egress low. */
+  function proxied(u) { return 'https://wsrv.nl/?url=' + encodeURIComponent(u.replace(/^https:\/\//, '')) + '&w=1000&we&output=webp&q=80&maxage=1y'; }
   function txt(v, n) { return (v == null ? '' : String(v)).slice(0, n || 200).trim(); }
   function num(v, lo, hi, d) { v = Number(v); return isFinite(v) && v >= lo && v <= hi ? v : d; }
   var PETALS = ['none', '❀', '❦', '✦', '❤', '★'], LAYOUTS = ['frame', 'double', 'arch', 'plain', 'band', 'wave', 'side', 'diag', 'ring', 'dots', 'ribbon', 'card'],
