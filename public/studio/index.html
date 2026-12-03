@@ -1897,6 +1897,21 @@ $('g-btn').onclick=async function(){$('li-err').textContent='';
   try{localStorage.setItem('lc_web_login',String(Date.now()))}catch(e){}
   var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HERE}});
   if(r.error)$('li-err').textContent='Google लॉगिन अभी चालू नहीं है। ईमेल और पासवर्ड से लॉगिन करें।'};
+/* Google's own sign-in button on livecard.in (shows "continue to livecard.in", not supabase.co). Test with ?gsi=1; falls back to the old button. */
+(function(){var GCID='84303646221-14c06g7bdgoh8mtlipfheoq4q1p74lc0.apps.googleusercontent.com';
+  var on=false;try{if(/[?&]gsi=1/.test(location.search))localStorage.setItem('lc_gsi','1');on=localStorage.getItem('lc_gsi')==='1'}catch(e){}
+  if(!on||window.ViNative||/; wv\)/.test(navigator.userAgent)||location.hostname!=='livecard.in')return;
+  var RAW='';function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+  function start(){try{var gb=$('g-btn');if(!gb||!window.google||!google.accounts||!google.accounts.id)return;
+    RAW=hex(crypto.getRandomValues(new Uint8Array(16)));
+    crypto.subtle.digest('SHA-256',new TextEncoder().encode(RAW)).then(function(h){
+      google.accounts.id.initialize({client_id:GCID,nonce:hex(h),ux_mode:'popup',auto_select:false,itp_support:true,callback:async function(resp){
+        $('li-err').textContent='';var r=await sb.auth.signInWithIdToken({provider:'google',token:resp.credential,nonce:RAW});
+        if(r.error){$('li-err').textContent='यह Google लॉगिन अभी तैयार नहीं है — नीचे वाले बटन से लॉगिन करें।';gb.style.display='';try{localStorage.removeItem('lc_gsi')}catch(e){};console.warn('gsi',r.error.message)}}});
+      var box=document.createElement('div');box.id='g-gsi';box.style.cssText='display:flex;justify-content:center;margin:8px 0;order:-1;min-height:44px';gb.parentNode.insertBefore(box,gb);
+      google.accounts.id.renderButton(box,{theme:'filled_blue',size:'large',shape:'pill',text:'continue_with',width:Math.min(360,(box.parentNode.clientWidth||320)-10),locale:(window.I18N&&I18N.lang==='hi')?'hi':'en'});
+      gb.style.display='none'})}catch(e){}}
+  var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=start;document.head.appendChild(sc)})();
 $('v-login').onsubmit=async function(e){e.preventDefault();$('li-err').textContent='';busy(this,true);
   var r=await sb.auth.signInWithPassword({email:$('li-e').value.trim(),password:$('li-p').value});
   busy(this,false);if(r.error)$('li-err').textContent=msg(r.error)};
