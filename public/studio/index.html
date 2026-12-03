@@ -1896,7 +1896,8 @@ $('g-btn').onclick=async function(){$('li-err').textContent='';
   /* LiveCard app: phone's own Google sheet (no supabase.co page); any problem -> old way below */
   if(window.ViNative&&ViNative.googleSignIn){try{var hex=function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')};
       var raw=hex(crypto.getRandomValues(new Uint8Array(16))),hn=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)));
-      var res=await new Promise(function(ok){window.__gNat=ok;ViNative.googleSignIn(hn);setTimeout(function(){ok({ok:false,err:'timeout'})},120000)});window.__gNat=null;
+      var t0=Date.now(),res=await new Promise(function(ok){window.__gNat=ok;ViNative.googleSignIn(hn);setTimeout(function(){ok({ok:false,err:'timeout'})},120000)});window.__gNat=null;
+      if(res&&res.cancel&&Date.now()-t0<4000)res={ok:false,err:'quick-cancel'};
       if(res&&res.ok){var ri=await sb.auth.signInWithIdToken({provider:'google',token:res.token,nonce:raw});if(!ri.error)return;console.warn('gnat id',ri.error.message)}
       else if(res&&res.cancel)return;else console.warn('gnat',res&&res.err)}catch(e){console.warn('gnat',e)}}
   if(window.ViNative&&ViNative.openAuth){try{var ra=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/studio/appauth/',skipBrowserRedirect:true}});if(ra.data&&ra.data.url){ViNative.openAuth(ra.data.url);return}}catch(e){}}
