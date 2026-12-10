@@ -674,12 +674,27 @@ function fuAfterCall(){
   try{localStorage.removeItem('fu_call')}catch(e){}
   fuAsk({title:'📞 कॉल कैसी रही?',name:p.n+(p.m?' · +91 '+p.m:''),results:FURES,save:async function(v){var r=await sb.from('studio_followups').insert({ref_src:p.s,ref_id:p.i,name:p.n,mobile:p.m,kind:'call',status:'done',outcome:v.outcome||null,note:v.note||null,done_at:new Date().toISOString()});if(r.error)throw r.error;if(v.due){var r2=await fuSaveTask(p.s,p.i,p.n,p.m,v);if(r2.error)throw r2.error}}})}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(fuAfterCall,600)});
+function fuAllSheet(){
+  var ov=mk('div');ov.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
+  var bx=mk('div');bx.style.cssText='width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:14px;box-sizing:border-box';ov.appendChild(bx);
+  var hd=mk('div');hd.style.cssText='display:flex;justify-content:space-between;align-items:center;margin-bottom:6px';var ht=mk('b','','⏰ सभी फ़ॉलो-अप ('+FU.length+')');ht.style.fontSize='17px';hd.appendChild(ht);var x=mk('button','','✕');x.type='button';x.style.cssText='border:0;background:none;font-size:20px';x.onclick=function(){ov.remove()};hd.appendChild(x);bx.appendChild(hd);
+  var last='';FU.slice().sort(function(a,b){return new Date(a.due_at)-new Date(b.due_at)}).forEach(function(f){
+    var dk=f.due_at?new Date(f.due_at).toLocaleDateString((window.spLoc?spLoc():'hi-IN'),{weekday:'long',day:'numeric',month:'long'}):'—';
+    if(dk!==last){last=dk;var g=mk('div','',dk);g.style.cssText='margin-top:12px;font-weight:800;color:#0b4f4a;background:#f0fdfa;border-radius:8px;padding:6px 8px';bx.appendChild(g)}
+    var r=mk('div');r.style.cssText='border-bottom:1px solid #eee;padding:8px 2px';var t=mk('div','',(f.name||f.mobile||''));t.style.fontWeight='700';r.appendChild(t);
+    r.appendChild(mk('div','k',fuDt(f.due_at)+(f.mobile?' · +91 '+f.mobile:'')+(f.note?' · '+f.note:'')));
+    var ac=mk('div','acts');if(f.mobile){var a=mk('a','','📞 कॉल');a.href='tel:+91'+f.mobile;a.onclick=function(){fuNote({ref_src:f.ref_src,ref_id:f.ref_id,name:f.name,mobile:f.mobile})};ac.appendChild(a);var w=mk('a','','WhatsApp');w.href='https://wa.me/91'+f.mobile;w.target='_blank';w.rel='noopener';ac.appendChild(w)}
+    var d=mk('button','','✓ हो गया');d.type='button';d.onclick=async function(){d.disabled=true;await sb.from('studio_followups').update({status:'done',done_at:new Date().toISOString()}).eq('id',f.id);r.remove();loadSaved()};ac.appendChild(d);
+    var dl=mk('button','','🗑️');dl.type='button';dl.style.cssText='background:#fff;color:#b00020;border:1px solid #f3c0c0';dl.onclick=async function(){if(!confirm('यह फ़ॉलो-अप हटाएँ?'))return;await sb.from('studio_followups').delete().eq('id',f.id);r.remove();loadSaved()};ac.appendChild(dl);
+    r.appendChild(ac);bx.appendChild(r)});
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});document.body.appendChild(ov)}
 function fuToday(box){
   if(!FUADM||!FU.length)return;var end=new Date();end.setHours(23,59,59,999);
   var due=FU.filter(function(f){return f.due_at&&new Date(f.due_at)<=end}),later=FU.length-due.length;
   var c=mk('div');c.style.cssText='border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;padding:8px;margin-top:8px';
   var h=mk('b','','⏰ आज के फ़ॉलो-अप ('+due.length+')'+(later?' · आगे '+later:''));h.style.cssText='color:#0b4f4a;font-size:15px';c.appendChild(h);
   if(!due.length)c.appendChild(mk('div','k','आज कोई फ़ॉलो-अप बाकी नहीं है 🎉'));
+  if(later){var al=mk('button','','📋 आगे के सभी फ़ॉलो-अप देखें ('+later+')');al.type='button';al.style.cssText='display:block;width:100%;margin-top:8px;padding:9px;border-radius:10px;border:1px solid #0f766e;background:#fff;color:#0b4f4a;font-weight:700';al.onclick=fuAllSheet;c.appendChild(al)}
   due.forEach(function(f){var late=new Date(f.due_at)<new Date(new Date().setHours(0,0,0,0));var r=mk('div');r.style.cssText='border-top:1px solid #cdeae6;margin-top:8px;padding-top:8px';var t=mk('div','',f.name||f.mobile||'');t.style.fontWeight='700';r.appendChild(t);var m=mk('div','k',(late?'⚠️ देर: ':'')+fuDt(f.due_at)+(f.note?' · '+f.note:''));if(late)m.style.color='#b00020';r.appendChild(m);
     var ac=mk('div','acts');if(f.mobile){var a=mk('a','','📞 कॉल');a.href='tel:+91'+f.mobile;a.onclick=function(){fuNote({ref_src:f.ref_src,ref_id:f.ref_id,name:f.name,mobile:f.mobile})};ac.appendChild(a);var w=mk('a','','WhatsApp');w.href='https://wa.me/91'+f.mobile;w.target='_blank';w.rel='noopener';ac.appendChild(w)}
     var d=mk('button','','✓ हो गया');d.type='button';d.onclick=async function(){d.disabled=true;await sb.from('studio_followups').update({status:'done',done_at:new Date().toISOString()}).eq('id',f.id);loadSaved()};ac.appendChild(d);
