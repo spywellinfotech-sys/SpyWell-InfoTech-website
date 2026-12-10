@@ -28,8 +28,8 @@
 (function(){
 var $=function(i){return document.getElementById(i)},D=30,sb;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var PG={'/':'🏠 Homepage','/studio/':'📱 App','/studio/editor/':'✏️ Card editor','/studio/webeditor/':'🌐 Website editor','/studio/view/':'👁 Viewing a card','/plans/':'💎 Plans page','/studio/shop/':'🛒 Shop','/studio/carqr/':'🚗 Car QR','/studio/siteins/':'📈 Insights','/app/':'⬇️ App download','/my-network/':'👥 My Circle page','/followup/':'📞 Follow-up page','/how-it-works/':'❓ How it works'};
-var TB={home:'Home',saved:'My Circle',me:'Menu',dir:'Directory',adm:'Admin'};
+var PG={'/':'🏠 Homepage','/studio/':'📱 App','/studio/editor/':'✏️ Card editor','/studio/webeditor/':'🌐 Website editor','/studio/view/':'👁 Viewing a card','/plans/':'💎 Plans page','/studio/shop/':'🛒 Shop','/studio/carqr/':'🚗 Car QR','/studio/siteins/':'📈 Insights','/app/':'⬇️ App download','/my-network/':'👥 Mini CRM page','/followup/':'📞 Follow-up page','/how-it-works/':'❓ How it works'};
+var TB={home:'Home',saved:'Mini CRM',me:'Menu',dir:'Directory',adm:'Admin'};
 function pgName(p){p=String(p||'');var tab='';var i=p.indexOf('#');if(i>=0){tab=p.slice(i+1);p=p.slice(0,i)}var q='';i=p.indexOf('?');if(i>=0){q=p.slice(i+1);p=p.slice(0,i)}
   var n=PG[p]||(/^\/v\//.test(p)?'👁 Card '+p.slice(3):/^\/w\//.test(p)?'🌐 Mini website '+p.slice(3):p);if(tab)n+=' › '+(TB[tab]||tab);var m=/(?:^|&)s=([^&]+)/.exec(q);if(m)n+=' ('+decodeURIComponent(m[1])+')';return n}
 function ago(t){var s=Math.max(0,Math.round((Date.now()-new Date(t))/1000));return s<60?s+'s ago':s<3600?Math.round(s/60)+' min ago':Math.round(s/3600)+' h ago'}

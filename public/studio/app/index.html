@@ -114,7 +114,7 @@ function shareText(t){if(window.ViNative&&ViNative.shareText){try{ViNative.share
 function copy(t){try{navigator.clipboard.writeText(t).then(function(){toast('🔗 कॉपी हो गया')},function(){toast(t)})}catch(e){toast(t)}}
 
 // ---------- routing (hash, so Android back works) ----------
-var TITLE={home:'LiveCard',cards:'मेरे कार्ड',create:'नया बनाएँ',tpl:'डिज़ाइन चुनें',edit:'जानकारी भरें',prev:'प्रीव्यू और शेयर',network:'My Circle',followup:'FollowUp',analytics:'Analytics',profile:'Profile',services:'सभी सेवाएँ',settings:'Settings',inbox:'Inbox',admin:'Admin Panel',calls:'कॉल लॉग'};
+var TITLE={home:'LiveCard',cards:'मेरे कार्ड',create:'नया बनाएँ',tpl:'डिज़ाइन चुनें',edit:'जानकारी भरें',prev:'प्रीव्यू और शेयर',network:'Mini CRM',followup:'FollowUp',analytics:'Analytics',profile:'Profile',services:'सभी सेवाएँ',settings:'Settings',inbox:'Inbox',admin:'Admin Panel',calls:'कॉल लॉग'};
 var TABS={home:1,cards:1,create:1,network:1,profile:1};
 function nav(h){if(location.hash==='#'+h)route();else location.hash=h}
 function parts(){var h=location.hash.replace(/^#\/?/,'');if(/access_token|refresh_token|error_description/.test(h))h='';var p=h.split('/');return {name:p[0]||'home',arg:p[1]||''}}
