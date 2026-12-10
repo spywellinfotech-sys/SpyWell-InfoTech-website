@@ -660,7 +660,7 @@ function fuAsk(o){
   sh.appendChild(mk('div','k','⏰ अगला फ़ॉलो-अप कब?'));
   var dt=mk('input');dt.type='datetime-local';dt.hidden=true;
   function at(days){var d=new Date();d.setDate(d.getDate()+days);d.setHours(10,0,0,0);return d}
-  sh.appendChild(chipRow([['0','कोई नहीं'],['h2','2 घंटे बाद'],['eve','आज शाम'],['1','कल'],['2','2 दिन'],['3','3 दिन'],['7','1 हफ़्ता'],['15','15 दिन'],['30','1 महीना'],['x','अपनी तारीख़']],null,function(v){if(v==='x'){dt.hidden=false;due='x'}else{dt.hidden=true;if(v==='h2'){due=new Date(Date.now()+2*3600e3)}else if(v==='eve'){var e=new Date();e.setHours(18,0,0,0);if(e<new Date())e=new Date(Date.now()+3600e3);due=e}else due=v==='0'?null:at(+v)}}));
+  sh.appendChild(chipRow([['0','कोई नहीं'],['h2','2 घंटे बाद'],['eve','आज शाम'],['1','अगले दिन'],['2','2 दिन'],['3','3 दिन'],['7','1 हफ़्ता'],['15','15 दिन'],['30','1 महीना'],['x','अपनी तारीख़']],null,function(v){if(v==='x'){dt.hidden=false;due='x'}else{dt.hidden=true;if(v==='h2'){due=new Date(Date.now()+2*3600e3)}else if(v==='eve'){var e=new Date();e.setHours(18,0,0,0);if(e<new Date())e=new Date(Date.now()+3600e3);due=e}else due=v==='0'?null:at(+v)}}));
   sh.appendChild(dt);
   var er=mk('div','err');sh.appendChild(er);
   var bar=mk('div');bar.style.cssText='display:flex;gap:8px;margin-top:10px';var sv=mk('button','','सेव करें'),cn=mk('button','','रद्द करें');sv.type=cn.type='button';cn.style.cssText='background:#fff;color:#555;border:1px solid #ccc';bar.appendChild(sv);bar.appendChild(cn);sh.appendChild(bar);
