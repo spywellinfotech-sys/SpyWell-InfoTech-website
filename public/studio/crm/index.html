@@ -49,7 +49,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .col .list{overflow-y:auto;min-height:60px;flex:1}
 .kc{background:#fff;border-radius:12px;padding:9px 10px;margin-bottom:7px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;border-left:4px solid var(--c,#999)}
 .kc.ghost{opacity:.4}.kc b{display:block;font-size:14.5px}.kc .k{font-size:12.5px}
-.kc select{margin-top:6px;padding:5px 6px;font-size:12.5px;border-radius:8px}
+.kc select{padding:6px;font-size:13px;border-radius:8px}
 .sheet{position:fixed;inset:0;z-index:100;background:rgba(15,15,20,.5);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 @media(min-width:900px){.sheet{align-items:center}.sheet>div{border-radius:20px}}
@@ -60,6 +60,12 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .skel{height:64px;border-radius:14px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:8px}@keyframes sk{to{background-position:-200% 0}}
 .bars .r{display:flex;align-items:center;gap:8px;margin:6px 0}.bars .l{width:38%;font-size:13.5px}.bars .t{flex:1;background:#f1f5f9;border-radius:6px;height:14px}.bars .t i{display:block;height:14px;border-radius:6px;background:var(--c,var(--pur))}
 .vb{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:6px}.vb i{flex:1;background:var(--pur);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.ptabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -12px;padding-left:12px;padding-right:12px;scrollbar-width:none}.ptabs::-webkit-scrollbar{display:none}
+.ptab{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;min-width:78px;cursor:pointer;font-size:12.5px;color:var(--mut)}
+.ptab b{font:700 18px Poppins,sans-serif;color:var(--c)}.ptab.on{border-color:var(--c);background:var(--c);color:#fff}.ptab.on b{color:#fff}
+.phd{display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--c);background:#fff;border-radius:10px;padding:8px 12px;margin:4px 0 10px}.phd b{color:var(--c)}.phd span{color:var(--mut);font-size:13px}
+.plist .kc{padding:11px 12px}
+.krow{display:flex;gap:6px;align-items:center;margin-top:6px}.krow select{margin:0;flex:1}.kb{flex:0 0 34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;background:#fff}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:12px;z-index:200;font-size:14px;max-width:90vw}
 .err{color:var(--bad);font-size:13.5px;margin-top:6px}
 .pg{display:flex;justify-content:center;gap:8px;margin:10px 0}
@@ -80,7 +86,7 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>window.I18N_PICKER=false</script>
 <script src="/studio/i18n-data.js?v=20261128a"></script>
-<script src="/studio/i18n-extra.js?v=20261210d"></script>
+<script src="/studio/i18n-extra.js?v=20261210e"></script>
 <script src="/studio/i18n.js?v=20261129a"></script>
 <script>
 (function(){
@@ -162,22 +168,36 @@ function vDash(m){
   if(!td.length)t.appendChild(el('div','k',T('आज कोई फ़ॉलो-अप बाकी नहीं 🎉')));td.slice(0,6).forEach(function(f){t.appendChild(fuRow(f))});if(td.length>6){var more=el('button','btn sec sm',T('सभी देखें'));more.onclick=function(){go('fu')};t.appendChild(more)}m.appendChild(t)}
 
 /* ---------- pipeline ---------- */
+var PSTAGE='new';
 function vPipe(m){
-  var h=el('div','row');h.appendChild(el('h2','',T('Pipeline')));m.appendChild(h);
-  m.appendChild(el('div','k',T('कार्ड को पकड़कर दूसरे कॉलम में खींचें, या नीचे से स्टेज चुनें।')));
+  var mob=window.innerWidth<760;
+  m.appendChild(el('h2','',T('Pipeline')));
+  m.appendChild(el('div','k',T(mob?'ऊपर स्टेज चुनें। लीड की स्टेज बदलने के लिए उसके नीचे वाला बटन दबाएँ।':'कार्ड को पकड़कर दूसरे कॉलम में खींचें, या नीचे से स्टेज चुनें।')));
   var q=el('input');q.placeholder=T('🔍 नाम/नंबर/कंपनी खोजें');q.value=LQ.q;q.style.margin='8px 0';m.appendChild(q);
-  var board=el('div','board');m.appendChild(board);
-  function draw(){board.textContent='';var s=q.value.trim().toLowerCase();
-    STAGES.forEach(function(st){var col=el('div','col');var L=C.filter(function(c){return stageOf(c)===st[0]&&(!s||(c.name+' '+c.mobile+' '+(c.business||'')).toLowerCase().indexOf(s)>-1)});
+  var tabs=el('div','ptabs'),board=el('div',mob?'plist':'board');if(mob)m.appendChild(tabs);m.appendChild(board);
+  function match(c,s){return !s||(c.name+' '+c.mobile+' '+(c.business||'')).toLowerCase().indexOf(s)>-1}
+  function card(c,st){var k=el('div','kc');k.dataset.id=c.id;k.style.setProperty('--c',st[2]);k.appendChild(el('b','',c.name||c.mobile));k.appendChild(el('div','k',[c.business,c.lead_value?rs(c.lead_value):'',c.mobile?'+91 '+m10(c.mobile):''].filter(Boolean).join(' · ')));
+    var row=el('div','krow');var sel=el('select');STAGES.forEach(function(o){var op=el('option','',T(o[1]));op.value=o[0];if(o[0]===st[0])op.selected=true;sel.appendChild(op)});sel.onclick=function(e){e.stopPropagation()};sel.onchange=function(){setStage(c,sel.value)};row.appendChild(sel);
+    if(c.mobile){var t=el('a','kb','📞');t.href='tel:+91'+m10(c.mobile);t.onclick=function(e){e.stopPropagation();logAct(c,'call')};row.appendChild(t);var w=el('a','kb','💬');w.href=waLink(c);w.target='_blank';w.rel='noopener';w.onclick=function(e){e.stopPropagation();logAct(c,'wa')};row.appendChild(w)}
+    k.appendChild(row);k.onclick=function(){openLead(c.id)};return k}
+  function draw(){var s=q.value.trim().toLowerCase();board.textContent='';
+    if(mob){tabs.textContent='';STAGES.forEach(function(st){var n=C.filter(function(c){return stageOf(c)===st[0]&&match(c,s)}).length;var b=el('button','ptab'+(PSTAGE===st[0]?' on':''));b.type='button';b.style.setProperty('--c',st[2]);b.innerHTML='<span>'+esc(T(st[1]))+'</span><b>'+n+'</b>';b.onclick=function(){PSTAGE=st[0];draw()};tabs.appendChild(b)});
+      var on=tabs.querySelector('.on');if(on)setTimeout(function(){try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}},0);
+      var st=SM[PSTAGE],L=C.filter(function(c){return stageOf(c)===PSTAGE&&match(c,s)}),sum=L.reduce(function(a,c){return a+(+c.lead_value||0)},0);
+      var hd=el('div','phd');hd.style.setProperty('--c',st[2]);hd.innerHTML='<b>'+esc(T(st[1]))+'</b> <span>'+L.length+' '+esc(T('लीड्स'))+(sum?' · '+rs(sum):'')+'</span>';board.appendChild(hd);
+      if(!L.length){var e=el('div','empty');e.innerHTML='<b>🗂️</b>'+esc(T('इस स्टेज में कोई लीड नहीं'));board.appendChild(e)}
+      var lim=PLIM[PSTAGE]||40;L.slice(0,lim).forEach(function(c){board.appendChild(card(c,st))});
+      if(L.length>lim){var mo=el('button','btn sec',T('और दिखाएँ')+' ('+(L.length-lim)+')');mo.style.width='100%';mo.onclick=function(){PLIM[PSTAGE]=lim+40;draw()};board.appendChild(mo)}
+      trDom(board);return}
+    STAGES.forEach(function(st){var col=el('div','col');var L=C.filter(function(c){return stageOf(c)===st[0]&&match(c,s)});
       var sum=L.reduce(function(a,c){return a+(+c.lead_value||0)},0);var hh=el('h3');hh.innerHTML=esc(T(st[1]))+' <span>'+L.length+(sum?' · '+rs(sum):'')+'</span>';hh.style.color=st[2];col.appendChild(hh);
       var list=el('div','list');list.dataset.stage=st[0];
-      L.slice(0,150).forEach(function(c){var k=el('div','kc');k.dataset.id=c.id;k.style.setProperty('--c',st[2]);k.appendChild(el('b','',c.name||c.mobile));k.appendChild(el('div','k',[c.business,c.lead_value?rs(c.lead_value):'',c.mobile?'+91 '+m10(c.mobile):''].filter(Boolean).join(' · ')));
-        var sel=el('select');STAGES.forEach(function(o){var op=el('option','',T(o[1]));op.value=o[0];if(o[0]===st[0])op.selected=true;sel.appendChild(op)});sel.onclick=function(e){e.stopPropagation()};sel.onchange=function(){setStage(c,sel.value)};k.appendChild(sel);
-        k.onclick=function(){openLead(c.id)};list.appendChild(k)});
+      L.slice(0,150).forEach(function(c){list.appendChild(card(c,st))});
       if(!L.length)list.appendChild(el('div','k','—'));col.appendChild(list);board.appendChild(col);
-      if(window.Sortable)Sortable.create(list,{group:'crm',animation:150,ghostClass:'ghost',delay:180,delayOnTouchOnly:true,filter:'select',preventOnFilter:false,onAdd:function(ev){var id=ev.item.dataset.id,to=ev.to.dataset.stage,c=C.find(function(x){return x.id===id});if(c)setStage(c,to)}})});
-    trDom(board)}
+      if(window.Sortable)Sortable.create(list,{group:'crm',animation:150,ghostClass:'ghost',filter:'select,a',preventOnFilter:false,onAdd:function(ev){var id=ev.item.dataset.id,to=ev.to.dataset.stage,c=C.find(function(x){return x.id===id});if(c)setStage(c,to)}})});
+    board.scrollLeft=0;trDom(board)}
   q.oninput=function(){LQ.q=q.value;draw()};draw()}
+var PLIM={};
 async function setStage(c,to){if(stageOf(c)===to)return;var old=c.stage;c.stage=to;c.stage_at=new Date().toISOString();var r=await sb.from('studio_contacts').update({stage:to}).eq('id',c.id);if(r.error){c.stage=old;toast('नहीं बदला: '+r.error.message)}else toast('✓ '+T(SM[to][1]));if(VIEW==='pipe'||VIEW==='dash')render()}
 
 /* ---------- leads ---------- */
