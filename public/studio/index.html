@@ -697,7 +697,7 @@ function fuOutcomes(box){
     ks.forEach(function(k){var b=mk('button','',k+' ('+by[k].length+')');b.type='button';var hot=k==='रुचि है'||k==='ऑर्डर मिला';b.style.cssText='width:auto;margin:0;min-height:0;border:1px solid #7c3aed;background:'+(hot?'#7c3aed':'#fff')+';color:'+(hot?'#fff':'#5b21b6')+';border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px';b.onclick=function(){fuOutSheet(k)};row.appendChild(b)});c.appendChild(row)}
   var tb=mk('div');tb.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px';
   [['💬 WhatsApp मैसेज भेजें',crmWa],['📈 रिपोर्ट + Excel',crmReport]].forEach(function(z){var b=mk('button','',z[0]);b.type='button';b.style.cssText='margin:0;padding:11px 6px;border-radius:12px;border:0;background:#5b21b6;color:#fff;font-weight:700;font-size:14px';b.onclick=z[1];tb.appendChild(b)});
-  c.appendChild(tb);box.appendChild(c)}
+  c.appendChild(tb);var fc=mk('a','','🚀 पूरा CRM खोलें — डैशबोर्ड, Pipeline, रिपोर्ट');fc.href='/studio/crm/';fc.style.cssText='display:block;text-align:center;margin-top:8px;padding:12px;border-radius:12px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-weight:800;text-decoration:none';c.appendChild(fc);box.appendChild(c)}
 async function crmHistory(f){
   var mob=String(f.mobile||f.mob||'').replace(/\D/g,'').slice(-10),id=f.ref_id||f.id||null,nm=f.name||f.title||('+91 '+mob);
   var S=crmSheet('🕘 '+nm);S.bx.appendChild(mk('div','k',(mob?'+91 '+mob+' · ':'')+'पूरी हिस्ट्री'));
