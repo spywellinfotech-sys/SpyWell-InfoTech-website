@@ -310,16 +310,28 @@
     if (!ds.length) return false; var end = Date.parse(ds[ds.length - 1] + 'T23:59:59+05:30');
     return !isNaN(end) && Date.now() > end;
   }
-  function doneGreeting(d, t) {
+  function doneGreeting(d, t, noName) {
     var k = t && t.occasion; k = DONE_G[k] ? k : (DONE_K[k] || (OCCASIONS[k] ? 'party' : 'wedding')); var g = DONE_G[k];
     var w = el('div', 'sr-done'); w.appendChild(el('div', 'sr-done-h', T(g[0])));
-    var nm = [d.fields.bride, d.fields.groom].filter(Boolean).join(' & '); if (nm && k !== 'terahvi') w.appendChild(el('div', 'sr-done-n', nm));
+    var nm = [d.fields.bride, d.fields.groom].filter(Boolean).join(' & '); if (nm && !noName && k !== 'terahvi') w.appendChild(el('div', 'sr-done-n', nm));
     w.appendChild(el('div', 'sr-done-m', T(g[1]))); return w;
   }
 
   function buildInvitation(root, d, t, opts) {
     var f = d.fields, box = el('div', 'in');
-    var isDone = !(opts && opts.demo) && invDone(d); if (isDone) box.appendChild(doneGreeting(d, t));
+    var isDone = !(opts && opts.demo) && invDone(d);
+    if (isDone) { // all functions are over: only a thank-you card, the invitation details are hidden
+      if (f.heading) box.appendChild(el('div', 'sr-h', f.heading));
+      if (t.ornament) box.appendChild(el('div', 'sr-or', t.ornament));
+      if (d.images.couple) box.appendChild(picture('sr-ph', d.images.couple, 'circle'));
+      if (f.bride) box.appendChild(el('div', 'sr-nm', f.bride));
+      if (f.bride && f.groom) box.appendChild(el('div', 'sr-amp', '&'));
+      if (f.groom) box.appendChild(el('div', 'sr-nm', f.groom));
+      var g = doneGreeting(d, t, true); g.style.margin = '1.4em 0 .4em'; box.appendChild(g);
+      if (d.images.family) box.appendChild(picture('sr-fam', d.images.family, 'wide'));
+      var sw0 = el('div', 'sr-cs'); sw0.appendChild(saveCardBtn(root, f)); box.appendChild(sw0);
+      root.appendChild(box); return;
+    }
     if (f.heading) box.appendChild(el('div', 'sr-h', f.heading));
     if (t.ornament) box.appendChild(el('div', 'sr-or', t.ornament));
     if (d.images.couple) box.appendChild(picture('sr-ph', d.images.couple, 'circle'));
