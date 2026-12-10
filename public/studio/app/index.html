@@ -84,7 +84,7 @@ label{font-size:14px;font-weight:600;color:var(--mut)}
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/render.js?v=20261130b"></script>
-<script src="/studio/qr.js"></script>
+<script src="/studio/lc-push.js?v=1"></script><script src="/studio/qr.js"></script>
 <script>
 (function(){
 var VER='2.0.0';
@@ -343,7 +343,7 @@ SCR.profile=function(){var isA=ADMIN;
   H('<div class="card row"><div class="av" style="width:60px;height:60px;font-size:26px;background:linear-gradient(135deg,#d4141c,#ffb703)">'+esc((PF.name||ME.email||'?').charAt(0).toUpperCase())+'</div><div class="grow"><b class="t" style="font-size:20px">'+esc(PF.name||'—')+'</b><div class="mut" style="word-break:break-all">'+esc(ME.email||'')+'</div>'+(isA?'<span class="tag ok">👑 सुपर एडमिन</span>':'')+'</div></div><div id="plans"></div>');
   var M=[['✏️','प्रोफ़ाइल / कार्ड की जानकारी',PRIM?'#edit/'+PRIM.id:'#create'],['🧩','सभी सेवाएँ','#services'],['📊','Analytics','#analytics'],['⏰','FollowUp','#followup'],['📥','Inbox / पूछताछ','#inbox'],['🎁','Refer & Earn','/studio/?app=1&go=ref'],['⚙️','Settings','#settings']];if(isA)M.push(['👑','Admin Panel','#admin']);
   H(M.map(function(m){return '<a class="card row" style="text-decoration:none;color:var(--ink)" href="'+esc(m[2])+'"><span style="font-size:22px">'+m[0]+'</span><b class="grow">'+m[1]+'</b><span class="mut">›</span></a>'}).join('')+'<button class="btn alt" id="lo">🚪 Logout</button>');
-  on('lo',async function(){await sb.auth.signOut();location.replace('/studio/app/')});
+  on('lo',async function(){try{window.lcPushOff&&lcPushOff(sb)}catch(e){}await sb.auth.signOut();location.replace('/studio/app/')});
   var V=DES.filter(function(x){return x.product_type==='visiting'&&!x.org_id}).slice(0,4);var box=$('plans');
   if(!V.length){box.innerHTML='<div class="card plan"><b class="t" style="font-size:19px">🗓️ मेरा प्लान</b><p style="margin:4px 0 10px">अभी कोई विज़िटिंग कार्ड नहीं है।</p><a class="btn" href="#create">➕ कार्ड बनाएँ</a></div>';return}
   V.forEach(function(x){sb.rpc('studio_sub_info',{p_id:x.id}).then(function(r){var s=r&&r.data;if(!s)return;var PN={card:'विज़िटिंग कार्ड',site:'मिनी वेबसाइट',domain:'वेबसाइट + डोमेन'};var d=document.createElement('div');d.className='card plan';
@@ -391,7 +391,7 @@ function loginView(err){$('top').hidden=true;$('nav').hidden=true;
     var v=await sb.auth.verifyOtp({email:em,token:$('ot').value.trim(),type:'email'});b.disabled=false;if(v.error){$('le').textContent='कोड सही नहीं है।';return}}}
 
 async function start(session){if(!session){ME=null;loginView();return}
-  if(ME&&ME.id===session.user.id)return;ME=session.user;main.style.padding='';main.style.maxWidth='';main.innerHTML='<div class="load">लोड हो रहा है…</div>';
+  if(ME&&ME.id===session.user.id)return;ME=session.user;try{window.lcPushInit&&lcPushInit(sb)}catch(e){}main.style.padding='';main.style.maxWidth='';main.innerHTML='<div class="load">लोड हो रहा है…</div>';
   try{await loadCore()}catch(e){}
   if(/access_token|refresh_token/.test(location.hash)){try{history.replaceState(null,'',location.pathname+'#home')}catch(e){}}
   route()}

@@ -931,10 +931,10 @@ async function loadList(){
     var setL=async function(v){LAY=v;localStorage.setItem('lc_layout',v);paintL();var cur=await sb.from('studio_profiles').select('card_json').eq('id',ME.id).maybeSingle();var cj=Object.assign({},(cur.data&&cur.data.card_json)||{});cj.home_layout=v;await sb.from('studio_profiles').update({card_json:cj}).eq('id',ME.id);if(v==='tiles'){sessionStorage.setItem('lc_lay','1');location.href='/studio/apphome/'}};
     lc.onclick=function(){setL('classic')};lt.onclick=function(){setL('tiles')}}catch(e){}
   try{var gq=sessionStorage.getItem('lc_go')||new URLSearchParams(location.search).get('go');sessionStorage.removeItem('lc_go');
-    if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
+    if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
       setTimeout(function(){if(gq==='visiting'||gq==='invitation'){var gb=document.querySelector('[data-new='+gq+']');if(gb)gb.click()}
         else if(gq==='ref'){setTab('home');if(typeof openRef==='function')openRef()}
-        else if(gq==='greeting')openGr();else if(gq==='address')openAd('home');
+        else if(gq==='inbox'){if(typeof openInbox==='function')openInbox()}else if(gq==='chat'){if(typeof openChat==='function')openChat()}else if(gq==='greeting')openGr();else if(gq==='address')openAd('home');
         else if(gq==='car')location.href='/studio/carqr/';else if(gq==='leads')location.href='/studio/leads/';else if(gq==='places')location.href='/studio/places/';
         else if(typeof setTab==='function')setTab(gq)},500)}}catch(e){}
 }
@@ -1885,6 +1885,7 @@ async function dash(user){
   var t=await sb.from('studio_templates').select('id,product_type,name,config,sort,tno').eq('active',true).order('sort',{ascending:true});
   TPL=t.data||[];
   try{var cl=await sb.rpc('studio_claim_cards');if(cl&&cl.data>0){setTimeout(function(){try{lcToast('🎉 LiveCard टीम ने आपका कार्ड बनाया है — वह अब आपके खाते में है। ✏️ एडिट से बदल सकते हैं।')}catch(e){alert('🎉 LiveCard टीम ने आपका कार्ड बनाया है — वह अब आपके खाते में है।')}},1200)}}catch(e){}
+  try{window.lcPushInit&&lcPushInit(sb)}catch(e){}
   await loadList();
   try{var qu=new URLSearchParams(location.search),qe=qu.get('edit'),qph=qu.get('tab')==='photo';if(qe&&window.LCQuickEdit){history.replaceState(null,'',location.pathname);LCQuickEdit.open(sb,qe,{photo:qph,done:function(){try{loadList()}catch(e){}}})}}catch(e){}
   try{if(window.SWWizard&&SWWizard.pending()&&await window.SWWZ_RUN())return}catch(e){}
@@ -2455,7 +2456,7 @@ $('v-prof').onsubmit=async function(e){e.preventDefault();$('pf-err').textConten
     if(r2.error){busy(this,false);$('pf-err').textContent='प्रोफ़ाइल सेव हुई, पर कार्ड अपडेट नहीं हुआ';return}
     PFD.cj=cj}
   PFV=f;busy(this,false);$('pf-ok2').textContent=PFD?'✓ सेव हो गया — आपका कार्ड भी अपडेट हो गया':'✓ सेव हो गया';$('d-name').textContent=f.name||'ग्राहक';pfSum();pfEdit(false)};
-$('out').onclick=async function(){await sb.auth.signOut()};
+$('out').onclick=async function(){try{window.lcPushOff&&lcPushOff(sb)}catch(e){}await sb.auth.signOut()};
 
 sb.auth.onAuthStateChange(function(ev,session){
   if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw');return}
@@ -2550,4 +2551,4 @@ function apkSheet(){var o=document.createElement('div');o.style.cssText='positio
   var h=document.createElement('button');h.type='button';h.textContent='या सिर्फ़ होम स्क्रीन पर जोड़ें';h.style.cssText='width:100%;margin:10px 0 0;min-height:40px;background:#fff;color:#555;border:1px solid #ddd;border-radius:12px;font-size:14px';h.onclick=function(){o.remove();if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()};c.appendChild(h);
   o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 b.onclick=function(){if(AND){apkSheet();return}if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()}})();</script><script src="/studio/qr.js"></script><script src="/studio/promo-video.js?v=20261130b"></script><script>try{window.LCPromo&&LCPromo(document.getElementById("lcpromo-s"))}catch(e){}</script>
-<script src="/studio/app-update.js?v=4"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=1" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-help.js?v=11"></script></body></html>
+<script src="/studio/app-update.js?v=4"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=1" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=11"></script></body></html>
