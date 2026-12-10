@@ -4,7 +4,7 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { t: 'LiveCard', b: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.t || 'LiveCard', {
-    body: d.b || '', icon: '/dyname/logo.png', badge: '/dyname/logo.png', tag: 'lc' + (d.id || ''),
+    body: d.b || '', icon: '/studio/lc-push-icon.png', badge: '/studio/lc-push-badge.png', tag: 'lc' + (d.id || ''),
     data: { u: d.u || '/studio/' }
   }));
 });
