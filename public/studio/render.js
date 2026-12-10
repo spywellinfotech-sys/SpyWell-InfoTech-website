@@ -327,6 +327,7 @@
       if (f.bride) box.appendChild(el('div', 'sr-nm', f.bride));
       if (f.bride && f.groom) box.appendChild(el('div', 'sr-amp', '&'));
       if (f.groom) box.appendChild(el('div', 'sr-nm', f.groom));
+      var dd = fmtDate(f.date || ((d.events || []).filter(function (e) { return e && V.date(e.date); }).map(function (e) { return e.date; }).sort().pop() || '')); if (dd) { var db = el('div', 'sr-dt'); db.appendChild(el('div', '', dd)); box.appendChild(db); }
       var g = doneGreeting(d, t, true); g.style.margin = '1.4em 0 .4em'; box.appendChild(g);
       if (d.images.family) box.appendChild(picture('sr-fam', d.images.family, 'wide'));
       var sw0 = el('div', 'sr-cs'); sw0.appendChild(saveCardBtn(root, f)); box.appendChild(sw0);
