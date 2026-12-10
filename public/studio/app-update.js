@@ -2,7 +2,7 @@
 (function () {
   var NV = window.ViNative; if (!NV) return;
   var cur = 0; try { cur = NV.versionCode ? (+NV.versionCode() || 0) : 0; } catch (e) { }
-  var APK = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK_SITE = 'https://livecard.in/app/';
+  var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = 'https://livecard.in/app/';
   function show(lat) {
     if (document.getElementById('lc-upd')) return;
     var ov = document.createElement('div'); ov.id = 'lc-upd';
@@ -29,8 +29,10 @@
     bt.onclick = start;
   }
   function go() {
-    fetch('https://api.github.com/repos/spywellinfotech-sys/livecard-app/releases/tags/vicard-latest', { cache: 'no-store' })
+    // fast path: APK + version served from livecard.in (CDN in India); GitHub only as fallback
+    fetch('https://livecard.in/app/v.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) { if (v && v.v) { APK = 'https://livecard.in/app/LiveCard.apk?v=' + v.v; return { name: '1.0.' + v.v }; } APK = APK_GH; return fetch('https://api.github.com/repos/spywellinfotech-sys/livecard-app/releases/tags/vicard-latest', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); })
       .then(function (j) {
         var m = j && /1\.0\.(\d+)/.exec(j.name || ''), lat = m ? +m[1] : 0;
         try { if (lat) localStorage.setItem('lc_apk_latest', String(lat)); } catch (e) { }

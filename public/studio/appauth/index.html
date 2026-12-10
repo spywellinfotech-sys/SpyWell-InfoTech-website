@@ -9,7 +9,7 @@
  try{var wl=Number(localStorage.getItem('lc_web_login')||0);if(wl&&Date.now()-wl<15*60e3){localStorage.removeItem('lc_web_login');sessionStorage.setItem('lc_stay','1');location.replace('/studio/'+S+H);return}}catch(e){}
  document.write('<h2>लॉगिन हो गया ✅</h2>'
  +'<a class="b p" id="br" href="/studio/'+(S+H).replace(/"/g,'')+'">🌐 ब्राउज़र में जारी रखें</a>'
- +'<a class="b s" href="https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk">📲 LiveCard ऐप डाउनलोड करें</a>'
+ +'<a class="b s" href="https://livecard.in/app/LiveCard.apk">📲 LiveCard ऐप डाउनलोड करें</a>'
  +'<a id="op" style="display:block;margin-top:18px;font-size:13px;color:#888" href="intent://livecard.in/studio/appauth/?q='+encodeURIComponent(S+H)+'#Intent;scheme=https;package=com.spywell.vicard;S.browser_fallback_url='+encodeURIComponent(location.origin+'/studio/'+S+H)+';end">ऐप पहले से है? ऐप में खोलें</a>');
  document.getElementById('br').onclick=function(){try{sessionStorage.setItem('lc_stay','1')}catch(e){}};
 })();
