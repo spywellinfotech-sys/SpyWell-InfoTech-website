@@ -291,8 +291,35 @@
     i.style.objectPosition = '50% ' + im.pos + '%'; return i;
   }
 
+  var DONE_G = {
+    wedding: ['🙏 विवाह सकुशल संपन्न हुआ', 'आपकी उपस्थिति और आशीर्वाद के लिए हृदय से धन्यवाद। नवदंपती पर अपना स्नेह सदा बनाए रखें।'],
+    rasm: ['💐 रस्म खुशी-खुशी संपन्न हुई', 'आपके आने और आशीर्वाद के लिए दिल से धन्यवाद। आगे के कार्यक्रमों में भी आपका साथ चाहिए।'],
+    birthday: ['🎂 जन्मदिन यादगार बन गया', 'आपके आने और प्यारी शुभकामनाओं के लिए बहुत-बहुत धन्यवाद।'],
+    anniversary: ['💞 वर्षगाँठ यादगार बन गई', 'आपकी शुभकामनाओं और साथ के लिए हृदय से धन्यवाद।'],
+    baby: ['👶 संस्कार सकुशल संपन्न हुआ', 'नन्हे मेहमान को दिए आपके आशीर्वाद के लिए हृदय से आभार।'],
+    griha: ['🏡 शुभ कार्य सकुशल संपन्न हुआ', 'आपके आने से हमारे नए घर में खुशियाँ आईं। आशीर्वाद के लिए धन्यवाद।'],
+    puja: ['🙏 कार्यक्रम प्रभु कृपा से संपन्न हुआ', 'पधारने के लिए धन्यवाद। ईश्वर आप पर सदा कृपा बनाए रखें।'],
+    opening: ['🎉 उद्घाटन सफल रहा', 'आपके साथ और शुभकामनाओं के लिए धन्यवाद। हमें सेवा का अवसर देते रहें।'],
+    formal: ['👏 कार्यक्रम सफलतापूर्वक संपन्न हुआ', 'आपकी उपस्थिति और सहयोग के लिए हार्दिक आभार।'],
+    party: ['🥳 पार्टी शानदार रही', 'आपके आने से रौनक आ गई। धन्यवाद, फिर मिलेंगे!'],
+    terahvi: ['🙏 आप सभी का आभार', 'दुःख की इस घड़ी में साथ देने के लिए परिवार हृदय से कृतज्ञ है। ईश्वर दिवंगत आत्मा को शांति दें।']
+  };
+  var DONE_K = { reception: 'wedding', engagement: 'rasm', roka: 'rasm', tilak: 'rasm', haldi: 'rasm', mehndi: 'rasm', sangeet: 'rasm', babyshower: 'baby', mundan: 'baby', annaprashan: 'baby', bhoomi: 'griha', jagran: 'puja', akhand: 'puja', school: 'formal', corporate: 'formal', kitty: 'party' };
+  function invDone(d) {
+    var ds = [d.fields.date].concat((d.events || []).map(function (e) { return e && e.date; })).map(function (x) { return V.date(x); }).filter(Boolean).sort();
+    if (!ds.length) return false; var end = Date.parse(ds[ds.length - 1] + 'T23:59:59+05:30');
+    return !isNaN(end) && Date.now() > end;
+  }
+  function doneGreeting(d, t) {
+    var k = t && t.occasion; k = DONE_G[k] ? k : (DONE_K[k] || (OCCASIONS[k] ? 'party' : 'wedding')); var g = DONE_G[k];
+    var w = el('div', 'sr-done'); w.appendChild(el('div', 'sr-done-h', T(g[0])));
+    var nm = [d.fields.bride, d.fields.groom].filter(Boolean).join(' & '); if (nm && k !== 'terahvi') w.appendChild(el('div', 'sr-done-n', nm));
+    w.appendChild(el('div', 'sr-done-m', T(g[1]))); return w;
+  }
+
   function buildInvitation(root, d, t, opts) {
     var f = d.fields, box = el('div', 'in');
+    var isDone = !(opts && opts.demo) && invDone(d); if (isDone) box.appendChild(doneGreeting(d, t));
     if (f.heading) box.appendChild(el('div', 'sr-h', f.heading));
     if (t.ornament) box.appendChild(el('div', 'sr-or', t.ornament));
     if (d.images.couple) box.appendChild(picture('sr-ph', d.images.couple, 'circle'));
@@ -357,7 +384,7 @@
       (d.events || []).slice(0, 6).forEach(function (e) { if (e && V.date(e.date)) rem.push({ t: nmz + ' – ' + (e.title || 'Function'), d: e.date, m: V.time(e.time) || '', p: e.place || plc }); });
       try { window.__INV_BASE = { t: nmz, p: plc }; } catch (e5) {}
       try { window.__INV_REM = rem.map(function (e) { return { t: e.t, d: e.d, m: e.m, p: e.p, l: location.href.split('#')[0] }; }); } catch (e4) {}
-      if (rem.length) {
+      if (rem.length && !isDone) {
         var rw = el('div', 'sr-cs'); rw.appendChild(el('div', 'sr-sub', '\uD83D\uDD14 ' + T('function याद रखें')));
         var pad = function (n) { return (n < 10 ? '0' : '') + n; };
         var lt = function (x) { return x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()) + 'T' + pad(x.getHours()) + pad(x.getMinutes()) + '00'; };
@@ -884,7 +911,7 @@
     var fx = FXLIST.indexOf(s.fx || t.fx) >= 0 ? (s.fx || t.fx) : ''; if (fx && !(opts.demo && !opts.play)) { root.className += ' fx-' + fx; fxOverlay(root, fx); }
     if (type === 'invitation' && d.images.bg) { st.backgroundImage = 'url("' + d.images.bg.url + '")'; st.backgroundPosition = '50% ' + d.images.bg.pos + '%'; st.setProperty('--pane', rgba(bg, 0.88)); } else st.setProperty('--pane', 'transparent');
     var mo = type === 'visiting' && t.motif ? txt(t.motif, 8) : '';
-    if (type === 'visiting') buildVisiting(root, d, opts); else buildInvitation(root, d, { ornament: s.ornament === 'none' ? '' : (s.ornament || (t.ornament === 'none' ? '' : txt(t.ornament, 4))) }, opts);
+    if (type === 'visiting') buildVisiting(root, d, opts); else buildInvitation(root, d, { occasion: t.occasion, ornament: s.ornament === 'none' ? '' : (s.ornament || (t.ornament === 'none' ? '' : txt(t.ornament, 4))) }, opts);
     if (mo) root.insertBefore(motifStrip(mo), root.firstChild);
     var anim = s.anim || (['rich', 'soft', 'none'].indexOf(t.anim) >= 0 ? t.anim : 'rich'), play = !!opts.play || !opts.demo;
     if (anim !== 'none' && play) {
@@ -943,6 +970,7 @@
     '.sr-vc.l-card .ph{margin-top:1em;border-radius:6px;border-width:0}.sr-vc.l-card .bd,.sr-vc.l-card .bd.noph{margin-top:0;padding-top:.8em;border-radius:0;background:none}.sr-vc.l-card .sr-nm{letter-spacing:.06em}' +
     '.sr-call{display:block;margin:.6em 0 0;padding:.8em 1em;border-radius:2em;background:#1f8f4e;color:#fff!important;text-decoration:none;font-weight:700;font-size:1.05em;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.18)}' +
     '.sr-act a.sr-call{flex:1 1 100%;border-radius:2em;font-size:1.05em;padding:.8em 1em}' +
+    '.sr-done{margin:0 0 1.2em;padding:1.1em 1em;border-radius:16px;border:2px solid var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);text-align:center;animation:srdn .8s ease-out both}@keyframes srdn{from{opacity:0;transform:scale(.94)}}.sr-done-h{font-weight:800;font-size:1.25em;color:var(--ac);line-height:1.35}.sr-done-n{font-weight:700;margin-top:.35em}.sr-done-m{margin-top:.45em;line-height:1.55;opacity:.92}' +
     '.sr{position:relative}.sr-pw{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}' +
     '.sr-pw span{position:absolute;top:-8%;color:var(--ac);opacity:0;animation:srfall linear infinite}' +
     '@keyframes srfall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}10%{opacity:.8}100%{opacity:.5;transform:translate3d(var(--dx),115vh,0) rotate(540deg)}}' +
