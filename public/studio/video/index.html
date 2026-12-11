@@ -54,6 +54,7 @@ input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/qr.js"></script>
+<script src="/studio/vendor/mp4-muxer.min.js"></script>
 <script>
 (function(){
 var cv=document.getElementById('cv'),x=cv.getContext('2d'),W=720,H=1280,DUR=18;
@@ -76,9 +77,10 @@ function themes(){var t=$('themes');t.textContent='';Object.keys(TH).forEach(fun
 var SP=[];for(var i=0;i<46;i++)SP.push({x:Math.random()*W,y:Math.random()*H,s:.4+Math.random()*1.2,p:Math.random()*6,r:3+Math.random()*5});
 function cl(v){return Math.max(0,Math.min(1,v))}function eo(v){v=cl(v);return 1-Math.pow(1-v,3)}function bk(v){v=cl(v);var c=1.7;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)}
 function font(w,s){return w+' '+s+'px Poppins,Hind,"Noto Sans Devanagari",sans-serif'}
-function fitText(t,max,s,w){do{x.font=font(w,s);if(x.measureText(t).width<=max)break;s-=2}while(s>16);return s}
+function fitText(t,max,s,w){do{x.font=font(w,s);if(x.measureText(t).width<=max)break;s-=2}while(s>14);return s}
 function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
-function txt(t,X,Y,s,w,col,max,alpha){if(!t)return;x.save();x.globalAlpha*=alpha==null?1:alpha;fitText(t,max||640,s,w);x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y);x.restore()}
+function ell(t,max,w,s){x.font=font(w,s);if(x.measureText(t).width<=max)return t;while(t.length>2&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'}
+function txt(t,X,Y,s,w,col,max,alpha){if(!t)return;x.save();x.globalAlpha*=alpha==null?1:alpha;var fs=fitText(t,max||640,s,w);if(fs<s*0.6){fs=Math.round(s*0.6);t=ell(t,max||640,w,fs)}x.font=font(w,fs);x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y);x.restore()}
 function grp(a,tx,ty,sc,fn){if(a<=0)return;x.save();x.globalAlpha*=a;x.translate(tx,ty);if(sc!=null&&sc!==1){x.scale(sc,sc)}fn();x.restore()}
 function bg(t){var th=TH[T];x.fillStyle=th.bg2;x.fillRect(0,0,W,H);
   [[0.3,0.2,th.c[2],420],[0.8,0.7,th.c[1],520],[0.2,0.92,th.c[0],380],[0.75,0.15,th.c[1],300]].forEach(function(b,i){var cx=W*b[0]+Math.sin(t*0.6+i)*60,cy=H*b[1]+Math.cos(t*0.5+i)*60;var g=x.createRadialGradient(cx,cy,0,cx,cy,b[3]);g.addColorStop(0,b[2]+'cc');g.addColorStop(1,b[2]+'00');x.fillStyle=g;x.fillRect(0,0,W,H)});
@@ -130,9 +132,39 @@ function music(ac,dest){var bpm=104,beat=60/bpm,now=ac.currentTime+0.05,master=a
     for(var s=0;s<8;s++){var ts=bs+s*beat/2;note(mf(ch[s%3]+12),ts,beat*0.45,'square',0.025,3000);
       if(s%2===0){var o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,ts);o.frequency.exponentialRampToValueAtTime(45,ts+0.12);g.gain.setValueAtTime(0.5,ts);g.gain.exponentialRampToValueAtTime(0.001,ts+0.18);o.connect(g);g.connect(master);o.start(ts);o.stop(ts+0.2)}}}
   master.gain.setValueAtTime(0.9,now+DUR-1.2);master.gain.linearRampToValueAtTime(0.0001,now+DUR)}
+
+/* ---------- fast exact MP4 (WebCodecs) — correct duration for WhatsApp ---------- */
+async function encodeMP4(prog){
+  if(!window.VideoEncoder||!window.VideoFrame||!window.Mp4Muxer)return null;
+  var vcs=['avc1.42001f','avc1.4d001f','avc1.640028','avc1.42e01f'],vc=null;
+  for(var i=0;i<vcs.length;i++){try{var q=await VideoEncoder.isConfigSupported({codec:vcs[i],width:W,height:H,bitrate:4000000,framerate:30});if(q&&q.supported){vc=vcs[i];break}}catch(e){}}
+  if(!vc)return null;
+  var SR=48000,ab=null,acodec=null;
+  try{var oc=new OfflineAudioContext(2,Math.ceil(SR*DUR),SR);music(oc,oc.destination);ab=await oc.startRendering()}catch(e){ab=null}
+  if(ab&&window.AudioEncoder){for(var c of [['mp4a.40.2','aac'],['opus','opus']]){try{var qa=await AudioEncoder.isConfigSupported({codec:c[0],sampleRate:SR,numberOfChannels:2,bitrate:128000});if(qa&&qa.supported){acodec=c;break}}catch(e){}}}
+  var target=new Mp4Muxer.ArrayBufferTarget(),opt={target:target,video:{codec:'avc',width:W,height:H,frameRate:30},fastStart:'in-memory'};
+  if(acodec)opt.audio={codec:acodec[1],numberOfChannels:2,sampleRate:SR};
+  var mux=new Mp4Muxer.Muxer(opt),err=null;
+  var ve=new VideoEncoder({output:function(ch,meta){mux.addVideoChunk(ch,meta)},error:function(e){err=e}});
+  ve.configure({codec:vc,width:W,height:H,bitrate:4000000,framerate:30,avc:{format:'avc'}});
+  var N=Math.round(DUR*30);
+  for(var k=0;k<N;k++){if(err)throw err;frame(k/30);var vf=new VideoFrame(cv,{timestamp:Math.round(k*1e6/30),duration:Math.round(1e6/30)});ve.encode(vf,{keyFrame:k%60===0});vf.close();
+    if(k%5===0){prog(k/N*0.9);await new Promise(function(r){setTimeout(r,0)})}
+    while(ve.encodeQueueSize>8)await new Promise(function(r){setTimeout(r,5)})}
+  await ve.flush();ve.close();if(err)throw err;
+  if(acodec){var ae=new AudioEncoder({output:function(ch,meta){mux.addAudioChunk(ch,meta)},error:function(e){err=e}});ae.configure({codec:acodec[0],sampleRate:SR,numberOfChannels:2,bitrate:128000});
+    var L=ab.getChannelData(0),R=ab.getChannelData(1),CH=SR/10;
+    for(var o=0;o<L.length;o+=CH){var n=Math.min(CH,L.length-o),buf=new Float32Array(n*2);buf.set(L.subarray(o,o+n),0);buf.set(R.subarray(o,o+n),n);
+      var ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o*1e6/SR),data:buf});ae.encode(ad);ad.close()}
+    await ae.flush();ae.close();if(err)throw err}
+  prog(1);mux.finalize();return new Blob([target.buffer],{type:'video/mp4'})}
 /* ---------- record ---------- */
 function pickMime(){var L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(var i=0;i<L.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}}return ''}
-$('go').onclick=async function(){var mime=pickMime();if(!window.MediaRecorder||!cv.captureStream){alert('इस फ़ोन/ब्राउज़र में वीडियो नहीं बन सकता। Chrome में खोलें या LiveCard ऐप अपडेट करें।');return}
+$('go').onclick=async function(){
+  var go0=$('go');go0.disabled=true;$('res').hidden=true;$('prog').hidden=false;REC=true;$('pt').textContent='वीडियो बन रहा है…';
+  try{var mb=await encodeMP4(function(p){$('pb').style.width=Math.round(p*100)+'%'});if(mb){REC=false;t0=performance.now();go0.disabled=false;$('prog').hidden=true;showRes(mb,'LiveCard-Video-'+(F.name||'video').replace(/[^a-zA-Z0-9\u0900-\u097F]+/g,'-').slice(0,30)+'.mp4','video/mp4');return}}catch(e){console.warn('webcodecs',e)}
+  REC=false;go0.disabled=false;$('prog').hidden=true;$('pt').textContent='वीडियो बन रहा है… स्क्रीन चालू रखें';
+  var mime=pickMime();if(!window.MediaRecorder||!cv.captureStream){alert('इस फ़ोन/ब्राउज़र में वीडियो नहीं बन सकता। Chrome में खोलें या LiveCard ऐप अपडेट करें।');return}
   var go=$('go');go.disabled=true;$('res').hidden=true;$('prog').hidden=false;REC=true;
   var stream=cv.captureStream(30),ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();var dest=ac.createMediaStreamDestination();music(ac,dest);dest.stream.getAudioTracks().forEach(function(tk){stream.addTrack(tk)})}catch(e){}
   var chunks=[],rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000})}catch(e){rec=new MediaRecorder(stream)}
@@ -165,7 +197,7 @@ async function prefill(){try{var sb=supabase.createClient('https://rxhanrtoaplwp
   var s=await sb.auth.getSession();if(!s.data||!s.data.session){$('pref').textContent='लॉगिन करेंगे तो आपके कार्ड से जानकारी अपने-आप भर जाएगी';return}
   var q=new URLSearchParams(location.search).get('d'),r=sb.from('studio_designs').select('slug,content_json,updated_at').eq('product_type','visiting').eq('user_id',s.data.session.user.id);if(q)r=r.eq('id',q);
   var d=await r.order('updated_at',{ascending:false}).limit(1);var c=d.data&&d.data[0];if(!c)return;var f=(c.content_json||{}).fields||{},im=(c.content_json||{}).images||{},sv=(c.content_json||{}).services||[];
-  F.name=f.business||f.name||F.name;F.tag=f.tagline||f.dealsin||f.designation||F.tag;F.addr=f.city||(f.address||'').split(',').slice(-2).join(',').trim();F.ph=f.mobile||f.whatsapp||'';
+  F.name=f.business||f.name||F.name;F.tag=f.tagline||f.dealsin||f.designation||F.tag;F.addr=(f.city||(f.address||'').split(',').map(function(z){return z.trim()}).filter(function(z){return z&&z.length<30}).slice(-2).join(', ')).slice(0,40);F.tag=String(F.tag).slice(0,60);F.ph=f.mobile||f.whatsapp||'';
   var it=(Array.isArray(sv)?sv:[]).map(function(z){return String(z||'').split(/\s[|—–-]\s|\|/)[0].trim()}).filter(Boolean);if(!it.length&&f.dealsin)it=String(f.dealsin).split(/,|&/).map(function(z){return z.trim()}).filter(Boolean);
   F.i1=(it[0]||'').slice(0,26);F.i2=(it[1]||'').slice(0,26);F.i3=(it[2]||'').slice(0,26);
   LINK='https://livecard.in/v/'+c.slug;mkQR();bind();
