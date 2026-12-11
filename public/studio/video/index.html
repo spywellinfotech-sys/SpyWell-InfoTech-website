@@ -32,7 +32,7 @@ input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10
 <body>
 <div class="top"><a href="/studio/" aria-label="back">‹</a><h1>🎬 वीडियो बनाएँ</h1></div>
 <main>
- <div class="card pv"><canvas id="cv" width="720" height="1280"></canvas><div class="k" style="margin-top:6px">प्रीव्यू · 18 सेकंड · WhatsApp स्टेटस साइज़</div>
+ <div class="card pv"><canvas id="cv" width="1080" height="1920"></canvas><div class="k" style="margin-top:6px">प्रीव्यू · 18 सेकंड · WhatsApp स्टेटस साइज़</div>
   <button class="go" id="go" type="button">🎬 वीडियो बनाएँ — फ़्री</button>
   <div id="prog" hidden><div class="k" id="pt">वीडियो बन रहा है… स्क्रीन चालू रखें</div><div class="bar"><i id="pb"></i></div></div>
   <div class="res" id="res" hidden></div>
@@ -57,14 +57,14 @@ input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10
 <script src="/studio/vendor/mp4-muxer.min.js"></script>
 <script>
 (function(){
-var cv=document.getElementById('cv'),x=cv.getContext('2d'),W=720,H=1280,DUR=18;
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),W=720,H=1280,PX=1.5,DUR=18;
 var TH={
- business:{n:'✨ बिज़नेस',e:'✨',h:'स्पेशल ऑफ़र',c:['#7a0a10','#d4141c','#ff7043'],ac:'#ffd54f',bg2:'#2a0505'},
- newyear:{n:'🎉 न्यू ईयर',e:'🎉',h:'न्यू ईयर स्पेशल',c:['#1a1446','#5b21b6','#0ea5e9'],ac:'#fcd34d',bg2:'#0b0820'},
- diwali:{n:'🪔 दिवाली',e:'🪔',h:'दिवाली स्पेशल',c:['#4a0a0a','#e65100','#ffb300'],ac:'#ffe082',bg2:'#1c0303'},
- wedding:{n:'💍 शादी सीज़न',e:'💍',h:'शादी सीज़न ऑफ़र',c:['#6d1440','#c2185b','#f8bbd0'],ac:'#ffe8a3',bg2:'#2a0718'},
- holi:{n:'🎨 होली',e:'🎨',h:'होली स्पेशल',c:['#7b1fa2','#00acc1','#ff4081'],ac:'#ffeb3b',bg2:'#1a0730'},
- sale:{n:'🛍️ सेल',e:'🛍️',h:'मेगा सेल',c:['#064e3b','#16a34a','#a3e635'],ac:'#fef08a',bg2:'#022c22'}};
+ newyear:{n:'🎉 न्यू ईयर',e:'🎉',h:'न्यू ईयर स्पेशल',g:['#07051a','#1e1b4b','#4c1d95'],c:['#312e81','#7c3aed','#06b6d4'],ac:'#fde047',ac2:'#f59e0b',deco:'fireworks'},
+ diwali:{n:'🪔 दिवाली',e:'🪔',h:'दिवाली स्पेशल',g:['#1a0503','#4a0d07','#7c1d0b'],c:['#7c1d0b','#ea580c','#fbbf24'],ac:'#fde68a',ac2:'#f59e0b',deco:'diyas'},
+ wedding:{n:'💍 शादी सीज़न',e:'💍',h:'शादी सीज़न ऑफ़र',g:['#2a0418','#6b0f3a','#9d174d'],c:['#831843','#db2777','#fbcfe8'],ac:'#fde68a',ac2:'#f59e0b',deco:'petals'},
+ holi:{n:'🎨 होली',e:'🎨',h:'होली स्पेशल',g:['#130726','#2e1065','#1e3a8a'],c:['#9333ea','#06b6d4','#ec4899'],ac:'#fef08a',ac2:'#22c55e',deco:'colors'},
+ sale:{n:'🛍️ मेगा सेल',e:'🛍️',h:'मेगा सेल',g:['#03140c','#064e3b','#065f46'],c:['#047857','#16a34a','#facc15'],ac:'#fef08a',ac2:'#f97316',deco:'tags'},
+ business:{n:'✨ प्रीमियम',e:'✨',h:'स्पेशल ऑफ़र',g:['#0b0b0f','#1c1917','#292524'],c:['#78350f','#b45309','#fbbf24'],ac:'#fcd34d',ac2:'#d97706',deco:'gold'}};
 var T='newyear',F={name:'आपकी दुकान',tag:'भरोसे का नाम',addr:'',i1:'',i2:'',i3:'',oh:'',ob:'20%',os:'छूट',ov:'सिर्फ़ इस हफ़्ते',ph:''},LINK='https://livecard.in',PHOTO=null,LOGO=null,QR=null;
 function $(i){return document.getElementById(i)}
 function img(src){return new Promise(function(r){if(!src)return r(null);var i=new Image();i.crossOrigin='anonymous';i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
@@ -74,51 +74,92 @@ function mkQR(){try{var c=document.createElement('canvas');StudioQR.draw(c,LINK,
 function bind(){['name','tag','addr','i1','i2','i3','oh','ob','os','ov','ph'].forEach(function(k){var e=$('f_'+k);e.value=F[k]||'';e.oninput=function(){F[k]=e.value}})}
 function themes(){var t=$('themes');t.textContent='';Object.keys(TH).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip'+(k===T?' on':'');b.textContent=TH[k].n;b.onclick=function(){if(!F.oh||F.oh===TH[T].h){F.oh=TH[k].h;$('f_oh').value=F.oh}T=k;themes()};t.appendChild(b)})}
 /* ---------- drawing ---------- */
-var SP=[];for(var i=0;i<46;i++)SP.push({x:Math.random()*W,y:Math.random()*H,s:.4+Math.random()*1.2,p:Math.random()*6,r:3+Math.random()*5});
+function R(n){var v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)}
+var SP=[];for(var i=0;i<70;i++)SP.push({x:R(i+1)*W,y:R(i+7)*H,s:.3+R(i+3)*1.1,p:R(i+5)*6,r:1.5+R(i+9)*3.5});
+var BK=[];for(var i=0;i<14;i++)BK.push({x:R(i+31)*W,y:R(i+41)*H,r:40+R(i+51)*110,p:R(i+61)*6,c:i%3});
 function cl(v){return Math.max(0,Math.min(1,v))}function eo(v){v=cl(v);return 1-Math.pow(1-v,3)}function bk(v){v=cl(v);var c=1.7;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)}
 function font(w,s){return w+' '+s+'px Poppins,Hind,"Noto Sans Devanagari",sans-serif'}
 function fitText(t,max,s,w){do{x.font=font(w,s);if(x.measureText(t).width<=max)break;s-=2}while(s>14);return s}
-function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 function ell(t,max,w,s){x.font=font(w,s);if(x.measureText(t).width<=max)return t;while(t.length>2&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'}
-function txt(t,X,Y,s,w,col,max,alpha){if(!t)return;x.save();x.globalAlpha*=alpha==null?1:alpha;var fs=fitText(t,max||640,s,w);if(fs<s*0.6){fs=Math.round(s*0.6);t=ell(t,max||640,w,fs)}x.font=font(w,fs);x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y);x.restore()}
-function grp(a,tx,ty,sc,fn){if(a<=0)return;x.save();x.globalAlpha*=a;x.translate(tx,ty);if(sc!=null&&sc!==1){x.scale(sc,sc)}fn();x.restore()}
-function bg(t){var th=TH[T];x.fillStyle=th.bg2;x.fillRect(0,0,W,H);
-  [[0.3,0.2,th.c[2],420],[0.8,0.7,th.c[1],520],[0.2,0.92,th.c[0],380],[0.75,0.15,th.c[1],300]].forEach(function(b,i){var cx=W*b[0]+Math.sin(t*0.6+i)*60,cy=H*b[1]+Math.cos(t*0.5+i)*60;var g=x.createRadialGradient(cx,cy,0,cx,cy,b[3]);g.addColorStop(0,b[2]+'cc');g.addColorStop(1,b[2]+'00');x.fillStyle=g;x.fillRect(0,0,W,H)});
-  SP.forEach(function(p){var y=(p.y-t*60*p.s)%H;if(y<0)y+=H;x.globalAlpha=0.35+0.65*Math.abs(Math.sin(t*3+p.p));x.fillStyle=th.ac;x.beginPath();x.arc(p.x+Math.sin(t*1.4+p.p)*20,y,p.r,0,7);x.fill()});x.globalAlpha=1}
-function footer(){x.save();x.globalAlpha=0.92;if(LOGO){x.save();x.beginPath();x.arc(W/2-170,H-52,22,0,7);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(LOGO,W/2-192,H-74,44,44);x.restore()}txt('LiveCard.in से बना वीडियो',W/2+22,H-52,24,'700','#fff',380);x.restore()}
+function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function txt(t,X,Y,s,w,col,max,alpha,opt){if(!t)return;opt=opt||{};x.save();x.globalAlpha*=alpha==null?1:alpha;var fs=fitText(t,max||640,s,w);if(fs<s*0.6){fs=Math.round(s*0.6);t=ell(t,max||640,w,fs)}x.font=font(w,fs);x.textAlign='center';x.textBaseline='middle';
+  if(opt.glow){x.shadowColor=opt.glow;x.shadowBlur=opt.gb||24}
+  if(opt.stroke){x.lineJoin='round';x.lineWidth=opt.sw||8;x.strokeStyle=opt.stroke;x.strokeText(t,X,Y)}
+  if(opt.grad){var m=x.measureText(t).width/2,g=x.createLinearGradient(X-m,Y-fs/2,X+m,Y+fs/2);opt.grad.forEach(function(c,k){g.addColorStop(k/(opt.grad.length-1),c)});x.fillStyle=g}else x.fillStyle=col;
+  x.fillText(t,X,Y);x.restore()}
+function grp(a,tx,ty,sc,fn){if(a<=0)return;x.save();x.globalAlpha*=a;x.translate(tx,ty);if(sc!=null&&sc!==1)x.scale(sc,sc);fn();x.restore()}
+function star(cx,cy,r,rot){x.beginPath();for(var i=0;i<8;i++){var a=rot+i*Math.PI/4,rr2=i%2?r*0.35:r;x.lineTo(cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2)}x.closePath();x.fill()}
+function glass(X,Y,w,h,r){rr(X,Y,w,h,r);x.fillStyle='rgba(255,255,255,.12)';x.fill();var g=x.createLinearGradient(X,Y,X,Y+h);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,.12)');x.strokeStyle=g;x.lineWidth=2;x.stroke()}
+function bg(t){var th=TH[T],g=x.createLinearGradient(0,0,W*0.4,H);g.addColorStop(0,th.g[2]);g.addColorStop(.55,th.g[1]);g.addColorStop(1,th.g[0]);x.fillStyle=g;x.fillRect(0,0,W,H);
+  // light rays
+  x.save();x.translate(W/2,H*0.32);x.rotate(t*0.08);for(var i=0;i<14;i++){x.rotate(Math.PI*2/14);var rg=x.createLinearGradient(0,0,0,-900);rg.addColorStop(0,th.ac+'26');rg.addColorStop(1,th.ac+'00');x.fillStyle=rg;x.beginPath();x.moveTo(0,0);x.lineTo(-60,-950);x.lineTo(60,-950);x.closePath();x.fill()}x.restore();
+  // bokeh
+  BK.forEach(function(b){var cx=b.x+Math.sin(t*0.5+b.p)*40,cy=(b.y-t*14+H*2)%(H+200)-100,rg=x.createRadialGradient(cx,cy,0,cx,cy,b.r);rg.addColorStop(0,th.c[b.c]+'66');rg.addColorStop(1,th.c[b.c]+'00');x.fillStyle=rg;x.fillRect(cx-b.r,cy-b.r,b.r*2,b.r*2)});
+  deco(t,th);
+  // twinkling stars
+  SP.forEach(function(p){var y=(p.y-t*40*p.s)%H;if(y<0)y+=H;var a=0.25+0.75*Math.pow(Math.abs(Math.sin(t*2.2+p.p)),3);x.globalAlpha=a;x.fillStyle=p.r>3.5?th.ac:'#fff';star(p.x+Math.sin(t+p.p)*10,y,p.r*2.2,t+p.p)});x.globalAlpha=1;
+  var vg=x.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,W,H)}
+function deco(t,th){var d=th.deco;x.save();
+  if(d==='fireworks'){for(var k=0;k<5;k++){var per=2.4,ph=((t+k*0.53)%per)/per,cx=W*(0.15+R(k+Math.floor((t+k*0.53)/per)*7)*0.7),cy=H*(0.1+R(k*3+Math.floor((t+k*0.53)/per))*0.35),col=[th.ac,th.c[1],th.c[2],'#fb7185','#fff'][k];
+     if(ph<0.75){var rad=eo(ph/0.75)*120,al=1-ph/0.75;x.globalAlpha=al;x.fillStyle=col;for(var j=0;j<22;j++){var a=j/22*Math.PI*2;x.beginPath();x.arc(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad+ph*30,3.2,0,7);x.fill()}}}}
+  else if(d==='diyas'){for(var k=0;k<5;k++){var cx=80+k*140,sw=Math.sin(t*1.6+k)*0.08,len=60+(k%2)*40;x.save();x.translate(cx,0);x.rotate(sw);x.strokeStyle='rgba(253,230,138,.6)';x.lineWidth=2;x.beginPath();x.moveTo(0,0);x.lineTo(0,len);x.stroke();
+     var fg=x.createRadialGradient(0,len+6,0,0,len+6,46);fg.addColorStop(0,'rgba(255,200,80,.9)');fg.addColorStop(1,'rgba(255,140,0,0)');x.fillStyle=fg;x.beginPath();x.arc(0,len+6,46,0,7);x.fill();
+     x.fillStyle='#b45309';x.beginPath();x.ellipse(0,len+18,22,10,0,0,Math.PI);x.fill();x.fillStyle='#fde047';x.beginPath();x.ellipse(0,len+2+Math.sin(t*12+k)*1.5,6,12,0,0,7);x.fill();x.restore()}
+     for(var m=0;m<26;m++){var px=m*W/25,py=8+Math.sin(m*0.6)*10;x.fillStyle=m%2?'#f97316':'#facc15';x.beginPath();x.arc(px,py,9,0,7);x.fill()}}
+  else if(d==='petals'){for(var m=0;m<30;m++){var px=m*W/29,py=10+Math.abs(Math.sin(m*0.5))*22;x.fillStyle=m%3?'#f59e0b':'#fb923c';x.beginPath();x.arc(px,py,11,0,7);x.fill()}
+     for(var k=0;k<24;k++){var y=((R(k+3)*H+t*(60+R(k)*50))%(H+40))-20,px=R(k+11)*W+Math.sin(t*1.2+k)*30;x.save();x.translate(px,y);x.rotate(t*1.5+k);x.fillStyle=k%2?'#fb7185':'#f472b6';x.beginPath();x.ellipse(0,0,9,5,0,0,7);x.fill();x.restore()}}
+  else if(d==='colors'){['#ec4899','#22d3ee','#a3e635','#f59e0b','#a855f7'].forEach(function(c,k){var cx=W*(0.1+0.2*k)+Math.sin(t*0.7+k)*40,cy=H*(k%2?0.12:0.9)+Math.cos(t*0.6+k)*30,rg=x.createRadialGradient(cx,cy,0,cx,cy,200);rg.addColorStop(0,c+'aa');rg.addColorStop(1,c+'00');x.fillStyle=rg;x.fillRect(cx-200,cy-200,400,400)});
+     for(var k=0;k<40;k++){var y=((R(k+5)*H+t*(90+R(k+2)*60))%(H+20)),px=R(k+17)*W;x.save();x.translate(px,y);x.rotate(t*3+k);x.fillStyle=['#ec4899','#22d3ee','#a3e635','#facc15'][k%4];x.fillRect(-5,-3,10,6);x.restore()}}
+  else if(d==='tags'){x.globalAlpha=0.16;x.strokeStyle=th.ac;x.lineWidth=26;for(var k=-6;k<14;k++){x.beginPath();x.moveTo(k*90+((t*40)%90),0);x.lineTo(k*90-500+((t*40)%90),H);x.stroke()}x.globalAlpha=1;
+     for(var k=0;k<8;k++){var y=((R(k+5)*H-t*(50+R(k)*40))%(H+80)+H+80)%(H+80)-40,px=R(k+23)*W;txt('%',px,y,40+R(k)*30,'800',th.ac,200,0.45)}}
+  else if(d==='gold'){x.strokeStyle='rgba(252,211,77,.35)';x.lineWidth=2;for(var k=0;k<6;k++){var cx=R(k+71)*W,cy=((R(k+81)*H-t*20)%H+H)%H,r=30+R(k)*40;x.save();x.translate(cx,cy);x.rotate(t*0.3+k);x.beginPath();for(var j=0;j<6;j++){var a=j*Math.PI/3;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.stroke();x.restore()}
+     var lg=x.createLinearGradient(0,0,W,0);lg.addColorStop(0,'rgba(252,211,77,0)');lg.addColorStop(.5,'rgba(252,211,77,.8)');lg.addColorStop(1,'rgba(252,211,77,0)');x.fillStyle=lg;x.fillRect(0,40,W,3);x.fillRect(0,H-110,W,3)}
+  x.restore()}
+function footer(){x.save();var w=420;grp(0.95,W/2,H-58,1,function(){glass(-w/2,-30,w,60,30);if(LOGO){x.save();x.beginPath();x.arc(-w/2+32,0,22,0,7);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(LOGO,-w/2+10,-22,44,44);x.restore()}txt('LiveCard.in से बना वीडियो',24,1,24,'700','#fff',320)});x.restore()}
 var S=[[0,4],[4,8.5],[8.5,12.5],[12.5,16],[16,18]];
-function vis(i,t){var a=S[i][0],b=S[i][1];if(t<a||t>=b)return 0;return Math.min(cl((t-a)/.35),i===S.length-1?1:cl((b-t)/.35))}
-function frame(t){var th=TH[T];bg(t);
-  // 0 intro
+function vis(i,t){var a=S[i][0],b=S[i][1];if(t<a||t>=b)return 0;return Math.min(cl((t-a)/.3),i===S.length-1?1:cl((b-t)/.3))}
+function sunburst(r,rot,c1,c2){x.save();x.rotate(rot);for(var i=0;i<24;i++){x.fillStyle=i%2?c1:c2;x.beginPath();x.moveTo(0,0);x.arc(0,0,r,i*Math.PI/12,(i+1)*Math.PI/12);x.closePath();x.fill()}x.restore()}
+function frame(t){var th=TH[T];x.setTransform(PX,0,0,PX,0,0);bg(t);
+  // scene change flash
+  S.forEach(function(sc,i){var d=t-sc[0];if(i&&d>=0&&d<0.25){x.fillStyle='rgba(255,255,255,'+(0.35*(1-d/0.25))+')';x.fillRect(0,0,W,H)}});
   var a=vis(0,t),lt=t-S[0][0];if(a>0){x.save();x.globalAlpha=a;
-    var y0=440;if(PHOTO){var k=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,330,0.3+0.7*k,function(){x.save();x.beginPath();x.arc(0,0,120,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(0,0,112,0,7);x.clip();var s=Math.max(224/PHOTO.width,224/PHOTO.height);x.drawImage(PHOTO,-PHOTO.width*s/2,-PHOTO.height*s/2,PHOTO.width*s,PHOTO.height*s);x.restore()});y0=560}
-    else{var k2=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,350,(0.3+0.7*k2),function(){x.rotate(Math.sin(t*4)*0.1);txt(th.e,0,0,150,'400','#fff',300)})}
-    var k3=bk((lt-.6)/.6);grp(cl((lt-.6)/.3),W/2,y0+40,0.4+0.6*k3,function(){txt(F.name,0,0,86,'800','#fff',640)});
-    grp(cl((lt-1.2)/.4),W/2,y0+140+(1-eo((lt-1.2)/.6))*50,1,function(){txt(F.tag,0,0,40,'700',th.ac,640)});
-    if(F.addr)grp(cl((lt-1.7)/.4),W/2,y0+240+(1-eo((lt-1.7)/.6))*50,1,function(){x.font=font('600',30);var w=Math.min(620,x.measureText('📍 '+F.addr).width+60);rr(-w/2,-34,w,68,34);x.fillStyle='rgba(255,255,255,.16)';x.fill();x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=2;x.stroke();txt('📍 '+F.addr,0,2,30,'600','#fff',w-40)});
+    var y0=540;if(PHOTO){var k=bk((lt-.1)/.7);grp(cl((lt-.1)/.3),W/2,400,0.3+0.7*k,function(){var gl=x.createRadialGradient(0,0,90,0,0,190);gl.addColorStop(0,th.ac+'aa');gl.addColorStop(1,th.ac+'00');x.fillStyle=gl;x.beginPath();x.arc(0,0,190,0,7);x.fill();
+        x.save();x.rotate(t*0.8);x.setLineDash([18,12]);x.lineWidth=6;x.strokeStyle=th.ac;x.beginPath();x.arc(0,0,140,0,7);x.stroke();x.restore();
+        x.beginPath();x.arc(0,0,126,0,7);x.fillStyle='#fff';x.fill();x.save();x.beginPath();x.arc(0,0,118,0,7);x.clip();var s2=Math.max(236/PHOTO.width,236/PHOTO.height);x.drawImage(PHOTO,-PHOTO.width*s2/2,-PHOTO.height*s2/2,PHOTO.width*s2,PHOTO.height*s2);x.restore()});y0=640}
+    else{var k2=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,400,(0.3+0.7*k2),function(){var gl=x.createRadialGradient(0,0,20,0,0,170);gl.addColorStop(0,th.ac+'99');gl.addColorStop(1,th.ac+'00');x.fillStyle=gl;x.beginPath();x.arc(0,0,170,0,7);x.fill();x.rotate(Math.sin(t*4)*0.1);txt(th.e,0,0,160,'400','#fff',300)})}
+    var k3=bk((lt-.6)/.6);grp(cl((lt-.6)/.3),W/2,y0+40,0.4+0.6*k3,function(){txt(F.name,0,0,92,'800','#fff',660,1,{stroke:'rgba(0,0,0,.35)',sw:10,grad:['#ffffff','#fff7cc',th.ac],glow:'rgba(0,0,0,.4)',gb:20})});
+    grp(cl((lt-1.2)/.4),W/2,y0+138+(1-eo((lt-1.2)/.6))*50,1,function(){var w=Math.min(640,(x.font=font('700',36),x.measureText(F.tag).width)+80);rr(-w/2,-34,w,68,34);var g=x.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,th.ac2);g.addColorStop(1,th.ac);x.fillStyle=g;x.fill();txt(F.tag,0,2,36,'700',th.g[0],w-50)});
+    if(F.addr)grp(cl((lt-1.7)/.4),W/2,y0+236+(1-eo((lt-1.7)/.6))*50,1,function(){x.font=font('600',30);var w=Math.min(620,x.measureText('📍 '+F.addr).width+70);glass(-w/2,-32,w,64,32);txt('📍 '+F.addr,0,2,30,'600','#fff',w-50)});
     x.restore()}
-  // 1 items
   a=vis(1,t);lt=t-S[1][0];if(a>0){x.save();x.globalAlpha=a;var its=[F.i1,F.i2,F.i3].filter(Boolean);if(!its.length)its=['बेहतरीन क्वालिटी','सही दाम','भरोसेमंद सर्विस'];
-    grp(cl((lt-.1)/.4),W/2,330+(1-eo((lt-.1)/.6))*40,1,function(){txt('✨ हमारे यहाँ मिलेगा',0,0,46,'800',th.ac,620)});
-    its.forEach(function(it,k){var st=.6+k*.6,kk=eo((lt-st)/.5);grp(cl((lt-st)/.3),W/2+(1-kk)*(k%2?-520:520),470+k*150,1,function(){rr(-300,-58,600,116,28);x.fillStyle='rgba(255,255,255,.95)';x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.fill();x.shadowBlur=0;x.fillStyle=th.c[1];x.beginPath();x.arc(-238,0,34,0,7);x.fill();txt(String(k+1),-238,2,34,'800','#fff',60);x.textAlign='left';fitText(it,440,42,'800');x.fillStyle='#2b0a0a';x.textBaseline='middle';x.fillText(it,-186,2)})});
+    grp(cl((lt-.1)/.4),W/2,360+(1-eo((lt-.1)/.6))*40,1,function(){txt('हमारे यहाँ मिलेगा',0,0,56,'800','#fff',620,1,{grad:['#fff',th.ac],stroke:'rgba(0,0,0,.3)',sw:8});x.fillStyle=th.ac;x.fillRect(-90,44,180,5)});
+    its.forEach(function(it,k){var st=.6+k*.55,kk=eo((lt-st)/.5);grp(cl((lt-st)/.3),W/2+(1-kk)*(k%2?-560:560),540+k*170,1,function(){
+      x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;rr(-310,-62,620,124,30);var g=x.createLinearGradient(-310,0,310,0);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#fff8e7');x.fillStyle=g;x.fill();x.shadowBlur=0;
+      var bg2=x.createLinearGradient(-280,-40,-200,40);bg2.addColorStop(0,th.c[1]);bg2.addColorStop(1,th.c[0]);x.fillStyle=bg2;x.beginPath();x.arc(-240,0,40,0,7);x.fill();txt('✓',-240,2,44,'800','#fff',60);
+      x.textAlign='left';var fs=fitText(it,450,44,'800');x.fillStyle=th.g[1];x.textBaseline='middle';x.fillText(ell(it,450,'800',fs),-180,2);
+      var sh=((t*0.8+k*0.3)%2.2)-0.6;if(sh>0&&sh<1){x.save();rr(-310,-62,620,124,30);x.clip();var gx=-310+sh*900,sg=x.createLinearGradient(gx-80,0,gx+80,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.6)');sg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sg;x.fillRect(-310,-62,620,124);x.restore()}})});
     x.restore()}
-  // 2 offer
   a=vis(2,t);lt=t-S[2][0];if(a>0){x.save();x.globalAlpha=a;
-    grp(cl((lt-.1)/.4),W/2,300+(1-eo((lt-.1)/.6))*40,1,function(){txt(th.e+' '+(F.oh||th.h)+' '+th.e,0,0,52,'800','#fff',660)});
-    var kb=bk((lt-.5)/.7),pul=lt>1.2?1+Math.sin((lt-1.2)*6)*0.035:1;grp(cl((lt-.5)/.3),W/2,640,(0.3+0.7*kb)*pul,function(){x.rotate(lt>1.2?Math.sin(lt*2)*0.04:0);var g=x.createRadialGradient(0,0,10,0,0,250);g.addColorStop(0,'#fff59d');g.addColorStop(.6,th.ac);g.addColorStop(1,th.c[1]);x.shadowColor=th.ac;x.shadowBlur=80;x.beginPath();x.arc(0,0,250,0,7);x.fillStyle=g;x.fill();x.shadowBlur=0;txt(F.ob||'20%',0,-24,150,'800',th.c[0],420);txt(F.os,0,92,58,'800',th.c[0],380)});
-    if(F.ov)grp(cl((lt-1.4)/.4),W/2,980+(1-eo((lt-1.4)/.6))*40,1,function(){x.font=font('700',32);var w=Math.min(620,x.measureText(F.ov).width+70);rr(-w/2,-36,w,72,36);x.fillStyle='rgba(255,255,255,.16)';x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=2;x.stroke();txt(F.ov,0,2,32,'700','#fff',w-40)});
+    grp(cl((lt-.1)/.4),W/2,300+(1-eo((lt-.1)/.6))*40,1,function(){txt((F.oh||th.h),0,0,64,'800','#fff',660,1,{grad:['#fff',th.ac,th.ac2],stroke:'rgba(0,0,0,.35)',sw:10,glow:th.ac,gb:30})});
+    var kb=bk((lt-.4)/.7),pul=lt>1.1?1+Math.sin((lt-1.1)*6)*0.035:1;grp(cl((lt-.4)/.3),W/2,700,(0.3+0.7*kb)*pul,function(){
+      sunburst(330,lt*0.5,th.ac+'55',th.ac2+'22');
+      x.shadowColor=th.ac;x.shadowBlur=70;var g=x.createRadialGradient(-60,-80,20,0,0,240);g.addColorStop(0,'#fffbe6');g.addColorStop(.45,th.ac);g.addColorStop(1,th.ac2);x.beginPath();x.arc(0,0,240,0,7);x.fillStyle=g;x.fill();x.shadowBlur=0;
+      x.lineWidth=8;x.strokeStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(0,0,224,0,7);x.stroke();
+      txt(F.ob||'20%',0,-24,160,'800',th.g[1],420,1,{stroke:'rgba(255,255,255,.6)',sw:6});txt(F.os,0,96,62,'800',th.g[1],380)});
+    if(F.ov)grp(cl((lt-1.4)/.4),W/2,1070+(1-eo((lt-1.4)/.6))*40,1,function(){x.font=font('800',34);var w=Math.min(620,x.measureText('⏰ '+F.ov).width+80);rr(-w/2,-38,w,76,38);x.fillStyle='#fff';x.fill();txt('⏰ '+F.ov,0,2,34,'800',th.c[0],w-50)});
     x.restore()}
-  // 3 contact
-  a=vis(3,t);lt=t-S[3][0];if(a>0){x.save();x.globalAlpha=a;var kc=bk((lt-.1)/.7);grp(cl((lt-.1)/.3),W/2,610,0.4+0.6*kc,function(){rr(-300,-380,600,760,40);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=50;x.fill();x.shadowBlur=0;
-      txt(F.name,0,-300,52,'800',th.c[1],520);txt('आज ही संपर्क करें',0,-230,32,'600','#555',520);
-      if(F.ph){rr(-240,-190,480,90,22);x.fillStyle='#16a34a';x.fill();txt('📞 '+F.ph,0,-144,44,'800','#fff',440)}
-      if(QR){x.imageSmoothingEnabled=false;x.drawImage(QR,-150,-70,300,300);x.imageSmoothingEnabled=true}
-      txt('QR स्कैन करें · पूरा कार्ड देखें',0,270,26,'600','#555',520);txt(LINK.replace(/^https?:\/\//,''),0,320,28,'700','#b00020',520)});x.restore()}
-  // 4 LiveCard outro
-  a=vis(4,t);lt=t-S[4][0];if(a>0){x.save();x.globalAlpha=a;x.fillStyle='rgba(255,255,255,'+(0.92*a)+')';x.fillRect(0,0,W,H);
-    var kl=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,470,0.4+0.6*kl,function(){if(LOGO){x.save();x.shadowColor='rgba(212,20,28,.35)';x.shadowBlur=40;x.beginPath();x.arc(0,0,150,0,7);x.fillStyle='#fff';x.fill();x.restore();x.save();x.beginPath();x.arc(0,0,140,0,7);x.clip();x.drawImage(LOGO,-140,-140,280,280);x.restore()}});
-    grp(cl((lt-.5)/.4),W/2,720,1,function(){txt('LiveCard.in',0,0,84,'800','#d4141c',640);txt('डिजिटल कार्ड · मिनी वेबसाइट · वीडियो',0,80,32,'600','#444',640)});
-    grp(cl((lt-.9)/.4),W/2,960,1,function(){rr(-300,-50,600,100,50);var g=x.createLinearGradient(-300,0,300,0);g.addColorStop(0,'#d4141c');g.addColorStop(1,'#8b1a2b');x.fillStyle=g;x.fill();txt('अपना फ़्री वीडियो बनाएँ',0,2,38,'800','#fff',560)});
+  a=vis(3,t);lt=t-S[3][0];if(a>0){x.save();x.globalAlpha=a;var kc=bk((lt-.1)/.7);grp(cl((lt-.1)/.3),W/2,600,0.4+0.6*kc,function(){
+      x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=60;rr(-310,-400,620,800,44);x.fillStyle='#fff';x.fill();x.shadowBlur=0;
+      x.save();rr(-310,-400,620,800,44);x.clip();var hg=x.createLinearGradient(-310,-400,310,-250);hg.addColorStop(0,th.c[0]);hg.addColorStop(1,th.c[1]);x.fillStyle=hg;x.fillRect(-310,-400,620,170);x.restore();
+      txt(F.name,0,-340,54,'800','#fff',540);txt('आज ही संपर्क करें 👇',0,-270,30,'600','rgba(255,255,255,.9)',540);
+      if(F.ph){rr(-250,-200,500,96,24);var pg=x.createLinearGradient(-250,0,250,0);pg.addColorStop(0,'#16a34a');pg.addColorStop(1,'#22c55e');x.fillStyle=pg;x.fill();txt('📞 '+F.ph,0,-150,46,'800','#fff',460)}
+      if(QR){x.fillStyle='#fff';rr(-165,-75,330,330,24);x.strokeStyle=th.c[1];x.lineWidth=4;x.stroke();x.imageSmoothingEnabled=false;x.drawImage(QR,-150,-60,300,300);x.imageSmoothingEnabled=true}
+      txt('QR स्कैन करें · पूरा कार्ड देखें',0,300,26,'600','#555',540);txt(LINK.replace(/^https?:\/\//,''),0,348,30,'800',th.c[1],540)});x.restore()}
+  a=vis(4,t);lt=t-S[4][0];if(a>0){x.save();x.globalAlpha=a;var wg=x.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#fff');wg.addColorStop(1,'#ffe4e6');x.fillStyle=wg;x.fillRect(0,0,W,H);
+    grp(1,W/2,470,1,function(){sunburst(420,lt*0.4,'rgba(212,20,28,.06)','rgba(212,20,28,0)')});
+    var kl=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,470,0.4+0.6*kl,function(){if(LOGO){x.save();x.shadowColor='rgba(212,20,28,.45)';x.shadowBlur=50;x.beginPath();x.arc(0,0,155,0,7);x.fillStyle='#fff';x.fill();x.restore();x.save();x.beginPath();x.arc(0,0,145,0,7);x.clip();x.drawImage(LOGO,-145,-145,290,290);x.restore()}});
+    grp(cl((lt-.5)/.4),W/2,720,1,function(){txt('LiveCard.in',0,0,92,'800','#d4141c',640,1,{grad:['#d4141c','#8b1a2b']});txt('डिजिटल कार्ड · मिनी वेबसाइट · वीडियो',0,82,32,'600','#444',640)});
+    grp(cl((lt-.9)/.4),W/2,960,1+Math.sin(lt*5)*0.02,function(){rr(-310,-52,620,104,52);var g=x.createLinearGradient(-310,0,310,0);g.addColorStop(0,'#d4141c');g.addColorStop(1,'#8b1a2b');x.shadowColor='rgba(212,20,28,.4)';x.shadowBlur=30;x.fillStyle=g;x.fill();x.shadowBlur=0;txt('अपना फ़्री वीडियो बनाएँ 👉 livecard.in',0,2,32,'800','#fff',580)});
     x.restore()}
   if(t<S[4][0])footer()}
 /* ---------- preview loop ---------- */
@@ -136,17 +177,17 @@ function music(ac,dest){var bpm=104,beat=60/bpm,now=ac.currentTime+0.05,master=a
 /* ---------- fast exact MP4 (WebCodecs) — correct duration for WhatsApp ---------- */
 async function encodeMP4(prog){
   if(!window.VideoEncoder||!window.VideoFrame||!window.Mp4Muxer)return null;
-  var vcs=['avc1.42001f','avc1.4d001f','avc1.640028','avc1.42e01f'],vc=null;
-  for(var i=0;i<vcs.length;i++){try{var q=await VideoEncoder.isConfigSupported({codec:vcs[i],width:W,height:H,bitrate:4000000,framerate:30});if(q&&q.supported){vc=vcs[i];break}}catch(e){}}
+  var CW=cv.width,CH2=cv.height,vcs=['avc1.640028','avc1.4d0028','avc1.420028','avc1.640032'],vc=null;
+  for(var i=0;i<vcs.length;i++){try{var q=await VideoEncoder.isConfigSupported({codec:vcs[i],width:CW,height:CH2,bitrate:9000000,framerate:30});if(q&&q.supported){vc=vcs[i];break}}catch(e){}}
   if(!vc)return null;
   var SR=48000,ab=null,acodec=null;
   try{var oc=new OfflineAudioContext(2,Math.ceil(SR*DUR),SR);music(oc,oc.destination);ab=await oc.startRendering()}catch(e){ab=null}
   if(ab&&window.AudioEncoder){for(var c of [['mp4a.40.2','aac'],['opus','opus']]){try{var qa=await AudioEncoder.isConfigSupported({codec:c[0],sampleRate:SR,numberOfChannels:2,bitrate:128000});if(qa&&qa.supported){acodec=c;break}}catch(e){}}}
-  var target=new Mp4Muxer.ArrayBufferTarget(),opt={target:target,video:{codec:'avc',width:W,height:H,frameRate:30},fastStart:'in-memory'};
+  var target=new Mp4Muxer.ArrayBufferTarget(),opt={target:target,video:{codec:'avc',width:CW,height:CH2,frameRate:30},fastStart:'in-memory'};
   if(acodec)opt.audio={codec:acodec[1],numberOfChannels:2,sampleRate:SR};
   var mux=new Mp4Muxer.Muxer(opt),err=null;
   var ve=new VideoEncoder({output:function(ch,meta){mux.addVideoChunk(ch,meta)},error:function(e){err=e}});
-  ve.configure({codec:vc,width:W,height:H,bitrate:4000000,framerate:30,avc:{format:'avc'}});
+  ve.configure({codec:vc,width:CW,height:CH2,bitrate:9000000,framerate:30,latencyMode:'quality',avc:{format:'avc'}});
   var N=Math.round(DUR*30);
   for(var k=0;k<N;k++){if(err)throw err;frame(k/30);var vf=new VideoFrame(cv,{timestamp:Math.round(k*1e6/30),duration:Math.round(1e6/30)});ve.encode(vf,{keyFrame:k%60===0});vf.close();
     if(k%5===0){prog(k/N*0.9);await new Promise(function(r){setTimeout(r,0)})}
@@ -167,7 +208,7 @@ $('go').onclick=async function(){
   var mime=pickMime();if(!window.MediaRecorder||!cv.captureStream){alert('इस फ़ोन/ब्राउज़र में वीडियो नहीं बन सकता। Chrome में खोलें या LiveCard ऐप अपडेट करें।');return}
   var go=$('go');go.disabled=true;$('res').hidden=true;$('prog').hidden=false;REC=true;
   var stream=cv.captureStream(30),ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();var dest=ac.createMediaStreamDestination();music(ac,dest);dest.stream.getAudioTracks().forEach(function(tk){stream.addTrack(tk)})}catch(e){}
-  var chunks=[],rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000})}catch(e){rec=new MediaRecorder(stream)}
+  var chunks=[],rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:9000000}:{videoBitsPerSecond:9000000})}catch(e){rec=new MediaRecorder(stream)}
   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
   var done=new Promise(function(r){rec.onstop=r});rec.start(500);
   var st=performance.now();await new Promise(function(res){function step(){var t=(performance.now()-st)/1000;if(t>=DUR){frame(DUR-0.001);res();return}frame(t);$('pb').style.width=Math.round(t*100/DUR)+'%';requestAnimationFrame(step)}step()});
@@ -204,6 +245,7 @@ async function prefill(){try{var sb=supabase.createClient('https://rxhanrtoaplwp
   var p=im.logo||im.photo;if(p){var u=typeof p==='string'?p:(p.url||'');if(u)PHOTO=await img('https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^https:\/\//,''))+'&w=400&h=400&fit=cover&output=jpg')}}catch(e){}}
 F.oh=TH[T].h;bind();themes();mkQR();loop();prefill();
 window.__vid={frame:frame,F:F,setTheme:function(k){T=k;themes()}};
+window.__VT=function(th,t,f){T=th;if(f)Object.assign(F,f);frame(t);return cv.toDataURL("image/jpeg",.85)};
 })();
 </script>
 </body>
