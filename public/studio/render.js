@@ -465,6 +465,17 @@
     var t = vcardText(f, false); if (!t) return;
     var NV = null; try { NV = window.ViNative || (window.parent && window.parent !== window && window.parent.ViNative) || null; } catch (x) { }
     if (NV && NV.addContact) { try { NV.addContact(JSON.stringify({ name: f.name || f.business || '', phone: V.tel(f.mobile) ? '+91' + V.tel(f.mobile) : '', wa: V.tel(f.whatsapp) && V.tel(f.whatsapp) !== V.tel(f.mobile) ? '+91' + V.tel(f.whatsapp) : '', email: V.email(f.email) || '', org: f.business || '', title: f.designation || '', web: V.url(f.website) || '', addr: f.address || '' })); return; } catch (x2) { } }
+    // Android browser: open the phone's share sheet with the contact file -> "Contacts" saves it directly (no download)
+    try {
+      if (/Android/i.test(navigator.userAgent) && navigator.canShare && window.File) {
+        var nm0 = (f.name || f.business || 'contact').replace(/[^\w\u0900-\u097F ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'contact';
+        var tps = ['text/vcard', 'text/x-vcard'];
+        for (var ti = 0; ti < tps.length; ti++) {
+          var vf = new File([t], nm0 + '.vcf', { type: tps[ti] });
+          if (navigator.canShare({ files: [vf] })) { navigator.share({ files: [vf], title: f.name || f.business || 'Contact' }).catch(function () { }); return; }
+        }
+      }
+    } catch (xs) { }
     try {
       if (/Android/i.test(navigator.userAgent) && !/; wv\)/.test(navigator.userAgent)) {
         var E = function (k, v) { return v ? 'S.' + k + '=' + encodeURIComponent(v) + ';' : ''; }, tl = V.tel(f.mobile), wl = V.tel(f.whatsapp);
@@ -481,9 +492,14 @@
     var nm = (f.name || f.business || 'contact').replace(/[^\w\u0900-\u097F ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'contact';
     try {
       var b = new Blob([t], { type: 'text/vcard;charset=utf-8' }), a = document.createElement('a');
-      a.href = URL.createObjectURL(b); a.download = nm + '.vcf'; document.body.appendChild(a); a.click();
+      a.href = URL.createObjectURL(b); a.download = nm + '-' + Date.now().toString(36).slice(-4) + '.vcf'; document.body.appendChild(a); a.click(); vcfTip();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     } catch (e) { location.href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(t); }
+  }
+  function vcfTip() {
+    try { var hi0 = false; try { hi0 = (localStorage.getItem('sp_lang') || '') === 'hi' || /hi/i.test(document.documentElement.lang || ''); } catch (e0) { } var P = function (a, b) { return hi0 ? a : b; }; var d = document.createElement('div'); d.textContent = P('डाउनलोड होते ही नीचे "Open / खोलें" दबाएँ — नंबर कॉन्टैक्ट में सेव हो जाएगा', 'When the download finishes, tap "Open" — the number is saved to your contacts');
+      d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#111;color:#fff;padding:12px 14px;border-radius:12px;font:600 14px Hind,system-ui,sans-serif;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3)';
+      document.body.appendChild(d); setTimeout(function () { d.remove(); }, 5000); } catch (e) { }
   }
   function qrImage(f) {
     var t = vcardText(f, true); if (!t || !window.StudioQR) return null;
