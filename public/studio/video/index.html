@@ -147,10 +147,16 @@ function showRes(blob,fn,type){var r=$('res');r.hidden=false;r.textContent='';va
   var v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=URL.createObjectURL(blob);r.appendChild(v);
   var a=document.createElement('div');a.className='acts';r.appendChild(a);
   var sh=document.createElement('button');sh.className='wa';sh.textContent='📤 WhatsApp / शेयर';a.appendChild(sh);var sv=document.createElement('button');sv.className='sv';sv.textContent='💾 फ़ोन में सेव';a.appendChild(sv);
-  async function nativeSave(){var b64=await new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)});return ViNative.saveFile(b64,fn,type)}
-  sv.onclick=async function(){try{if(window.ViNative&&ViNative.saveFile){var u=await nativeSave();alert(u?'✓ Downloads में सेव हो गया':'सेव नहीं हुआ');return}}catch(e){}var l=document.createElement('a');l.href=v.src;l.download=fn;document.body.appendChild(l);l.click();l.remove()};
-  sh.onclick=async function(){try{if(window.ViNative&&ViNative.saveFile&&ViNative.shareFile){var u=await nativeSave();if(u){ViNative.shareFile(u,type);return}}}catch(e){}
-    try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:F.name});return}}catch(e){}sv.onclick()};
+  var st=document.createElement('div');st.className='k';st.style.marginTop='8px';r.appendChild(st);
+  var NV=window.ViNative,URI='',saving=null;
+  function b64(){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)})}
+  function nativeSave(){if(saving)return saving;st.textContent='💾 फ़ोन में सेव हो रहा है…';saving=b64().then(function(d){var u='';try{u=NV.saveFile(d,fn,type)||''}catch(e){}URI=u;st.textContent=u?'✅ फ़ोन में सेव हो गया (Downloads/LiveCard) — अब शेयर करें':'⚠️ सेव नहीं हो पाया';return u});return saving}
+  if(NV&&NV.saveFile)nativeSave();
+  sv.onclick=async function(){if(NV&&NV.saveFile){var u=await nativeSave();if(u)alert('✓ Downloads/LiveCard में सेव हो गया');return}var l=document.createElement('a');l.href=v.src;l.download=fn;document.body.appendChild(l);l.click();l.remove();st.textContent='✅ डाउनलोड हो गया'};
+  sh.onclick=async function(){
+    if(NV&&NV.saveFile&&NV.shareFile){st.textContent='📤 शेयर खुल रहा है…';var u=URI||await nativeSave();if(u){try{NV.shareFile(u,type);st.textContent='WhatsApp चुनें → स्टेटस या किसी को भेजें';return}catch(e){}}}
+    try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:F.name||'LiveCard'});return}}catch(e){if(e&&e.name==='AbortError')return}
+    st.textContent='इस ब्राउज़र में सीधा शेयर नहीं होता — वीडियो डाउनलोड हो रहा है, फिर WhatsApp में "Status → Gallery" से चुनें';sv.onclick()};
   if(type.indexOf('webm')>-1){var n=document.createElement('div');n.className='note';n.textContent='यह वीडियो WEBM में बना है। WhatsApp में न जाए तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।';r.appendChild(n)}
   r.scrollIntoView({behavior:'smooth',block:'nearest'})}
 /* ---------- prefill from the user's LiveCard ---------- */
