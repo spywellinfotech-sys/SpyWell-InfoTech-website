@@ -154,8 +154,9 @@ function showRes(blob,fn,type){var r=$('res');r.hidden=false;r.textContent='';va
   if(NV&&NV.saveFile)nativeSave();
   sv.onclick=async function(){if(NV&&NV.saveFile){var u=await nativeSave();if(u)alert('✓ Downloads/LiveCard में सेव हो गया');return}var l=document.createElement('a');l.href=v.src;l.download=fn;document.body.appendChild(l);l.click();l.remove();st.textContent='✅ डाउनलोड हो गया'};
   sh.onclick=async function(){
-    if(NV&&NV.saveFile&&NV.shareFile){st.textContent='📤 शेयर खुल रहा है…';var u=URI||await nativeSave();if(u){try{NV.shareFile(u,type);st.textContent='WhatsApp चुनें → स्टेटस या किसी को भेजें';return}catch(e){}}}
-    try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:F.name||'LiveCard'});return}}catch(e){if(e&&e.name==='AbortError')return}
+    var cap=(F.name?F.name+' — ':'')+'मेरा LiveCard देखें 👉 '+LINK+'\n\nअपना फ़्री डिजिटल कार्ड और वीडियो बनाएँ: livecard.in';
+    if(NV&&NV.saveFile&&NV.shareFile){st.textContent='📤 शेयर खुल रहा है…';var u=URI||await nativeSave();if(u){try{if(NV.shareFileText)NV.shareFileText(u,type,cap);else NV.shareFile(u,type);st.textContent='WhatsApp चुनें → स्टेटस या किसी को भेजें';return}catch(e){}}}
+    try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:F.name||'LiveCard',text:cap});return}}catch(e){if(e&&e.name==='AbortError')return}
     st.textContent='इस ब्राउज़र में सीधा शेयर नहीं होता — वीडियो डाउनलोड हो रहा है, फिर WhatsApp में "Status → Gallery" से चुनें';sv.onclick()};
   if(type.indexOf('webm')>-1){var n=document.createElement('div');n.className='note';n.textContent='यह वीडियो WEBM में बना है। WhatsApp में न जाए तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।';r.appendChild(n)}
   r.scrollIntoView({behavior:'smooth',block:'nearest'})}
