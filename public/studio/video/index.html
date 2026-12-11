@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>🎬 वीडियो बनाएँ · LiveCard</title>
+<link rel="icon" href="/studio/vicard-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Hind:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#f6f7fb;color:#1f2328;font:15px/1.45 Hind,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.top a{color:#fff;text-decoration:none;font-size:24px;line-height:1}.top h1{margin:0;font:700 18px Poppins,Hind,sans-serif;flex:1}
+main{max-width:980px;margin:0 auto;padding:12px 12px 40px;display:grid;gap:14px}
+@media(min-width:860px){main{grid-template-columns:330px 1fr;align-items:start}.pv{position:sticky;top:76px}}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:14px}
+.pv{text-align:center}.pv canvas{width:270px;height:480px;border-radius:18px;background:#111;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.k{color:#6b7280;font-size:13px}
+label{display:block;font-size:13px;color:#6b7280;margin:10px 0 3px}
+input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 11px;font:inherit;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:2px solid #e5e7eb;background:#fff;border-radius:14px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:14px}.chip.on{border-color:#d4141c;background:#fff1f1;color:#b00020}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.go{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#d4141c,#8b1a2b);cursor:pointer;margin-top:14px}
+.go:disabled{opacity:.6}
+.bar{height:10px;border-radius:9px;background:#eee;overflow:hidden;margin-top:10px}.bar i{display:block;height:10px;background:#16a34a;width:0}
+.res video{width:270px;max-width:100%;border-radius:16px;background:#000;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.acts button,.acts a{border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none}
+.wa{background:#25d366;color:#fff}.sv{background:#fff;border:1.5px solid #d1d5db!important;color:#111}
+.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;font-size:13.5px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top"><a href="/studio/" aria-label="back">‹</a><h1>🎬 वीडियो बनाएँ</h1></div>
+<main>
+ <div class="card pv"><canvas id="cv" width="720" height="1280"></canvas><div class="k" style="margin-top:6px">प्रीव्यू · 18 सेकंड · WhatsApp स्टेटस साइज़</div>
+  <button class="go" id="go" type="button">🎬 वीडियो बनाएँ — फ़्री</button>
+  <div id="prog" hidden><div class="k" id="pt">वीडियो बन रहा है… स्क्रीन चालू रखें</div><div class="bar"><i id="pb"></i></div></div>
+  <div class="res" id="res" hidden></div>
+ </div>
+ <div class="card">
+  <b style="font-size:16px">1. थीम चुनें</b><div class="chips" id="themes" style="margin-top:8px"></div>
+  <b style="display:block;font-size:16px;margin-top:16px">2. जानकारी</b><div class="k" id="pref">आपके LiveCard से अपने-आप भरी गई है — बदल सकते हैं</div>
+  <label>दुकान / बिज़नेस का नाम</label><input id="f_name" maxlength="40">
+  <label>एक लाइन (टैगलाइन)</label><input id="f_tag" maxlength="60">
+  <label>पता / शहर</label><input id="f_addr" maxlength="60">
+  <label>3 चीज़ें जो आप बेचते / करते हैं</label><div class="row3"><input id="f_i1" maxlength="26"><input id="f_i2" maxlength="26"><input id="f_i3" maxlength="26"></div>
+  <b style="display:block;font-size:16px;margin-top:16px">3. ऑफ़र</b>
+  <label>ऑफ़र का शीर्षक</label><input id="f_oh" maxlength="30">
+  <div class="row3" style="grid-template-columns:1fr 1fr"><div><label>बड़ा अक्षर (जैसे 20%)</label><input id="f_ob" maxlength="8"></div><div><label>नीचे (जैसे छूट)</label><input id="f_os" maxlength="14"></div></div>
+  <label>कब तक / नोट</label><input id="f_ov" maxlength="40">
+  <label>फ़ोन नंबर</label><input id="f_ph" maxlength="14" inputmode="tel">
+  <div class="note">वीडियो आपके फ़ोन में ही बनता है — पूरी तरह फ़्री। बनते समय (18 सेकंड) स्क्रीन चालू रखें और ऐप बंद न करें।</div>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/qr.js"></script>
+<script>
+(function(){
+var cv=document.getElementById('cv'),x=cv.getContext('2d'),W=720,H=1280,DUR=18;
+var TH={
+ business:{n:'✨ बिज़नेस',e:'✨',h:'स्पेशल ऑफ़र',c:['#7a0a10','#d4141c','#ff7043'],ac:'#ffd54f',bg2:'#2a0505'},
+ newyear:{n:'🎉 न्यू ईयर',e:'🎉',h:'न्यू ईयर स्पेशल',c:['#1a1446','#5b21b6','#0ea5e9'],ac:'#fcd34d',bg2:'#0b0820'},
+ diwali:{n:'🪔 दिवाली',e:'🪔',h:'दिवाली स्पेशल',c:['#4a0a0a','#e65100','#ffb300'],ac:'#ffe082',bg2:'#1c0303'},
+ wedding:{n:'💍 शादी सीज़न',e:'💍',h:'शादी सीज़न ऑफ़र',c:['#6d1440','#c2185b','#f8bbd0'],ac:'#ffe8a3',bg2:'#2a0718'},
+ holi:{n:'🎨 होली',e:'🎨',h:'होली स्पेशल',c:['#7b1fa2','#00acc1','#ff4081'],ac:'#ffeb3b',bg2:'#1a0730'},
+ sale:{n:'🛍️ सेल',e:'🛍️',h:'मेगा सेल',c:['#064e3b','#16a34a','#a3e635'],ac:'#fef08a',bg2:'#022c22'}};
+var T='newyear',F={name:'आपकी दुकान',tag:'भरोसे का नाम',addr:'',i1:'',i2:'',i3:'',oh:'',ob:'20%',os:'छूट',ov:'सिर्फ़ इस हफ़्ते',ph:''},LINK='https://livecard.in',PHOTO=null,LOGO=null,QR=null;
+function $(i){return document.getElementById(i)}
+function img(src){return new Promise(function(r){if(!src)return r(null);var i=new Image();i.crossOrigin='anonymous';i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
+img('/studio/lc-push-icon.png').then(function(i){LOGO=i});
+function mkQR(){try{var c=document.createElement('canvas');StudioQR.draw(c,LINK,480);QR=c}catch(e){QR=null}}
+/* ---------- form ---------- */
+function bind(){['name','tag','addr','i1','i2','i3','oh','ob','os','ov','ph'].forEach(function(k){var e=$('f_'+k);e.value=F[k]||'';e.oninput=function(){F[k]=e.value}})}
+function themes(){var t=$('themes');t.textContent='';Object.keys(TH).forEach(function(k){var b=document.createElement('button');b.type='button';b.className='chip'+(k===T?' on':'');b.textContent=TH[k].n;b.onclick=function(){if(!F.oh||F.oh===TH[T].h){F.oh=TH[k].h;$('f_oh').value=F.oh}T=k;themes()};t.appendChild(b)})}
+/* ---------- drawing ---------- */
+var SP=[];for(var i=0;i<46;i++)SP.push({x:Math.random()*W,y:Math.random()*H,s:.4+Math.random()*1.2,p:Math.random()*6,r:3+Math.random()*5});
+function cl(v){return Math.max(0,Math.min(1,v))}function eo(v){v=cl(v);return 1-Math.pow(1-v,3)}function bk(v){v=cl(v);var c=1.7;return 1+(c+1)*Math.pow(v-1,3)+c*Math.pow(v-1,2)}
+function font(w,s){return w+' '+s+'px Poppins,Hind,"Noto Sans Devanagari",sans-serif'}
+function fitText(t,max,s,w){do{x.font=font(w,s);if(x.measureText(t).width<=max)break;s-=2}while(s>16);return s}
+function rr(X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
+function txt(t,X,Y,s,w,col,max,alpha){if(!t)return;x.save();x.globalAlpha*=alpha==null?1:alpha;fitText(t,max||640,s,w);x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(t,X,Y);x.restore()}
+function grp(a,tx,ty,sc,fn){if(a<=0)return;x.save();x.globalAlpha*=a;x.translate(tx,ty);if(sc!=null&&sc!==1){x.scale(sc,sc)}fn();x.restore()}
+function bg(t){var th=TH[T];x.fillStyle=th.bg2;x.fillRect(0,0,W,H);
+  [[0.3,0.2,th.c[2],420],[0.8,0.7,th.c[1],520],[0.2,0.92,th.c[0],380],[0.75,0.15,th.c[1],300]].forEach(function(b,i){var cx=W*b[0]+Math.sin(t*0.6+i)*60,cy=H*b[1]+Math.cos(t*0.5+i)*60;var g=x.createRadialGradient(cx,cy,0,cx,cy,b[3]);g.addColorStop(0,b[2]+'cc');g.addColorStop(1,b[2]+'00');x.fillStyle=g;x.fillRect(0,0,W,H)});
+  SP.forEach(function(p){var y=(p.y-t*60*p.s)%H;if(y<0)y+=H;x.globalAlpha=0.35+0.65*Math.abs(Math.sin(t*3+p.p));x.fillStyle=th.ac;x.beginPath();x.arc(p.x+Math.sin(t*1.4+p.p)*20,y,p.r,0,7);x.fill()});x.globalAlpha=1}
+function footer(){x.save();x.globalAlpha=0.92;if(LOGO){x.save();x.beginPath();x.arc(W/2-170,H-52,22,0,7);x.fillStyle='#fff';x.fill();x.clip();x.drawImage(LOGO,W/2-192,H-74,44,44);x.restore()}txt('LiveCard.in से बना वीडियो',W/2+22,H-52,24,'700','#fff',380);x.restore()}
+var S=[[0,4],[4,8.5],[8.5,12.5],[12.5,16],[16,18]];
+function vis(i,t){var a=S[i][0],b=S[i][1];if(t<a||t>=b)return 0;return Math.min(cl((t-a)/.35),i===S.length-1?1:cl((b-t)/.35))}
+function frame(t){var th=TH[T];bg(t);
+  // 0 intro
+  var a=vis(0,t),lt=t-S[0][0];if(a>0){x.save();x.globalAlpha=a;
+    var y0=440;if(PHOTO){var k=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,330,0.3+0.7*k,function(){x.save();x.beginPath();x.arc(0,0,120,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(0,0,112,0,7);x.clip();var s=Math.max(224/PHOTO.width,224/PHOTO.height);x.drawImage(PHOTO,-PHOTO.width*s/2,-PHOTO.height*s/2,PHOTO.width*s,PHOTO.height*s);x.restore()});y0=560}
+    else{var k2=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,350,(0.3+0.7*k2),function(){x.rotate(Math.sin(t*4)*0.1);txt(th.e,0,0,150,'400','#fff',300)})}
+    var k3=bk((lt-.6)/.6);grp(cl((lt-.6)/.3),W/2,y0+40,0.4+0.6*k3,function(){txt(F.name,0,0,86,'800','#fff',640)});
+    grp(cl((lt-1.2)/.4),W/2,y0+140+(1-eo((lt-1.2)/.6))*50,1,function(){txt(F.tag,0,0,40,'700',th.ac,640)});
+    if(F.addr)grp(cl((lt-1.7)/.4),W/2,y0+240+(1-eo((lt-1.7)/.6))*50,1,function(){x.font=font('600',30);var w=Math.min(620,x.measureText('📍 '+F.addr).width+60);rr(-w/2,-34,w,68,34);x.fillStyle='rgba(255,255,255,.16)';x.fill();x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=2;x.stroke();txt('📍 '+F.addr,0,2,30,'600','#fff',w-40)});
+    x.restore()}
+  // 1 items
+  a=vis(1,t);lt=t-S[1][0];if(a>0){x.save();x.globalAlpha=a;var its=[F.i1,F.i2,F.i3].filter(Boolean);if(!its.length)its=['बेहतरीन क्वालिटी','सही दाम','भरोसेमंद सर्विस'];
+    grp(cl((lt-.1)/.4),W/2,330+(1-eo((lt-.1)/.6))*40,1,function(){txt('✨ हमारे यहाँ मिलेगा',0,0,46,'800',th.ac,620)});
+    its.forEach(function(it,k){var st=.6+k*.6,kk=eo((lt-st)/.5);grp(cl((lt-st)/.3),W/2+(1-kk)*(k%2?-520:520),470+k*150,1,function(){rr(-300,-58,600,116,28);x.fillStyle='rgba(255,255,255,.95)';x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=24;x.fill();x.shadowBlur=0;x.fillStyle=th.c[1];x.beginPath();x.arc(-238,0,34,0,7);x.fill();txt(String(k+1),-238,2,34,'800','#fff',60);x.textAlign='left';fitText(it,440,42,'800');x.fillStyle='#2b0a0a';x.textBaseline='middle';x.fillText(it,-186,2)})});
+    x.restore()}
+  // 2 offer
+  a=vis(2,t);lt=t-S[2][0];if(a>0){x.save();x.globalAlpha=a;
+    grp(cl((lt-.1)/.4),W/2,300+(1-eo((lt-.1)/.6))*40,1,function(){txt(th.e+' '+(F.oh||th.h)+' '+th.e,0,0,52,'800','#fff',660)});
+    var kb=bk((lt-.5)/.7),pul=lt>1.2?1+Math.sin((lt-1.2)*6)*0.035:1;grp(cl((lt-.5)/.3),W/2,640,(0.3+0.7*kb)*pul,function(){x.rotate(lt>1.2?Math.sin(lt*2)*0.04:0);var g=x.createRadialGradient(0,0,10,0,0,250);g.addColorStop(0,'#fff59d');g.addColorStop(.6,th.ac);g.addColorStop(1,th.c[1]);x.shadowColor=th.ac;x.shadowBlur=80;x.beginPath();x.arc(0,0,250,0,7);x.fillStyle=g;x.fill();x.shadowBlur=0;txt(F.ob||'20%',0,-24,150,'800',th.c[0],420);txt(F.os,0,92,58,'800',th.c[0],380)});
+    if(F.ov)grp(cl((lt-1.4)/.4),W/2,980+(1-eo((lt-1.4)/.6))*40,1,function(){x.font=font('700',32);var w=Math.min(620,x.measureText(F.ov).width+70);rr(-w/2,-36,w,72,36);x.fillStyle='rgba(255,255,255,.16)';x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=2;x.stroke();txt(F.ov,0,2,32,'700','#fff',w-40)});
+    x.restore()}
+  // 3 contact
+  a=vis(3,t);lt=t-S[3][0];if(a>0){x.save();x.globalAlpha=a;var kc=bk((lt-.1)/.7);grp(cl((lt-.1)/.3),W/2,610,0.4+0.6*kc,function(){rr(-300,-380,600,760,40);x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=50;x.fill();x.shadowBlur=0;
+      txt(F.name,0,-300,52,'800',th.c[1],520);txt('आज ही संपर्क करें',0,-230,32,'600','#555',520);
+      if(F.ph){rr(-240,-190,480,90,22);x.fillStyle='#16a34a';x.fill();txt('📞 '+F.ph,0,-144,44,'800','#fff',440)}
+      if(QR){x.imageSmoothingEnabled=false;x.drawImage(QR,-150,-70,300,300);x.imageSmoothingEnabled=true}
+      txt('QR स्कैन करें · पूरा कार्ड देखें',0,270,26,'600','#555',520);txt(LINK.replace(/^https?:\/\//,''),0,320,28,'700','#b00020',520)});x.restore()}
+  // 4 LiveCard outro
+  a=vis(4,t);lt=t-S[4][0];if(a>0){x.save();x.globalAlpha=a;x.fillStyle='rgba(255,255,255,'+(0.92*a)+')';x.fillRect(0,0,W,H);
+    var kl=bk((lt-.1)/.6);grp(cl((lt-.1)/.3),W/2,470,0.4+0.6*kl,function(){if(LOGO){x.save();x.shadowColor='rgba(212,20,28,.35)';x.shadowBlur=40;x.beginPath();x.arc(0,0,150,0,7);x.fillStyle='#fff';x.fill();x.restore();x.save();x.beginPath();x.arc(0,0,140,0,7);x.clip();x.drawImage(LOGO,-140,-140,280,280);x.restore()}});
+    grp(cl((lt-.5)/.4),W/2,720,1,function(){txt('LiveCard.in',0,0,84,'800','#d4141c',640);txt('डिजिटल कार्ड · मिनी वेबसाइट · वीडियो',0,80,32,'600','#444',640)});
+    grp(cl((lt-.9)/.4),W/2,960,1,function(){rr(-300,-50,600,100,50);var g=x.createLinearGradient(-300,0,300,0);g.addColorStop(0,'#d4141c');g.addColorStop(1,'#8b1a2b');x.fillStyle=g;x.fill();txt('अपना फ़्री वीडियो बनाएँ',0,2,38,'800','#fff',560)});
+    x.restore()}
+  if(t<S[4][0])footer()}
+/* ---------- preview loop ---------- */
+var t0=performance.now(),REC=false;function loop(){if(!REC){var t=((performance.now()-t0)/1000)%DUR;frame(t)}requestAnimationFrame(loop)}
+/* ---------- music (WebAudio, no files) ---------- */
+function music(ac,dest){var bpm=104,beat=60/bpm,now=ac.currentTime+0.05,master=ac.createGain();master.gain.value=0.9;master.connect(dest);
+  var prog=[[57,60,64],[53,57,60],[60,64,67],[55,59,62]];
+  function note(f,st,du,type,vol,flt){var o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+0.02);g.gain.exponentialRampToValueAtTime(0.0008,st+du);var n=g;if(flt){var lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=flt;o.connect(lp);lp.connect(g)}else o.connect(g);g.connect(master);o.start(st);o.stop(st+du+0.05)}
+  function mf(m){return 440*Math.pow(2,(m-69)/12)}
+  var bars=Math.ceil(DUR/(beat*4));for(var b=0;b<bars;b++){var ch=prog[b%4],bs=now+b*beat*4;ch.forEach(function(m){note(mf(m),bs,beat*4,'triangle',0.06,1800)});note(mf(ch[0]-24),bs,beat*1.8,'sine',0.25);note(mf(ch[0]-24),bs+beat*2,beat*1.8,'sine',0.22);
+    for(var s=0;s<8;s++){var ts=bs+s*beat/2;note(mf(ch[s%3]+12),ts,beat*0.45,'square',0.025,3000);
+      if(s%2===0){var o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,ts);o.frequency.exponentialRampToValueAtTime(45,ts+0.12);g.gain.setValueAtTime(0.5,ts);g.gain.exponentialRampToValueAtTime(0.001,ts+0.18);o.connect(g);g.connect(master);o.start(ts);o.stop(ts+0.2)}}}
+  master.gain.setValueAtTime(0.9,now+DUR-1.2);master.gain.linearRampToValueAtTime(0.0001,now+DUR)}
+/* ---------- record ---------- */
+function pickMime(){var L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];for(var i=0;i<L.length;i++){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}}return ''}
+$('go').onclick=async function(){var mime=pickMime();if(!window.MediaRecorder||!cv.captureStream){alert('इस फ़ोन/ब्राउज़र में वीडियो नहीं बन सकता। Chrome में खोलें या LiveCard ऐप अपडेट करें।');return}
+  var go=$('go');go.disabled=true;$('res').hidden=true;$('prog').hidden=false;REC=true;
+  var stream=cv.captureStream(30),ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();var dest=ac.createMediaStreamDestination();music(ac,dest);dest.stream.getAudioTracks().forEach(function(tk){stream.addTrack(tk)})}catch(e){}
+  var chunks=[],rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4500000}:{videoBitsPerSecond:4500000})}catch(e){rec=new MediaRecorder(stream)}
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+  var done=new Promise(function(r){rec.onstop=r});rec.start(500);
+  var st=performance.now();await new Promise(function(res){function step(){var t=(performance.now()-st)/1000;if(t>=DUR){frame(DUR-0.001);res();return}frame(t);$('pb').style.width=Math.round(t*100/DUR)+'%';requestAnimationFrame(step)}step()});
+  await new Promise(function(r){setTimeout(r,250)});rec.stop();await done;try{ac&&ac.close()}catch(e){}
+  REC=false;t0=performance.now();go.disabled=false;$('prog').hidden=true;
+  var type=(rec.mimeType||mime||'video/webm').split(';')[0],ext=type.indexOf('mp4')>-1?'mp4':'webm',blob=new Blob(chunks,{type:type});
+  var fn='LiveCard-Video-'+(F.name||'video').replace(/[^a-zA-Z0-9ऀ-ॿ]+/g,'-').slice(0,30)+'.'+ext;showRes(blob,fn,type)};
+function showRes(blob,fn,type){var r=$('res');r.hidden=false;r.textContent='';var b=document.createElement('b');b.textContent='✅ वीडियो तैयार!';r.appendChild(b);
+  var v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=URL.createObjectURL(blob);r.appendChild(v);
+  var a=document.createElement('div');a.className='acts';r.appendChild(a);
+  var sh=document.createElement('button');sh.className='wa';sh.textContent='📤 WhatsApp / शेयर';a.appendChild(sh);var sv=document.createElement('button');sv.className='sv';sv.textContent='💾 फ़ोन में सेव';a.appendChild(sv);
+  async function nativeSave(){var b64=await new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)});return ViNative.saveFile(b64,fn,type)}
+  sv.onclick=async function(){try{if(window.ViNative&&ViNative.saveFile){var u=await nativeSave();alert(u?'✓ Downloads में सेव हो गया':'सेव नहीं हुआ');return}}catch(e){}var l=document.createElement('a');l.href=v.src;l.download=fn;document.body.appendChild(l);l.click();l.remove()};
+  sh.onclick=async function(){try{if(window.ViNative&&ViNative.saveFile&&ViNative.shareFile){var u=await nativeSave();if(u){ViNative.shareFile(u,type);return}}}catch(e){}
+    try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:F.name});return}}catch(e){}sv.onclick()};
+  if(type.indexOf('webm')>-1){var n=document.createElement('div');n.className='note';n.textContent='यह वीडियो WEBM में बना है। WhatsApp में न जाए तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।';r.appendChild(n)}
+  r.scrollIntoView({behavior:'smooth',block:'nearest'})}
+/* ---------- prefill from the user's LiveCard ---------- */
+async function prefill(){try{var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}});
+  var s=await sb.auth.getSession();if(!s.data||!s.data.session){$('pref').textContent='लॉगिन करेंगे तो आपके कार्ड से जानकारी अपने-आप भर जाएगी';return}
+  var q=new URLSearchParams(location.search).get('d'),r=sb.from('studio_designs').select('slug,content_json,updated_at').eq('product_type','visiting').eq('user_id',s.data.session.user.id);if(q)r=r.eq('id',q);
+  var d=await r.order('updated_at',{ascending:false}).limit(1);var c=d.data&&d.data[0];if(!c)return;var f=(c.content_json||{}).fields||{},im=(c.content_json||{}).images||{},sv=(c.content_json||{}).services||[];
+  F.name=f.business||f.name||F.name;F.tag=f.tagline||f.dealsin||f.designation||F.tag;F.addr=f.city||(f.address||'').split(',').slice(-2).join(',').trim();F.ph=f.mobile||f.whatsapp||'';
+  var it=(Array.isArray(sv)?sv:[]).map(function(z){return String(z||'').split(/\s[|—–-]\s|\|/)[0].trim()}).filter(Boolean);if(!it.length&&f.dealsin)it=String(f.dealsin).split(/,|&/).map(function(z){return z.trim()}).filter(Boolean);
+  F.i1=(it[0]||'').slice(0,26);F.i2=(it[1]||'').slice(0,26);F.i3=(it[2]||'').slice(0,26);
+  LINK='https://livecard.in/v/'+c.slug;mkQR();bind();
+  var p=im.logo||im.photo;if(p){var u=typeof p==='string'?p:(p.url||'');if(u)PHOTO=await img('https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^https:\/\//,''))+'&w=400&h=400&fit=cover&output=jpg')}}catch(e){}}
+F.oh=TH[T].h;bind();themes();mkQR();loop();prefill();
+window.__vid={frame:frame,F:F,setTheme:function(k){T=k;themes()}};
+})();
+</script>
+</body>
+</html>
