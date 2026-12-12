@@ -1,0 +1,208 @@
+// Growth SEO landing pages (Dec 2026). Writes public/dyname/<slug>/index.html for the pages below
+// and adds them to public/dyname/sitemap.xml without removing existing URLs.
+// Run: node scripts/make-landing-growth.mjs
+// Each page has its own search intent; see docs/SEO-GROWTH-REPORT.md for the keyword map.
+import fs from 'fs';
+const ROOT = new URL('../public/dyname/', import.meta.url).pathname;
+const O = 'https://livecard.in';
+const DATE = new Date().toISOString().slice(0, 10);
+
+const NAMES = {
+  'digital-visiting-card': 'Digital Visiting Card', 'free-digital-business-card': 'Free Digital Business Card',
+  'online-visiting-card': 'Online Visiting Card', 'digital-business-card-maker': 'Digital Business Card Maker',
+  'personal-website': 'Personal Website', 'invitation-card-maker': 'Invitation Card Maker',
+  'wedding-invitation-card': 'Wedding Invitation Card', 'digital-address-card': 'Digital Address Card',
+  'car-call-qr': 'Car Call QR', 'free-greeting-card': 'Free Greeting Card', 'mini-website': 'Mini Website',
+  'portfolio-page': 'Portfolio Page', 'digital-invitation': 'Digital Invitation', 'nfc-visiting-card': 'NFC Visiting Card',
+  'greeting-cards': 'Greeting & Offer Cards', 'how-it-works': 'How it works', 'plans': 'Plans', 'followup': 'Follow-up & Mini CRM'
+};
+
+// demo mock (fake sample data only)
+const MOCK = {
+  card: `<div class="mk"><div class="mk-h"><div class="mk-av">RS</div><div><b>Ravi Sharma</b><small>Sharma Electricals · Saharanpur</small></div></div><div class="mk-b"><span>📞 Call</span><span>💬 WhatsApp</span><span>📍 Map</span><span>💾 Save</span></div><div class="mk-l">livecard.in/v/sharma-electricals</div></div>`,
+  inv: `<div class="mk inv"><div class="mk-o">॥ श्री गणेशाय नमः ॥</div><b class="mk-n">Priya ♥ Aman</b><small>Wedding · Sun, 14 Feb · 7:00 PM</small><div class="mk-b"><span>📍 Venue</span><span>🔔 Remind me</span><span>🎁 Shagun</span></div><div class="mk-l">livecard.in/inv/priya-aman</div></div>`,
+  addr: `<div class="mk"><div class="mk-h"><div class="mk-av">🏠</div><div><b>Meena Verma</b><small>House 12, Gali 4, Near Shiv Mandir</small></div></div><div class="mk-b"><span>📍 Open map</span><span>📋 Copy address</span><span>💬 WhatsApp</span></div><div class="mk-l">Saharanpur, Uttar Pradesh · 247001</div></div>`,
+  greet: `<div class="mk gr"><div class="mk-e">🪔</div><b class="mk-n">दीपावली की हार्दिक शुभकामनाएँ</b><small>दीयों की रोशनी से आपका घर जगमगाए</small><div class="mk-l">— Sharma Electricals · 50% तक छूट</div></div>`,
+  site: `<div class="mk"><div class="mk-h"><div class="mk-av">AK</div><div><b>Dr. Anjali Kapoor</b><small>Physiotherapist · 8 years</small></div></div><div class="mk-s">About · Services · Gallery · Timings · Contact</div><div class="mk-b"><span>📅 Book</span><span>💬 WhatsApp</span><span>📍 Clinic</span></div><div class="mk-l">livecard.in/v/dr-anjali</div></div>`
+};
+
+const S = [
+{slug:'free-digital-business-card', go:'visiting', mock:'card',
+ title:'Free Digital Business Card – Make One in 2 Minutes | LiveCard',
+ desc:'Make a free digital business card with your own link and QR code. No design skills, no app needed to view, share on WhatsApp. फ़्री डिजिटल बिज़नेस कार्ड बनाएँ।',
+ h1:'Free Digital Business Card for India',
+ lead:'You do not need to pay a designer or a printer to get a professional business card. LiveCard gives you a live digital business card with its own link and QR code, built from your phone in about two minutes.',
+ hi:'बिना किसी ख़र्च के अपना डिजिटल बिज़नेस कार्ड बनाइए। अपना लिंक और QR मिलेगा, जिसे WhatsApp, इंस्टाग्राम या दुकान के बोर्ड पर लगा सकते हैं।',
+ secTitle:'What is free, exactly?',
+ sec:`<p>Creating your card, publishing it on your own link, getting the QR code and sharing it are free. Visitors never pay or sign up to open your card. During the current launch offer every LiveCard feature is free; the <a href="/dyname/plans/">Plans page</a> always shows what is included today.</p>
+<table><tr><th></th><th>Printed cards</th><th>LiveCard free card</th></tr>
+<tr><td>Cost to update a phone number</td><td>Reprint the full box</td><td>Edit once, ₹0</td></tr>
+<tr><td>Reach</td><td>Only people you meet</td><td>Anyone you send a link to</td></tr>
+<tr><td>Buttons</td><td>None</td><td>Call, WhatsApp, Map, Save contact</td></tr>
+<tr><td>Know who looked</td><td>No</td><td>View counts in insights</td></tr></table>`,
+ feats:['Your own link such as livecard.in/v/yourname','Downloadable QR code for print','Call, WhatsApp, email, map and save-contact buttons','Logo or photo, tagline, services and social links','Works in Hindi and English','Edit any time, the link never changes'],
+ steps:['Tap “Create Free Card” and sign in with your mobile number','Pick a design; your details are pre-filled where possible','Publish and send the link on WhatsApp'],
+ faq:[['Is it really free?','Yes. Making, publishing and sharing your card is free, and people who open it never pay. Optional extras are listed on the Plans page.'],['Is there a watermark or ads on my card?','Your card carries a small LiveCard stamp. There are no third-party ads on your card.'],['Do I need a credit card to sign up?','No. Sign-up needs only your mobile number.'],['Can I make more than one card?','Yes. You can make separate cards, for example one for your shop and one for personal use.'],['Is my phone number shown publicly?','Only the details you add to your card are shown. You choose what to publish.']],
+ rel:['digital-business-card-maker','online-visiting-card','digital-visiting-card','plans']},
+
+{slug:'online-visiting-card', go:'visiting', mock:'card',
+ title:'Online Visiting Card – Share by Link, QR or WhatsApp | LiveCard',
+ desc:'An online visiting card that opens on any phone from a link or QR. Share it on WhatsApp, Instagram bio, email signature and Google profile. ऑनलाइन विज़िटिंग कार्ड।',
+ h1:'Online Visiting Card that people can open anywhere',
+ lead:'A visiting card is only useful when people have it at the moment they need you. An online visiting card lives on a link, so it can sit in WhatsApp chats, your Instagram bio, your email signature and your Google Business profile at the same time.',
+ hi:'ऑनलाइन विज़िटिंग कार्ड एक लिंक पर रहता है। ग्राहक कभी भी WhatsApp चैट से खोलकर सीधे कॉल या मैसेज कर सकता है, कार्ड खोने का डर नहीं।',
+ secTitle:'Where to put your online visiting card',
+ sec:`<ul class="f"><li><b>WhatsApp:</b> send it after every enquiry, or set it as your WhatsApp Business link.</li><li><b>Instagram and Facebook bio:</b> one link with all your contact options.</li><li><b>Email signature:</b> add “View my card” with your LiveCard link.</li><li><b>Google Business Profile:</b> use it as your website link if you do not have a site.</li><li><b>Shop counter, bills and delivery bags:</b> print the QR code.</li><li><b>Events and exhibitions:</b> show the QR on your phone; visitors scan and save.</li></ul>`,
+ feats:['Opens in any browser, no app install for the viewer','Rich preview with your photo when shared on WhatsApp','Save-to-contacts button for one-tap saving','QR code for offline places','View count so you know your card is being opened','Hindi and English text on the same card'],
+ steps:['Create your card in the Studio','Publish to get your link and QR','Paste the link in WhatsApp, bio and signature'],
+ faq:[['How is an online visiting card different from a PDF card?','A PDF is a file that goes out of date. An online card is a live page: when you change a detail, everyone with the link sees the new version.'],['Will it look good on WhatsApp?','Yes. The link shows a preview with your name and image before it is opened.'],['Can people save my number from it?','Yes. The Save button adds your details to their phone contacts.'],['Does it work without the LiveCard app?','Yes. Viewers only need a browser. The app is optional and only for card owners.']],
+ rel:['free-digital-business-card','digital-visiting-card','nfc-visiting-card','personal-website']},
+
+{slug:'digital-business-card-maker', go:'visiting', mock:'card',
+ title:'Digital Business Card Maker – Templates, QR & Link | LiveCard',
+ desc:'Design a digital business card online with ready templates, colours, Hindi fonts, logo, QR code and contact buttons. Business card maker on your phone. बिज़नेस कार्ड मेकर।',
+ h1:'Digital Business Card Maker on your phone',
+ lead:'LiveCard Studio is a card maker built for phones. Choose a template, fill a short form and the card is designed for you, with the right spacing, contact buttons and QR code, ready to publish.',
+ hi:'टेम्पलेट चुनिए, नाम-नंबर भरिए, और कार्ड तैयार। रंग, फ़ॉन्ट, लोगो और फ़ोटो अपने हिसाब से बदल सकते हैं।',
+ secTitle:'What you can customise',
+ sec:`<table><tr><th>Part</th><th>Options</th></tr>
+<tr><td>Design</td><td>Ready templates, colours, light or dark styles</td></tr>
+<tr><td>Text</td><td>Name, business, designation, tagline, about; Hindi and English fonts</td></tr>
+<tr><td>Images</td><td>Logo, profile photo, gallery</td></tr>
+<tr><td>Buttons</td><td>Call, WhatsApp, email, website, map, social profiles</td></tr>
+<tr><td>Business details</td><td>Services or products, timings, address</td></tr>
+<tr><td>Output</td><td>Live link, QR code, card image, printable NFC card on request</td></tr></table>`,
+ feats:['Live preview while you edit','Templates for shops, professionals and companies','Upload logo and photos from your gallery','Automatic QR code for every card','Duplicate a card to make a variant','Publish and unpublish any time'],
+ steps:['Open the maker and choose a template','Fill in details and switch colours or fonts','Publish, then download the QR or share the link'],
+ faq:[['Do I need design skills?','No. Templates handle the layout; you only fill in your details.'],['Can I change the template later?','Yes. Switch templates without retyping your details.'],['Can I print the card?','You can download the QR for printing. Printed NFC cards can be ordered separately.'],['Does the maker work on a computer?','Yes. It works in any modern browser on phone or computer.']],
+ rel:['free-digital-business-card','online-visiting-card','nfc-visiting-card','how-it-works']},
+
+{slug:'personal-website', go:'visiting', mock:'site', demo:'/studio/sample/',
+ title:'Personal Website in Minutes – Your Own Link, No Coding | LiveCard',
+ desc:'Make a personal website for yourself: about, services, gallery, timings and contact on one link. For doctors, teachers, consultants and creators. पर्सनल वेबसाइट बनाएँ।',
+ h1:'Personal Website for professionals, ready in minutes',
+ lead:'Doctors, tutors, lawyers, consultants, artists and creators are often searched by name. A personal website gives that search a clear answer: who you are, what you offer, when you are available and how to reach you.',
+ hi:'अपने नाम की एक वेबसाइट: परिचय, सेवाएँ, फ़ोटो, समय और संपर्क एक लिंक पर। कोडिंग या होस्टिंग की कोई झंझट नहीं।',
+ secTitle:'Who uses a personal website',
+ sec:`<ul class="f"><li><b>Doctors and clinics:</b> qualifications, clinic timings, location and appointment contact.</li><li><b>Teachers and tutors:</b> subjects, batches, fees enquiry and results gallery.</li><li><b>Consultants, CAs and lawyers:</b> services, experience and a professional contact page.</li><li><b>Artists, photographers and creators:</b> work samples and social links.</li><li><b>Job seekers:</b> use the <a href="/dyname/portfolio-page/">Portfolio Page</a> for a résumé-style profile.</li></ul>
+<p>Need a site for a shop with products? See the <a href="/dyname/mini-website/">Mini Website</a>.</p>`,
+ feats:['About, services, gallery, timings and contact sections','Call, WhatsApp and map buttons','Your own LiveCard link and QR; own domain supported on the website plan','Fast on mobile data','Edit from your phone','Search engines can read your public page'],
+ steps:['Create your card in the Studio','Add the website sections you need','Publish and share your website link'],
+ faq:[['Do I need to buy hosting?','No. Your website is hosted by LiveCard on your own link.'],['Can I use my own domain like mynamedoctor.com?','Yes, your own domain is supported on the website plan.'],['How is this different from a Mini Website?','The Personal Website is centred on you as a professional. The Mini Website is centred on a shop or business with products and offers.'],['Will it appear on Google?','It is a public page with your name, so Google can index it. Ranking depends on searches for your name and field.']],
+ rel:['mini-website','portfolio-page','online-visiting-card','digital-business-card-maker']},
+
+{slug:'invitation-card-maker', go:'invitation', mock:'inv',
+ title:'Invitation Card Maker Online – 10 Occasions, Hindi Fonts | LiveCard',
+ desc:'Online invitation card maker for wedding, birthday, griha pravesh, puja, opening and more. Templates, animations, map, reminder and WhatsApp sharing. निमंत्रण कार्ड मेकर।',
+ h1:'Invitation Card Maker for every function',
+ lead:'Make an invitation for any occasion on your phone. Pick the occasion, and LiveCard fills suggested programmes, wording and layout for it; you change names, dates and venue and send it as a link.',
+ hi:'शादी, जन्मदिन, गृह प्रवेश, पूजा, उद्घाटन जैसे हर मौक़े का निमंत्रण कार्ड। सुझाए गए कार्यक्रम और संदेश पहले से तैयार, बस नाम-तारीख़ बदलिए।',
+ secTitle:'Occasions you can make',
+ sec:`<div class="chips"><span>Wedding</span><span>Engagement / Roka</span><span>Birthday</span><span>Anniversary</span><span>Griha Pravesh</span><span>Baby / Naamkaran / Mundan</span><span>Puja / Jagran / Katha</span><span>Opening</span><span>Terahvi / Prayer meet</span><span>Party / other</span></div>
+<p>Each occasion has its own fields and programme suggestions, so a birthday card does not ask for bride and groom names and a puja card gets the right greeting line.</p>`,
+ feats:['Ready templates with Hindi and English fonts','12 animation effects such as curtain, sparkle, lotus and gold','Several programmes with their own date, time and venue','Google Maps button for the venue','Calendar reminder button for guests','See how many people opened it'],
+ steps:['Choose the occasion and a template','Fill names, programmes, venue and photos','Publish and send on WhatsApp'],
+ faq:[['Which occasions are supported?','Wedding, engagement, birthday, anniversary, griha pravesh, baby ceremonies, puja, opening, prayer meets and parties.'],['Can I write the invitation in Hindi?','Yes. Hindi fonts are included and you can mix Hindi and English.'],['Can guests get a reminder?','Yes. The reminder button adds the function to their phone calendar.'],['Can I change the time after sending?','Yes. Edit the card and the same link shows the new details.']],
+ rel:['wedding-invitation-card','digital-invitation','free-greeting-card','how-it-works']},
+
+{slug:'wedding-invitation-card', go:'invitation', mock:'inv',
+ title:'Wedding Invitation Card Online – Haldi, Mehndi, Shagun | LiveCard',
+ desc:'Digital wedding invitation card with all functions (haldi, mehndi, sangeet, shaadi, reception), venue map, calendar reminders and shagun by UPI. शादी का ऑनलाइन कार्ड।',
+ h1:'Wedding Invitation Card with every function in one link',
+ lead:'An Indian wedding is many events, not one. LiveCard puts haldi, mehndi, sangeet, the wedding and the reception in one invitation, each with its own date, time and venue, so guests never mix them up.',
+ hi:'हल्दी, मेहंदी, संगीत, शादी और रिसेप्शन, सारे कार्यक्रम एक ही कार्ड में अपनी-अपनी तारीख़ और जगह के साथ। मेहमान शगुन भी UPI से भेज सकते हैं।',
+ secTitle:'Made for Indian weddings',
+ sec:`<ul class="f"><li><b>Top line:</b> “॥ श्री गणेशाय नमः ॥” or your family’s blessing line.</li><li><b>Families:</b> bride, groom and parents’ names, plus “विनीत” and “दर्शनाभिलाषी” lines.</li><li><b>Programmes:</b> suggestions like Mahila Sangeet, Baraat Aagman, Preetibhoj and Vidaai.</li><li><b>Shagun:</b> add your UPI ID and guests see a “Send Shagun” button; leave it blank and the button is hidden.</li><li><b>Contact privacy:</b> show a contact’s name with or without the number.</li><li><b>After the wedding:</b> the card turns into a thank-you greeting automatically.</li></ul>`,
+ feats:['Couple photo and separate bride and groom photos','Venue map and “open route” button','Calendar reminders for each function','Guests can save the invitation in their LiveCard','View count to see how many guests opened it','Proper WhatsApp preview with names and photo'],
+ steps:['Choose Wedding and a template','Add families, functions, venue and photos','Publish and send the link to every guest'],
+ faq:[['Can I add haldi, mehndi and reception separately?','Yes. Add as many functions as you need, each with its own date, time and place.'],['How does shagun work?','If you enter a UPI ID, guests see a Send Shagun button that opens their UPI app. Money goes directly to your UPI account.'],['Can I hide phone numbers?','Yes. For each contact you can show only the name.'],['What happens after the wedding date?','The card shows a thank-you message with the couple’s names instead of the event details.'],['Can I still print cards?','Yes. Many families print a few cards and send the digital one to everyone else.']],
+ rel:['invitation-card-maker','digital-invitation','free-greeting-card','digital-address-card']},
+
+{slug:'digital-address-card', go:'address', mock:'addr',
+ title:'Digital Address Card – Send Home Address with Map Pin | LiveCard',
+ desc:'Send your full address, landmark, PIN and Google Maps location as one neat card. For guests, couriers and deliveries. पता कार्ड बनाएँ और WhatsApp पर भेजें।',
+ h1:'Digital Address Card: your address, landmark and map in one tap',
+ lead:'“Where exactly is your house?” Every guest, courier and delivery person asks it. A digital address card sends your full address, landmark, PIN code, phone and exact map location in one neat message.',
+ hi:'घर या ऑफ़िस का पूरा पता, लैंडमार्क, पिन कोड और गूगल मैप लोकेशन एक कार्ड में। मेहमान या कूरियर वाले को बार-बार रास्ता समझाने की ज़रूरत नहीं।',
+ secTitle:'When it helps',
+ sec:`<ul class="f"><li><b>Wedding and function guests</b> coming from out of town.</li><li><b>Couriers and online orders</b> where the written address is hard to find.</li><li><b>New home or shifted office:</b> send the new address to everyone once.</li><li><b>Villages and new colonies</b> where the landmark matters more than the street name.</li></ul>
+<p>The card has a button that opens the pin in Google Maps, and the address can be copied in one tap to paste into any delivery app.</p>`,
+ feats:['Name, company, full address, landmark, city, state and PIN','Exact Google Maps location from your phone','Copy address and open-map buttons','Send as a WhatsApp message or card','Home and office addresses','No app needed for the receiver'],
+ steps:['Open Address Card and fill the address form','Tap the location button to attach your map pin','Send it on WhatsApp'],
+ faq:[['Does the map pin need GPS?','Use the location button while at the address, or paste a Google Maps link.'],['Is my address public?','It is shared only with people you send it to. It is not listed in the business directory.'],['Can I keep two addresses?','Yes, for example home and office.'],['Will a delivery person understand it?','Yes. It shows a clean written address plus a map button, which works in any maps app.']],
+ rel:['wedding-invitation-card','car-call-qr','online-visiting-card','free-digital-business-card']},
+
+{slug:'free-greeting-card', go:'greeting', mock:'greet',
+ title:'Free Greeting Card Maker – Diwali, Holi, Eid, Birthday | LiveCard',
+ desc:'Make free festival and occasion greeting cards with your name or shop, then share on WhatsApp. Diwali, Holi, Eid, Raksha Bandhan, birthday, new year and offers. फ़्री ग्रीटिंग कार्ड।',
+ h1:'Free Greeting Cards with your name, for every festival',
+ lead:'Festival greetings are the easiest way for a shop or a professional to stay in touch with customers. LiveCard makes a greeting card with ready wishes, colours and your name or shop at the bottom, free to create and share.',
+ hi:'दीपावली, होली, ईद, राखी, नवरात्रि, जन्मदिन, नववर्ष… तैयार शुभकामना संदेश, रंग और नीचे आपका नाम या दुकान। ग्राहकों को WhatsApp पर भेजिए।',
+ secTitle:'Occasions and uses',
+ sec:`<div class="chips"><span>Diwali</span><span>Holi</span><span>Eid</span><span>Raksha Bandhan</span><span>Navratri</span><span>Dussehra</span><span>Ganesh Chaturthi</span><span>New Year</span><span>Birthday</span><span>Anniversary</span><span>Good morning</span><span>Thank you</span><span>Any occasion</span></div>
+<p><b>For shops:</b> add an offer line like “Up to 50% off till 30 November” so every greeting also brings customers. <b>For individuals:</b> send a personal wish to family with your name.</p>`,
+ feats:['Ready messages in Hindi for each festival','Several colour themes per occasion','Your name, shop and mobile at the bottom','Optional offer and validity line','Share as image or link on WhatsApp','Free to create and share'],
+ steps:['Choose the occasion','Pick a message and colour, add your name or offer','Share on WhatsApp or download'],
+ faq:[['Is the greeting card free?','Yes. Creating and sharing greeting cards is free.'],['Can I add my shop offer?','Yes. Add an offer and a validity date; it appears in large text.'],['Can I write my own message?','Yes. Choose a ready message or type your own.'],['Can I send it to many customers?','Yes. Share the same greeting to as many WhatsApp chats or groups as you like.']],
+ rel:['greeting-cards','invitation-card-maker','free-digital-business-card','online-visiting-card']}
+];
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const CSS = `:root{--r:#ED1C24;--rd:#b8121a;--k:#1a1a1a;--m:#6b6b6b;--l:#e6e8ec}*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans Devanagari',sans-serif;color:var(--k);background:#fff;padding-bottom:76px}header{background:var(--r);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header img{border-radius:50%;background:#fff}header a{color:#fff;text-decoration:none;font-weight:700}header .sp{margin-left:auto}main{max-width:860px;margin:0 auto;padding:18px 16px 40px}h1{font-size:28px;line-height:1.25;margin:8px 0;color:var(--rd)}h2{font-size:21px;margin:30px 0 8px;color:var(--rd)}.hi{background:#fff4f4;border:1px solid #f4c4c6;border-radius:12px;padding:12px 14px;margin:14px 0}.bc{font-size:13px;color:var(--m)}.bc a{color:var(--m)}ul.f{padding-left:20px}ul.f li{margin:7px 0}ol li{margin:7px 0}.cta{display:inline-block;background:var(--r);color:#fff;text-decoration:none;font-weight:800;padding:14px 30px;border-radius:999px;margin:10px 8px 0 0;font-size:17px;box-shadow:0 6px 18px rgba(237,28,36,.28)}.cta.o{background:#fff;color:var(--r);border:2px solid var(--r);box-shadow:none}.note{font-size:13px;color:var(--m);margin-top:6px}details{border:1px solid var(--l);border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:700;cursor:pointer}.rel{display:flex;flex-wrap:wrap;gap:8px}.rel a{border:1.5px solid var(--r);color:var(--r);text-decoration:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}th,td{border:1px solid var(--l);padding:8px;text-align:left;vertical-align:top}th{background:#fff4f4;color:var(--rd)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips span{background:#f6f7f9;border:1px solid var(--l);border-radius:999px;padding:5px 12px;font-size:14px}.hero{display:grid;gap:18px;align-items:center}@media(min-width:760px){.hero{grid-template-columns:1.25fr 1fr}}.mk{border-radius:20px;background:linear-gradient(160deg,#fff,#fff4f4);border:1px solid #f4c4c6;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.08);max-width:340px;margin:0 auto}.mk-h{display:flex;gap:12px;align-items:center}.mk-av{width:52px;height:52px;border-radius:50%;background:var(--r);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}.mk small{display:block;color:var(--m);font-size:13px}.mk-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.mk-b span{background:#fff;border:1px solid var(--l);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}.mk-l{margin-top:12px;font-size:12px;color:var(--rd);font-weight:700}.mk-s{margin-top:10px;font-size:13px;color:#444}.mk.inv,.mk.gr{text-align:center;background:linear-gradient(160deg,#fff8e7,#fde7ef)}.mk-o{color:#b45309;font-size:14px}.mk-n{display:block;font-size:24px;color:#9d174d;margin:6px 0 2px}.mk.inv .mk-b,.mk.gr .mk-b{justify-content:center}.mk-e{font-size:44px}.trust{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}@media(min-width:760px){.trust{grid-template-columns:repeat(4,1fr)}}.trust div{background:#f8f9fb;border-radius:12px;padding:10px;font-size:14px;text-align:center}.trust b{display:block;font-size:20px}.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 -6px 20px rgba(0,0,0,.08);z-index:50}.sticky a{flex:1;max-width:420px;text-align:center;background:var(--r);color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:999px}footer{background:#111;color:#bbb;text-align:center;padding:18px 14px;font-size:13px}footer a{color:#fff;margin:0 6px}`;
+
+function page(s) {
+  const url = `${O}/${s.slug}/`, name = NAMES[s.slug], cta = `/studio/?go=${s.go}`;
+  const ld = {'@context':'https://schema.org','@graph':[
+    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'LiveCard',item:O+'/'},{'@type':'ListItem',position:2,name,item:url}]},
+    {'@type':'WebPage','@id':url,url,name:s.title,description:s.desc,inLanguage:['en','hi'],isPartOf:{'@id':O+'/#site'}},
+    {'@type':'HowTo',name:`How to make a ${name.toLowerCase()} with LiveCard`,step:s.steps.map((t,i)=>({'@type':'HowToStep',position:i+1,text:t}))},
+    {'@type':'FAQPage',mainEntity:s.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(s.title)}</title>
+<meta name="description" content="${esc(s.desc)}">
+<link rel="canonical" href="${url}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(s.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${O}/dyname/og.jpg"><meta property="og:site_name" content="LiveCard"><meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(s.title)}"><meta name="twitter:description" content="${esc(s.desc)}"><meta name="twitter:image" content="${O}/dyname/og.jpg">
+<meta name="theme-color" content="#ED1C24"><link rel="icon" href="/dyname/logo.png">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<style>${CSS}</style><script src="/studio/lc-ga.js"></script></head><body>
+<header><img src="/dyname/logo.png" width="32" height="32" alt="LiveCard"><a href="/">LiveCard</a><a class="sp" href="/studio/">Login</a></header>
+<main>
+<div class="bc"><a href="/">Home</a> › ${esc(name)}</div>
+<div class="hero"><div>
+<h1>${esc(s.h1)}</h1>
+<p>${esc(s.lead)}</p>
+<a class="cta" data-cta="hero_create" href="${cta}">Create Free Card</a>${s.demo ? `<a class="cta o" data-cta="hero_demo" href="${s.demo}">See a sample</a>` : ''}
+<div class="note">Free to create · No app needed to view · Hindi &amp; English</div>
+</div><div aria-label="Example (sample data)">${MOCK[s.mock]}<div class="note" style="text-align:center">Example with sample details</div></div></div>
+<div class="hi" lang="hi">${esc(s.hi)}</div>
+<h2>${esc(s.secTitle)}</h2>
+${s.sec}
+<h2>What you get</h2>
+<ul class="f">${s.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+<h2>How to make it</h2>
+<ol>${s.steps.map(f => `<li>${esc(f)}</li>`).join('')}</ol>
+<a class="cta" data-cta="mid_create" href="${cta}">Create Free Card</a>
+<div class="trust"><div><b>₹0</b>to create and share</div><div><b>No app</b>needed to open</div><div><b>हिंदी + English</b>on every card</div><div><b>🇮🇳</b>Made in India by SpyWell InfoTech</div></div>
+<h2>Frequently asked questions</h2>
+${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
+<h2>Related</h2>
+<div class="rel">${s.rel.map(r => `<a href="/dyname/${r}/">${esc(NAMES[r])}</a>`).join('')}</div>
+</main>
+<div class="sticky"><a data-cta="sticky_create" href="${cta}">Create Free Card</a></div>
+<footer><a href="/">Home</a><a href="/dyname/plans/">Plans</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><a href="/dyname/refund/">Refund</a><div style="margin-top:8px">© LiveCard by SpyWell InfoTech</div></footer>
+</body></html>`;
+}
+
+for (const s of S) {
+  fs.mkdirSync(ROOT + s.slug, {recursive: true});
+  fs.writeFileSync(`${ROOT}${s.slug}/index.html`, page(s));
+}
+// sitemap: add missing URLs, keep everything else
+let sm = fs.readFileSync(ROOT + 'sitemap.xml', 'utf8');
+const add = S.filter(s => !sm.includes(`${O}/${s.slug}/`)).map(s => `<url><loc>${O}/${s.slug}/</loc><lastmod>${DATE}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`);
+if (add.length) sm = sm.replace('</urlset>', add.join('\n') + '\n</urlset>');
+fs.writeFileSync(ROOT + 'sitemap.xml', sm);
+console.log('pages', S.length, 'added to sitemap', add.length);

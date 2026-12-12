@@ -31,6 +31,6 @@ function pick(){
   var s=store('dy_lang');if(s&&NAMES[s])return s;
   return 'en'}
 if(sel){Object.keys(NAMES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=NAMES[k];sel.appendChild(o)});
-  sel.onchange=function(){store('dy_lang',sel.value);apply(sel.value);if(window.gtag)try{gtag('event','lang_'+sel.value)}catch(e){}}}
+  sel.onchange=function(){store('dy_lang',sel.value);apply(sel.value);if(window.lcTrack)try{lcTrack('language_change',{language:sel.value})}catch(e){}}}
 apply(pick());
 })();

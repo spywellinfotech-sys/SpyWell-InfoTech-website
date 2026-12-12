@@ -172,7 +172,7 @@ function page(s) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(s.title)}"><meta name="twitter:image" content="${O}/dyname/og.jpg">
 <meta name="theme-color" content="#ED1C24"><link rel="icon" href="/dyname/logo.png">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>${CSS}</style></head><body>
+<style>${CSS}</style><script src="/studio/lc-ga.js"></script></head><body>
 <header><img src="/dyname/logo.png" width="32" height="32" alt="LiveCard"><a href="/">LiveCard</a><a class="sp" href="/studio/">Login</a></header>
 <main>
 <div class="bc"><a href="/">Home</a> › ${esc(s.name)}</div>
