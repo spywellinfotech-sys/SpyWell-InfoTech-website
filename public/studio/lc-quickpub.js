@@ -48,8 +48,10 @@
     b.querySelector('#qp-u').textContent = url;
     var hi = false; try { hi = (localStorage.getItem('sp_lang') || 'en') === 'hi'; } catch (e) { }
     var msg = (r.type === 'invitation' ? (hi ? 'आपको सादर आमंत्रण 🙏\n' : 'You are warmly invited 🙏\n') : (hi ? 'यह मेरा डिजिटल विज़िटिंग कार्ड है 👇\n' : 'Here is my digital visiting card 👇\n')) + url;
-    btn('💬 WhatsApp पर भेजें', '#25d366', function () { var w = 'https://wa.me/?text=' + encodeURIComponent(msg); if (window.ViNative && ViNative.openWeb) { try { ViNative.openWeb(w); return; } catch (e) { } } location.href = w; });
-    var cp = btn('🔗 लिंक कॉपी करें', '#1d4ed8', async function () { try { await navigator.clipboard.writeText(url); cp.textContent = '✓ कॉपी हो गया'; } catch (e) { cp.textContent = url; } });
+    function T(m) { try { window.lcTrack && lcTrack('share_card', { method: m, content_type: r.type || 'visiting', context: 'post_publish' }, 'qp_' + m, 3000); } catch (e) { } }
+    btn('💬 WhatsApp पर भेजें', '#25d366', function () { T('whatsapp'); var w = 'https://wa.me/?text=' + encodeURIComponent(msg); if (window.ViNative && ViNative.openWeb) { try { ViNative.openWeb(w); return; } catch (e) { } } location.href = w; });
+    var cp = btn('🔗 लिंक कॉपी करें', '#1d4ed8', async function () { try { await navigator.clipboard.writeText(url); cp.textContent = '✓ कॉपी हो गया'; T('copy_link'); } catch (e) { cp.textContent = url; } });
+    if (navigator.share) btn('📤 दूसरे ऐप पर भेजें (Facebook, Instagram, SMS…)', '#7c3aed', function () { navigator.share({ title: r.type === 'invitation' ? 'Invitation' : 'My LiveCard', text: msg.replace(url, '').trim(), url: url }).catch(function () { }); });
     btn('👀 अपना कार्ड देखें', 'linear-gradient(135deg,#d4141c,#8b1a2b)', function () { location.href = url; });
     var ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✏️ फ़ोटो और जानकारी जोड़ें'; ed.style.cssText = 'display:block;width:100%;margin:12px 0 0;border:1.5px solid #ddd;border-radius:14px;padding:13px;font-weight:700;font-size:15px;background:#fff;color:#333';
     ed.onclick = function () { if (window.LCQuickEdit && window.__sb) { ov.remove(); LCQuickEdit.open(window.__sb, r.id, { photo: true }); } else location.href = '/studio/editor/?id=' + r.id; }; b.appendChild(ed);
