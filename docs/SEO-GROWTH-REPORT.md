@@ -1,6 +1,6 @@
 # LiveCard.in – Organic Growth & Analytics (branch `seo-growth`)
 
-Status: **built and tested on a branch. Not deployed.** Production deploys only from `main` (the `livecard` repo workflow also runs every 3 hours), so nothing reaches livecard.in until this branch is merged.
+Status: **Deployed to livecard.in on 12 Dec 2026 (merged into `main`). GA4 is in place but stays off until the Measurement ID is added.**
 
 ---
 
