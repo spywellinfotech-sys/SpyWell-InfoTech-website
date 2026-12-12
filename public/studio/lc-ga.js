@@ -17,7 +17,7 @@
  */
 (function () {
   'use strict';
-  var GA_ID = '';                      // <-- GA4 Measurement ID, e.g. 'G-ABC123XYZ'
+  var GA_ID = 'G-XG41M21MH0';                    // <-- GA4 Measurement ID, e.g. 'G-ABC123XYZ'
   var HOSTS = /(^|\.)livecard\.in$/;   // only real site traffic is measured
 
   try {
