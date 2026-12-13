@@ -133,9 +133,9 @@
   } catch (e) {}
 
   /* ---- Supabase hooks: auth + card create / publish / template ---- */
-  var PT = {};                         // design id -> product_type (memory only)
+  var PT = {}, TPL = {};               // design id -> product_type / template_id (memory only)
   function remember(rows) {
-    try { (Array.isArray(rows) ? rows : [rows]).forEach(function (r) { if (r && r.id && r.product_type) PT[r.id] = r.product_type; }); } catch (e) {}
+    try { (Array.isArray(rows) ? rows : [rows]).forEach(function (r) { if (r && r.id && r.product_type) PT[r.id] = r.product_type; if (r && r.id && r.template_id) TPL[r.id] = r.template_id; }); } catch (e) {}
   }
   function hookThen(b, cb) {
     try {
@@ -158,7 +158,7 @@
         return hookThen(b, function (r) {
           if (!r || r.error) return;
           var pt = clip(row.product_type || 'visiting', 20);
-          if (r.data) { var d = Array.isArray(r.data) ? r.data[0] : r.data; if (d && d.id) PT[d.id] = pt; }
+          if (r.data) { var d = Array.isArray(r.data) ? r.data[0] : r.data; if (d && d.id) { PT[d.id] = pt; if (row.template_id) TPL[d.id] = row.template_id; } }
           if (row.template_id) track('template_select', { product_type: pt, template_id: clip(row.template_id, 40) }, 'tpl' + row.template_id, 4000);
           track('card_create', { product_type: pt }, 'create' + pt, 4000);
           if (pt === 'invitation') {
@@ -176,7 +176,8 @@
           if (!r || r.error) return;
           var pt = id && PT[id] ? PT[id] : undefined;
           if (v.status === 'published') track('card_publish', pt ? { product_type: pt } : {}, 'pub' + id, 5000);
-          if (v.template_id) track('template_select', { product_type: pt || 'unknown', template_id: clip(v.template_id, 40) }, 'tpl' + v.template_id, 4000);
+          // editor saves send template_id every time: only a real switch counts
+          if (v.template_id && id) { var prev = TPL[id]; TPL[id] = v.template_id; if (prev && prev !== v.template_id) track('template_select', { product_type: pt || 'unknown', template_id: clip(v.template_id, 40) }, 'tpl' + v.template_id, 4000); }
         });
       };
     } catch (e) {}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google रिव्यू QR पोस्टर | LiveCard</title><meta name="robots" content="noindex">
+<link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--ink:#202124;--line:#e3e5e8;--mut:#5f6368}
+*{box-sizing:border-box}body{margin:0;background:#f6f7f9;color:var(--ink);font:16px/1.5 Hind,Poppins,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:50;background:var(--r);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}.top a{color:#fff;font-size:14px}
+.wrap{max-width:560px;margin:auto;padding:16px}h1{font-size:21px;margin:6px 0;color:var(--r)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:10px;background:var(--r);color:#fff;font:700 16px inherit;cursor:pointer}button.o{background:#fff;color:#1a73e8;border:2px solid #1a73e8}button.g{background:#25d366}
+.k{font-size:13px;color:var(--mut);margin-top:6px}.e{color:#b00020;font-size:14px;margin-top:6px}
+ol{padding-left:20px;margin:6px 0}ol li{margin:4px 0;font-size:14px}
+#pv{width:100%;display:block;margin:12px auto 0;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:flex;gap:8px}.row button{flex:1}
+[hidden]{display:none!important}
+</style><script>window.I18N_PICKER=false</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
+<script src="/studio/qr.js"></script>
+</head><body>
+<div class="top"><b>⭐ Google रिव्यू QR</b><a href="/studio/">← Studio</a></div>
+<div class="wrap">
+<h1>ग्राहकों से Google रिव्यू लीजिए</h1>
+<p class="k" style="font-size:15px">दुकान के काउंटर पर लगाने के लिए QR पोस्टर बनाइए, और WhatsApp पर रिव्यू का लिंक भेजिए। आपके कार्ड पर भी "Google पर रिव्यू दें" का बटन दिखेगा।</p>
+
+<div class="card">
+<label for="dsg">आपका कार्ड</label>
+<select id="dsg"><option value="">— लिंक नीचे खुद डालें —</option></select>
+<label for="nm">दुकान / व्यवसाय का नाम</label>
+<input id="nm" maxlength="60" placeholder="जैसे शर्मा इलेक्ट्रॉनिक्स">
+<label for="lk">Google रिव्यू लिंक</label>
+<input id="lk" inputmode="url" maxlength="300" placeholder="https://g.page/r/……/review">
+<div class="e" id="er" hidden></div>
+<details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer;font-size:14px">रिव्यू लिंक कहाँ से मिलेगा?</summary>
+<ol><li>फ़ोन पर Google ऐप या Google Maps खोलें और अपना बिज़नेस खोजें (आप उसके मालिक होने चाहिए)।</li>
+<li>"Ask for reviews" / "रिव्यू पाएँ" पर दबाएँ।</li>
+<li>दिख रहा लिंक कॉपी करके ऊपर डालें।</li></ol>
+<div class="k">बिज़नेस अभी Google पर नहीं है? business.google.com पर फ़्री में जोड़ें।</div></details>
+<button id="sv" class="o" hidden>✅ यह लिंक मेरे कार्ड पर भी लगाएँ</button>
+<div class="k" id="svk"></div>
+</div>
+
+<div class="card" id="out" hidden>
+<b>काउंटर के लिए पोस्टर</b>
+<canvas id="pv" width="1240" height="1754"></canvas>
+<div class="row"><button id="dl">⬇️ पोस्टर डाउनलोड</button><button id="pr" class="o">🖨️ प्रिंट</button></div>
+<button id="wa" class="g">💬 ग्राहक को WhatsApp पर रिव्यू लिंक भेजें</button>
+<div class="k">पोस्टर A5 आकार का है। प्रिंट करके काउंटर या बिलिंग टेबल पर लगाएँ।</div>
+</div>
+</div>
+<script>
+(function(){
+var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var $=function(i){return document.getElementById(i)},DS=[],LOGO=null;
+var lg=new Image();lg.onload=function(){LOGO=lg;draw()};lg.src='/dyname/logo.png';
+function okUrl(u){u=(u||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{var x=new URL(u);if(!/(^|\.)(google\.[a-z.]+|g\.page|goo\.gl|maps\.app\.goo\.gl|g\.co)$/i.test(x.hostname))return null;return x.href}catch(e){return null}}
+function wrap(x,t,w){var ws=t.split(' '),ls=[],l='';ws.forEach(function(v){var tt=l?l+' '+v:v;if(x.measureText(tt).width>w&&l){ls.push(l);l=v}else l=tt});if(l)ls.push(l);return ls}
+function draw(){
+  var u=okUrl($('lk').value);$('er').hidden=u!==null;if(u===null){$('er').textContent='यह Google का लिंक नहीं लगता। g.page/r/… या Google Maps का लिंक डालें।'}
+  $('out').hidden=!u;if(!u)return;
+  var c=$('pv'),x=c.getContext('2d'),W=1240,H=1754;
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  var g=x.createLinearGradient(0,0,W,0);['#4285f4','#ea4335','#fbbc05','#34a853'].forEach(function(cl,i){g.addColorStop(i/3,cl)});x.fillStyle=g;x.fillRect(0,0,W,26);x.fillRect(0,H-26,W,26);
+  x.textAlign='center';x.textBaseline='middle';
+  var nm=($('nm').value||'').trim();x.fillStyle='#202124';
+  var fs=86;x.font='800 '+fs+'px Hind,Poppins,sans-serif';while(x.measureText(nm).width>W-160&&fs>44){fs-=4;x.font='800 '+fs+'px Hind,Poppins,sans-serif'}
+  if(nm)x.fillText(nm,W/2,170);
+  x.font='700 64px Arial,sans-serif';var gw='Google',tw=x.measureText(gw).width,sx=W/2-tw/2,cols=['#4285f4','#ea4335','#fbbc05','#4285f4','#34a853','#ea4335'];x.textAlign='left';
+  for(var i=0;i<gw.length;i++){x.fillStyle=cols[i];x.fillText(gw[i],sx,300);sx+=x.measureText(gw[i]).width}
+  x.textAlign='center';x.fillStyle='#fbbc05';x.font='110px Arial,sans-serif';x.fillText('★★★★★',W/2,420);
+  x.fillStyle='#202124';x.font='800 60px Hind,Poppins,sans-serif';x.fillText('हमें Google पर रिव्यू दें',W/2,545);
+  x.fillStyle='#5f6368';x.font='500 38px Hind,Poppins,sans-serif';x.fillText('कैमरे से QR स्कैन करें, बस 10 सेकंड',W/2,615);
+  var qc=document.createElement('canvas');StudioQR.draw(qc,u,720);var qs=720,qx=(W-qs)/2,qy=670;
+  x.fillStyle='#fff';x.strokeStyle='#dadce0';x.lineWidth=6;x.beginPath();x.roundRect?x.roundRect(qx-30,qy-30,qs+60,qs+60,40):x.rect(qx-30,qy-30,qs+60,qs+60);x.fill();x.stroke();
+  x.imageSmoothingEnabled=false;x.drawImage(qc,qx,qy,qs,qs);x.imageSmoothingEnabled=true;
+  x.fillStyle='#3c4043';x.font='600 40px Hind,Poppins,sans-serif';x.fillText('आपका रिव्यू हमें और बेहतर बनाता है 🙏',W/2,1500);
+  x.font='500 30px Poppins,sans-serif';x.fillStyle='#5f6368';x.fillText('Scan to review us on Google',W/2,1555);
+  if(LOGO){x.drawImage(LOGO,W/2-190,1620,52,52)}x.fillStyle='#d4141c';x.font='700 30px Poppins,sans-serif';x.textAlign='left';x.fillText('LiveCard.in से बनाया गया',W/2-125,1647);
+}
+['lk','nm'].forEach(function(i){$(i).addEventListener('input',draw)});
+$('dsg').onchange=function(){var d=DS[this.value];if(!d){$('sv').hidden=true;return}var f=(d.content_json&&d.content_json.fields)||{};$('nm').value=f.business||f.name||d.title||'';$('lk').value=f.gbiz||'';$('sv').hidden=!!f.gbiz;$('svk').textContent='';draw()};
+$('lk').addEventListener('input',function(){var d=DS[$('dsg').value];$('sv').hidden=!d||!okUrl(this.value)})
+$('dl').onclick=function(){var a=document.createElement('a');a.download='Google-Review-QR.png';a.href=$('pv').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();try{lcTrack&&lcTrack('review_qr_download',{})}catch(e){}};
+$('pr').onclick=function(){var w=window.open('');if(!w){$('dl').click();return}w.document.write('<title>Google Review QR</title><style>@page{size:A5;margin:0}body{margin:0}img{width:100%;display:block}</style><img src="'+$('pv').toDataURL('image/png')+'" onload="setTimeout(function(){print()},300)">');w.document.close()};
+$('wa').onclick=function(){var u=okUrl($('lk').value);if(!u)return;var nm=($('nm').value||'').trim();var m='नमस्ते 🙏\n'+(nm?nm+' को चुनने के लिए धन्यवाद। ':'हमें चुनने के लिए धन्यवाद। ')+'अगर हमारी सेवा पसंद आई हो तो कृपया Google पर अपना रिव्यू ज़रूर दें, इसमें बस 10 सेकंड लगेंगे:\n'+u;location.href='https://wa.me/?text='+encodeURIComponent(m)};
+$('sv').onclick=async function(){var d=DS[$('dsg').value],u=okUrl($('lk').value);if(!d||!u)return;this.disabled=true;var c=JSON.parse(JSON.stringify(d.content_json||{}));c.fields=c.fields||{};c.fields.gbiz=u;var r=await sb.from('studio_designs').update({content_json:c}).eq('id',d.id);this.disabled=false;if(r.error){$('svk').textContent='सेव नहीं हुआ, दोबारा कोशिश करें।';return}d.content_json=c;this.hidden=true;$('svk').textContent='✅ कार्ड पर "Google पर रिव्यू दें" बटन लग गया।'};
+(async function(){
+  var q=new URLSearchParams(location.search);if(q.get('u')){$('lk').value=q.get('u');}
+  var s=await sb.auth.getSession();if(!s.data.session){draw();return}
+  var r=await sb.from('studio_designs').select('id,title,product_type,content_json').eq('user_id',s.data.session.user.id).eq('product_type','visiting').order('updated_at',{ascending:false}).limit(20);
+  (r.data||[]).forEach(function(d,i){DS[i]=d;var f=(d.content_json&&d.content_json.fields)||{};var o=document.createElement('option');o.value=i;o.textContent=(f.business||f.name||d.title||'कार्ड')+(f.gbiz?' ⭐':'');$('dsg').appendChild(o)});
+  var pick=(r.data||[]).findIndex(function(d){return d.content_json&&d.content_json.fields&&d.content_json.fields.gbiz});if(pick<0&&r.data&&r.data.length)pick=0;
+  if(pick>=0&&!q.get('u')){$('dsg').value=pick;$('dsg').onchange.call($('dsg'))}else draw();
+})();
+})();
+</script>
+</body></html>

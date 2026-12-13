@@ -14,7 +14,7 @@ const NAMES = {
   'wedding-invitation-card': 'Wedding Invitation Card', 'digital-address-card': 'Digital Address Card',
   'car-call-qr': 'Car Call QR', 'free-greeting-card': 'Free Greeting Card', 'mini-website': 'Mini Website',
   'portfolio-page': 'Portfolio Page', 'digital-invitation': 'Digital Invitation', 'nfc-visiting-card': 'NFC Visiting Card',
-  'greeting-cards': 'Greeting & Offer Cards', 'how-it-works': 'How it works', 'plans': 'Plans', 'followup': 'Follow-up & Mini CRM'
+  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'how-it-works': 'How it works', 'plans': 'Plans', 'followup': 'Follow-up & Mini CRM'
 };
 
 // demo mock (fake sample data only)
@@ -23,6 +23,7 @@ const MOCK = {
   inv: `<div class="mk inv"><div class="mk-o">॥ श्री गणेशाय नमः ॥</div><b class="mk-n">Priya ♥ Aman</b><small>Wedding · Sun, 14 Feb · 7:00 PM</small><div class="mk-b"><span>📍 Venue</span><span>🔔 Remind me</span><span>🎁 Shagun</span></div><div class="mk-l">livecard.in/inv/priya-aman</div></div>`,
   addr: `<div class="mk"><div class="mk-h"><div class="mk-av">🏠</div><div><b>Meena Verma</b><small>House 12, Gali 4, Near Shiv Mandir</small></div></div><div class="mk-b"><span>📍 Open map</span><span>📋 Copy address</span><span>💬 WhatsApp</span></div><div class="mk-l">Saharanpur, Uttar Pradesh · 247001</div></div>`,
   greet: `<div class="mk gr"><div class="mk-e">🪔</div><b class="mk-n">दीपावली की हार्दिक शुभकामनाएँ</b><small>दीयों की रोशनी से आपका घर जगमगाए</small><div class="mk-l">— Sharma Electricals · 50% तक छूट</div></div>`,
+  review: `<div class="mk" style="text-align:center"><b style="font:700 22px Arial;color:#4285f4">G<span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span>g<span style="color:#34a853">l</span><span style="color:#ea4335">e</span></b><div style="color:#fbbc05;font-size:28px;letter-spacing:3px">★★★★★</div><small>Sharma Electricals · Liked our service?</small><div class="mk-b" style="justify-content:center"><span style="background:#1a73e8;color:#fff;border-color:#1a73e8">⭐ Write a Google review</span></div><div class="mk-l">+ printable QR poster for your counter</div></div>`,
   site: `<div class="mk"><div class="mk-h"><div class="mk-av">AK</div><div><b>Dr. Anjali Kapoor</b><small>Physiotherapist · 8 years</small></div></div><div class="mk-s">About · Services · Gallery · Timings · Contact</div><div class="mk-b"><span>📅 Book</span><span>💬 WhatsApp</span><span>📍 Clinic</span></div><div class="mk-l">livecard.in/v/dr-anjali</div></div>`
 };
 
@@ -144,14 +145,30 @@ const S = [
  feats:['Ready messages in Hindi for each festival','Several colour themes per occasion','Your name, shop and mobile at the bottom','Optional offer and validity line','Share as image or link on WhatsApp','Free to create and share'],
  steps:['Choose the occasion','Pick a message and colour, add your name or offer','Share on WhatsApp or download'],
  faq:[['Is the greeting card free?','Yes. Creating and sharing greeting cards is free.'],['Can I add my shop offer?','Yes. Add an offer and a validity date; it appears in large text.'],['Can I write my own message?','Yes. Choose a ready message or type your own.'],['Can I send it to many customers?','Yes. Share the same greeting to as many WhatsApp chats or groups as you like.']],
- rel:['greeting-cards','invitation-card-maker','free-digital-business-card','online-visiting-card']}
+ rel:['greeting-cards','invitation-card-maker','free-digital-business-card','online-visiting-card']},{slug:'google-review-qr', go:'', cta:'/studio/review-qr/', ctaText:'Make Free Review QR', mock:'review',
+ title:'Google Review QR Code & Link for Your Shop – Free | LiveCard',
+ desc:'Get more Google reviews: free printable Google Review QR poster for your counter, a review button on your digital card and one-tap WhatsApp review requests. गूगल रिव्यू QR।',
+ h1:'Google Review QR Code and review button for your business',
+ lead:'Most happy customers never leave a review because nobody asks at the right moment, and finding the review box on Google takes too many taps. LiveCard turns your Google review link into a counter QR poster, a button on your digital card and a ready WhatsApp message, so asking takes one second.',
+ hi:'ग्राहक ख़ुश हो तब तुरंत रिव्यू माँगिए: काउंटर पर QR पोस्टर, आपके डिजिटल कार्ड पर "Google पर रिव्यू दें" बटन, और WhatsApp पर एक टैप में रिव्यू लिंक। सब फ़्री।',
+ secTitle:'Three ways to ask for reviews',
+ sec:`<table><tr><th>Where</th><th>How it works</th></tr>
+<tr><td>At the counter</td><td>Print the A5 QR poster. Customers scan with the phone camera and the Google review box opens directly.</td></tr>
+<tr><td>On your digital card</td><td>Your LiveCard shows a “Write a Google review” button to everyone who opens it.</td></tr>
+<tr><td>After the sale</td><td>From the Lite CRM, tap “Ask for review” on a customer to send a polite WhatsApp message with your link.</td></tr></table>
+<p><b>Play fair:</b> ask every customer, not only happy ones, and never offer gifts or discounts in exchange for reviews. Google’s policies do not allow incentivised or filtered reviews, and fake reviews can get a listing penalised.</p>`,
+ feats:['Printable A5 poster with your shop name, stars and a large QR','Review button on your visiting card and mini website','WhatsApp review request in Hindi with your link','Works with your existing Google Business Profile','Download as image or print directly','Free'],
+ steps:['Copy your review link from Google (Business Profile → “Ask for reviews”)','Paste it in LiveCard’s Google Review QR tool','Print the poster and share the link on WhatsApp'],
+ faq:[['Where do I find my Google review link?','Open your business on Google Search or Maps while signed in as the owner, tap “Ask for reviews” and copy the link. It usually looks like g.page/r/…/review.'],['Do I need a Google Business Profile?','Yes. Reviews belong to your Google Business Profile. If you do not have one, create it free at business.google.com.'],['Will the QR open the review box directly?','Yes. When you use the review link from “Ask for reviews”, scanning opens the review form.'],['Can I offer a discount for a review?','No. Google does not allow rewards for reviews. Ask politely and let customers decide.'],['Is it free?','Yes. The poster, the card button and WhatsApp requests are free.']],
+ rel:['free-digital-business-card','online-visiting-card','followup','digital-visiting-card']}
+
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const CSS = `:root{--r:#ED1C24;--rd:#b8121a;--k:#1a1a1a;--m:#6b6b6b;--l:#e6e8ec}*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans Devanagari',sans-serif;color:var(--k);background:#fff;padding-bottom:76px}header{background:var(--r);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header img{border-radius:50%;background:#fff}header a{color:#fff;text-decoration:none;font-weight:700}header .sp{margin-left:auto}main{max-width:860px;margin:0 auto;padding:18px 16px 40px}h1{font-size:28px;line-height:1.25;margin:8px 0;color:var(--rd)}h2{font-size:21px;margin:30px 0 8px;color:var(--rd)}.hi{background:#fff4f4;border:1px solid #f4c4c6;border-radius:12px;padding:12px 14px;margin:14px 0}.bc{font-size:13px;color:var(--m)}.bc a{color:var(--m)}ul.f{padding-left:20px}ul.f li{margin:7px 0}ol li{margin:7px 0}.cta{display:inline-block;background:var(--r);color:#fff;text-decoration:none;font-weight:800;padding:14px 30px;border-radius:999px;margin:10px 8px 0 0;font-size:17px;box-shadow:0 6px 18px rgba(237,28,36,.28)}.cta.o{background:#fff;color:var(--r);border:2px solid var(--r);box-shadow:none}.note{font-size:13px;color:var(--m);margin-top:6px}details{border:1px solid var(--l);border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:700;cursor:pointer}.rel{display:flex;flex-wrap:wrap;gap:8px}.rel a{border:1.5px solid var(--r);color:var(--r);text-decoration:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}th,td{border:1px solid var(--l);padding:8px;text-align:left;vertical-align:top}th{background:#fff4f4;color:var(--rd)}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips span{background:#f6f7f9;border:1px solid var(--l);border-radius:999px;padding:5px 12px;font-size:14px}.hero{display:grid;gap:18px;align-items:center}@media(min-width:760px){.hero{grid-template-columns:1.25fr 1fr}}.mk{border-radius:20px;background:linear-gradient(160deg,#fff,#fff4f4);border:1px solid #f4c4c6;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.08);max-width:340px;margin:0 auto}.mk-h{display:flex;gap:12px;align-items:center}.mk-av{width:52px;height:52px;border-radius:50%;background:var(--r);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}.mk small{display:block;color:var(--m);font-size:13px}.mk-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.mk-b span{background:#fff;border:1px solid var(--l);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}.mk-l{margin-top:12px;font-size:12px;color:var(--rd);font-weight:700}.mk-s{margin-top:10px;font-size:13px;color:#444}.mk.inv,.mk.gr{text-align:center;background:linear-gradient(160deg,#fff8e7,#fde7ef)}.mk-o{color:#b45309;font-size:14px}.mk-n{display:block;font-size:24px;color:#9d174d;margin:6px 0 2px}.mk.inv .mk-b,.mk.gr .mk-b{justify-content:center}.mk-e{font-size:44px}.trust{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:22px 0}@media(min-width:760px){.trust{grid-template-columns:repeat(4,1fr)}}.trust div{background:#f8f9fb;border-radius:12px;padding:10px;font-size:14px;text-align:center}.trust b{display:block;font-size:20px}.sticky{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--l);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 -6px 20px rgba(0,0,0,.08);z-index:50}.sticky a{flex:1;max-width:420px;text-align:center;background:var(--r);color:#fff;text-decoration:none;font-weight:800;padding:13px;border-radius:999px}footer{background:#111;color:#bbb;text-align:center;padding:18px 14px;font-size:13px}footer a{color:#fff;margin:0 6px}`;
 
 function page(s) {
-  const url = `${O}/${s.slug}/`, name = NAMES[s.slug], cta = `/studio/?go=${s.go}`;
+  const url = `${O}/${s.slug}/`, name = NAMES[s.slug], cta = s.cta || `/studio/?go=${s.go}`;
   const ld = {'@context':'https://schema.org','@graph':[
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'LiveCard',item:O+'/'},{'@type':'ListItem',position:2,name,item:url}]},
     {'@type':'WebPage','@id':url,url,name:s.title,description:s.desc,inLanguage:['en','hi'],isPartOf:{'@id':O+'/#site'}},
@@ -174,7 +191,7 @@ function page(s) {
 <div class="hero"><div>
 <h1>${esc(s.h1)}</h1>
 <p>${esc(s.lead)}</p>
-<a class="cta" data-cta="hero_create" href="${cta}">Create Free Card</a>${s.demo ? `<a class="cta o" data-cta="hero_demo" href="${s.demo}">See a sample</a>` : ''}
+<a class="cta" data-cta="hero_create" href="${cta}">${s.ctaText || 'Create Free Card'}</a>${s.demo ? `<a class="cta o" data-cta="hero_demo" href="${s.demo}">See a sample</a>` : ''}
 <div class="note">Free to create · No app needed to view · Hindi &amp; English</div>
 </div><div aria-label="Example (sample data)">${MOCK[s.mock]}<div class="note" style="text-align:center">Example with sample details</div></div></div>
 <div class="hi" lang="hi">${esc(s.hi)}</div>
@@ -184,14 +201,14 @@ ${s.sec}
 <ul class="f">${s.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
 <h2>How to make it</h2>
 <ol>${s.steps.map(f => `<li>${esc(f)}</li>`).join('')}</ol>
-<a class="cta" data-cta="mid_create" href="${cta}">Create Free Card</a>
+<a class="cta" data-cta="mid_create" href="${cta}">${s.ctaText || 'Create Free Card'}</a>
 <div class="trust"><div><b>₹0</b>to create and share</div><div><b>No app</b>needed to open</div><div><b>हिंदी + English</b>on every card</div><div><b>🇮🇳</b>Made in India by SpyWell InfoTech</div></div>
 <h2>Frequently asked questions</h2>
 ${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
 <h2>Related</h2>
 <div class="rel">${s.rel.map(r => `<a href="/dyname/${r}/">${esc(NAMES[r])}</a>`).join('')}</div>
 </main>
-<div class="sticky"><a data-cta="sticky_create" href="${cta}">Create Free Card</a></div>
+<div class="sticky"><a data-cta="sticky_create" href="${cta}">${s.ctaText || 'Create Free Card'}</a></div>
 <footer><a href="/">Home</a><a href="/dyname/plans/">Plans</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><a href="/dyname/refund/">Refund</a><div style="margin-top:8px">© LiveCard by SpyWell InfoTech</div></footer>
 </body></html>`;
 }

@@ -66,7 +66,7 @@
       ['state', 'राज्य', 'text', 40],
       ['pin', 'पिन कोड', 'tel', 6],
       ['maplink', 'लोकेशन लिंक (Google Maps)', 'url', 300],
-      ['gbiz', 'Google Business प्रोफ़ाइल / Review लिंक', 'url', 300],
+      ['gbiz', '⭐ Google रिव्यू लिंक (कार्ड पर "रिव्यू दें" बटन दिखेगा)', 'url', 300],
       ['ytvideo', 'YouTube वीडियो लिंक (कार्ड पर वीडियो दिखेगा)', 'url', 200],
       ['website', 'अपनी फुल वेबसाइट का लिंक (हो तो)', 'url', 150],
       ['about', 'व्यवसाय के बारे में', 'area', 400],
@@ -863,13 +863,27 @@
     var q2 = el('div', 'pf-2');
     var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, f.address, f.city].filter(Boolean).join(', '))) : '';
     if (mpu) q2.appendChild(actA(link('pf-chat', '📍 ' + P('लोकेशन', 'Location'), mpu), 'location'));
-    if (V.url(f.gbiz)) { var gbl = actA(link('pf-chat', '⭐ ' + P('Google पर देखें / Review दें', 'Google Business / Review'), V.url(f.gbiz)), 'gbiz'); gbl.style.background = '#fff'; gbl.style.color = '#1a73e8'; gbl.style.border = '2px solid #1a73e8'; gbl.style.marginTop = '8px'; q2.appendChild(gbl); }
+    var rvp = reviewBox(f, P);
     if (q2.children.length) bd.appendChild(q2);
+    if (rvp) bd.appendChild(rvp);
     var yv2 = ytBox(f, P('मेरा वीडियो', 'My Video')); if (yv2) bd.appendChild(yv2);
     var shp = el('div', 'pf-sharep'); shp.hidden = true; var built = false;
     var shb = el('button', 'pf-share', '🔗 ' + P('LiveCard शेयर करें', 'Share LiveCard')); shb.type = 'button';
     shb.onclick = function () { if (!built) { built = true; var acts = el('div', 'sr-act'); acts.appendChild(saveCardBtn(root, f)); shp.appendChild(acts); shp.appendChild(shareBar(f, opts, root)); } shp.hidden = !shp.hidden; };
     bd.appendChild(shb); bd.appendChild(shp);
+  }
+  function reviewBox(f, P2) {
+    var u = V.url(f.gbiz); if (!u) return null;
+    var tt = P2 || function (h) { return T(h); };
+    var b = el('div', 'sr-rev'); b.setAttribute('style', 'margin:14px 0;padding:14px 12px;border-radius:16px;background:#fff;border:1.5px solid #dadce0;text-align:center;color:#202124;box-shadow:0 2px 10px rgba(0,0,0,.06)');
+    var g = el('div', '', 'Google'); g.setAttribute('style', 'font:700 15px/1.2 Arial,sans-serif;letter-spacing:.2px;background:linear-gradient(90deg,#4285f4 0 25%,#ea4335 25% 45%,#fbbc05 45% 62%,#4285f4 62% 78%,#34a853 78% 88%,#ea4335 88%);-webkit-background-clip:text;background-clip:text;color:transparent');
+    b.appendChild(g);
+    var st = el('div', '', '★★★★★'); st.setAttribute('style', 'color:#fbbc05;font-size:26px;letter-spacing:3px;line-height:1.3'); b.appendChild(st);
+    var q = el('div', '', tt('हमारी सेवा कैसी लगी? Google पर अपना रिव्यू ज़रूर दें', 'Liked our service? Please leave a Google review')); q.setAttribute('style', 'font-size:14px;margin:2px 0 10px;color:#3c4043'); b.appendChild(q);
+    var a = actA(link('', '⭐ ' + tt('Google पर रिव्यू दें', 'Write a Google review'), u), 'gbiz');
+    a.setAttribute('style', 'display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;font-size:15px');
+    b.appendChild(a);
+    return b;
   }
   function buildVisiting(root, d, opts) {
     var f = d.fields, hd = el('div', 'hd'), bd = el('div', 'bd'), biz = / l-biz\b/.test(' ' + root.className), pf = / bzv-7\b/.test(' ' + root.className);
@@ -889,10 +903,10 @@
     if (V.tel(f.sms)) act.appendChild(actA(link('', T('💬 मैसेज'), 'sms:+91' + V.tel(f.sms)), 'sms'));
     if (em) act.appendChild(actA(link('', T('ईमेल'), 'mailto:' + em), 'email'));
     if (mini) act.appendChild(actA(link('', T('🌐 मिनी वेबसाइट'), mini), 'miniweb')); else if (web) act.appendChild(actA(link('', T('वेबसाइट'), web), 'website'));
-    if (V.url(f.gbiz)) act.appendChild(actA(link('', '⭐ Google Review', V.url(f.gbiz)), 'gbiz'));
     if (vcardText(f, false)) { var sv0 = el('button', 'sr-save', T('\uD83D\uDCC7 कॉन्टैक्ट सेव करें')); sv0.type = 'button'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; act.appendChild(sv0); }
     act.appendChild(saveCardBtn(root, f));
     if (act.children.length) bd.appendChild(act);
+    var rvb = reviewBox(f); if (rvb) bd.appendChild(rvb);
     var yv3 = ytBox(f, T('मेरा वीडियो')); if (yv3) bd.appendChild(yv3);
     if (d.services.length) { var sv = el('div', 'sr-svs'); sv.appendChild(el('div', 'sr-sub', T('सेवाएँ'))); d.services.forEach(function (s) { sv.appendChild(el('span', 'sr-chip', svName(s))); }); bd.appendChild(sv); }
     if (!biz) [['मोबाइल', tel && ('+91 ' + tel)], ['ईमेल', em], ['पता', f.address], ['वेबसाइट', web && web.replace(/^https?:\/\//, '').replace(/\/$/, '')], ['मिनी वेबसाइट', mini && mini.replace(/^https?:\/\//, '').replace(/\/$/, '')]].forEach(function (r) {
