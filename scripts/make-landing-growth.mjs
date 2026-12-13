@@ -215,7 +215,10 @@ ${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></
 
 for (const s of S) {
   fs.mkdirSync(ROOT + s.slug, {recursive: true});
-  fs.writeFileSync(`${ROOT}${s.slug}/index.html`, page(s));
+  // keep the hand-added "Which page do you need?" chooser (section.pick) when regenerating
+  let out = page(s), f = `${ROOT}${s.slug}/index.html`;
+  if (fs.existsSync(f)) { const m = fs.readFileSync(f, 'utf8').match(/<section class="pick"[\s\S]*?<\/section>\n/); if (m) out = out.replace('</main>', m[0] + '</main>'); }
+  fs.writeFileSync(f, out);
 }
 // sitemap: add missing URLs, keep everything else
 let sm = fs.readFileSync(ROOT + 'sitemap.xml', 'utf8');
