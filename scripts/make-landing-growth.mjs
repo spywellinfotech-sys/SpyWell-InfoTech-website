@@ -14,7 +14,8 @@ const NAMES = {
   'wedding-invitation-card': 'Wedding Invitation Card', 'digital-address-card': 'Digital Address Card',
   'car-call-qr': 'Car Call QR', 'free-greeting-card': 'Free Greeting Card', 'mini-website': 'Mini Website',
   'portfolio-page': 'Portfolio Page', 'digital-invitation': 'Digital Invitation', 'nfc-visiting-card': 'NFC Visiting Card',
-  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'how-it-works': 'How it works', 'plans': 'Plans', 'followup': 'Follow-up & Mini CRM'
+  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'how-it-works': 'How it works', 'plans': 'Plans', 'followup': 'Follow-up & Mini CRM',
+  'digital-visiting-card-saharanpur': 'Digital Visiting Card in Saharanpur'
 };
 
 // demo mock (fake sample data only)
@@ -160,8 +161,21 @@ const S = [
  feats:['Printable A5 poster with your shop name, stars and a large QR','Review button on your visiting card and mini website','WhatsApp review request in Hindi with your link','Works with your existing Google Business Profile','Download as image or print directly','Free'],
  steps:['Copy your review link from Google (Business Profile → “Ask for reviews”)','Paste it in LiveCard’s Google Review QR tool','Print the poster and share the link on WhatsApp'],
  faq:[['Where do I find my Google review link?','Open your business on Google Search or Maps while signed in as the owner, tap “Ask for reviews” and copy the link. It usually looks like g.page/r/…/review.'],['Do I need a Google Business Profile?','Yes. Reviews belong to your Google Business Profile. If you do not have one, create it free at business.google.com.'],['Will the QR open the review box directly?','Yes. When you use the review link from “Ask for reviews”, scanning opens the review form.'],['Can I offer a discount for a review?','No. Google does not allow rewards for reviews. Ask politely and let customers decide.'],['Is it free?','Yes. The poster, the card button and WhatsApp requests are free.']],
- rel:['free-digital-business-card','online-visiting-card','followup','digital-visiting-card']}
-
+ rel:['free-digital-business-card','online-visiting-card','followup','digital-visiting-card']},
+{slug:'digital-visiting-card-saharanpur', go:'visiting', mock:'card',
+ title:'Digital Visiting Card in Saharanpur – Free, Ready in 2 Minutes | LiveCard',
+ desc:'Make a free digital visiting card for your shop, clinic or business in Saharanpur. Your own link and QR code, share on WhatsApp. सहारनपुर में फ़्री डिजिटल विज़िटिंग कार्ड बनाएँ।',
+ h1:'Digital Visiting Card in Saharanpur',
+ lead:'LiveCard is made in Saharanpur by SpyWell InfoTech. Shops, clinics, coaching centres, property dealers and every local business can make a free digital visiting card with its own link and QR code, right from the phone.',
+ hi:'सहारनपुर की दुकान, क्लिनिक, कोचिंग या किसी भी बिज़नेस के लिए फ़्री डिजिटल विज़िटिंग कार्ड बनाइए। ख़ुद नहीं बना पा रहे? WhatsApp कीजिए, हम बना देंगे।',
+ secTitle:'Made for local businesses in Saharanpur',
+ sec:`<p>Customers in Saharanpur find and call shops on WhatsApp more than anywhere else. A LiveCard visiting card opens on any phone, has Call, WhatsApp and Map buttons, and can be saved to contacts in one tap. Put the QR code on your counter, shop board or bill.</p>
+<div class="chips"><span>Shops &amp; showrooms</span><span>Doctors &amp; clinics</span><span>Coaching &amp; schools</span><span>Property dealers</span><span>Beauty parlours</span><span>Mobile &amp; electronics</span><span>Wood carving &amp; handicraft</span><span>Transport</span></div>
+<p>All LiveCard plans are free right now. If you cannot make the card yourself, <a href="/dyname/card-banwaiye/">send your name and mobile</a> or message us on WhatsApp and we will make it for you, free.</p>`,
+ feats:['Your own link such as livecard.in/v/yourname','QR code to print for your counter or bill','Call, WhatsApp, map and save-contact buttons','Shop photos, services and timings','Works in Hindi and English','Help from the LiveCard team in Saharanpur on WhatsApp'],
+ steps:['Tap “Create Free Card” and sign in with your mobile number','Pick a design and add your shop details','Publish, print the QR and send the link on WhatsApp'],
+ faq:[['Is it free?','Yes. All LiveCard plans are free right now, and people who open your card never pay.'],['Can you make the card for me?','Yes. Message the LiveCard team on WhatsApp or use the “We will make it for you” form, and we will make your card for you, free.'],['Do my customers need an app?','No. The card opens in any phone browser. Customers can save your number with one tap.'],['Is this only for Saharanpur?','No. LiveCard works anywhere in India. It is made in Saharanpur, so local businesses can also get help from our team here.']],
+ rel:['free-digital-business-card','digital-visiting-card','mini-website','plans']}
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -210,7 +224,7 @@ ${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></
 </main>
 <div class="sticky"><a data-cta="sticky_create" href="${cta}">${s.ctaText || 'Create Free Card'}</a></div>
 <footer><a href="/">Home</a><a href="/dyname/plans/">Plans</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><a href="/dyname/refund/">Refund</a><div style="margin-top:8px">© LiveCard by SpyWell InfoTech</div></footer>
-</body></html>`;
+<script src="/dyname/lc-wa.js" defer></script></body></html>`;
 }
 
 for (const s of S) {

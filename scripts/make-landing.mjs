@@ -190,7 +190,7 @@ ${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></
 <div class="rel">${s.rel.map(r => `<a href="/dyname/${r}/">${esc(NAMES[r])}</a>`).join('')}</div>
 </main>
 <footer><a href="/">Home</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><a href="/dyname/refund/">Refund</a><div style="margin-top:8px">© LiveCard by SpyWell InfoTech</div></footer>
-</body></html>`;
+<script src="/dyname/lc-wa.js" defer></script></body></html>`;
 }
 
 for (const s of S) {
