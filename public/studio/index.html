@@ -149,10 +149,16 @@ body{padding:0 0 24px 220px}
   var mo=new MutationObserver(function(){if(!f.hidden&&!seen){seen=true;lcHit('/studio/#login')}});mo.observe(f,{attributes:true,attributeFilter:['hidden']});if(!f.hidden){seen=true;lcHit('/studio/#login')}
   if(!IA)return;
   var bx=document.createElement('div');bx.style.cssText='background:#fff7ed;border:1.5px solid #f59e0b;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;color:#7c2d12;line-height:1.5';
-  bx.innerHTML='⚠️ आप <b>'+src+'</b> के अंदर हैं। यहाँ <b>Google लॉगिन नहीं चलता</b>।<br>नीचे <b>"नया खाता बनाएँ"</b> से ईमेल कोड द्वारा खाता बनाएँ, या Chrome में खोलें।';
-  var cb=document.createElement('button');cb.type='button';cb.textContent='🌐 Chrome में खोलें';cb.style.cssText='margin:8px 0 0;width:100%;padding:11px;border:0;border-radius:10px;background:#1a73e8;color:#fff;font-weight:800;font-size:15px';
+  var LH=(function(){try{return localStorage.getItem('sp_lang')==='hi'}catch(e){return false}})();
+  bx.innerHTML=LH?'ℹ️ '+src+' के अंदर Google लॉगिन नहीं चलता। <b>बस ईमेल डालिए</b>, 6 अंकों का कोड आएगा। नया हो या पुराना, खाता अपने आप खुल जाएगा।':'ℹ️ Google login does not work inside '+(src==='इस ऐप'?'this app':src)+'. <b>Just enter your email</b> and we will send a 6-digit code. New or existing, your account opens automatically.';
+  var cb=document.createElement('button');cb.type='button';cb.textContent='या Chrome में खोलें →';cb.style.cssText='margin:6px 0 0;padding:4px 0;border:0;background:none;color:#1a73e8;font-weight:700;font-size:14px;text-decoration:underline;width:auto';
   cb.onclick=function(){lcHit('/studio/#open-chrome');var u=location.href.replace(/^https?:\/\//,'');if(AND)location.href='intent://'+u+'#Intent;scheme=https;package=com.android.chrome;end';else{try{navigator.clipboard.writeText(location.href)}catch(e){}alert('लिंक कॉपी हो गया। ऊपर ⋯ मेनू से "Open in browser / Safari" चुनें।')}};
   bx.appendChild(cb);var h1=f.querySelector('h1');h1.parentNode.insertBefore(bx,h1.nextSibling);
+  /* in-app browsers: skip the 4-button screen and open the single email-code form (works for new and old accounts) */
+  window.LC_IA=true;var auto=false;
+  function iaGo(){if(auto||f.hidden||typeof otMode!=='function')return;auto=true;otMode(true);var o=document.getElementById('v-otp');if(!o)return;var oh=o.querySelector('h1');if(oh){oh.textContent='📧 ईमेल से शुरू करें';oh.parentNode.insertBefore(bx,oh.nextSibling)}
+    var k=o.querySelector('.k');if(k)k.style.display='none';var nl=document.querySelector('#ot-nmw label');if(nl)nl.textContent='आपका नाम (ज़रूरी नहीं)';try{lcHit('/studio/#inapp-email')}catch(e){}}
+  new MutationObserver(function(){setTimeout(iaGo,0)}).observe(f,{attributes:true,attributeFilter:['hidden']});var iat=0,iai=setInterval(function(){iaGo();if(auto||++iat>40)clearInterval(iai)},200);
   var g=document.getElementById('g-btn');if(g){g.style.opacity='.5';g.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();lcHit('/studio/#google-inapp');bx.scrollIntoView({block:'center'});bx.style.boxShadow='0 0 0 3px #f59e0b'},true)}
   var su=document.getElementById('li-sup');if(su&&g&&su.parentNode===g.parentNode){g.parentNode.insertBefore(su,g)}
   [].forEach.call(f.querySelectorAll('div'),function(d){if(/^— नए हैं\? —$/.test(d.textContent.trim())||/^अपने Google खाते से/.test(d.textContent.trim()))d.style.display='none'});
@@ -2063,13 +2069,13 @@ $('v-login').onsubmit=async function(e){e.preventDefault();$('li-err').textConte
   busy(this,false);if(r.error)$('li-err').textContent=msg(r.error)};
 var OTSENT=false,OTSUP=false;
 function otMode(sup){OTSUP=sup;otReset();$('ot-nmw').hidden=!sup;var h=$('v-otp').querySelector('h1');if(h)h.textContent=sup?'🆕 नया खाता बनाएँ':'✉️ ईमेल कोड (OTP) से लॉगिन';show('otp');if(sup)setTimeout(function(){try{$('ot-n').focus()}catch(e){}},50)}
-$('li-sup').onclick=function(){otMode(true)};$('li-otpb').onclick=function(){otMode(false)};
+window.otMode=otMode;$('li-sup').onclick=function(){otMode(true)};$('li-otpb').onclick=function(){otMode(false)};
 
 function otReset(){OTSENT=false;$('ot-c').hidden=true;$('ot-go').textContent='कोड भेजें';$('ot-re').hidden=true;$('ot-ok').textContent='';$('ot-err').textContent='';$('ot-e').readOnly=false}
 $('ot-re').onclick=otReset;
 $('v-otp').onsubmit=async function(e){e.preventDefault();var er=$('ot-err');er.textContent='';var em=$('ot-e').value.trim().toLowerCase();busy(this,true);
   try{
-    if(!OTSENT){if(OTSUP&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
+    if(!OTSENT){if(OTSUP&&!window.LC_IA&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
       if(r.error){er.textContent=/rate|too many|seconds/i.test(r.error.message)?'बहुत जल्दी-जल्दी कोशिश हुई, थोड़ी देर बाद करें':msg(r.error)}
       else{try{lcHit(OTSUP?'/studio/#signup-code-sent':'/studio/#otp-code-sent')}catch(e){}OTSENT=true;$('ot-c').hidden=false;$('ot-go').textContent='कोड जाँचें और लॉगिन करें';$('ot-re').hidden=false;$('ot-e').readOnly=true;$('ot-ok').textContent='कोड भेज दिया। ईमेल (स्पैम भी) देखें। अगर कोड की जगह लिंक आए तो उस लिंक को खोलें।'}}
     else{var k=$('ot-k').value.replace(/\s/g,'');if(k.length<6){er.textContent='ईमेल में आया कोड लिखें';busy(this,false);return}
