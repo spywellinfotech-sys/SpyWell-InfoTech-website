@@ -432,7 +432,7 @@ function custView(){
         if(del.dataset.a==='1'){del.dataset.a='2';del.textContent='आख़िरी बार: हाँ, हमेशा के लिए हटाएँ';return}
         del.disabled=true;var e=await sb.rpc('studio_admin_delete_user',{p_user:c.id});
         if(e.error||!e.data||!e.data.ok){msg.textContent=e.data&&e.data.error==='admin'?'Admin खाते को हटा नहीं सकते।':'नहीं हटा';del.disabled=false;return}load()});
-      var card=h('div',{class:'card',style:x.blocked?'border:2px solid #b00020':''},[h('b',{text:(x.blocked?'🚫 ':'')+(c.full_name||'(नाम नहीं)')}),x.admin?null:h('span',{style:'float:right;margin-right:10px'},[h('button',{type:'button',title:'यूज़र हटाएँ',text:'🗑️',style:'border:0;background:#fde8e8;border-radius:10px;padding:3px 8px;font-size:16px;cursor:pointer',onclick:async function(ev){ev.stopPropagation();if(!confirm('इस यूज़र को हमेशा के लिए हटाएँ?\n'+(c.full_name||'')+' '+(c.email||'')+'\nइसके सारे कार्ड, वॉलेट और लॉगिन मिट जाएँगे।'))return;var e=await sb.rpc('studio_admin_delete_user',{p_user:c.id});if(e.error||!e.data||!e.data.ok){alert(e.data&&e.data.error==='admin'?'Admin खाते को हटा नहीं सकते।':'नहीं हटा');return}load()}})]),ph.length===10?h('span',{style:'float:right;margin-right:14px'},[h('a',{href:'https://wa.me/91'+ph,target:'_blank',rel:'noopener',text:'💬',style:'text-decoration:none;font-size:20px'})]):null,h('div',{class:'k',text:[c.phone,c.email].filter(Boolean).join(' · ')}),
+      var card=h('div',{class:'card',style:x.blocked?'border:2px solid #b00020':''},[h('b',{text:(x.blocked?'🚫 ':'')+(c.full_name||'(नाम नहीं)')}),x.admin?null:h('span',{style:'float:right;margin-right:10px'},[h('button',{type:'button',title:'यूज़र हटाएँ',text:'🗑️',style:'border:0;background:#fde8e8;border-radius:10px;padding:3px 8px;font-size:16px;cursor:pointer',onclick:async function(ev){ev.stopPropagation();if(!confirm('इस यूज़र को हमेशा के लिए हटाएँ?\n'+(c.full_name||'')+' '+(c.email||'')+'\nइसके सारे कार्ड, वॉलेट और लॉगिन मिट जाएँगे।'))return;var e=await sb.rpc('studio_admin_delete_user',{p_user:c.id});if(e.error||!e.data||!e.data.ok){alert(e.data&&e.data.error==='admin'?'Admin खाते को हटा नहीं सकते।':'नहीं हटा');return}load()}})]),ph.length===10?h('span',{style:'float:right;margin-right:14px'},[h('a',{href:'https://wa.me/91'+ph+'?text='+encodeURIComponent(lcPitch(c)),target:'_blank',rel:'noopener',title:'WhatsApp पर पिच भेजें',text:'💬',style:'text-decoration:none;font-size:20px'})]):null,h('div',{class:'k',text:[c.phone,c.email].filter(Boolean).join(' · ')}),
       h('div',{class:'k',text:'कार्ड: '+c.designs+' · प्रकाशित: '+c.published+' · जुड़े: '+dtt(c.created_at)}),
       h('div',{class:'k',text:'लॉगिन: '+(x.prov||'—').replace('google','Google').replace('email','ईमेल')+' · आख़िरी बार: '+(x.last?dtt(x.last):'—')+(x.blocked?' · ब्लॉक है':'')}),
       h('div',{class:'k',text:'वॉलेट: ₹'+(x.wallet||0)}),
@@ -705,4 +705,16 @@ async function tplView(){
     card.appendChild(sv);card.appendChild(msg)}
   drawBar();draw()}
 })();
-</script></body></html>
+</script><script>
+/* WhatsApp pitch the admin sends to a card user, chosen by where the user is in the journey */
+var LC_FREE='';(async function(){try{var r=await sb.from('studio_settings').select('v').eq('k','launch_free_until').maybeSingle();if(r.data&&r.data.v){var d=new Date(r.data.v);if(d>new Date())LC_FREE=d.toLocaleDateString('hi-IN',{day:'numeric',month:'long',timeZone:'Asia/Kolkata'})}}catch(e){}})();
+function lcPitch(c){
+  var n=((c.full_name||'').trim().split(/\s+/)[0]||'');var hi='नमस्ते'+(n?' '+n+' जी':'')+' 🙏\nमैं LiveCard (livecard.in) टीम से बात कर रहा हूँ।\n\n';
+  var free=LC_FREE?'\n🎁 '+LC_FREE+' तक सारे फ़ीचर बिल्कुल फ़्री हैं।':'';
+  var end='\n\nकोई मदद चाहिए तो इसी नंबर पर मैसेज कीजिए, हम ख़ुद बनाकर भी दे सकते हैं। 😊';
+  if(!c.designs) return hi+'आपने LiveCard पर खाता बनाया, धन्यवाद! आपका डिजिटल विज़िटिंग कार्ड अभी नहीं बना है।\n\n✅ 2 मिनट में बनाइए, अपना लिंक और QR मिलेगा\n✅ ग्राहक एक टैप में कॉल, WhatsApp, लोकेशन देख सकते हैं\n✅ कार्ड पर Google रिव्यू बटन और फ़्री प्रमोशन वीडियो\n\n👉 अभी बनाइए: https://livecard.in/studio/?go=visiting'+free+end;
+  if(!c.published) return hi+'आपका कार्ड बन गया है 👏 बस एक कदम बाकी है: उसे *प्रकाशित (Publish)* कीजिए।\n\nप्रकाशित करते ही आपको मिलेगा:\n✅ अपना लिंक, जिसे WhatsApp, Instagram और Google पर लगा सकते हैं\n✅ QR कोड, दुकान पर लगाने के लिए\n✅ कितने लोगों ने कार्ड देखा, उसकी गिनती\n\n👉 यहाँ से पूरा करें: https://livecard.in/studio/'+free+end;
+  return hi+'आपका LiveCard लाइव है 🎉 इसका पूरा फ़ायदा उठाइए:\n\n⭐ Google रिव्यू QR: काउंटर पर लगाइए, रिव्यू बढ़ाइए\n🎬 फ़्री प्रमोशन वीडियो: स्टेटस पर लगाइए\n📇 Mini CRM: ग्राहकों का फ़ॉलो-अप कभी न भूलें\n💌 शादी, जन्मदिन के डिजिटल निमंत्रण कार्ड\n\n👉 https://livecard.in/studio/'+free+end;
+}
+</script>
+</body></html>
