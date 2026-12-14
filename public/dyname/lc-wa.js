@@ -17,5 +17,14 @@
     addEventListener('resize',place);
     document.body.appendChild(a);
   }
-  if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
+  function soc(){
+    if(document.getElementById('lcsoc')||document.querySelector('a[href*="instagram.com/livecard_in"]'))return;
+    var L=[['Facebook','https://www.facebook.com/livecard.in','#1877f2'],['Instagram','https://www.instagram.com/livecard_in/','#e1306c'],['YouTube','https://www.youtube.com/@livecard_in','#ff0000']];
+    var d=document.createElement('div');d.id='lcsoc';d.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:14px 12px;font:600 14px system-ui,sans-serif';
+    var t=document.createElement('span');t.textContent='Follow LiveCard:';t.style.color='#555';d.appendChild(t);
+    L.forEach(function(x){var a=document.createElement('a');a.href=x[1];a.target='_blank';a.rel='noopener me';a.textContent=x[0];a.style.cssText='background:'+x[2]+';color:#fff;text-decoration:none;border-radius:999px;padding:6px 14px';d.appendChild(a)});
+    var f=document.querySelector('footer');if(f&&f.parentNode)f.parentNode.insertBefore(d,f);else document.body.appendChild(d);
+  }
+  function go(){add();soc()}
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);
 }catch(e){}})();
