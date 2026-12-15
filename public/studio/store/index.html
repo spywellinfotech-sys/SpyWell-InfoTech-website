@@ -49,7 +49,7 @@ async function load(){var a=await sb.from('studio_store').select('*').eq('design
   var b=await sb.from('studio_store_products').select('*').eq('design_id',D.id).order('sort').order('created_at');PR=b.data||[];
   var c=await sb.from('studio_store_orders').select('*').eq('design_id',D.id).order('created_at',{ascending:false}).limit(100);OR=c.data||[]}
 var ADMOFF=false;try{var mb=await sb.rpc('studio_my_block',{p_design:D.id});ADMOFF=!!(mb.data&&mb.data.store_off)}catch(e){}
-function shopUrl(){return location.origin+'/studio/store/view/?s='+encodeURIComponent(D.slug||'')}
+function shopUrl(){return (/(^|\.)livecard\.in$/.test(location.hostname)?'https://livecard.in/shop/':location.origin+'/studio/store/view/?s=')+encodeURIComponent(D.slug||'')}
 async function setStyleFlag(on){try{var cj=D.content_json||{};cj.style=cj.style&&typeof cj.style==='object'?cj.style:{};if(!!cj.style.store===on)return;cj.style.store=on;D.content_json=cj;await sb.from('studio_designs').update({content_json:cj}).eq('id',D.id)}catch(e){}}
 function draw(){app.textContent='';
   if(DS.length>1){var sel=h('select',{});DS.forEach(function(x){var o=h('option',{value:x.id,text:'📇 '+((x.content_json&&x.content_json.fields&&x.content_json.fields.business)||x.title||'कार्ड')+(x.status==='published'?'':' (ड्राफ़्ट)')});if(x.id===D.id)o.selected=true;sel.appendChild(o)});sel.onchange=async function(){D=DS.filter(function(x){return x.id===sel.value})[0];ADMOFF=false;try{var mb2=await sb.rpc('studio_my_block',{p_design:D.id});ADMOFF=!!(mb2.data&&mb2.data.store_off)}catch(e){}await load();draw()};app.appendChild(h('div',{style:'margin-top:4px'},[sel]))}

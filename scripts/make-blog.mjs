@@ -119,6 +119,15 @@ const HDR = `<header><img src="/dyname/logo.webp" width="32" height="32" alt="Li
 const FTR = `<div class="sticky"><a data-cta="blog_create" href="/studio/?go=visiting">फ़्री कार्ड बनाएँ</a></div>
 <footer><a href="/">Home</a><a href="/dyname/blog/">Blog</a><a href="/dyname/plans/">Plans</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><div style="margin-top:8px">© LiveCard by SpyWell InfoTech</div></footer>
 <script src="/dyname/lc-wa.js" defer></script></body></html>`;
+// share row under every post: WhatsApp first, then Facebook, X and copy link (links carry utm so visits show by source)
+const SB_CSS = `.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}.share b{font-size:15px;margin-right:2px}.share a,.share button{font:700 14px system-ui,sans-serif;border-radius:999px;padding:9px 14px;text-decoration:none;border:0;cursor:pointer}.share .wa{background:#1ea952;color:#fff}.share .fb{background:#1877f2;color:#fff}.share .x{background:#111;color:#fff}.share .cp{background:#f1f2f4;color:#1a1a1a}`;
+function shareBar(title, url) {
+  const u = (src) => `${url}?utm_source=${src}&utm_medium=social&utm_campaign=blog_share`;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(title + '\n' + u('whatsapp'));
+  const fb = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u('facebook'));
+  const x = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodeURIComponent(u('x'));
+  return `<div class="share"><b>शेयर करें:</b><a class="wa" data-cta="blog_share_wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><a class="fb" data-cta="blog_share_fb" href="${esc(fb)}" target="_blank" rel="noopener">Facebook</a><a class="x" data-cta="blog_share_x" href="${esc(x)}" target="_blank" rel="noopener">X</a><button class="cp" type="button" data-u="${esc(u('copy'))}" onclick="var b=this;navigator.clipboard.writeText(b.dataset.u).then(function(){b.textContent='✓ कॉपी हो गया'},function(){prompt('लिंक कॉपी करें',b.dataset.u)})">🔗 लिंक कॉपी</button></div>`;
+}
 const fmt = d => new Date(d + 'T00:00:00Z').toLocaleDateString('hi-IN', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
 
 function head(title, desc, url, ld, type = 'article') {
@@ -132,7 +141,7 @@ function head(title, desc, url, ld, type = 'article') {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${O}/dyname/og.jpg">
 <meta name="theme-color" content="#ED1C24"><link rel="icon" href="/dyname/logo.png">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>${CSS}</style><script src="/studio/lc-ga.js"></script></head><body>
+<style>${CSS}${SB_CSS}</style><script src="/studio/lc-ga.js"></script><script src="/dyname/lc-t.js" defer></script></head><body>
 ${HDR}`;
 }
 
@@ -153,6 +162,7 @@ for (const p of POSTS) {
 <div class="meta">LiveCard टीम · ${fmt(p.date)}</div>
 ${p.body}
 </article>
+${shareBar(p.title, url)}
 <a class="cta" data-cta="blog_mid" href="/studio/?go=visiting">फ़्री डिजिटल कार्ड बनाएँ</a>
 ${others ? `<h2>और पढ़ें</h2>${others}` : ''}
 </main>

@@ -1,0 +1,6 @@
+window.lcSrc=function(){var s='',h='',ua=navigator.userAgent||'';try{var q=new URLSearchParams(location.search);s=q.get('src')||q.get('utm_source')||''}catch(e){}
+if(!s){if(/Instagram/i.test(ua))s='instagram';else if(/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(ua))s='facebook';else if(/LinkedInApp/i.test(ua))s='linkedin';else if(/Snapchat/i.test(ua))s='snapchat'}
+if(!s){try{h=document.referrer?new URL(document.referrer).hostname.toLowerCase().replace(/^(www|m|l|lm|mobile)\./,''):''}catch(e){}if(h&&!/(^|\.)(livecard\.in|spywell\.in)$|^localhost$/.test(h))s=h}
+s=String(s).toLowerCase().slice(0,60);if(!s)return '';
+var M=[[/^(fb|facebook)\b|(^|\.)facebook\.com$|^fb\.me$/,'Facebook'],[/^(ig|insta|instagram)\b|(^|\.)instagram\.com$/,'Instagram'],[/^(wa|whatsapp)\b|(^|\.)whatsapp\.com$|^wa\.me$/,'WhatsApp'],[/^(yt|youtube)\b|(^|\.)youtube\.com$|^youtu\.be$/,'YouTube'],[/^linkedin\b|(^|\.)linkedin\.com$|^lnkd\.in$/,'LinkedIn'],[/^(x|twitter)$|^t\.co$|(^|\.)twitter\.com$|^x\.com$/,'X'],[/^(tg|telegram)\b|(^|\.)telegram\.org$|^t\.me$/,'Telegram'],[/^google\b|(^|\.)google\./,'Google'],[/(^|\.)bing\.com$/,'Bing'],[/^snapchat\b/,'Snapchat'],[/^sharechat\b|sharechat\.com$/,'ShareChat'],[/^pinterest\b|(^|\.)pinterest\./,'Pinterest'],[/^(nfc|qr|direct)$/,'']];
+for(var i=0;i<M.length;i++)if(M[i][0].test(s))return M[i][1]||s;return s.replace(/[^a-z0-9._-]/g,'').slice(0,40)};
