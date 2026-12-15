@@ -1,0 +1,5 @@
+-- Applied to rxhanrtoaplwphmwpgqg on 15 Dec 2026 as migration lc_account_delete_requests.
+-- Account deletion requests from inside the app (Google Play account-deletion rule):
+-- table lc_account_delete_requests (RLS on, no direct access),
+-- rpc lc_request_account_delete(p_reason) [authenticated], lc_admin_delete_requests() and
+-- lc_admin_delete_request_mark(p_id, p_status) [admin only via studio_is_admin()].

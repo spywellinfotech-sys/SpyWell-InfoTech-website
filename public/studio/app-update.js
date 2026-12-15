@@ -4,6 +4,8 @@
   try { if (window.top !== window) return; } catch (e) { return; } // only the page on top, never inside a frame
   window.__lcUpdOn = 1;
   var cur = 0; try { cur = NV.versionCode ? (+NV.versionCode() || 0) : 0; } catch (e) { }
+  // Play Store app: updates come only from Google Play (the app forces them itself), never an APK download
+  var PLAY = false; try { PLAY = !!(NV.isPlay && NV.isPlay()); } catch (e) { }
   var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = 'https://livecard.in/app/';
   function show(lat) {
     if (document.getElementById('lc-upd')) return;
@@ -31,6 +33,7 @@
     bt.onclick = start;
   }
   function go() {
+    if (PLAY) return;
     // fast path: APK + version served from livecard.in (CDN in India); GitHub only as fallback
     fetch('https://livecard.in/app/v.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })

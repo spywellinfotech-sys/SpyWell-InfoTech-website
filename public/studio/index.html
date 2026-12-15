@@ -394,6 +394,7 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 
 </div></div>
 <button type="button" id="out" hidden style="margin-top:4px;width:100%;background:#fff;color:#b3261e;border:1.5px solid #b3261e">🚪 लॉगआउट</button>
+<button type="button" id="delacc" hidden style="margin-top:10px;width:100%;min-height:0;padding:8px;background:none;color:#888;border:0;font-size:13px;text-decoration:underline">🗑️ मेरा खाता हटाएँ (Delete my account)</button>
 </div>
 
 <div class="wrap" style="padding:0 0 10px;text-align:center"><a href="/dyname/" style="display:inline-block;font-size:13px;color:var(--wine);font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px">✨ LiveCard क्या है? →</a>
@@ -407,7 +408,7 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
 var $=function(i){return document.getElementById(i)};
 var VIEWS=['load','login','reg','mob','otp','forgot','newpw','dash'];
-function show(v){VIEWS.forEach(function(x){$('v-'+x).hidden=x!==v});$('out').hidden=v!=='dash';var tb=$('tabbar');if(tb)tb.hidden=v!=='dash';var ibb=$('ib');if(ibb&&v!=='dash')ibb.hidden=true}
+function show(v){VIEWS.forEach(function(x){$('v-'+x).hidden=x!==v});$('out').hidden=v!=='dash';if($('delacc'))$('delacc').hidden=v!=='dash';var tb=$('tabbar');if(tb)tb.hidden=v!=='dash';var ibb=$('ib');if(ibb&&v!=='dash')ibb.hidden=true}
 var HEALING=0,HTRY=0;
 function heal(){try{var dv=$('v-dash');if(!dv||dv.hidden)return;var tb=$('tabbar');if(tb&&tb.hidden)tb.hidden=false;
   if(!document.querySelector('#v-dash .tab-h')&&typeof setTab==='function'){setTab(location.hash.slice(1)||'home',true)}
@@ -2717,6 +2718,7 @@ $('v-prof').onsubmit=async function(e){e.preventDefault();$('pf-err').textConten
     PFD.cj=cj}
   PFV=f;busy(this,false);$('pf-ok2').textContent=PFD?'✓ सेव हो गया — आपका कार्ड भी अपडेट हो गया':'✓ सेव हो गया';$('d-name').textContent=f.name||'ग्राहक';pfSum();pfEdit(false)};
 $('out').onclick=async function(){try{window.lcPushOff&&lcPushOff(sb)}catch(e){}await sb.auth.signOut()};
+$('delacc').onclick=async function(){if(!confirm('क्या आप अपना LiveCard खाता हटाना चाहते हैं?\n\nआपके सारे कार्ड, मिनी वेबसाइट, स्टोर, Mini CRM कॉन्टैक्ट और प्रोफ़ाइल 7 दिन के अंदर हमेशा के लिए हटा दिए जाएँगे। यह वापस नहीं होगा।\n\nDelete your LiveCard account and all its data?'))return;var w=prompt('पक्का करने के लिए DELETE लिखें (कारण भी लिख सकते हैं)','');if(w===null)return;if(!/delete/i.test(w)){alert('खाता नहीं हटाया गया। पक्का करने के लिए DELETE लिखना ज़रूरी है।');return}var r=await sb.rpc('lc_request_account_delete',{p_reason:w.replace(/delete/i,'').trim()||null});if(r.error){alert('अनुरोध नहीं भेजा जा सका। दोबारा कोशिश करें या info@spywell.in पर ईमेल करें।');return}alert('✅ आपका अनुरोध मिल गया। 7 दिन के अंदर आपका खाता और सारा डेटा हटा दिया जाएगा।\nअब आप लॉगआउट हो रहे हैं।');try{window.lcPushOff&&lcPushOff(sb)}catch(e){}await sb.auth.signOut()};
 
 sb.auth.onAuthStateChange(function(ev,session){
   if(ev==='PASSWORD_RECOVERY'){recovering=true;show('newpw');return}
