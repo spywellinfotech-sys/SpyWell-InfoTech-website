@@ -1,0 +1,1 @@
+-- studio_dir_list now returns 'store' (true when the card's mini store is enabled and has at least one product); Directory shows a मिनी स्टोर button. Applied via MCP.
