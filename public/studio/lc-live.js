@@ -18,8 +18,11 @@
   function rpc(n,b){return fetch(B+n,{method:'POST',headers:{'content-type':'application/json',apikey:K},body:JSON.stringify(b)}).then(function(r){return r.ok?r.json():Promise.reject(r)})}
   function hi(){return (localStorage.getItem('sp_lang')||'en')==='hi'}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-  var SEEN={};function add(m){if(!CH||!m||SEEN[m.id])return;SEEN[m.id]=1;var me=!m.a;var r=el('div','row '+(me?'me':'them'));r.appendChild(el('div','b',m.b));CH.list.appendChild(r);CH.list.scrollTop=1e9;if(m.id>last)last=m.id;if(m.a)try{localStorage.setItem('lc_vchat_seen',String(Math.max(m.id,+(localStorage.getItem('lc_vchat_seen')||0))))}catch(e){}}
-  var busy=false;function pull(){if(busy)return;busy=true;rpc('lc_vchat_pull',{p_vid:v,p_since:last}).then(function(a){(a||[]).forEach(add)}).catch(function(){}).then(function(){busy=false})}
+  var SEEN={},maxA=0,acked=0;
+  /* tell the team the message was seen: chat box open on a visible screen */
+  function seen(){if(!CH||CH.w.style.display==='none'||document.hidden||maxA<=acked)return;var u=maxA;acked=u;rpc('lc_vchat_ack',{p_vid:v,p_upto:u}).catch(function(){if(acked===u)acked=0})}
+  function add(m){if(!CH||!m||SEEN[m.id])return;SEEN[m.id]=1;var me=!m.a;var r=el('div','row '+(me?'me':'them'));r.appendChild(el('div','b',m.b));CH.list.appendChild(r);CH.list.scrollTop=1e9;if(m.id>last)last=m.id;if(m.a&&m.id>maxA)maxA=m.id;if(m.a)try{localStorage.setItem('lc_vchat_seen',String(Math.max(m.id,+(localStorage.getItem('lc_vchat_seen')||0))))}catch(e){}}
+  var busy=false;function pull(){if(busy)return;busy=true;rpc('lc_vchat_pull',{p_vid:v,p_since:last}).then(function(a){(a||[]).forEach(add);setTimeout(seen,700)}).catch(function(){}).then(function(){busy=false})}
   var CSS=':host{all:initial}*{box-sizing:border-box;margin:0;padding:0;font-family:Hind,Poppins,system-ui,-apple-system,sans-serif}'+
    '.w{position:fixed;right:12px;left:12px;bottom:14px;z-index:2147483000;max-width:380px;margin-left:auto;background:#fff;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden;display:flex;flex-direction:column;max-height:62vh}'+
    '.hd{background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:8px}.hd b{flex:1;font-size:15.5px;font-weight:700}'+
@@ -42,6 +45,6 @@
     if(open){CH.w.style.display='flex';CH.bub.style.display='none';pull();if(!poll)poll=setInterval(function(){if(!document.hidden)pull()},8000)}}
   window.lcVChat=chat;
   setTimeout(ping,1500);setInterval(ping,45000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)ping()});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){ping();setTimeout(seen,700)}});
   window.lcLivePing=ping;
 }catch(e){}})();
