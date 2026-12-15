@@ -1217,14 +1217,19 @@ function lcHaveCard(manual,kind){var INV=kind==='invitation';if(!(window.lcScanC
   opt('✍️ नहीं, ख़ुद भरूँगा','आसान फ़ॉर्म में भरें','#fff4f3','#7a0a10',manual);
   document.body.appendChild(o)}
 function T2(h){try{return window.I18N&&I18N.tr?(I18N.tr(h,I18N.lang)||h):h}catch(e){return h}}
-window.SWWZ_RUN=async function(){var w=window.SWWizard&&SWWizard.pending();if(!w||!ME||!TPL.length)return false;
+/* the start-up code can run this 2-3 times at once after a fresh sign-in; one run only, and the pending wizard data is taken before the insert (made 2 cards for one user on 15 Dec) */
+window.SWWZ_RUN=async function(){if(window.__swwzBusy)return true;var w=window.SWWizard&&SWWizard.pending();if(!w||!ME||!TPL.length)return false;
+  window.__swwzBusy=true;try{SWWizard.clear();
+  try{var mb0=w.fields&&String(w.fields.mobile||'').replace(/\D/g,'').slice(-10);if(mb0){var since=new Date(Date.now()-10*60000).toISOString();var ex=await sb.from('studio_designs').select('id,status,slug').eq('user_id',ME.id).eq('product_type',w.type).gte('created_at',since).order('created_at',{ascending:true}).limit(5);var hit=(ex.data||[])[0];if(hit){try{loadList()}catch(e){}if(hit.status!=='published'&&window.LCQuickPub){var q0=await LCQuickPub.publish(sb,hit.id);if(q0&&q0.ok){LCQuickPub.sheet(q0);return true}}return false}}}catch(e){}
+  return await swwzRun(w)}finally{window.__swwzBusy=false}};
+async function swwzRun(w){
   var rows=TPL.filter(function(t){return t.product_type===w.type&&(w.type!=='invitation'||((t.config&&t.config.occasion)||'wedding')===w.occ)});if(!rows.length)return false;
   var cj=w.type==='visiting'?{fields:w.fields}:{fields:w.fields};if(w.site)cj.style={site:true};
   var r=await sb.from('studio_designs').insert({user_id:ME.id,template_id:rows[0].id,product_type:w.type,title:w.type==='invitation'?'नया '+R.OCCASIONS[w.occ].name+' कार्ड':'नया विज़िटिंग कार्ड',content_json:cj}).select('id').single();
-  if(r.error||!r.data)return false;SWWizard.clear();
+  if(r.error||!r.data){try{localStorage.setItem('sw_wz',JSON.stringify(w))}catch(e){}return false}
   /* publish right away with an automatic link name, then show share options; fall back to the editor only if a paid step is needed */
   var nid=r.data.id;try{if(window.LCQuickPub){var q=await LCQuickPub.publish(sb,nid);if(q&&q.ok){try{loadList()}catch(e){}LCQuickPub.sheet(q);return true}}}catch(e){}
-  location.href='/studio/editor/?v=20261129&id='+nid;return true};
+  location.href='/studio/editor/?v=20261129&id='+nid;return true}
 var DOFF=0,DTOT=0,DTM=null,DBUSY=false;
 async function discGo(more){
   if(DBUSY)return;DBUSY=true;if(!more){DOFF=0;$('dres').textContent='खोज रहे हैं…'}
