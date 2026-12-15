@@ -1366,7 +1366,17 @@ function lcHandoverSheet(x){var url='https://livecard.in/'+(x.type==='invitation
   b.appendChild(mk('div','','🎉'));b.firstChild.style.fontSize='40px';var h=mk('b','','ग्राहक का कार्ड लाइव हो गया!');h.style.cssText='display:block;font-size:18px;margin:4px 0';b.appendChild(h);
   b.appendChild(mk('div','k',url));b.appendChild(mk('div','k',x.has?'यह ग्राहक पहले से LiveCard पर है — कार्ड सीधे उसके खाते में है।':x.email?'ग्राहक जब '+x.email+' से Google लॉगिन करेगा, कार्ड उसके खाते में चला जाएगा।':'Gmail नहीं दिया — कार्ड आपके पास रहेगा। Gmail मिलने पर "📋 पहले बनाए ग्राहक कार्ड" से जोड़ दें।'));
   function btn(t,bg,f){var e=mk('button','',t);e.type='button';e.style.cssText='display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:'+bg;e.onclick=f;b.appendChild(e)}
-  if(x.mobile)btn('💬 ग्राहक को WhatsApp करें','#16a34a',function(){window.open('https://wa.me/91'+x.mobile+'?text='+encodeURIComponent(txt),'_blank')});
+  if(x.mobile){var wa=function(){window.open('https://wa.me/91'+x.mobile+'?text='+encodeURIComponent(txt),'_blank')};
+    /* WhatsApp shows the card picture only if the card's preview page is already on livecard.in (built a few minutes after publishing). Wait for it, then send. */
+    btn('⏳ कार्ड का प्रीव्यू देख रहे हैं…','#16a34a',function(){if(PV)wa()});var wb=b.lastChild,PV=false,tries=0,nw=mk('div','k','');nw.style.cssText='margin-top:6px;font-size:13px';b.appendChild(nw);
+    var now=mk('a','','अभी बिना प्रीव्यू भेजें');now.href='#';now.style.cssText='display:none;margin-top:6px;font-size:13px;color:#555';now.onclick=function(e){e.preventDefault();wa()};b.appendChild(now);
+    function okBtn(){PV=true;wb.disabled=false;wb.style.opacity='1';wb.style.background='#16a34a';wb.textContent='💬 ग्राहक को WhatsApp करें';nw.textContent='✅ कार्ड का प्रीव्यू तैयार है, WhatsApp में फ़ोटो वाला कार्ड दिखेगा।';now.style.display='none'}
+    function chk(){if(!document.body.contains(o))return;tries++;fetch(url+'/?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){return /og:image/.test(t)}).catch(function(){return false}).then(function(ok){
+      if(ok){if(tries>1)try{lcToast('प्रीव्यू तैयार, अब भेजें')}catch(e){}return okBtn()}
+      if(tries===1){wb.disabled=true;wb.style.opacity='.75';wb.style.background='#f59e0b';wb.textContent='⏳ कार्ड का प्रीव्यू बन रहा है…';nw.textContent='WhatsApp में फ़ोटो वाला कार्ड दिखे, इसके लिए 5 से 8 मिनट लगते हैं। तैयार होते ही यह बटन हरा हो जाएगा।';now.style.display='inline-block';
+        try{fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/studio-rebuild',{method:'POST',headers:{'content-type':'text/plain'},body:'{}'})}catch(e){}}
+      if(tries<60)setTimeout(chk,20000);else{wb.disabled=false;wb.style.opacity='1';wb.textContent='💬 फिर भी WhatsApp करें'}})}
+    if(x.slug)chk();else okBtn()}
   btn('📋 मैसेज कॉपी करें','#334155',function(){try{navigator.clipboard.writeText(txt);lcToast('मैसेज कॉपी हो गया')}catch(e){}});
   btn('👁️ कार्ड देखें','#d4141c',function(){window.open(url,'_blank')});
   var c=mk('button','','बंद करें');c.type='button';c.style.cssText='display:block;width:100%;margin:10px 0 0;padding:12px;border:1px solid #ddd;border-radius:14px;background:#fff;color:#444;font-weight:700';c.onclick=function(){o.remove()};b.appendChild(c);

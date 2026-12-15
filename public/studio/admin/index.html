@@ -427,7 +427,7 @@ function custView(){
         h('div',{class:'k',text:[mb?'📱 '+mb:'',z.email?'📧 '+z.email:'📧 Gmail नहीं',(z.type==='invitation'?'💌 इनविटेशन':'🪪 विज़िटिंग कार्ड')+' · '+(z.status==='published'?'🟢 लाइव':'📝 ड्राफ़्ट'),'बना: '+dtt(z.at)].filter(Boolean).join(' · ')}),
         h('div',{},[
           mb.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+mb}):null,
-          mb.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+mb,target:'_blank',rel:'noopener'}):null,
+          mb.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+mb+(z.slug&&z.status==='published'?'?text='+encodeURIComponent('नमस्ते '+(z.name||'')+' जी 🙏\nआपका डिजिटल '+(z.type==='invitation'?'इनविटेशन':'विज़िटिंग')+' कार्ड LiveCard पर तैयार है:\nhttps://livecard.in/'+(z.type==='invitation'?'inv':'v')+'/'+z.slug):''),target:'_blank',rel:'noopener'}):null,
           z.slug&&z.status==='published'?h('a',{class:'btn',text:'👁️ कार्ड देखें',href:'/'+(z.type==='invitation'?'inv':'v')+'/'+z.slug,target:'_blank',rel:'noopener'}):null,
           ab(z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें','',async function(){var em=prompt('ग्राहक की Gmail लिखें',z.email||'');if(!em)return;var e=await sb.rpc('studio_admin_handover_email',{p_design:z.design_id,p_email:em.trim()});if(e.error||!e.data||!e.data.ok){pm.textContent=e.data&&e.data.error==='email'?'Gmail सही नहीं है।':'नहीं हुआ';return}load()})].concat(M)),
         h('div',{class:'k',text:'ग्राहक इसी Gmail से लॉगिन करेगा तो कार्ड अपने आप उसके खाते में चला जाएगा और यहाँ असली यूज़र बनकर दिखेगा।'}),pm]))});
