@@ -36,6 +36,35 @@
     ['pink', 'गुलाबी', { bg: '#fff5f8', fg: '#3b1426', ac: '#db2777' }],
     ['navy', 'गहरा नीला', { bg: '#0f1b33', fg: '#eef2ff', ac: '#f5b301' }]
   ];
+  /* ---------- opening hours helpers ---------- */
+  var HDAYS = [['', 'दिन न लिखें, सिर्फ़ समय'], ['ms', 'सोम–शनि (रविवार बंद)'], ['mu', 'रोज़ खुला (सोम–रवि)'], ['mf', 'सोम–शुक्र'], ['h24', '24 घंटे खुला']];
+  var HDTXT = { ms: 'Mon–Sat', mu: 'Daily', mf: 'Mon–Fri' };
+  function f12(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return ''; var H = +m[1]; return ((H % 12) || 12) + ':' + m[2] + ' ' + (H < 12 ? 'AM' : 'PM'); }
+  function composeHours(d, o, c) {
+    if (d === 'h24') return 'Open 24 hours';
+    var tm = f12(o) && f12(c) ? f12(o) + ' – ' + f12(c) : f12(o) ? f12(o) + ' ' + 'onwards' : '';
+    if (!tm) return '';
+    return (HDTXT[d] ? HDTXT[d] + ' · ' : '') + tm;
+  }
+  /* read an old free-text value ("8am-20pm", "10 AM – 7 PM", "सोम–शनि · 10:00 AM – 7:00 PM", "09:00-21:00") */
+  function parseHours(v) {
+    var r = { d: '', o: '', c: '', ok: false }; v = String(v || ''); if (!v) return r;
+    var lw = v.toLowerCase();
+    if (/24\s*(घंटे|hours?|hrs?|x\s*7)/.test(lw)) { r.d = 'h24'; r.ok = true; return r; }
+    if (/mon\s*[–-]\s*sat|सोम\s*[–-]\s*शनि/.test(lw)) r.d = 'ms'; else if (/mon\s*[–-]\s*fri|सोम\s*[–-]\s*शुक्र/.test(lw)) r.d = 'mf'; else if (/daily|every\s*day|रोज़|रोज|सोम\s*[–-]\s*रवि|mon\s*[–-]\s*sun|all\s*days/.test(lw)) r.d = 'mu';
+    var t = [], re = /(\d{1,2})(?:\s*[:.]\s*(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?|बजे)?/gi, m;
+    while ((m = re.exec(v)) && t.length < 2) {
+      var H = +m[1], M = m[2] ? +m[2] : 0, ap = (m[3] || '').toLowerCase().replace(/[^ap]/g, '');
+      if (H > 23 || M > 59) continue;
+      if (ap === 'p' && H < 12) H += 12; else if (ap === 'a' && H === 12) H = 0;
+      t.push({ h: H, m: M, ap: ap });
+    }
+    if (t.length === 2 && !t[1].ap && t[1].h <= 12 && t[1].h <= t[0].h) t[1].h += 12;
+    function hh(x) { return (x.h < 10 ? '0' : '') + x.h + ':' + (x.m < 10 ? '0' : '') + x.m; }
+    if (t[0]) r.o = hh(t[0]); if (t[1]) r.c = hh(t[1]);
+    r.ok = !!(r.o && r.c);
+    return r;
+  }
   function T(h) { try { return window.I18N && I18N.tr ? (I18N.tr(h, I18N.lang) || h) : h; } catch (e) { return h; } }
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
   function btn(css, txt) { var b = el('button', 'margin:0;min-height:0;width:auto;' + css, txt); b.type = 'button'; return b; }
@@ -144,7 +173,34 @@
     var prow = el('div', 'display:flex;gap:14px;flex-wrap:wrap'); pc.appendChild(prow); pc.appendChild(pmsg);
     (MAINPH[type] || []).forEach(function (k) { photoTile(k, prow); });
     /* ---------- fields ---------- */
+    /* opening hours: days + two clock pickers (stored as one clean line, e.g. "Mon–Sat · 10:00 AM – 7:00 PM") */
+    function hoursField(k, c) {
+      var f = FL[k], cur = String(C.fields[k] || '').trim(), P0 = parseHours(cur);
+      var lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px'); lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
+      var hid = el('input'); hid.type = 'hidden'; hid.setAttribute('data-k', k); hid.value = cur;
+      var sel = el('select', inpCss(false) + ';appearance:auto');
+      HDAYS.forEach(function (d) { var op = el('option', '', T(d[1])); op.value = d[0]; sel.appendChild(op); });
+      sel.value = P0.d;
+      var tw = el('div', 'display:flex;gap:10px;margin-top:8px');
+      function tbox(lb, v) { var b = el('label', 'flex:1;display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:#7a0a10'); b.appendChild(el('span', '', T(lb))); var t = el('input', inpCss(false) + ';font-size:17px;font-weight:700;text-align:center;border-color:#e8a3a6;background:#fff8f8'); t.type = 'time'; t.step = 300; t.value = v; b.appendChild(t); tw.appendChild(b); return t; }
+      var t1 = tbox('🕘 खुलने का समय', P0.o), t2 = tbox('🔒 बंद होने का समय', P0.c);
+      var pv = el('div', 'font-size:13.5px;font-weight:700;color:#1b6b35;margin-top:8px');
+      var old = el('div', 'font-size:12.5px;color:#8a6d00;margin-top:4px');
+      var clr = btn('padding:4px 0;border:0;background:none;color:#888;font-size:12.5px;text-decoration:underline;margin-top:2px', T('समय हटाएँ'));
+      function upd(touch) {
+        var d = sel.value; tw.style.display = d === 'h24' ? 'none' : 'flex';
+        var v = composeHours(d, t1.value, t2.value); hid.value = v || (touch ? '' : cur);
+        pv.textContent = hid.value ? T('कार्ड पर दिखेगा:') + ' 🕘 ' + hid.value : T('घड़ी से खुलने और बंद होने का समय चुनें');
+        old.textContent = (!touch && cur && !P0.ok) ? T('अभी लिखा है:') + ' ' + cur : '';
+        if (touch) dirty = true;
+      }
+      sel.onchange = function () { upd(true); }; t1.onchange = t1.oninput = t2.onchange = t2.oninput = function () { upd(true); };
+      clr.onclick = function () { t1.value = ''; t2.value = ''; sel.value = ''; upd(true); hid.value = ''; pv.textContent = T('घड़ी से खुलने और बंद होने का समय चुनें'); };
+      upd(false);
+      inputs[k] = hid; c.appendChild(lab); c.appendChild(sel); c.appendChild(tw); c.appendChild(pv); c.appendChild(old); c.appendChild(clr); c.appendChild(hid);
+    }
     function field(k, c) {
+      if (k === 'hours') return hoursField(k, c);
       var f = FL[k]; if (!f || inputs[k]) return; var req = REQ[type][k], lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px');
       if (req) lab.appendChild(el('span', 'color:#d4141c', '⭐ '));
       lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
@@ -252,5 +308,5 @@
     try { if (window.I18N && I18N.apply) I18N.apply(ov); } catch (e) { }
     if (o.photo && firstPick) setTimeout(function () { try { firstPick.click(); } catch (e) { } }, 150);
   }
-  window.LCQuickEdit = { open: open };
+  window.LCQuickEdit = { open: open, parseHours: parseHours, composeHours: composeHours };
 })();
