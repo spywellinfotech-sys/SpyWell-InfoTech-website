@@ -414,8 +414,23 @@ function custView(){
     if(r.error){list.appendChild(h('div',{class:'msg bad',text:'सूची नहीं आई'}));return}
     if(SVF!=='all'&&!SVD){var sr=await sb.rpc('studio_admin_services');SVD=sr.error?[]:(sr.data||[])}
     var FS=SVF==='all'?null:userSet(SVF);var RD=FS?r.data.filter(function(c){return FS[c.id]}):r.data;if(NU&&!PQ){var cut=Date.now()-NU*864e5;RD=RD.filter(function(c){return new Date(c.created_at).getTime()>=cut}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)})}
-    var sm=SVCS.filter(function(z){return z[0]===SVF})[0];list.appendChild(h('div',{class:'k',text:(sm?sm[1]+' '+sm[2]+' · ':'')+'कुल '+RD.length+' ग्राहक',style:'margin:2px 2px 6px;font-weight:700'}));
-    if(!RD.length)list.appendChild(h('div',{class:'msg',text:'कोई ग्राहक नहीं मिला'}));
+    var PD=[];if(NU&&!PQ&&SVF==='all'){try{var pq=await sb.rpc('studio_admin_pending_cards',{p_days:NU});PD=pq.data||[]}catch(e){}}
+    var sm=SVCS.filter(function(z){return z[0]===SVF})[0];list.appendChild(h('div',{class:'k',text:(sm?sm[1]+' '+sm[2]+' · ':'')+'कुल '+RD.length+' ग्राहक'+(PD.length?' + '+PD.length+' एडमिन के बनाए कार्ड':''),style:'margin:2px 2px 6px;font-weight:700'}));
+    if(!RD.length&&!PD.length)list.appendChild(h('div',{class:'msg',text:'कोई ग्राहक नहीं मिला'}));
+    /* cards the admin made for people who have no LiveCard account yet (they become real users when they log in with that Gmail) */
+    PD.forEach(function(z){var mb=String(z.mobile||''),pm=h('div',{class:'k',style:'margin-top:6px'});
+      function ab(t,st,fn){return h('button',{class:'btn',text:t,style:st||'',onclick:fn})}
+      var M=(z.match||[]).map(function(m){return ab('🔗 '+(m.name||m.email||'यूज़र')+' के खाते में डालें','background:#1d4ed8;color:#fff',async function(){if(!confirm('यह कार्ड '+(m.name||'')+' '+(m.email||'')+' के खाते में डाल दें?'))return;var e=await sb.rpc('studio_admin_handover_link',{p_design:z.design_id,p_user:m.id});if(e.error||!e.data||!e.data.ok){pm.textContent='नहीं हुआ';return}load()})});
+      list.appendChild(h('div',{class:'card',style:'border:2px dashed #f59e0b;background:#fffbeb'},[
+        h('b',{text:'🛠️ '+(z.name||'(नाम नहीं)')}),
+        h('div',{style:'margin-top:4px'},[h('span',{text:'एडमिन ने बनाया · ग्राहक के लॉगिन का इंतज़ार',style:'font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:99px;padding:3px 9px'})]),
+        h('div',{class:'k',text:[mb?'📱 '+mb:'',z.email?'📧 '+z.email:'📧 Gmail नहीं',(z.type==='invitation'?'💌 इनविटेशन':'🪪 विज़िटिंग कार्ड')+' · '+(z.status==='published'?'🟢 लाइव':'📝 ड्राफ़्ट'),'बना: '+dtt(z.at)].filter(Boolean).join(' · ')}),
+        h('div',{},[
+          mb.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+mb}):null,
+          mb.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+mb,target:'_blank',rel:'noopener'}):null,
+          z.slug&&z.status==='published'?h('a',{class:'btn',text:'👁️ कार्ड देखें',href:'/'+(z.type==='invitation'?'inv':'v')+'/'+z.slug,target:'_blank',rel:'noopener'}):null,
+          ab(z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें','',async function(){var em=prompt('ग्राहक की Gmail लिखें',z.email||'');if(!em)return;var e=await sb.rpc('studio_admin_handover_email',{p_design:z.design_id,p_email:em.trim()});if(e.error||!e.data||!e.data.ok){pm.textContent=e.data&&e.data.error==='email'?'Gmail सही नहीं है।':'नहीं हुआ';return}load()})].concat(M)),
+        h('div',{class:'k',text:'ग्राहक इसी Gmail से लॉगिन करेगा तो कार्ड अपने आप उसके खाते में चला जाएगा और यहाँ असली यूज़र बनकर दिखेगा।'}),pm]))});
     var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}
     RD.forEach(function(c){var x=EX[c.id]||{};var pbx=h('div',{class:'k'});var ph=String(c.phone||'').replace(/\D/g,'').slice(-10);var msg=h('div',{class:'k',style:'margin-top:6px'});
       function act(label,cls,fn){return h('button',{class:'btn '+(cls||''),text:label,onclick:fn})}
