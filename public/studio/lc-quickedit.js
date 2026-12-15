@@ -272,8 +272,9 @@
     });
     /* ---------- more (optional, folded away) ---------- */
     var det = el('details', 'background:#fff;border-radius:16px;padding:0;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)');
-    var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);
+    var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', type === 'visiting' ? '➕ और जानकारी – मिनी वेबसाइट / पोर्टफोलियो (चाहें तो)' : '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);
     var mw = el('div', 'padding:0 14px 14px'); det.appendChild(mw); wrap.appendChild(det);
+    if (type === 'visiting') mw.appendChild(el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', T('यहाँ भरी सेवाएँ (दाम के साथ) और ख़ास बातें आपकी मिनी वेबसाइट / पोर्टफोलियो पर दिखती हैं।')));
     var lists = {};
     function listBox(key, title, hint, max) {
       var c = card(title, mw); c.style.boxShadow = 'none'; c.style.border = '1px solid #eee';
