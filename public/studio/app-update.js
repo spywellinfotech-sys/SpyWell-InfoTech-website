@@ -41,4 +41,19 @@
       .catch(function () { var l = 0; try { l = +localStorage.getItem('lc_apk_latest') || 0; } catch (e) { } if (l && cur < l) show(l); });
   }
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  // install count for the admin: one random id per installed app, sent when the app opens
+  function ping() {
+    try {
+      var id = localStorage.getItem('lc_dev');
+      if (!/^[0-9a-f]{32}$/.test(id || '')) { var a = new Uint8Array(16); crypto.getRandomValues(a); id = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('lc_dev', id); }
+      var sb = window.__sb;
+      if (sb && sb.rpc) { sb.rpc('lc_app_ping', { p_dev: id, p_ver: cur }).then(function () { }, function () { }); return; }
+      var K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+      fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_app_ping', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_dev: id, p_ver: cur }) }).catch(function () { });
+    } catch (e) { }
+  }
+  var lastPing = 0;
+  function maybePing() { if (Date.now() - lastPing > 30 * 60000) { lastPing = Date.now(); ping(); } }
+  setTimeout(maybePing, 5000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybePing(); });
 })();
