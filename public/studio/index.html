@@ -1220,7 +1220,7 @@ function T2(h){try{return window.I18N&&I18N.tr?(I18N.tr(h,I18N.lang)||h):h}catch
 /* the start-up code can run this 2-3 times at once after a fresh sign-in; one run only, and the pending wizard data is taken before the insert (made 2 cards for one user on 15 Dec) */
 window.SWWZ_RUN=async function(){if(window.__swwzBusy)return true;var w=window.SWWizard&&SWWizard.pending();if(!w||!ME||!TPL.length)return false;
   window.__swwzBusy=true;try{SWWizard.clear();
-  try{var mb0=w.fields&&String(w.fields.mobile||'').replace(/\D/g,'').slice(-10);if(mb0){var since=new Date(Date.now()-10*60000).toISOString();var ex=await sb.from('studio_designs').select('id,status,slug').eq('user_id',ME.id).eq('product_type',w.type).gte('created_at',since).order('created_at',{ascending:true}).limit(5);var hit=(ex.data||[])[0];if(hit){try{loadList()}catch(e){}if(hit.status!=='published'&&window.LCQuickPub){var q0=await LCQuickPub.publish(sb,hit.id);if(q0&&q0.ok){LCQuickPub.sheet(q0);return true}}return false}}}catch(e){}
+  try{var mb0=w.fields&&String(w.fields.mobile||'').replace(/\D/g,'').slice(-10);{var since=new Date(Date.now()-(mb0?10:2)*60000).toISOString();var ex=await sb.from('studio_designs').select('id,status,slug').eq('user_id',ME.id).eq('product_type',w.type).gte('created_at',since).order('created_at',{ascending:true}).limit(5);var hit=(ex.data||[])[0];if(hit){try{loadList()}catch(e){}if(hit.status!=='published'&&window.LCQuickPub){var q0=await LCQuickPub.publish(sb,hit.id);if(q0&&q0.ok){LCQuickPub.sheet(q0);return true}}return false}}}catch(e){}
   return await swwzRun(w)}finally{window.__swwzBusy=false}};
 async function swwzRun(w){
   var rows=TPL.filter(function(t){return t.product_type===w.type&&(w.type!=='invitation'||((t.config&&t.config.occasion)||'wedding')===w.occ)});if(!rows.length)return false;
@@ -1445,7 +1445,7 @@ function lcInvite(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed;
 window.lcInvite=lcInvite;
 /* invited person: remember the code from livecard.in/?join=CODE and tie it to their account once logged in */
 function lcJoinClaim(){try{var q=new URLSearchParams(location.search).get('join');if(q&&/^[A-Za-z0-9]{6}$/.test(q))localStorage.setItem('lc_join',q.toUpperCase())}catch(e){}
-  var c=null;try{c=localStorage.getItem('lc_join')}catch(e){}if(!c||typeof sb==='undefined')return;
+  var c=null;try{c=localStorage.getItem('lc_join')}catch(e){}if(!c||!/^[A-Z0-9]{6}$/.test(c)||typeof sb==='undefined')return;
   sb.rpc('studio_invite_claim',{p_code:c}).then(function(r){if(r&&!r.error)try{localStorage.removeItem('lc_join')}catch(e){}}).catch(function(){})}
 window.lcJoinClaim=lcJoinClaim;
 /* "Card banwaiye" requests from livecard.in/card-banwaiye/ */
@@ -2115,7 +2115,7 @@ document.querySelectorAll('#c-qa button').forEach(function(b){b.onclick=function
 async function dash(user){
   ME=user;show('dash');OCCSEL='';$('c-pick').hidden=true;$('c-new').hidden=false;
   var pend0='';try{pend0=localStorage.getItem('sp_pending_save')||''}catch(e){}
-  try{var jt=localStorage.getItem('lc_join');if(jt){localStorage.removeItem('lc_join');sb.rpc('corp_claim_token',{p_token:jt}).then(function(r){var d=r.data||{};if(d.state==='ok'||d.state==='already'){alert('✅ आप '+d.company+' से जुड़ गए। Home पर कंपनी का बटन दबाएँ।');if(typeof corpTile==='function')corpTile()}else alert('यह invite लिंक अब काम नहीं करता। HR से नया लिंक माँगें।')},function(){})}}catch(e){}
+  try{var jt=localStorage.getItem('lc_join');if(jt&&/^[a-f0-9]{16,40}$/.test(jt)){localStorage.removeItem('lc_join');sb.rpc('corp_claim_token',{p_token:jt}).then(function(r){var d=r.data||{};if(d.state==='ok'||d.state==='already'){alert('✅ आप '+d.company+' से जुड़ गए। Home पर कंपनी का बटन दबाएँ।');if(typeof corpTile==='function')corpTile()}else alert('यह invite लिंक अब काम नहीं करता। HR से नया लिंक माँगें।')},function(){})}}catch(e){}
   $('tabbar').hidden=false;document.body.style.paddingBottom='84px';document.documentElement.style.setProperty('--i18n-lift','64px');setTab(pend0?'saved':location.hash.slice(1)||'home');
   $('d-mail').textContent=user.email||'';
   var meta=user.user_metadata||{};

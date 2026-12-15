@@ -1,6 +1,8 @@
 // LiveCard app: force update when a newer APK exists. Old apps (no versionCode) always get the prompt.
 (function () {
-  var NV = window.ViNative; if (!NV) return;
+  var NV = window.ViNative; if (!NV || window.__lcUpdOn) return;
+  try { if (window.top !== window) return; } catch (e) { return; } // only the page on top, never inside a frame
+  window.__lcUpdOn = 1;
   var cur = 0; try { cur = NV.versionCode ? (+NV.versionCode() || 0) : 0; } catch (e) { }
   var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = 'https://livecard.in/app/';
   function show(lat) {
@@ -53,7 +55,11 @@
     } catch (e) { }
   }
   var lastPing = 0;
-  function maybePing() { if (Date.now() - lastPing > 30 * 60000) { lastPing = Date.now(); ping(); } }
+  function maybePing() { var lp = 0; try { lp = +localStorage.getItem('lc_dev_pt') || 0; } catch (e) { } lastPing = Math.max(lastPing, lp); if (Date.now() - lastPing > 30 * 60000) { lastPing = Date.now(); try { localStorage.setItem('lc_dev_pt', String(lastPing)); } catch (e) { } ping(); } }
   setTimeout(maybePing, 5000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybePing(); });
+  // check again whenever the app comes back to the front (it can stay open in the background for days)
+  var last = Date.now();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - last > 120000) { last = Date.now(); go(); } });
+  setInterval(function () { if (document.visibilityState === 'visible' && Date.now() - last > 1800000) { last = Date.now(); go(); } }, 600000);
 })();
