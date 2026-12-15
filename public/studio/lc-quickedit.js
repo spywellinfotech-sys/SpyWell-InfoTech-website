@@ -224,8 +224,10 @@
       b.onclick = function () {
         m.style.color = '#b00020'; m.textContent = '';
         if (!navigator.geolocation) { m.textContent = T('इस फ़ोन में लोकेशन उपलब्ध नहीं है'); return; }
-        var old = b.textContent; b.disabled = true; b.textContent = T('⏳ लोकेशन ली जा रही है…');
+        var old = b.textContent, fin = false; b.disabled = true; b.textContent = T('⏳ लोकेशन ली जा रही है…');
+        var guard = setTimeout(function () { if (fin) return; fin = true; b.disabled = false; b.textContent = old; m.textContent = T('लोकेशन नहीं मिली। फ़ोन की लोकेशन चालू करके दोबारा कोशिश करें।'); }, 30000);
         navigator.geolocation.getCurrentPosition(async function (p) {
+          if (fin) return; fin = true; clearTimeout(guard);
           var la = p.coords.latitude.toFixed(6), lo = p.coords.longitude.toFixed(6);
           if (inputs.maplink) inputs.maplink.value = 'https://www.google.com/maps?q=' + la + ',' + lo;
           dirty = true; var A = null;
@@ -235,6 +237,7 @@
           b.disabled = false; b.textContent = T('📍 लोकेशन दोबारा लें');
           m.style.color = '#1b6b35'; m.textContent = n ? T('✓ लोकेशन और पता भर गया। जाँच लें, बदल भी सकते हैं।') : T('✓ लोकेशन लिंक भर गया। पता खुद जाँच लें।');
         }, function (e) {
+          if (fin) return; fin = true; clearTimeout(guard);
           b.disabled = false; b.textContent = old;
           m.textContent = e && e.code === 1 ? T('लोकेशन की इजाज़त नहीं मिली। फ़ोन की सेटिंग में LiveCard को लोकेशन की इजाज़त दें।') : T('लोकेशन नहीं मिली। फ़ोन की लोकेशन चालू करके दोबारा कोशिश करें।');
         }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
@@ -274,7 +277,7 @@
     var det = el('details', 'background:#fff;border-radius:16px;padding:0;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)');
     var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', type === 'visiting' ? '➕ और जानकारी – मिनी वेबसाइट / पोर्टफोलियो (चाहें तो)' : '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);
     var mw = el('div', 'padding:0 14px 14px'); det.appendChild(mw); wrap.appendChild(det);
-    if (type === 'visiting') mw.appendChild(el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', T('यहाँ भरी सेवाएँ (दाम के साथ) और ख़ास बातें आपकी मिनी वेबसाइट / पोर्टफोलियो पर दिखती हैं।')));
+    if (type === 'visiting') mw.appendChild(el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', T('यहाँ भरी सारी जानकारी और फ़ोटो आपकी मिनी वेबसाइट / पोर्टफोलियो पर दिखती है।')));
     var lists = {};
     function listBox(key, title, hint, max) {
       var c = card(title, mw); c.style.boxShadow = 'none'; c.style.border = '1px solid #eee';
