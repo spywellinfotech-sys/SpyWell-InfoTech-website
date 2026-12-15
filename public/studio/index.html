@@ -1363,18 +1363,21 @@ function lcInvite(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed;
   var fe=fld('','email','');fe[0].hidden=true;fe[1].hidden=true;
   var fm=fld('⭐ मोबाइल नंबर','tel','98765 43210'),fn=fld('नाम','text','जैसे: Ramesh Kumar');fm[1].maxLength=14;
   if(P.mobile)fm[1].value=String(P.mobile).replace(/\D/g,'').slice(-10);if(P.name)fn[1].value=P.name;
-  try{if(window.LCCardSrc)LCCardSrc.mount(c,fe,fm,fn,null,{noDup:true,src:P.src,srcKind:P.srcKind})}catch(e){}
+  try{if(window.LCCardSrc)LCCardSrc.mount(c,fe,fm,fn,null,{noDup:true,src:P.src,srcKind:P.srcKind})}catch(e){}var pkBox=fe[0].previousSibling;if(pkBox&&pkBox.tagName!=='DIV')pkBox=null;
+  var MODE='person',md=mk('div','');md.style.cssText='display:flex;gap:8px;margin:12px 0 0';c.insertBefore(md,c.children[1]);
+  [['person','👤 एक व्यक्ति'],['group','👥 WhatsApp ग्रुप']].forEach(function(p){var b=mk('button','',p[1]);b.type='button';b._k=p[0];b.style.cssText='flex:1;margin:0;min-height:0;padding:11px 6px;border-radius:12px;font-weight:800;font-size:14px';b.onclick=function(){setMode(p[0])};md.appendChild(b)});
   var ml=mk('label','','मैसेज');ml.style.cssText='display:block;font-size:13.5px;font-weight:700;margin:12px 0 4px';c.appendChild(ml);
   var ta=document.createElement('textarea');ta.rows=5;ta.style.cssText='display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1.5px solid #e8a3a6;border-radius:12px;font-size:15px;line-height:1.4';c.appendChild(ta);
-  var MK='lc_inv_msg',DEF='नमस्ते {नाम} जी 🙏\nमैं आपको LiveCard पर बुला रहा हूँ। यहाँ 2 मिनट में अपना फ़्री डिजिटल विज़िटिंग कार्ड बनाइए: फ़ोटो, कॉल, WhatsApp, लोकेशन सब एक लिंक में।';
-  try{ta.value=localStorage.getItem(MK)||DEF}catch(e){ta.value=DEF}
+  var DEFP='नमस्ते {नाम} जी 🙏\nमैं आपको LiveCard पर बुला रहा हूँ। यहाँ 2 मिनट में अपना फ़्री डिजिटल विज़िटिंग कार्ड बनाइए: फ़ोटो, कॉल, WhatsApp, लोकेशन सब एक लिंक में।',DEFG='नमस्ते सभी साथियों 🙏\nअपना फ़्री डिजिटल विज़िटिंग कार्ड 2 मिनट में बनाइए: फ़ोटो, कॉल, WhatsApp, लोकेशन सब एक लिंक में। नीचे वाले लिंक से LiveCard पर जुड़िए।',MK='lc_inv_msg',DEF=DEFP;
+  function loadMsg(){try{ta.value=localStorage.getItem(MK)||DEF}catch(e){ta.value=DEF}}loadMsg();
   var rs=mk('button','','मैसेज पहले जैसा करें');rs.type='button';rs.style.cssText='width:auto;margin:6px 0 0;min-height:0;padding:4px 8px;border:0;background:none;color:#7a0a10;font-size:12.5px;text-decoration:underline';rs.onclick=function(){ta.value=DEF;try{localStorage.removeItem(MK)}catch(e){}};c.appendChild(rs);
-  c.appendChild(mk('div','k','{नाम} की जगह अपने आप उस व्यक्ति का नाम आएगा। इनवाइट लिंक सबसे ऊपर जुड़ जाएगा।'));
+  var hint=mk('div','k','');c.appendChild(hint);
   var er=mk('div','');er.style.cssText='color:#b00020;font-weight:700;font-size:13.5px;margin-top:10px';c.appendChild(er);
   var br=mk('div','');br.style.cssText='display:flex;gap:8px;margin-top:14px';c.appendChild(br);
   function big(t,bg,f){var b=mk('button','',t);b.type='button';b.style.cssText='flex:1;margin:0;min-height:0;padding:14px 6px;border:0;border-radius:14px;background:'+bg+';color:#fff;font-weight:800;font-size:15.5px';b.onclick=f;br.appendChild(b);return b}
   function text(nm,code){var first=String(nm||'').trim().split(/\s+/)[0]||'';var t=ta.value.trim()||DEF;t=t.replace(/\{नाम\}\s*जी/g,first?first+' जी':'').replace(/\{नाम\}/g,first).replace(/नमस्ते\s+🙏/,'नमस्ते 🙏');return 'https://livecard.in/?join='+code+'\n\n'+t}
   async function send(how){er.textContent='';var mb=fm[1].value.replace(/\D/g,'').slice(-10),nm=fn[1].value.trim();
+    if(MODE==='group')return sendGroup(how,nm,null);
     if(!/^[6-9][0-9]{9}$/.test(mb)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें।';fm[1].focus();return}
     try{if(ta.value.trim()&&ta.value.trim()!==DEF)localStorage.setItem(MK,ta.value.trim())}catch(e){}
     bw.disabled=bs.disabled=true;var r=await sb.rpc('studio_admin_invite',{p_name:nm,p_mobile:mb});bw.disabled=bs.disabled=false;
@@ -1383,7 +1386,23 @@ function lcInvite(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed;
     if(d.has_card&&!confirm(T2('इस नंबर वाले का LiveCard कार्ड पहले से लाइव है। फिर भी इनवाइट भेजें?'))){draw();return}
     if(how==='wa')window.open('https://wa.me/91'+mb+'?text='+encodeURIComponent(msg),'_blank');else location.href='sms:+91'+mb+'?body='+encodeURIComponent(msg);
     lcToast(d.again?'✉️ इनवाइट दोबारा भेजा':'✉️ इनवाइट बन गया, लिस्ट में जुड़ गया');fm[1].value='';fn[1].value='';draw()}
-  var bw=big('💬 WhatsApp से भेजें','linear-gradient(135deg,#16a34a,#0f7a37)',function(){send('wa')}),bs=big('📩 SMS','linear-gradient(135deg,#1d4ed8,#1e40af)',function(){send('sms')});bs.style.flex='0 0 30%';
+  var bw=big('💬 WhatsApp से भेजें','linear-gradient(135deg,#16a34a,#0f7a37)',function(){send('wa')}),bs=big('📩 SMS','linear-gradient(135deg,#1d4ed8,#1e40af)',function(){send(MODE==='group'?'share':'sms')});bs.style.flex='0 0 30%';
+  function shareOut(how,msg){if(how==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');return}
+    try{if(window.ViNative&&ViNative.shareText){ViNative.shareText(msg);return}}catch(e){}
+    if(navigator.share){navigator.share({text:msg}).catch(function(){});return}
+    try{navigator.clipboard.writeText(msg);lcToast('मैसेज कॉपी हो गया, ग्रुप में पेस्ट करें')}catch(e){prompt('यह मैसेज कॉपी करें',msg)}}
+  async function sendGroup(how,nm,id){er.textContent='';if(!id&&!nm){er.textContent='ग्रुप का नाम लिखें, ताकि लिस्ट में पहचान सकें।';fn[1].focus();return}
+    try{if(!id&&ta.value.trim()&&ta.value.trim()!==DEF)localStorage.setItem(MK,ta.value.trim())}catch(e){}
+    bw.disabled=bs.disabled=true;var r=await sb.rpc('studio_admin_invite_group',id?{p_name:'',p_id:id}:{p_name:nm});bw.disabled=bs.disabled=false;
+    if(r.error||!r.data||!r.data.ok){er.textContent='ग्रुप इनवाइट नहीं बन पाया। दोबारा कोशिश करें।';return}
+    var t=(id?(function(){try{return localStorage.getItem('lc_inv_msg_g')||DEFG}catch(e){return DEFG}})():(ta.value.trim()||DEFG));shareOut(how,'https://livecard.in/?join='+r.data.code+'\n\n'+t);
+    lcToast(id?'👥 ग्रुप लिंक दोबारा भेजा':'👥 ग्रुप इनवाइट बन गया, लिस्ट में जुड़ गया');if(!id)fn[1].value='';draw()}
+  function setMode(m){MODE=m;var g=m==='group';Array.prototype.forEach.call(md.children,function(b){var on=b._k===m;b.style.background=on?'#d4141c':'#fff';b.style.color=on?'#fff':'#7a0a10';b.style.border='1.5px solid '+(on?'#d4141c':'#f0d6d6')});
+    if(pkBox)pkBox.hidden=g;fm[0].hidden=fm[1].hidden=g;fn[0].textContent=g?'⭐ ग्रुप का नाम (सिर्फ़ आपकी पहचान के लिए)':'नाम';fn[1].placeholder=g?'जैसे: Saharanpur Business Group':'जैसे: Ramesh Kumar';
+    MK=g?'lc_inv_msg_g':'lc_inv_msg';DEF=g?DEFG:DEFP;loadMsg();er.textContent='';
+    hint.textContent=g?'एक ही लिंक पूरे ग्रुप में जाएगा। WhatsApp खुलेगा, वहाँ ग्रुप चुनें। लिस्ट में दिखेगा कि लिंक कितनी बार खुला, कितने जुड़े और कितनों का कार्ड लाइव हुआ।':'{नाम} की जगह अपने आप उस व्यक्ति का नाम आएगा। इनवाइट लिंक सबसे ऊपर जुड़ जाएगा।';
+    bw.textContent=g?'💬 WhatsApp ग्रुप में भेजें':'💬 WhatsApp से भेजें';bs.textContent=g?'📤 शेयर':'📩 SMS'}
+  setMode(P.group?'group':'person');
   var sm=mk('div','');sm.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px';w.appendChild(sm);
   var fl=mk('div','');fl.style.cssText='display:flex;gap:6px;margin-top:10px;flex-wrap:wrap';w.appendChild(fl);
   var hl=mk('div','');w.appendChild(hl);var L=[],F='all';
@@ -1391,13 +1410,13 @@ function lcInvite(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed;
   var SN=[['⏳','भेजा','#6b7280'],['👀','लिंक खोला','#b45309'],['👤','जुड़ गए','#1d4ed8'],['🟢','कार्ड लाइव','#15803d']];
   function when(t){try{return new Date(t).toLocaleString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
   function paint(){sm.textContent='';fl.textContent='';hl.textContent='';
-    var n=[L.length,0,0,0];L.forEach(function(x){var s=st(x);if(s>=1)n[1]++;if(s>=2)n[2]++;if(s>=3)n[3]++});
+    var n=[L.length,0,0,0];L.forEach(function(x){if(x.kind==='group'){n[1]+=x.opens||0;n[2]+=x.joins||0;n[3]+=x.lives||0;return}var s=st(x);if(s>=1)n[1]++;if(s>=2)n[2]++;if(s>=3)n[3]++});
     [['भेजे',n[0]],['खोले',n[1]],['जुड़े',n[2]],['कार्ड लाइव',n[3]]].forEach(function(p){var t=mk('div','');t.style.cssText='background:#fff;border:1px solid #f5c2bf;border-radius:12px;padding:6px 2px;text-align:center';var b=mk('b','',String(p[1]));b.style.cssText='display:block;font-size:18px;color:#b30e15';t.appendChild(b);t.appendChild(mk('div','k',p[0]));sm.appendChild(t)});
-    [['all','सभी'],['0','⏳ नहीं खोला'],['1','👀 खोला, जुड़े नहीं'],['2','👤 जुड़े, कार्ड नहीं'],['3','🟢 कार्ड लाइव']].forEach(function(p){var b=mk('button','',p[1]);b.type='button';var on=F===p[0];b.style.cssText='width:auto;margin:0;min-height:0;padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid '+(on?'#d4141c':'#f0d6d6')+';background:'+(on?'#d4141c':'#fff')+';color:'+(on?'#fff':'#7a0a10');b.onclick=function(){F=p[0];paint()};fl.appendChild(b)});
-    var V=L.filter(function(x){return F==='all'||String(st(x))===F});
+    [['all','सभी'],['g','👥 ग्रुप'],['0','⏳ नहीं खोला'],['1','👀 खोला, जुड़े नहीं'],['2','👤 जुड़े, कार्ड नहीं'],['3','🟢 कार्ड लाइव']].forEach(function(p){var b=mk('button','',p[1]);b.type='button';var on=F===p[0];b.style.cssText='width:auto;margin:0;min-height:0;padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid '+(on?'#d4141c':'#f0d6d6')+';background:'+(on?'#d4141c':'#fff')+';color:'+(on?'#fff':'#7a0a10');b.onclick=function(){F=p[0];paint()};fl.appendChild(b)});
+    var V=L.filter(function(x){return F==='all'||(F==='g'?x.kind==='group':x.kind!=='group'&&String(st(x))===F)});
     if(!L.length){hl.appendChild(mk('div','k','अभी तक किसी को इनवाइट नहीं भेजा।'));return}
     if(!V.length){hl.appendChild(mk('div','k','इस फ़िल्टर में कोई नहीं।'));return}
-    V.forEach(function(x){var s=st(x),d=mk('div','');d.style.cssText='background:#fff;border-radius:12px;padding:10px;margin-top:8px;border:1px solid #eee;border-left:4px solid '+SN[s][2];
+    V.forEach(function(x){if(x.kind==='group'){grpRow(x);return}var s=st(x),d=mk('div','');d.style.cssText='background:#fff;border-radius:12px;padding:10px;margin-top:8px;border:1px solid #eee;border-left:4px solid '+SN[s][2];
       d.appendChild(mk('b','',(x.name||x.uname||'+91 '+x.mobile)));
       var tg=mk('span','',' '+SN[s][0]+' '+SN[s][1]);tg.style.cssText='font-size:12.5px;font-weight:800;color:'+SN[s][2];d.firstChild.appendChild(tg);
       var bits=['+91 '+x.mobile,'भेजा '+when(x.last)+(x.sent>1?' ('+x.sent+' बार)':'')];if(x.opened)bits.push('खोला '+when(x.opened));if(x.user&&x.uname&&x.uname!==x.name)bits.push('खाता: '+x.uname);
@@ -1408,6 +1427,14 @@ function lcInvite(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed;
       bt('📞 कॉल',function(){location.href='tel:+91'+x.mobile});
       if(s<2)bt('🗑️',async function(){if(!confirm(T2('यह इनवाइट लिस्ट से हटाएँ? भेजा हुआ लिंक काम करना बंद कर देगा।')))return;await sb.rpc('studio_admin_invite_del',{p_id:x.id});draw()});
       d.appendChild(row);hl.appendChild(d)})}
+  function grpRow(x){var d=mk('div','');d.style.cssText='background:#fff;border-radius:12px;padding:10px;margin-top:8px;border:1px solid #eee;border-left:4px solid #7e22ce';
+    d.appendChild(mk('b','','👥 '+(x.name||'ग्रुप')));
+    d.appendChild(mk('div','k','भेजा '+when(x.last)+(x.sent>1?' ('+x.sent+' बार)':'')+' · लिंक '+(x.opens||0)+' बार खुला · 👤 जुड़े '+(x.joins||0)+' · 🟢 कार्ड लाइव '+(x.lives||0)));
+    (x.members||[]).forEach(function(m){var r=mk('div','k','• '+m.name+(m.slug?' 🟢':''));if(m.slug){r.style.cursor='pointer';r.style.textDecoration='underline';r.onclick=function(){window.open('https://livecard.in/'+encodeURIComponent(m.slug),'_blank')}}d.appendChild(r)});
+    var row=mk('div','');row.style.cssText='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap';function bt(t,f){var b=mk('button','',t);b.type='button';b.style.cssText='width:auto;margin:0;min-height:0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#7a0a10;border:1px solid #f0d6d6';b.onclick=f;row.appendChild(b)}
+    bt('🔁 WhatsApp ग्रुप में फिर भेजें',function(){sendGroup('wa','',x.id)});bt('📤 शेयर',function(){sendGroup('share','',x.id)});
+    if(!x.joins)bt('🗑️',async function(){if(!confirm(T2('यह ग्रुप इनवाइट हटाएँ? भेजा हुआ लिंक काम करना बंद कर देगा।')))return;await sb.rpc('studio_admin_invite_del',{p_id:x.id});draw()});
+    d.appendChild(row);hl.appendChild(d)}
   async function draw(){var r=await sb.rpc('studio_admin_invites');if(r.error){hl.textContent='';hl.appendChild(mk('div','k','लिस्ट नहीं खुल पाई।'));return}L=r.data||[];paint()}
   draw();document.body.appendChild(o)}
 window.lcInvite=lcInvite;
