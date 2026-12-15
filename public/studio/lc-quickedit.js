@@ -188,7 +188,8 @@
     /* ---------- fields ---------- */
     /* opening hours: days + two clock pickers (stored as one clean line, e.g. "Mon–Sat · 10:00 AM – 7:00 PM") */
     function hoursField(k, c) {
-      var f = FL[k], cur = String(C.fields[k] || '').trim(), P0 = parseHours(cur);
+      var f = FL[k], cur = String(C.fields[k] || '').trim(), HID = /^none$/i.test(cur);
+      var P0 = HID ? { d: '', o: '', c: '', ok: true, days: [true, true, true, true, true, true, false] } : parseHours(cur || '9am-6pm');
       var lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px'); lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
       var hid = el('input'); hid.type = 'hidden'; hid.setAttribute('data-k', k); hid.value = cur;
       var sel = el('select', inpCss(false) + ';appearance:auto');
@@ -201,16 +202,16 @@
       var t1 = tbox('🕘 खुलने का समय', P0.o), t2 = tbox('🔒 बंद होने का समय', P0.c);
       var pv = el('div', 'font-size:13.5px;font-weight:700;color:#1b6b35;margin-top:8px');
       var old = el('div', 'font-size:12.5px;color:#8a6d00;margin-top:4px');
-      var clr = btn('padding:4px 0;border:0;background:none;color:#888;font-size:12.5px;text-decoration:underline;margin-top:2px', T('समय हटाएँ'));
+      var clr = btn('padding:4px 0;border:0;background:none;color:#888;font-size:12.5px;text-decoration:underline;margin-top:2px', T('कार्ड से समय हटाएँ'));
       function upd(touch) {
         var d = sel.value; tw.style.display = d === 'h24' ? 'none' : 'flex'; dw.style.display = d === 'cu' ? 'flex' : 'none';
-        var v = composeHours(d, t1.value, t2.value, DS); hid.value = touch ? v : (P0.ok ? v : cur);
-        pv.textContent = hid.value ? T('कार्ड पर दिखेगा:') + ' 🕘 ' + hid.value : T('घड़ी से खुलने और बंद होने का समय चुनें');
+        var v = composeHours(d, t1.value, t2.value, DS); hid.value = touch ? (v || 'none') : HID ? 'none' : (P0.ok ? v : cur);
+        pv.textContent = hid.value && hid.value !== 'none' ? T('कार्ड पर दिखेगा:') + ' 🕘 ' + hid.value : T('कार्ड पर समय नहीं दिखेगा। घड़ी से समय चुनें तो दिखेगा।');
         old.textContent = (!touch && cur && !P0.ok) ? T('अभी लिखा है:') + ' ' + cur : '';
         if (touch) dirty = true;
       }
       sel.onchange = function () { upd(true); }; t1.onchange = t1.oninput = t2.onchange = t2.oninput = function () { upd(true); };
-      clr.onclick = function () { t1.value = ''; t2.value = ''; sel.value = ''; upd(true); hid.value = ''; pv.textContent = T('घड़ी से खुलने और बंद होने का समय चुनें'); };
+      clr.onclick = function () { t1.value = ''; t2.value = ''; sel.value = ''; upd(true); };
       upd(false);
       inputs[k] = hid; c.appendChild(lab); c.appendChild(sel); c.appendChild(dw); c.appendChild(tw); c.appendChild(pv); c.appendChild(old); c.appendChild(clr); c.appendChild(hid);
     }

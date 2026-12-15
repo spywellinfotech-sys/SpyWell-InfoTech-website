@@ -260,6 +260,9 @@
     return r;
   }
   /* opening hours: stored as "Mon–Sat · 10:00 AM – 7:00 PM"; shown in the card's language (old Hindi text also shown in English) */
+  /* opening hours shown on a business card: empty = default 9 AM – 6 PM, "none" = owner chose to hide it */
+  var DEF_HOURS = '9:00 AM – 6:00 PM';
+  function hoursOf(f, st) { var h = String((f && f.hours) || '').trim(); if (/^none$/i.test(h)) return ''; if (!h && !(st && (st.kind === 'portfolio' || st.kind === 'student'))) h = DEF_HOURS; return h ? hoursTxt(h) : ''; }
   function hoursTxt(v) {
     v = String(v || '').trim(); if (!v) return '';
     var ph = parseHours(v); if (ph.ok) v = composeHours(ph.d, ph.o, ph.c, ph.days);
@@ -854,7 +857,7 @@
     var ad = [f.address, f.city, f.state].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', '); if (ad) { var adp = el('p', '', '📍 ' + ad); bk.appendChild(adp); if (opts && typeof opts.onEditField === 'function') { adp.style.cursor = 'pointer'; adp.addEventListener('click', function (e) { e.stopPropagation(); opts.onEditField('address'); }); } }
     var em = V.email(f.email), web = V.url(f.website), mini = V.url(f.miniweb);
     if (em || web) { var pl = el('p', ''); if (em) { var ea = link('', '✉️ ' + em, 'mailto:' + em); ea.onclick = function (e) { e.stopPropagation(); }; pl.appendChild(ea); } if (em && web) pl.appendChild(document.createTextNode('  ')); if (web) { var wa0 = link('', '🌐 ' + web.replace(/^https?:\/\//, '').replace(/\/$/, ''), web); wa0.onclick = function (e) { e.stopPropagation(); }; pl.appendChild(wa0); } bk.appendChild(pl); }
-    if (f.hours) bk.appendChild(el('p', '', '🕘 ' + hoursTxt(f.hours)));
+    var hv0 = hoursOf(f, d.style); if (hv0) bk.appendChild(el('p', '', '🕘 ' + hv0));
     if (!bk.children.length) bk.appendChild(el('p', '', P('और जानकारी जल्द', 'More details soon')));
     inn.appendChild(fr); inn.appendChild(bk); sc.appendChild(inn); var auto = true, vis = true, flipT = null;
     function setHint() { hint.textContent = sc.classList.contains('on') ? '👆 ' + P('फिर टैप करें, सामने आएगा', 'Tap again to flip back') : '👆 ' + P('कार्ड टैप करें, पलटेगा', 'Tap the card to flip'); }
@@ -1143,7 +1146,8 @@
     function drop(i) { if (i && i.parentNode && i.parentNode.parentNode) i.parentNode.parentNode.removeChild(i.parentNode); }
     function sec(title) { var x = el('div', 'ws-sec'), i = el('div', 'ws-in'); i.appendChild(el('h2', '', title)); i.appendChild(el('div', 'ws-bar')); x.appendChild(i); root.appendChild(x); return i; }
     var yr = /^\d{4}$/.test(f.since || '') ? f.since : '';
-    if (!PF && (yr || f.hours || d.services.length)) { var stt = el('div', 'ws-stats'); if (yr) { var a1 = el('div', 'ws-stat'); a1.appendChild(el('i', 'ws-si', '🏆')); a1.appendChild(el('b', '', String(Math.max(1, new Date().getFullYear() - (+yr)) ) + '+')); a1.appendChild(el('small', '', T('साल का अनुभव'))); stt.appendChild(a1); } if (d.services.length) { var a2 = el('div', 'ws-stat'); a2.appendChild(el('i', 'ws-si', '🧰')); a2.appendChild(el('b', '', String(d.services.length))); a2.appendChild(el('small', '', T('सेवाएँ'))); stt.appendChild(a2); } if (f.hours) { var a3 = el('div', 'ws-stat'); a3.appendChild(el('i', 'ws-si', '🕘')); a3.appendChild(el('b', 'ws-hrs', T('खुलने का समय'))); a3.appendChild(el('small', '', hoursTxt(f.hours))); stt.appendChild(a3); } root.appendChild(stt); }
+    var hvW = PF ? '' : hoursOf(f, s);
+    if (!PF && (yr || hvW || d.services.length)) { var stt = el('div', 'ws-stats'); if (yr) { var a1 = el('div', 'ws-stat'); a1.appendChild(el('i', 'ws-si', '🏆')); a1.appendChild(el('b', '', String(Math.max(1, new Date().getFullYear() - (+yr)) ) + '+')); a1.appendChild(el('small', '', T('साल का अनुभव'))); stt.appendChild(a1); } if (d.services.length) { var a2 = el('div', 'ws-stat'); a2.appendChild(el('i', 'ws-si', '🧰')); a2.appendChild(el('b', '', String(d.services.length))); a2.appendChild(el('small', '', T('सेवाएँ'))); stt.appendChild(a2); } if (hvW) { var a3 = el('div', 'ws-stat'); a3.appendChild(el('i', 'ws-si', '🕘')); a3.appendChild(el('b', 'ws-hrs', T('खुलने का समय'))); a3.appendChild(el('small', '', hvW)); stt.appendChild(a3); } root.appendChild(stt); }
     if (f.about || f.dealsin) { var abx = sec(PF ? 'मेरे बारे में' : T('हमारे बारे में')); if (f.about) abx.appendChild(el('p', 'ws-about', f.about)); if (f.dealsin) abx.appendChild(el('p', 'ws-about sr-deal', 'Deals in: ' + f.dealsin)); }
     if (PF) {
       var sk = String(f.skills || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 30);
@@ -1374,5 +1378,5 @@
   })();
 
   window.StudioRender = { saveVcard: saveVcard, FLIPTH: FLIPTH, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
-    FIELDS: FIELDS, IMAGES: IMAGES, FONTS: FONTS, SAMPLE: SAMPLE, EVENT_PRESETS: EVENT_PRESETS, MAX_EVENTS: MAX_EVENTS, MAX_SERVICES: MAX_SERVICES, MAX_HIGH: MAX_HIGH, svParts: svParts, BUCKET: BUCKET };
+    FIELDS: FIELDS, DEF_HOURS: DEF_HOURS, IMAGES: IMAGES, FONTS: FONTS, SAMPLE: SAMPLE, EVENT_PRESETS: EVENT_PRESETS, MAX_EVENTS: MAX_EVENTS, MAX_SERVICES: MAX_SERVICES, MAX_HIGH: MAX_HIGH, svParts: svParts, BUCKET: BUCKET };
 })();
