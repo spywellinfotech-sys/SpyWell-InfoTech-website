@@ -20,7 +20,8 @@
     if (!g || !em || g.__adm) return; g.__adm = 1;
     g.style.display = 'none';
     var k = g.previousElementSibling; if (k && k.className === 'k') k.style.display = 'none';
-    em.hidden = false; try { document.getElementById('li-e').required = true; document.getElementById('li-p').required = true; } catch (e) { }
+    em.hidden = false; em.style.setProperty('display', 'block', 'important'); // the studio stylesheet hides #li-em with !important
+    try { document.getElementById('li-e').required = true; document.getElementById('li-p').required = true; } catch (e) { }
     var n = document.createElement('div');
     n.style.cssText = 'background:#111827;color:#fde047;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600';
     n.textContent = '🛡️ LiveCard Admin: अपने एडमिन ईमेल और पासवर्ड से लॉगिन करें (या नीचे ईमेल OTP से)।';
