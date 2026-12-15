@@ -218,9 +218,51 @@
   function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   var CARDL = 'hi', CLANGS = ['en', 'pa', 'mr', 'gu', 'ur', 'bn', 'ta', 'te', 'kn', 'ml', 'or'], LOC = { hi: 'hi-IN', en: 'en-IN', pa: 'pa-IN', mr: 'mr-IN', gu: 'gu-IN', ur: 'ur-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN', or: 'or-IN' }, UIK = {};
   var TW = { hi: ['सुबह', 'दोपहर', 'शाम', 'रात', 'बजे'], pa: ['ਸਵੇਰ', 'ਦੁਪਹਿਰ', 'ਸ਼ਾਮ', 'ਰਾਤ', 'ਵਜੇ'], mr: ['सकाळी', 'दुपारी', 'संध्याकाळी', 'रात्री', 'वाजता'], gu: ['સવારે', 'બપોરે', 'સાંજે', 'રાત્રે', 'વાગ્યે'], ur: ['صبح', 'دوپہر', 'شام', 'رات', 'بجے'] };
+  /* ---------- opening hours helpers (same as lc-quickedit.js) ---------- */
+  var WD = [['Mon', 'सोम', 'mon'], ['Tue', 'मंगल', 'tue'], ['Wed', 'बुध', 'wed'], ['Thu', 'गुरु', 'thu'], ['Fri', 'शुक्र', 'fri'], ['Sat', 'शनि', 'sat'], ['Sun', 'रवि', 'sun']];
+  var HDTXT = { ms: 'Mon–Sat', mu: 'Daily', mf: 'Mon–Fri' };
+  function f12(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return ''; var H = +m[1]; return ((H % 12) || 12) + ':' + m[2] + ' ' + (H < 12 ? 'AM' : 'PM'); }
+  function composeHours(d, o, c, days) {
+    if (d === 'h24') return 'Open 24 hours';
+    if (d === 'cu' && days && days.every(Boolean)) d = 'mu';
+    var dt = HDTXT[d] || '';
+    if (d === 'cu' && days) { var runs = [], st = -1; for (var i = 0; i <= 7; i++) { if (i < 7 && days[i]) { if (st < 0) st = i; } else if (st >= 0) { runs.push(i - st >= 3 ? WD[st][0] + '–' + WD[i - 1][0] : WD.slice(st, i).map(function (w) { return w[0]; }).join(', ')); st = -1; } } dt = runs.join(', '); }
+    var tm = f12(o) && f12(c) ? f12(o) + ' – ' + f12(c) : f12(o) ? f12(o) + ' ' + 'onwards' : '';
+    if (!tm) return '';
+    return (dt ? dt + ' · ' : '') + tm;
+  }
+  /* read an old free-text value ("8am-20pm", "10 AM – 7 PM", "सोम–शनि · 10:00 AM – 7:00 PM", "09:00-21:00") */
+  function parseHours(v) {
+    var r = { d: '', o: '', c: '', ok: false, days: [true, true, true, true, true, true, false] }; v = String(v || ''); if (!v) return r;
+    var lw = v.toLowerCase();
+    if (/24\s*(घंटे|hours?|hrs?|x\s*7)/.test(lw) && !/[\d]{1,2}\s*[:.]?\s*\d{0,2}\s*(am|pm|बजे)/.test(lw)) { r.d = 'h24'; r.ok = true; return r; }
+    if (/mon\s*[–-]\s*sat|सोम\s*[–-]\s*शनि/.test(lw)) r.d = 'ms'; else if (/mon\s*[–-]\s*fri|सोम\s*[–-]\s*शुक्र/.test(lw)) r.d = 'mf'; else if (/daily|every\s*day|रोज़|रोज|सोम\s*[–-]\s*रवि|mon\s*[–-]\s*sun|all\s*days/.test(lw)) r.d = 'mu';
+    if (!r.d) { var hit = WD.map(function (w) { return new RegExp('(^|[^a-z\u0900-\u097f])(' + w[2] + '[a-z]*|' + w[1] + ')(?![\u0900-\u097f])', 'i').test(v); }); if (hit.filter(Boolean).length) {
+        var rg = new RegExp('(' + WD.map(function (w) { return w[2] + '[a-z]*|' + w[1]; }).join('|') + ')\\s*(?:to|till|upto|–|-|से)\\s*(' + WD.map(function (w) { return w[2] + '[a-z]*|' + w[1]; }).join('|') + ')', 'i').exec(v);
+        if (rg) { var ix = function (x) { x = x.toLowerCase(); for (var j = 0; j < 7; j++) if (x === WD[j][1] || x.indexOf(WD[j][2]) === 0) return j; return -1; }, a0 = ix(rg[1]), b0 = ix(rg[2]); if (a0 >= 0 && b0 >= 0) { for (var j = a0; ; j = (j + 1) % 7) { hit[j] = true; if (j === b0) break; } } }
+        var key = hit.map(function (x) { return x ? 1 : 0; }).join('');
+        r.d = key === '1111110' ? 'ms' : key === '1111100' ? 'mf' : key === '1111111' ? 'mu' : 'cu'; r.days = hit; } }
+    var t = [], re = /(\d{1,2})(?:\s*[:.]\s*(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?|बजे)?/gi, m;
+    while ((m = re.exec(v)) && t.length < 3) {
+      var H = +m[1], M = m[2] ? +m[2] : 0, ap = (m[3] || '').toLowerCase().replace(/[^ap]/g, '');
+      if (H > 23 || M > 59) continue;
+      if (ap === 'p' && H < 12) H += 12; else if (ap === 'a' && H === 12) H = 0;
+      t.push({ h: H, m: M, ap: ap });
+    }
+    var many = t.length > 2; t = t.slice(0, 2);
+    if (t.length === 2 && !t[1].ap && t[1].h <= 12 && t[1].h <= t[0].h) t[1].h += 12;
+    function hh(x) { return (x.h < 10 ? '0' : '') + x.h + ':' + (x.m < 10 ? '0' : '') + x.m; }
+    if (t[0]) r.o = hh(t[0]); if (t[1]) r.c = hh(t[1]);
+    r.ok = !!(r.o && r.c);
+    /* words we don't understand (e.g. "closed on Tuesday", "lunch 1-2") → keep the old text as it is */
+    var rest = lw.replace(/(mon|tues?|wed(nes)?|thu(rs)?|fri|sat(ur)?|sun)(day)?|सोम|मंगल|बुध|गुरु|शुक्र|शनि|रवि|a\.?\s*m\.?|p\.?\s*m\.?|hours?|hrs?|open|to|till|upto|daily|every\s*day|all\s*days|रोज़|रोज|से|तक|बजे|सुबह|शाम|रात|दोपहर|खुला|घंटे|[\d\s:.,·()–\-]/g, '');
+    if (rest || many) r.ok = false;
+    return r;
+  }
   /* opening hours: stored as "Mon–Sat · 10:00 AM – 7:00 PM"; shown in the card's language (old Hindi text also shown in English) */
   function hoursTxt(v) {
     v = String(v || '').trim(); if (!v) return '';
+    var ph = parseHours(v); if (ph.ok) v = composeHours(ph.d, ph.o, ph.c, ph.days);
     var HI = [['Open 24 hours', '24 घंटे खुला'], ['Mon–Sat', 'सोम–शनि'], ['Mon–Fri', 'सोम–शुक्र'], ['Daily', 'रोज़'], ['onwards', 'से']];
     var WK = [['Mon', 'सोम'], ['Tue', 'मंगल'], ['Wed', 'बुध'], ['Thu', 'गुरु'], ['Fri', 'शुक्र'], ['Sat', 'शनि'], ['Sun', 'रवि']];
     if (CARDL === 'hi') { HI.forEach(function (p) { v = v.split(p[0]).join(p[1]); }); WK.forEach(function (p) { v = v.replace(new RegExp('\\b' + p[0] + '\\b', 'g'), p[1]); }); return v; }
