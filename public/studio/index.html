@@ -1333,7 +1333,12 @@ function lcCardFor(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed
   var hl=mk('div','');hl.style.cssText='margin-top:14px';w.appendChild(hl);
   sb.rpc('studio_admin_handovers').then(function(r){var L=r.data||[];if(!L.length)return;hl.appendChild(mk('b','','📋 पहले बनाए ग्राहक कार्ड'));L.slice(0,50).forEach(function(z){var d=mk('div','');d.style.cssText='background:#fff;border-radius:12px;padding:10px;margin-top:6px;border:1px solid #eee';d.appendChild(mk('b','',z.name||z.title||'-'));d.appendChild(mk('div','k',(z.email||'📧 Gmail नहीं')+(z.mobile?' · '+z.mobile:'')));d.appendChild(mk('div','k',(z.claimed_at?'✅ ग्राहक के खाते में पहुँच गया':'⏳ ग्राहक के लॉगिन का इंतज़ार')+' · '+(z.status==='published'?'🟢 लाइव':'📝 ड्राफ़्ट')));
       var row=mk('div','');row.style.cssText='display:flex;gap:6px;margin-top:6px;flex-wrap:wrap';function bt(t,f){var b=mk('button','',t);b.type='button';b.style.cssText='width:auto;margin:0;min-height:0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;background:#fff;color:#7a0a10;border:1px solid #f0d6d6';b.onclick=f;row.appendChild(b)}
-      if(!z.claimed_at)bt('✏️ एडिट',function(){LCQuickEdit.open(sb,z.design_id,{done:function(){}})});
+      /* a card stays Draft if the first edit screen was closed before saving; Edit and "Live करें" now publish it */
+      async function goLive(){var q=null;try{q=await LCQuickPub.publish(sb,z.design_id)}catch(e){}
+        if(q&&q.ok){lcToast('🟢 कार्ड लाइव हो गया');o.remove();lcHandoverSheet({slug:q.slug,type:z.type,mobile:z.mobile,email:z.email,name:z.name,has:!!z.claimed_at});return}
+        alert(T2(q&&q.pay?'यह कार्ड लाइव करने के लिए प्रीमियम/पेमेंट वाला डिज़ाइन है। "✏️ एडिट" में साधारण डिज़ाइन चुनें, फिर लाइव करें।':'कार्ड लाइव नहीं हुआ। "✏️ एडिट" खोलकर नाम और 10 अंक का मोबाइल नंबर भरें, फिर दोबारा "🟢 लाइव करें" दबाएँ।'))}
+      if(!z.claimed_at)bt('✏️ एडिट',function(){LCQuickEdit.open(sb,z.design_id,{done:function(){if(z.status!=='published')goLive()}})});
+      if(!z.claimed_at&&z.status!=='published')bt('🟢 लाइव करें',goLive);
       if(!z.claimed_at)bt(z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें',async function(){var em=prompt(T2('ग्राहक की Gmail लिखें'),z.email||'');if(!em)return;var r=await sb.rpc('studio_admin_handover_email',{p_design:z.design_id,p_email:em.trim()});
         if(r.error||!r.data||!r.data.ok){alert(T2(r.data&&r.data.error==='email'?'Gmail सही नहीं है।':'नहीं हो पाया।'));return}lcToast(r.data.moved?'✅ कार्ड ग्राहक के खाते में चला गया':'✅ Gmail जुड़ गया — ग्राहक इसी से लॉगिन करेगा तो कार्ड उसके पास चला जाएगा');o.remove();lcCardFor()});
       if(z.slug)bt('📤 ग्राहक को भेजें',function(){lcHandoverSheet({slug:z.slug,type:z.type,mobile:z.mobile,email:z.email,name:z.name,has:!!z.claimed_at})});
