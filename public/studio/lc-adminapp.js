@@ -1,0 +1,78 @@
+// LiveCard Admin app only (separate APK, ViNative.isAdminApp() === true). Loaded by app-update.js.
+// - login screen: email + password / email code / mobile (the admin app has no Google sign-in of its own)
+// - only the LiveCard admin can use it: anyone else gets a "admin only" screen and a logout button
+//   (the admin data itself is protected on the server: every admin RPC checks studio_roles)
+// - opens on the admin panel; a small button switches between the admin panel and the LiveCard home
+(function () {
+  var NV = window.ViNative;
+  try { if (!NV || !NV.isAdminApp || !NV.isAdminApp()) return; } catch (e) { return; }
+  try { if (window.top !== window) return; } catch (e) { return; }
+  if (window.__lcAdmOn) return; window.__lcAdmOn = 1;
+  var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
+  var ADMIN = '/studio/admin/', P = location.pathname;
+  var isAdminPage = /^\/studio\/admin\/?$/.test(P), isHome = /^\/studio\/?$/.test(P);
+  function tok() { try { var j = JSON.parse(localStorage.getItem(SK) || 'null'); return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || ''; } catch (e) { return ''; } }
+  function stay() { try { return sessionStorage.getItem('lc_adm_stay') === '1'; } catch (e) { return false; } }
+  function setStay(v) { try { if (v) sessionStorage.setItem('lc_adm_stay', '1'); else sessionStorage.removeItem('lc_adm_stay'); } catch (e) { } }
+
+  function loginUi() {
+    var g = document.getElementById('g-btn'), em = document.getElementById('li-em');
+    if (!g || !em || g.__adm) return; g.__adm = 1;
+    g.style.display = 'none';
+    var k = g.previousElementSibling; if (k && k.className === 'k') k.style.display = 'none';
+    em.hidden = false; try { document.getElementById('li-e').required = true; document.getElementById('li-p').required = true; } catch (e) { }
+    var n = document.createElement('div');
+    n.style.cssText = 'background:#111827;color:#fde047;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600';
+    n.textContent = '🛡️ LiveCard Admin: अपने एडमिन ईमेल और पासवर्ड से लॉगिन करें (या नीचे ईमेल OTP से)।';
+    g.parentNode.insertBefore(n, g);
+    var gs = document.getElementById('g-gsi'); if (gs) gs.style.display = 'none';
+  }
+
+  function block() {
+    if (document.getElementById('lc-adm-block')) return;
+    var ov = document.createElement('div'); ov.id = 'lc-adm-block';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#111827;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;font-family:system-ui,sans-serif;text-align:center';
+    ov.innerHTML = '<div style="max-width:360px"><div style="font-size:52px">🛡️</div><div style="font-size:20px;font-weight:800;margin:8px 0">यह ऐप सिर्फ़ LiveCard एडमिन के लिए है</div>' +
+      '<div style="font-size:14px;color:#cbd5e1;margin-bottom:18px">इस खाते को एडमिन की अनुमति नहीं है। ग्राहक वाला LiveCard ऐप livecard.in से लें।</div>' +
+      '<button id="lc-adm-out" style="width:100%;padding:14px;border:0;border-radius:14px;background:#d4141c;color:#fff;font-weight:800;font-size:16px">लॉगआउट करें</button></div>';
+    (document.body || document.documentElement).appendChild(ov);
+    document.getElementById('lc-adm-out').onclick = function () {
+      var t = tok();
+      var done = function () { try { localStorage.removeItem(SK); } catch (e) { } setStay(false); location.replace('/studio/'); };
+      if (!t) return done();
+      fetch(SB + '/auth/v1/logout', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t } }).then(done, done);
+    };
+  }
+
+  var lastTok = '', isAdm = false;
+  function check() {
+    var t = tok();
+    if (!t) { lastTok = ''; return; }
+    if (t === lastTok) return; lastTok = t;
+    fetch(SB + '/rest/v1/rpc/studio_is_admin', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d === true) {
+          isAdm = true;
+          var o = document.getElementById('lc-adm-block'); if (o) o.remove();
+          if (isHome && !stay()) location.replace(ADMIN);
+        } else if (d === false) block();
+        else lastTok = ''; // network / server problem: try again later
+      }, function () { lastTok = ''; });
+  }
+
+  function pill() {
+    if (document.getElementById('lc-adm-pill') || !isAdm || !tok()) return;
+    if (isHome && !stay()) return; // about to move to the admin panel
+    var b = document.createElement('button'); b.id = 'lc-adm-pill'; b.type = 'button';
+    b.textContent = isAdminPage ? '🏠 LiveCard' : '🛡️ एडमिन पैनल';
+    b.style.cssText = 'position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:2147483000;padding:8px 13px;border:0;border-radius:999px;background:#111827;color:#fde047;font:700 13px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);opacity:.92';
+    b.onclick = function () { if (isAdminPage) { setStay(true); location.href = '/studio/'; } else { setStay(false); location.href = ADMIN; } };
+    document.body.appendChild(b);
+  }
+
+  function tick() { loginUi(); check(); pill(); }
+  if (document.body) tick(); else document.addEventListener('DOMContentLoaded', tick);
+  setInterval(tick, 1500);
+  window.addEventListener('storage', function (e) { if (e.key === SK) tick(); });
+})();

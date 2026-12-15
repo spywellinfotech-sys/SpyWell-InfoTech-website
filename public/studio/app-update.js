@@ -6,13 +6,18 @@
   var cur = 0; try { cur = NV.versionCode ? (+NV.versionCode() || 0) : 0; } catch (e) { }
   // Play Store app: updates come only from Google Play (the app forces them itself), never an APK download
   var PLAY = false; try { PLAY = !!(NV.isPlay && NV.isPlay()); } catch (e) { }
+  // LiveCard Admin (separate admin APK): its own APK + version file, and the admin-only shell
+  var ADM = false; try { ADM = !!(NV.isAdminApp && NV.isAdminApp()); } catch (e) { }
+  if (ADM) { var as = document.createElement('script'); as.src = '/studio/lc-adminapp.js'; (document.head || document.documentElement).appendChild(as); }
+  var VJ = ADM ? 'https://livecard.in/app/admin-v.json' : 'https://livecard.in/app/v.json', APKN = ADM ? 'LiveCard-Admin.apk' : 'LiveCard.apk';
+  var VJ_GH = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/admin-v.json', APK_GH_ADM = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/LiveCard-Admin.apk';
   var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = 'https://livecard.in/app/';
   function show(lat) {
     if (document.getElementById('lc-upd')) return;
     var ov = document.createElement('div'); ov.id = 'lc-upd';
     ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(20,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;font-family:system-ui,sans-serif';
     ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:22px;text-align:center;color:#222">' +
-      '<div style="font-size:44px">🚀</div><div style="font-weight:800;font-size:19px;margin:6px 0">A new version of LiveCard is available</div>' +
+      '<div style="font-size:44px">🚀</div><div style="font-weight:800;font-size:19px;margin:6px 0">A new version of LiveCard' + (ADM ? ' Admin' : '') + ' is available</div>' +
       '<div style="font-size:14px;color:#555;margin-bottom:14px">Please update the app to get the new features' + (lat ? ' (1.0.' + lat + ')' : '') + '.</div>' +
       '<button id="lc-updb" style="width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-weight:800;font-size:16px">⬇️ Update now</button>' +
       '<div style="font-size:12px;color:#777;margin-top:10px">After the download, open the file and tap <b>Update / Install</b>. Your data stays safe.</div></div>';
@@ -35,9 +40,10 @@
   function go() {
     if (PLAY) return;
     // fast path: APK + version served from livecard.in (CDN in India); GitHub only as fallback
-    fetch('https://livecard.in/app/v.json?t=' + Date.now(), { cache: 'no-store' })
+    fetch(VJ + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (v) { if (v && v.v) { APK = 'https://livecard.in/app/LiveCard.apk?v=' + v.v; return { name: '1.0.' + v.v }; } APK = APK_GH; return fetch('https://api.github.com/repos/spywellinfotech-sys/livecard-app/releases/tags/vicard-latest', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); })
+      .then(function (v) { if (v && v.v) return v; if (!ADM) return null; return fetch(VJ_GH + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (g) { if (g && g.v) { g.gh = 1; return g; } return null; }); })
+      .then(function (v) { if (v && v.v) { APK = v.gh ? APK_GH_ADM : 'https://livecard.in/app/' + APKN + '?v=' + v.v; return { name: '1.0.' + v.v }; } if (ADM) return null; APK = APK_GH; return fetch('https://api.github.com/repos/spywellinfotech-sys/livecard-app/releases/tags/vicard-latest', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); })
       .then(function (j) {
         var m = j && /1\.0\.(\d+)/.exec(j.name || ''), lat = m ? +m[1] : 0;
         try { if (lat) localStorage.setItem('lc_apk_latest', String(lat)); } catch (e) { }
@@ -58,7 +64,7 @@
     } catch (e) { }
   }
   var lastPing = 0;
-  function maybePing() { var lp = 0; try { lp = +localStorage.getItem('lc_dev_pt') || 0; } catch (e) { } lastPing = Math.max(lastPing, lp); if (Date.now() - lastPing > 30 * 60000) { lastPing = Date.now(); try { localStorage.setItem('lc_dev_pt', String(lastPing)); } catch (e) { } ping(); } }
+  function maybePing() { if (ADM) return; var lp = 0; try { lp = +localStorage.getItem('lc_dev_pt') || 0; } catch (e) { } lastPing = Math.max(lastPing, lp); if (Date.now() - lastPing > 30 * 60000) { lastPing = Date.now(); try { localStorage.setItem('lc_dev_pt', String(lastPing)); } catch (e) { } ping(); } }
   setTimeout(maybePing, 5000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybePing(); });
   // check again whenever the app comes back to the front (it can stay open in the background for days)
