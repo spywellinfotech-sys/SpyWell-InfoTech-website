@@ -37,21 +37,29 @@
     ['navy', 'गहरा नीला', { bg: '#0f1b33', fg: '#eef2ff', ac: '#f5b301' }]
   ];
   /* ---------- opening hours helpers ---------- */
-  var HDAYS = [['', 'दिन न लिखें, सिर्फ़ समय'], ['ms', 'सोम–शनि (रविवार बंद)'], ['mu', 'रोज़ खुला (सोम–रवि)'], ['mf', 'सोम–शुक्र'], ['h24', '24 घंटे खुला']];
+  var HDAYS = [['', 'दिन न लिखें, सिर्फ़ समय'], ['ms', 'सोम–शनि (रविवार बंद)'], ['mu', 'रोज़ खुला (सोम–रवि)'], ['mf', 'सोम–शुक्र'], ['cu', 'अलग-अलग दिन चुनें'], ['h24', '24 घंटे खुला']];
+  var WD = [['Mon', 'सोम', 'mon'], ['Tue', 'मंगल', 'tue'], ['Wed', 'बुध', 'wed'], ['Thu', 'गुरु', 'thu'], ['Fri', 'शुक्र', 'fri'], ['Sat', 'शनि', 'sat'], ['Sun', 'रवि', 'sun']];
   var HDTXT = { ms: 'Mon–Sat', mu: 'Daily', mf: 'Mon–Fri' };
   function f12(t) { var m = /^(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return ''; var H = +m[1]; return ((H % 12) || 12) + ':' + m[2] + ' ' + (H < 12 ? 'AM' : 'PM'); }
-  function composeHours(d, o, c) {
+  function composeHours(d, o, c, days) {
     if (d === 'h24') return 'Open 24 hours';
+    var dt = HDTXT[d] || '';
+    if (d === 'cu' && days) { var runs = [], st = -1; for (var i = 0; i <= 7; i++) { if (i < 7 && days[i]) { if (st < 0) st = i; } else if (st >= 0) { runs.push(i - st >= 3 ? WD[st][0] + '–' + WD[i - 1][0] : WD.slice(st, i).map(function (w) { return w[0]; }).join(', ')); st = -1; } } dt = runs.join(', '); }
     var tm = f12(o) && f12(c) ? f12(o) + ' – ' + f12(c) : f12(o) ? f12(o) + ' ' + 'onwards' : '';
     if (!tm) return '';
-    return (HDTXT[d] ? HDTXT[d] + ' · ' : '') + tm;
+    return (dt ? dt + ' · ' : '') + tm;
   }
   /* read an old free-text value ("8am-20pm", "10 AM – 7 PM", "सोम–शनि · 10:00 AM – 7:00 PM", "09:00-21:00") */
   function parseHours(v) {
-    var r = { d: '', o: '', c: '', ok: false }; v = String(v || ''); if (!v) return r;
+    var r = { d: '', o: '', c: '', ok: false, days: [true, true, true, true, true, true, false] }; v = String(v || ''); if (!v) return r;
     var lw = v.toLowerCase();
     if (/24\s*(घंटे|hours?|hrs?|x\s*7)/.test(lw)) { r.d = 'h24'; r.ok = true; return r; }
     if (/mon\s*[–-]\s*sat|सोम\s*[–-]\s*शनि/.test(lw)) r.d = 'ms'; else if (/mon\s*[–-]\s*fri|सोम\s*[–-]\s*शुक्र/.test(lw)) r.d = 'mf'; else if (/daily|every\s*day|रोज़|रोज|सोम\s*[–-]\s*रवि|mon\s*[–-]\s*sun|all\s*days/.test(lw)) r.d = 'mu';
+    if (!r.d) { var hit = WD.map(function (w) { return new RegExp('(^|[^a-z\u0900-\u097f])(' + w[2] + '[a-z]*|' + w[1] + ')(?![\u0900-\u097f])', 'i').test(v); }); if (hit.filter(Boolean).length) {
+        var rg = new RegExp('(' + WD.map(function (w) { return w[2] + '[a-z]*|' + w[1]; }).join('|') + ')\\s*(?:to|till|upto|–|-|से)\\s*(' + WD.map(function (w) { return w[2] + '[a-z]*|' + w[1]; }).join('|') + ')', 'i').exec(v);
+        if (rg) { var ix = function (x) { x = x.toLowerCase(); for (var j = 0; j < 7; j++) if (x === WD[j][1] || x.indexOf(WD[j][2]) === 0) return j; return -1; }, a0 = ix(rg[1]), b0 = ix(rg[2]); if (a0 >= 0 && b0 >= 0) { for (var j = a0; ; j = (j + 1) % 7) { hit[j] = true; if (j === b0) break; } } }
+        var key = hit.map(function (x) { return x ? 1 : 0; }).join('');
+        r.d = key === '1111110' ? 'ms' : key === '1111100' ? 'mf' : key === '1111111' ? 'mu' : 'cu'; r.days = hit; } }
     var t = [], re = /(\d{1,2})(?:\s*[:.]\s*(\d{2}))?\s*(a\.?\s*m\.?|p\.?\s*m\.?|बजे)?/gi, m;
     while ((m = re.exec(v)) && t.length < 2) {
       var H = +m[1], M = m[2] ? +m[2] : 0, ap = (m[3] || '').toLowerCase().replace(/[^ap]/g, '');
@@ -181,6 +189,8 @@
       var sel = el('select', inpCss(false) + ';appearance:auto');
       HDAYS.forEach(function (d) { var op = el('option', '', T(d[1])); op.value = d[0]; sel.appendChild(op); });
       sel.value = P0.d;
+      var DS = P0.days.slice(), dw = el('div', 'display:none;flex-wrap:wrap;gap:6px;margin-top:8px'), dbs = [];
+      WD.forEach(function (w, i) { var b = btn('padding:8px 10px;border-radius:20px;font-weight:800;font-size:13.5px', T(w[1])); function pm() { b.style.background = DS[i] ? '#d4141c' : '#fff'; b.style.color = DS[i] ? '#fff' : '#7a0a10'; b.style.border = '1.5px solid ' + (DS[i] ? '#d4141c' : '#e8a3a6'); } pm(); b.onclick = function () { DS[i] = !DS[i]; pm(); upd(true); }; dbs.push(b); dw.appendChild(b); });
       var tw = el('div', 'display:flex;gap:10px;margin-top:8px');
       function tbox(lb, v) { var b = el('label', 'flex:1;display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:#7a0a10'); b.appendChild(el('span', '', T(lb))); var t = el('input', inpCss(false) + ';font-size:17px;font-weight:700;text-align:center;border-color:#e8a3a6;background:#fff8f8'); t.type = 'time'; t.step = 300; t.value = v; b.appendChild(t); tw.appendChild(b); return t; }
       var t1 = tbox('🕘 खुलने का समय', P0.o), t2 = tbox('🔒 बंद होने का समय', P0.c);
@@ -188,8 +198,8 @@
       var old = el('div', 'font-size:12.5px;color:#8a6d00;margin-top:4px');
       var clr = btn('padding:4px 0;border:0;background:none;color:#888;font-size:12.5px;text-decoration:underline;margin-top:2px', T('समय हटाएँ'));
       function upd(touch) {
-        var d = sel.value; tw.style.display = d === 'h24' ? 'none' : 'flex';
-        var v = composeHours(d, t1.value, t2.value); hid.value = v || (touch ? '' : cur);
+        var d = sel.value; tw.style.display = d === 'h24' ? 'none' : 'flex'; dw.style.display = d === 'cu' ? 'flex' : 'none';
+        var v = composeHours(d, t1.value, t2.value, DS); hid.value = v || (touch ? '' : cur);
         pv.textContent = hid.value ? T('कार्ड पर दिखेगा:') + ' 🕘 ' + hid.value : T('घड़ी से खुलने और बंद होने का समय चुनें');
         old.textContent = (!touch && cur && !P0.ok) ? T('अभी लिखा है:') + ' ' + cur : '';
         if (touch) dirty = true;
@@ -197,7 +207,7 @@
       sel.onchange = function () { upd(true); }; t1.onchange = t1.oninput = t2.onchange = t2.oninput = function () { upd(true); };
       clr.onclick = function () { t1.value = ''; t2.value = ''; sel.value = ''; upd(true); hid.value = ''; pv.textContent = T('घड़ी से खुलने और बंद होने का समय चुनें'); };
       upd(false);
-      inputs[k] = hid; c.appendChild(lab); c.appendChild(sel); c.appendChild(tw); c.appendChild(pv); c.appendChild(old); c.appendChild(clr); c.appendChild(hid);
+      inputs[k] = hid; c.appendChild(lab); c.appendChild(sel); c.appendChild(dw); c.appendChild(tw); c.appendChild(pv); c.appendChild(old); c.appendChild(clr); c.appendChild(hid);
     }
     function field(k, c) {
       if (k === 'hours') return hoursField(k, c);

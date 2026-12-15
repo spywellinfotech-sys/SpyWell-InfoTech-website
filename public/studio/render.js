@@ -222,8 +222,10 @@
   function hoursTxt(v) {
     v = String(v || '').trim(); if (!v) return '';
     var HI = [['Open 24 hours', '24 घंटे खुला'], ['Mon–Sat', 'सोम–शनि'], ['Mon–Fri', 'सोम–शुक्र'], ['Daily', 'रोज़'], ['onwards', 'से']];
-    if (CARDL === 'hi') { HI.forEach(function (p) { v = v.split(p[0]).join(p[1]); }); return v; }
-    [['24 घंटे खुला (रोज़)', 'Open 24 hours'], ['रोज़ (सोम–रवि)', 'Daily'], ['सोम–शनि', 'Mon–Sat'], ['सोम–शुक्र', 'Mon–Fri']].forEach(function (p) { v = v.split(p[0]).join(p[1]); });
+    var WK = [['Mon', 'सोम'], ['Tue', 'मंगल'], ['Wed', 'बुध'], ['Thu', 'गुरु'], ['Fri', 'शुक्र'], ['Sat', 'शनि'], ['Sun', 'रवि']];
+    if (CARDL === 'hi') { HI.forEach(function (p) { v = v.split(p[0]).join(p[1]); }); WK.forEach(function (p) { v = v.replace(new RegExp('\\b' + p[0] + '\\b', 'g'), p[1]); }); return v; }
+    [['24 घंटे खुला (रोज़)', 'Open 24 hours'], ['रोज़ (सोम–रवि)', 'Daily'], ['रोज़', 'Daily']].forEach(function (p) { v = v.split(p[0]).join(p[1]); });
+    WK.forEach(function (p) { v = v.split(p[1]).join(p[0]); });
     return v;
   }
   function T(s) { if (typeof s === 'string' && s.length < 90) UIK[s] = 1; return window.I18N ? window.I18N.tr(s, CARDL) : s; }
