@@ -189,7 +189,7 @@
     /* opening hours: days + two clock pickers (stored as one clean line, e.g. "Mon–Sat · 10:00 AM – 7:00 PM") */
     function hoursField(k, c) {
       var f = FL[k], cur = String(C.fields[k] || '').trim(), HID = /^none$/i.test(cur);
-      var P0 = HID ? { d: '', o: '', c: '', ok: true, days: [true, true, true, true, true, true, false] } : parseHours(cur || '9am-6pm');
+      var P0 = HID ? { d: '', o: '', c: '', ok: true, days: [true, true, true, true, true, true, false] } : parseHours(cur || 'Daily 9am-6pm');
       var lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px'); lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
       var hid = el('input'); hid.type = 'hidden'; hid.setAttribute('data-k', k); hid.value = cur;
       var sel = el('select', inpCss(false) + ';appearance:auto');
@@ -215,6 +215,31 @@
       upd(false);
       inputs[k] = hid; c.appendChild(lab); c.appendChild(sel); c.appendChild(dw); c.appendChild(tw); c.appendChild(pv); c.appendChild(old); c.appendChild(clr); c.appendChild(hid);
     }
+    /* 📍 my location: phone GPS -> Google Maps link (+ address, city, state, PIN where empty) */
+    function gpsBox(c) {
+      var b = btn('display:block;width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-weight:800;font-size:15.5px', T('📍 मेरी लोकेशन अपने-आप भरें'));
+      var m = el('div', 'font-size:13px;font-weight:700;margin-top:6px;color:#1b6b35');
+      c.appendChild(b); c.appendChild(m);
+      function setIf(k, v) { var i = inputs[k]; v = String(v || '').trim(); if (!i || !v || i.value.trim()) return false; i.value = v.slice(0, (FL[k] && FL[k][3]) || 200); return true; }
+      b.onclick = function () {
+        m.style.color = '#b00020'; m.textContent = '';
+        if (!navigator.geolocation) { m.textContent = T('इस फ़ोन में लोकेशन उपलब्ध नहीं है'); return; }
+        var old = b.textContent; b.disabled = true; b.textContent = T('⏳ लोकेशन ली जा रही है…');
+        navigator.geolocation.getCurrentPosition(async function (p) {
+          var la = p.coords.latitude.toFixed(6), lo = p.coords.longitude.toFixed(6);
+          if (inputs.maplink) inputs.maplink.value = 'https://www.google.com/maps?q=' + la + ',' + lo;
+          dirty = true; var A = null;
+          try { var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=' + la + '&lon=' + lo); if (r.ok) { var j = await r.json(), a = j.address || {}; A = { street: [a.house_number, a.road, a.neighbourhood || a.suburb || a.quarter, a.village || a.hamlet].filter(Boolean).join(', '), city: a.city || a.town || a.municipality || a.village || a.county || a.state_district || '', state: a.state || '', pin: a.postcode || '' }; } } catch (e) { }
+          if (!A || !A.city) { try { var r2 = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=' + la + '&longitude=' + lo); if (r2.ok) { var j2 = await r2.json(); A = A || {}; A.city = A.city || j2.city || j2.locality || ''; A.state = A.state || j2.principalSubdivision || ''; A.pin = A.pin || j2.postcode || ''; A.street = A.street || (j2.locality && j2.locality !== j2.city ? j2.locality : ''); } } catch (e) { } }
+          var n = 0; if (A) { if (setIf('address', A.street)) n++; if (setIf('city', A.city)) n++; if (setIf('state', A.state)) n++; if (/^\d{6}$/.test(String(A.pin).replace(/\s/g, '')) && setIf('pin', String(A.pin).replace(/\s/g, ''))) n++; }
+          b.disabled = false; b.textContent = T('📍 लोकेशन दोबारा लें');
+          m.style.color = '#1b6b35'; m.textContent = n ? T('✓ लोकेशन और पता भर गया। जाँच लें, बदल भी सकते हैं।') : T('✓ लोकेशन लिंक भर गया। पता खुद जाँच लें।');
+        }, function (e) {
+          b.disabled = false; b.textContent = old;
+          m.textContent = e && e.code === 1 ? T('लोकेशन की इजाज़त नहीं मिली। फ़ोन की सेटिंग में LiveCard को लोकेशन की इजाज़त दें।') : T('लोकेशन नहीं मिली। फ़ोन की लोकेशन चालू करके दोबारा कोशिश करें।');
+        }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+      };
+    }
     function field(k, c) {
       if (k === 'hours') return hoursField(k, c);
       var f = FL[k]; if (!f || inputs[k]) return; var req = REQ[type][k], lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px');
@@ -230,7 +255,7 @@
     }
     (SECT[type] || []).forEach(function (s) {
       var keys = s[1].filter(function (k) { return FL[k]; }); if (!keys.length) return;
-      var c = card(s[0]); keys.forEach(function (k) { field(k, c); });
+      var c = card(s[0]); if (keys.indexOf('maplink') >= 0) gpsBox(c); keys.forEach(function (k) { field(k, c); });
     });
     /* ---------- colour ---------- */
     var cc = card('🎨 रंग चुनें'), crow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); cc.appendChild(crow);

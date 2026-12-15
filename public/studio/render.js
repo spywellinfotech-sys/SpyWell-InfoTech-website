@@ -261,7 +261,7 @@
   }
   /* opening hours: stored as "Mon–Sat · 10:00 AM – 7:00 PM"; shown in the card's language (old Hindi text also shown in English) */
   /* opening hours shown on a business card: empty = default 9 AM – 6 PM, "none" = owner chose to hide it */
-  var DEF_HOURS = '9:00 AM – 6:00 PM';
+  var DEF_HOURS = 'Daily · 9:00 AM – 6:00 PM';
   function hoursOf(f, st) { var h = String((f && f.hours) || '').trim(); if (/^none$/i.test(h)) return ''; if (!h && !(st && (st.kind === 'portfolio' || st.kind === 'student'))) h = DEF_HOURS; return h ? hoursTxt(h) : ''; }
   function hoursTxt(v) {
     v = String(v || '').trim(); if (!v) return '';
