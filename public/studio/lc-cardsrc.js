@@ -129,8 +129,8 @@
       st.x = x;
       var got = []; if (x.business) got.push('कंपनी'); if (x.designation) got.push('पद'); if (x.email) got.push('ईमेल'); if (x.address) got.push('पता'); if (x.website) got.push('वेबसाइट');
       if (!tel) { say('✓ नाम भर दिया, पर 10 अंक का मोबाइल नंबर नहीं मिला — नंबर हाथ से लिखें।', true); fm[1].focus(); }
-      else say('✓ भर दिया' + (got.length ? ' (साथ में ' + got.join(', ') + ' भी कार्ड में जाएगा)' : '') + '। जाँचकर "आगे" दबाएँ।');
-      if (tel) dupCheck(tel);
+      else say('✓ भर दिया' + (got.length ? ' (साथ में ' + got.join(', ') + ' भी कार्ड में जाएगा)' : '') + (P && P.noDup ? '। जाँचकर भेजें।' : '। जाँचकर "आगे" दबाएँ।'));
+      if (tel && !(P && P.noDup)) dupCheck(tel);
       if (!o.name) try { fn[1].focus(); } catch (e) { }
       try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { }
     }
