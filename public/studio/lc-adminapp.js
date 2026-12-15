@@ -26,6 +26,7 @@
     n.style.cssText = 'background:#111827;color:#fde047;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.5;font-weight:600';
     n.textContent = '🛡️ LiveCard Admin: अपने एडमिन ईमेल और पासवर्ड से लॉगिन करें (या नीचे ईमेल OTP से)।';
     g.parentNode.insertBefore(n, g);
+    g.parentNode.insertBefore(em, g); // email + password first, right under the note
     var gs = document.getElementById('g-gsi'); if (gs) gs.style.display = 'none';
   }
 
