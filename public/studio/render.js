@@ -273,6 +273,7 @@
     WK.forEach(function (p) { v = v.split(p[1]).join(p[0]); });
     return v;
   }
+  function isPF(d) { var k = d && d.style && d.style.kind; return k === 'portfolio' || k === 'student'; }
   function T(s) { if (typeof s === 'string' && s.length < 90) UIK[s] = 1; return window.I18N ? window.I18N.tr(s, CARDL) : s; }
   function uiKeys() { return Object.keys(UIK).filter(function (k) { return /[\u0900-\u097F]/.test(k) && k.length < 90; }).slice(0, 80); }
   var PA_M = ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'], PA_D = ['ਐਤਵਾਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨੀਵਾਰ'];
@@ -884,7 +885,7 @@
     if (row.children.length) { row.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:12px 6px;margin:12px 0 2px'; w.appendChild(row); }
     var yv = ytBox(f, P('मेरा वीडियो', 'My Video')); if (yv) w.appendChild(yv);
     if (vcardText(f, false)) { var sv0 = el('button', 'fl-bt', '👤 ' + P('कॉन्टैक्ट सेव करें', 'Save Contact')); sv0.type = 'button'; sv0.style.background = '#fff'; sv0.style.color = '#4a0000'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; w.appendChild(sv0); }
-    if (mini) { var mb = actA(link('fl-bt', '🌐 ' + P('मिनी वेबसाइट देखें', 'Mini Website'), mini), 'miniweb'); mb.style.background = 'linear-gradient(135deg,#1d4ed8,#3b82f6)'; mb.style.color = '#fff'; mb.style.border = '2px solid #fff'; w.appendChild(mb); }
+    if (mini) { var mb = actA(link('fl-bt', isPF(d) ? '💼 ' + P('पोर्टफ़ोलियो देखें', 'Portfolio') : '🌐 ' + P('मिनी वेबसाइट देखें', 'Mini Website'), mini), 'miniweb'); mb.style.background = 'linear-gradient(135deg,#1d4ed8,#3b82f6)'; mb.style.color = '#fff'; mb.style.border = '2px solid #fff'; w.appendChild(mb); }
     var shp = el('div', 'pf-sharep'); shp.hidden = true; var built = false;
     var shb = el('button', 'fl-bt', '🔗 ' + P('LiveCard शेयर करें', 'Share LiveCard')); shb.type = 'button'; shb.style.background = 'linear-gradient(90deg,#f39a1f,#d4141c)'; shb.style.color = '#fff';
     shb.onclick = function () { if (!built) { built = true; var acts = el('div', 'sr-act'); acts.appendChild(saveCardBtn(root, f)); shp.appendChild(acts); shp.appendChild(shareBar(f, opts, root)); } shp.hidden = !shp.hidden; };
@@ -909,7 +910,7 @@
     }
     if (f.about) tile('🏢', P('हमारे बारे में', 'About Us'), 'a', function (pn) { pn.appendChild(el('p', 'pf-about', f.about)); });
     if (d.services.length) tile('⚙️', P('प्रोडक्ट और सेवाएँ', 'Products & Services'), 's', function (pn) { var w = el('div', 'sr-svs'); d.services.forEach(function (x) { w.appendChild(el('span', 'sr-chip', svName(x))); }); pn.appendChild(w); });
-    if (mini) { var tm = link('pf-tile', '', mini); tm.appendChild(el('i', '', '🌐')); tm.appendChild(el('span', '', P('मिनी वेबसाइट', 'Mini Website'))); tiles.appendChild(actA(tm, 'miniweb')); }
+    if (mini) { var tm = link('pf-tile', '', mini); tm.appendChild(el('i', '', isPF(d) ? '💼' : '🌐')); tm.appendChild(el('span', '', isPF(d) ? P('पोर्टफ़ोलियो', 'Portfolio') : P('मिनी वेबसाइट', 'Mini Website'))); tiles.appendChild(actA(tm, 'miniweb')); }
     if (tiles.children.length) { bd.appendChild(tiles); bd.appendChild(panel); var t0 = tb.s || tb.a; if (t0) t0.onclick(); }
     var ib = el('div', 'pf-info'), ad2 = [f.address, f.city, f.state].filter(Boolean).join(', '), wb2 = web || mini;
     [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); });
@@ -959,7 +960,7 @@
     if (wa) act.appendChild(actA(link('', 'WhatsApp', 'https://wa.me/91' + wa), 'whatsapp'));
     if (V.tel(f.sms)) act.appendChild(actA(link('', T('💬 मैसेज'), 'sms:+91' + V.tel(f.sms)), 'sms'));
     if (em) act.appendChild(actA(link('', T('ईमेल'), 'mailto:' + em), 'email'));
-    if (mini) act.appendChild(actA(link('', T('🌐 मिनी वेबसाइट'), mini), 'miniweb')); else if (web) act.appendChild(actA(link('', T('वेबसाइट'), web), 'website'));
+    if (mini) act.appendChild(actA(link('', isPF(d) ? T('💼 पोर्टफ़ोलियो') : T('🌐 मिनी वेबसाइट'), mini), 'miniweb')); else if (web) act.appendChild(actA(link('', T('वेबसाइट'), web), 'website'));
     if (vcardText(f, false)) { var sv0 = el('button', 'sr-save', T('\uD83D\uDCC7 कॉन्टैक्ट सेव करें')); sv0.type = 'button'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; act.appendChild(sv0); }
     act.appendChild(saveCardBtn(root, f));
     if (act.children.length) bd.appendChild(act);
@@ -967,7 +968,7 @@
     var yv3 = ytBox(f, T('मेरा वीडियो')); if (yv3) bd.appendChild(yv3);
     if (d.services.length) { var sv = el('div', 'sr-svs'); sv.appendChild(el('div', 'sr-sub', T('सेवाएँ'))); d.services.forEach(function (s) { sv.appendChild(el('span', 'sr-chip', svName(s))); }); bd.appendChild(sv); }
     if (!biz) [['मोबाइल', tel && ('+91 ' + tel)], ['ईमेल', em], ['पता', f.address], ['वेबसाइट', web && web.replace(/^https?:\/\//, '').replace(/\/$/, '')], ['मिनी वेबसाइट', mini && mini.replace(/^https?:\/\//, '').replace(/\/$/, '')]].forEach(function (r) {
-      if (!r[1]) return; var row = el('div', 'sr-row'); row.appendChild(el('small', '', T(r[0]))); if (r[0] === 'मोबाइल') row.appendChild(actA(link('', r[1], 'tel:+91' + tel), 'call')); else if (r[0] === 'मिनी वेबसाइट') row.appendChild(actA(link('', r[1], mini), 'miniweb')); else row.appendChild(el('div', '', r[1])); bd.appendChild(row);
+      if (!r[1]) return; var row = el('div', 'sr-row'); row.appendChild(el('small', '', T(r[0] === 'मिनी वेबसाइट' && isPF(d) ? 'पोर्टफ़ोलियो' : r[0]))); if (r[0] === 'मोबाइल') row.appendChild(actA(link('', r[1], 'tel:+91' + tel), 'call')); else if (r[0] === 'मिनी वेबसाइट') row.appendChild(actA(link('', r[1], mini), 'miniweb')); else row.appendChild(el('div', '', r[1])); bd.appendChild(row);
     });
     if (pf) { var ib = el('div', 'pf-info'), ad2 = [f.address, f.city, f.state].filter(Boolean).join(', '), wb2 = V.url(f.website) || V.url(f.miniweb); [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); }); if (ib.children.length) bd.appendChild(ib); }
     var soc = el('div', 'sr-soc');

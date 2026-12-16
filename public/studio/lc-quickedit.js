@@ -106,12 +106,22 @@
     ['gallery', 4, '🖼️ वेबसाइट की फ़ोटो', 'gal']
   ];
   var SOCIAL = { facebook: 1, instagram: 1, youtube: 1, linkedin: 1 };
+  /* professional card (style.kind portfolio/student): same weights, portfolio items in place of shop items */
+  var PRO_DONE = {
+    business: ['skills', 8, '🧠 स्किल्स', 'f'],
+    dealsin: ['experience', 5, '💼 अनुभव', 'f'],
+    about: ['about', 7, '📝 मेरे बारे में', 'f'],
+    hours: ['education', 3, '🎓 पढ़ाई / योग्यता', 'f'],
+    services: ['services', 6, '🚀 प्रोजेक्ट / काम', 'list'],
+    gallery: ['gallery', 4, '🖼️ काम की फ़ोटो', 'gal']
+  };
+  function isPro(C) { var k = C && C.style && C.style.kind; return k === 'portfolio' || k === 'student'; }
   /* C = content_json of a visiting card → {pct, miss:[item…]} ; invitation → null */
   function score(C) {
-    C = C || {}; var F = C.fields || {}, I = C.images || {}, got = 0, miss = [];
+    C = C || {}; var F = C.fields || {}, I = C.images || {}, got = 0, miss = [], LST = isPro(C) ? DONE.map(function (d) { return PRO_DONE[d[0]] || d; }) : DONE;
     function has(v) { v = String(v == null ? '' : v).trim(); return !!v && !/^none$/i.test(v); }
     function img(k) { return !!(I[k] && I[k].url); }
-    DONE.forEach(function (d) {
+    LST.forEach(function (d) {
       var k = d[0], ok = d[3] === 'base' ? has(F.name) && has(F.mobile) : d[3] === 'img' ? img(k) : d[3] === 'gal' ? ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'cover'].some(img) : d[3] === 'list' ? (Array.isArray(C[k]) && C[k].some(has)) : has(F[k]);
       if (ok) got += d[1]; else miss.push(d);
     });
@@ -188,6 +198,9 @@
     if (o.note) wrap.appendChild(el('div', 'background:#fff4c2;border:1.5px solid #f0c24b;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700;font-size:14px;color:#5a4500', o.note));
     wrap.appendChild(el('div', 'font-size:13px;color:#6b5b5b;margin:2px 4px 10px', '⭐ वाले खाने ज़रूरी हैं, बाकी चाहें तो खाली छोड़ दें।'));
     var dirty = false, inputs = {}, firstPick = null, tiles = {}, meterUpd = function () { }, meterTop = null;
+    /* business card → Mini website, professional card → Portfolio (stored as style.kind: '' | 'portfolio' | 'student') */
+    var kind0 = (C.style.kind === 'portfolio' || C.style.kind === 'student') ? C.style.kind : '', curKind = kind0, KL = [], kindPaint = function () { };
+    function kl(node, biz, pro, prop) { KL.push([node, biz, pro, prop || 'textContent']); }
     if (type === 'visiting') {
       /* header: % pill + thin bar */
       var hpill = el('button', 'flex:none;margin:0;min-height:0;width:auto;border:0;border-radius:99px;padding:6px 11px;background:#fff;color:#b30e15;font-weight:800;font-size:14px', '');
@@ -207,7 +220,7 @@
       meterTop.appendChild(msoc); var mslist = el('div', 'display:flex;flex-wrap:wrap;gap:7px;margin-top:8px'); msoc.appendChild(mslist);
       var showAll = false; mmore.onclick = function () { showAll = !showAll; meterUpd(); };
       var liveC = function () {
-        var S = { fields: {}, images: C.images };
+        var S = { fields: {}, images: C.images, style: { kind: curKind } };
         Object.keys(C.fields).forEach(function (k) { S.fields[k] = C.fields[k]; });
         Object.keys(inputs).forEach(function (k) { S.fields[k] = inputs[k].value; });
         if (lists && lists.services) S.services = lists.services[0].value.split('\n'); else S.services = C.services;
@@ -283,6 +296,23 @@
       if (!firstPick) firstPick = fi;
     }
     var hoursSel = null, galCard = null, lists = {}, det = null;
+    if (type === 'visiting') {
+      var kc = card('🧭 यह कार्ड किसके लिए है?'), krow = el('div', 'display:flex;gap:10px'), kbs = {};
+      [['', '🏪', 'बिज़नेस / दुकान', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा']].forEach(function (x) {
+        var b = btn('flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px;border-radius:14px;text-align:center', '');
+        b.appendChild(el('span', 'font-size:24px;line-height:1', x[1])); b.appendChild(el('span', 'font-weight:800;font-size:14.5px', x[2])); b.appendChild(el('span', 'font-size:12px;font-weight:700;opacity:.85', x[3]));
+        b.onclick = function () { var nk = x[0] ? (kind0 || 'portfolio') : ''; if (nk === curKind) return; curKind = nk; dirty = true; kindPaint(); try { meterUpd(); } catch (e) { } };
+        kbs[x[0]] = b; krow.appendChild(b);
+      });
+      kc.appendChild(krow);
+      var kn = el('div', 'font-size:13px;color:#555;margin-top:8px;line-height:1.4'); kc.appendChild(kn);
+      kl(kn, 'आपके कार्ड के साथ मिनी वेबसाइट बनेगी: सेवाएँ, प्रोडक्ट, फ़ोटो और ग्राहकों की राय।', 'आपके कार्ड के साथ पोर्टफ़ोलियो बनेगा: स्किल्स, अनुभव, पढ़ाई, प्रोजेक्ट और काम की फ़ोटो।');
+      kindPaint = function () {
+        var pro = !!curKind;
+        [['', !pro], ['pro', pro]].forEach(function (z) { var b = kbs[z[0]], on = z[1]; b.style.border = '2px solid ' + (on ? '#d4141c' : '#e8d3d4'); b.style.background = on ? '#fff1f1' : '#fff'; b.style.color = on ? '#7a0a10' : '#555'; b.style.boxShadow = on ? '0 0 0 2px #fbd5d6' : 'none'; });
+        KL.forEach(function (q) { var v = pro ? q[2] : q[1]; if (q[3] === 'show') q[0].style.display = v ? '' : 'none'; else q[0].textContent = T(v); });
+      };
+    }
     var pc = card('📷 फ़ोटो'), pmsg = el('div', 'font-size:13px;color:#b00020;margin-top:6px');
     var prow = el('div', 'display:flex;gap:14px;flex-wrap:wrap'); pc.appendChild(prow); pc.appendChild(pmsg);
     (MAINPH[type] || []).forEach(function (k) { photoTile(k, prow); });
@@ -360,7 +390,14 @@
     (SECT[type] || []).forEach(function (s) {
       var keys = s[1].filter(function (k) { return FL[k]; }); if (!keys.length) return;
       var c = card(s[0]); if (keys.indexOf('maplink') >= 0) gpsBox(c); keys.forEach(function (k) { field(k, c); });
+      if (type === 'visiting' && keys.indexOf('about') >= 0) kl(c.firstChild, s[0], '💼 मेरे बारे में');
     });
+    if (type === 'visiting') {
+      var lb = function (k) { var i = inputs[k], l = i && i.previousSibling; return l && l.lastChild; };
+      if (lb('business')) kl(lb('business'), String(FL.business[1]), 'कंपनी / संस्था का नाम (जहाँ काम करते हैं)');
+      if (lb('about')) kl(lb('about'), String(FL.about[1]), 'मेरे बारे में');
+      if (lb('address')) kl(lb('address'), String(FL.address[1]), 'पता');
+    }
     /* ---------- colour ---------- */
     var cc = card('🎨 रंग चुनें'), crow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); cc.appendChild(crow);
     var curC = ''; COLORS.forEach(function (x) { if (x[2] && C.style.ac === x[2].ac && C.style.bg === x[2].bg) curC = x[0]; });
@@ -376,19 +413,25 @@
     });
     /* ---------- more (optional, folded away) ---------- */
     det = el('details', 'background:#fff;border-radius:16px;padding:0;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)');
-    var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', type === 'visiting' ? '➕ और जानकारी – मिनी वेबसाइट / पोर्टफोलियो (चाहें तो)' : '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);
+    var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);
     var mw = el('div', 'padding:0 14px 14px'); det.appendChild(mw); wrap.appendChild(det);
-    if (type === 'visiting') mw.appendChild(el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', T('यहाँ भरी सारी जानकारी और फ़ोटो आपकी मिनी वेबसाइट / पोर्टफोलियो पर दिखती है।')));
-    function listBox(key, title, hint, max) {
+    if (type === 'visiting') {
+      sm.textContent = ''; var smt = el('span', '', ''); sm.appendChild(smt);
+      kl(smt, '➕ मिनी वेबसाइट की जानकारी (चाहें तो)', '➕ पोर्टफ़ोलियो की जानकारी (चाहें तो)');
+      var mwn = el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', ''); mw.appendChild(mwn);
+      kl(mwn, 'यहाँ भरी सारी जानकारी और फ़ोटो आपकी मिनी वेबसाइट पर दिखती है।', 'यहाँ भरी सारी जानकारी और फ़ोटो आपके पोर्टफ़ोलियो पेज पर दिखती है।');
+    }
+    function listBox(key, title, hint, max, pro) {
       var c = card(title, mw); c.style.boxShadow = 'none'; c.style.border = '1px solid #eee';
-      c.appendChild(el('div', 'font-size:12.5px;color:#777;margin-bottom:6px', hint));
+      var h = el('div', 'font-size:12.5px;color:#777;margin-bottom:6px', hint); c.appendChild(h);
+      if (pro) { kl(c.firstChild, title, pro[0]); kl(h, hint, pro[1]); }
       var ta = el('textarea'); ta.rows = 4; ta.style.cssText = inpCss(false);
       var arr = Array.isArray(C[key]) ? C[key] : []; ta.value = arr.join('\n');
       ta.oninput = function () { dirty = true; }; c.appendChild(ta); lists[key] = [ta, max];
     }
     if (type === 'visiting') {
-      listBox('services', '🛠️ सेवाएँ / प्रोडक्ट', 'हर लाइन में एक, जैसे: CCTV लगाना | ₹999 से', (R().MAX_SERVICES || 12));
-      listBox('highlights', '✨ ख़ास बातें', 'हर लाइन में एक, जैसे: होम डिलीवरी', (R().MAX_HIGH || 8));
+      listBox('services', '🛠️ सेवाएँ / प्रोडक्ट', 'हर लाइन में एक, जैसे: CCTV लगाना | ₹999 से', (R().MAX_SERVICES || 12), ['🚀 मेरे प्रोजेक्ट / काम', 'हर लाइन में एक, जैसे: ABC शॉप की वेबसाइट बनाई']);
+      listBox('highlights', '✨ ख़ास बातें', 'हर लाइन में एक, जैसे: होम डिलीवरी', (R().MAX_HIGH || 8), ['✨ मेरी खूबियाँ', 'हर लाइन में एक, जैसे: समय पर काम पूरा']);
     }
     if (type === 'invitation') {
       var ec = card('🎊 कार्यक्रम (हल्दी, मेहंदी, शादी…)', mw); ec.style.boxShadow = 'none'; ec.style.border = '1px solid #eee';
@@ -414,13 +457,17 @@
       drawE(); lists.events = EV;
     }
     var restF = Object.keys(FL).filter(function (k) { return !inputs[k] && !SKIP[k]; });
-    if (restF.length) { var rc = card('📝 बाकी जानकारी', mw); rc.style.boxShadow = 'none'; rc.style.border = '1px solid #eee'; restF.forEach(function (k) { field(k, rc); }); }
+    var ONLY_BIZ = { since: 1, products: 1 }, ONLY_PRO = { skills: 1, experience: 1, education: 1, resume: 1, github: 1, achievements: 1, certifications: 1 };
+    if (restF.length) { var rc = card('📝 बाकी जानकारी', mw); rc.style.boxShadow = 'none'; rc.style.border = '1px solid #eee'; restF.forEach(function (k) {
+      if (type !== 'visiting' || !(ONLY_BIZ[k] || ONLY_PRO[k])) { field(k, rc); return; }
+      var bx = el('div', ''); rc.appendChild(bx); field(k, bx); kl(bx, !!ONLY_BIZ[k], !!ONLY_PRO[k], 'show');
+    }); }
     var restP = Object.keys(IM).filter(function (k) { return (MAINPH[type] || []).indexOf(k) < 0; });
     if (restP.length) {
-      var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); galCard = gc; gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
+      var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); galCard = gc; if (type === 'visiting') kl(gc.firstChild, '🖼️ वेबसाइट की फ़ोटो', '🖼️ काम की फ़ोटो'); gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
       var grow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); gc.appendChild(grow); restP.forEach(function (k) { photoTile(k, grow, true); });
     }
-    try { meterUpd(); } catch (e) { }
+    kindPaint(); try { meterUpd(); } catch (e) { }
     /* ---------- save bar ---------- */
     var bar = el('div', 'position:fixed;left:0;right:0;bottom:0;z-index:3;background:#fff;border-top:1px solid #eee;padding:10px 12px calc(10px + env(safe-area-inset-bottom))');
     var msg = el('div', 'max-width:560px;margin:0 auto 6px;font-size:13.5px;font-weight:700;color:#b00020;text-align:center');
@@ -441,6 +488,7 @@
       ['services', 'highlights'].forEach(function (k) { if (!lists[k]) return; var a = lists[k][0].value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, lists[k][1]); if (a.length) C[k] = a; else delete C[k]; });
       if (lists.events) { var ev = lists.events.filter(function (e) { return (e.title || '').trim() || e.date; }).map(function (e) { return { title: (e.title || '').trim(), date: e.date || '', time: e.time || '', place: (e.place || '').trim() }; }); if (ev.length) C.events = ev; else delete C.events; }
       if (type === 'visiting' && C.fields.mobile && !C.fields.whatsapp) C.fields.whatsapp = C.fields.mobile;
+      if (type === 'visiting') { if (curKind) C.style.kind = curKind; else delete C.style.kind; }
       /* one font, automatic size: clear old manual choices */
       ['font', 'nameFont', 'size', 'weight'].forEach(function (k) { delete C.style[k]; });
       sv.disabled = true; sv.textContent = T('⏳ सेव हो रहा है…');
