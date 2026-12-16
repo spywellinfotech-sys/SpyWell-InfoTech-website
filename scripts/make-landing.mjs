@@ -88,9 +88,9 @@ const S = [
  feats:['Save any LiveCard you scan or open','Add new contacts, with a picker from your phone contact list','One-tap call and WhatsApp','Search by name, business or city','Notes and follow-up reminders on each contact'],
  steps:['Scan or open a LiveCard and save it','Or add a contact from your phone book','Call, message or set a follow-up'],
  faq:[['Can I import from my phone contacts?','Yes, on supported Android phones you can pick a contact from your phone list while adding a new one.'],['Do saved cards update by themselves?','Yes. Saved LiveCards show the latest details the owner publishes.'],['Is my network private?','Your saved list is visible only to you.'],['Can I set reminders?','Yes, use FollowUp to schedule calls and tasks.']],
- rel:['followup','business-directory','digital-visiting-card','how-it-works']},
+ rel:['crm','business-directory','digital-visiting-card','how-it-works']},
 
-{slug:'followup',name:'FollowUp',
+{slug:'crm',name:'Mini CRM & FollowUp',
  title:'FollowUp – Call and Follow-up Reminder for Small Business | LiveCard',
  desc:'Track calls, set follow-up reminders and note outcomes for every lead and contact. Simple call and WhatsApp tracker. फॉलो-अप रिमाइंडर।',
  kw:'follow up reminder app, lead follow up, call tracker, small business CRM, फॉलो अप',

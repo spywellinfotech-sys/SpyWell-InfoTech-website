@@ -15,7 +15,7 @@ const NAMES = {
   'wedding-invitation-card': 'Wedding Invitation Card', 'digital-address-card': 'Digital Address Card',
   'car-call-qr': 'Car Call QR', 'free-greeting-card': 'Free Greeting Card', 'mini-website': 'Mini Website',
   'portfolio-page': 'Portfolio Page', 'digital-invitation': 'Digital Invitation', 'nfc-visiting-card': 'NFC Visiting Card',
-  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'how-it-works': 'How it works', 'plans': 'Plans', 'followup': 'Follow-up & Mini CRM',
+  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'how-it-works': 'How it works', 'plans': 'Plans', 'crm': 'Mini CRM & FollowUp',
   'digital-visiting-card-saharanpur': 'Digital Visiting Card in Saharanpur'
 };
 
@@ -162,7 +162,7 @@ const S = [
  feats:['Printable A5 poster with your shop name, stars and a large QR','Review button on your visiting card and mini website','WhatsApp review request in Hindi with your link','Works with your existing Google Business Profile','Download as image or print directly','Free'],
  steps:['Copy your review link from Google (Business Profile → “Ask for reviews”)','Paste it in LiveCard’s Google Review QR tool','Print the poster and share the link on WhatsApp'],
  faq:[['Where do I find my Google review link?','Open your business on Google Search or Maps while signed in as the owner, tap “Ask for reviews” and copy the link. It usually looks like g.page/r/…/review.'],['Do I need a Google Business Profile?','Yes. Reviews belong to your Google Business Profile. If you do not have one, create it free at business.google.com.'],['Will the QR open the review box directly?','Yes. When you use the review link from “Ask for reviews”, scanning opens the review form.'],['Can I offer a discount for a review?','No. Google does not allow rewards for reviews. Ask politely and let customers decide.'],['Is it free?','Yes. The poster, the card button and WhatsApp requests are free.']],
- rel:['free-digital-business-card','online-visiting-card','followup','digital-visiting-card']},
+ rel:['free-digital-business-card','online-visiting-card','crm','digital-visiting-card']},
 {slug:'digital-visiting-card-saharanpur', go:'visiting', mock:'card',
  title:'Digital Visiting Card in Saharanpur – Free, Ready in 2 Minutes | LiveCard',
  desc:'Make a free digital visiting card for your shop, clinic or business in Saharanpur. Your own link and QR code, share on WhatsApp. सहारनपुर में फ़्री डिजिटल विज़िटिंग कार्ड बनाएँ।',
