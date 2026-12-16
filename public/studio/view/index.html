@@ -101,7 +101,7 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
         var ov=el('div');ov.className='mkm';var w=el('div');
         w.appendChild(el('h3','🔑 अपना कार्ड लें'));
         w.appendChild(el('p','यह कार्ड LiveCard टीम ने आपके लिए बनाया है। लॉगिन करते ही यह आपके खाते में आ जाएगा।'));
-        if(d.hint){var p2=el('p','Google से इसी Gmail से लॉगिन करें:','margin:0 0 6px');w.appendChild(p2);var hd=el('div','','font-weight:800;color:#8b1a2b;font-size:16px;margin:0 0 14px;word-break:break-all');hd.className='notranslate';hd.textContent=d.hint;w.appendChild(hd)}
+        if(d.hint){var p2=el('p','Google से इसी Gmail से लॉगिन करें:','margin:0 0 6px');w.appendChild(p2);var hd=el('b','','display:block;font-weight:800;color:#8b1a2b;font-size:16px;margin:0 0 14px;word-break:break-all');hd.className='notranslate';hd.textContent=d.hint;w.appendChild(hd)}
         else w.appendChild(el('p','लॉगिन करने के बाद LiveCard टीम पुष्टि करके कार्ड आपके खाते में डाल देगी।'));
         var go=el('a','🔐 लॉगिन करके कार्ड लें');go.className='p';go.href='/studio/?claim='+encodeURIComponent(s);go.target='_top';
         var wa=el('a','💬 मदद चाहिए? WhatsApp करें');wa.className='s';wa.target='_blank';wa.rel='noopener';
