@@ -108,7 +108,7 @@ html,body{font-size:16px}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>window.I18N_PICKER=false</script>
 <script src="/studio/i18n-data.js?v=20261128a"></script>
-<script src="/studio/i18n-extra.js?v=20261216fu"></script>
+<script src="/studio/i18n-extra.js?v=20261216cat"></script>
 <script src="/studio/i18n.js?v=20261129a"></script>
 <script>
 (function(){
@@ -123,6 +123,43 @@ var RESULTS=['रुचि है','ऑर्डर मिला','कोटे�
 var NAVS=[['leads','👥','लीड'],['fu','⏰','आज के फ़ोन'],['hisab','📊','हिसाब']];
 var S4=[['new','नया','#64748b','#f1f5f9'],['talk','बात चल रही','#d97706','#fef3c7'],['won','ग्राहक बना ✅','#16a34a','#dcfce7'],['lost','नहीं बना','#dc2626','#fee2e2']];var S4M={};S4.forEach(function(s){S4M[s[0]]=s});
 var QUICK=[['2 घंटे बाद',function(){return new Date(Date.now()+2*36e5)}],['कल सुबह',function(){var e=new Date(Date.now()+864e5);e.setHours(10,0,0,0);return e}],['3 दिन बाद',function(){var e=new Date(Date.now()+3*864e5);e.setHours(10,0,0,0);return e}],['1 हफ़्ते बाद',function(){var e=new Date(Date.now()+7*864e5);e.setHours(10,0,0,0);return e}]];
+var S4D=S4.map(function(s){return s[1]}),SMD={'new':SM['new'][1],converted:SM.converted[1],lost:SM.lost[1]},RES0=RESULTS.slice();
+var CATK=['gen','loan','property','insurance','service','edu'];
+var CATS={gen:{l:'🏪 दुकान / आम बिज़नेस',h:'कोई भी दुकान, सेवा या छोटा बिज़नेस',s:S4D,f:[]},
+ loan:{l:'💰 लोन वसूली / कलेक्शन',h:'Loan ID, बकाया राशि, EMI, पेमेंट याद वाले मैसेज',s:['नया केस','बात चल रही','पेमेंट मिला ✅','पेमेंट नहीं दिया'],np:'जैसे: 15 तारीख़ को पेमेंट का वादा',
+  f:[['Loan ID',/loan.?(id|no|num|a\/?c)|agreement|account.?(no|num)|lan\b|खाता/i],['बकाया राशि',/pending|बकाया|outstanding|overdue|arrear|balance|due.?amount|total.?due/i,1],['EMI',/\bemi\b|installment|किस्त/i,1],['बैंक / कंपनी',/bank|nbfc|lender|financer|बैंक/i],['पेमेंट की तारीख़',/due.?date|ptp|promise|payment.?date|तारीख/i,0,'जैसे: 15 जनवरी']],
+  r:['पेमेंट का वादा किया','पेमेंट मिला','आधा पेमेंट मिला','बाद में कॉल','फ़ोन नहीं उठा','स्विच ऑफ़','ग़लत नंबर','पेमेंट से मना किया'],
+  w:[['🧾 पेमेंट याद','नमस्ते {n} जी 🙏 आपके लोन {Loan ID} की बकाया राशि {बकाया राशि} है। कृपया जल्द भुगतान कर दें। धन्यवाद।'],['📅 वादे की याद','नमस्ते {n} जी, आपने {पेमेंट की तारीख़} को भुगतान का वादा किया था। कृपया समय पर भुगतान करें। धन्यवाद 🙏'],['✅ पेमेंट मिला','{n} जी, आपका भुगतान मिल गया है। धन्यवाद 🙏']]},
+ property:{l:'🏠 प्रॉपर्टी डीलर',h:'ज़रूरत, प्रॉपर्टी का प्रकार, बजट, इलाका, साइट विज़िट',s:['नई पूछताछ','साइट दिखाई / बात चल रही','डील पक्की ✅','डील नहीं बनी'],np:'जैसे: 2BHK चाहिए, पार्किंग ज़रूरी',
+  f:[['ज़रूरत',/requirement|need|purpose|buy|rent|ज़रूरत/i,0,'ख़रीदना / बेचना / किराया'],['प्रॉपर्टी का प्रकार',/property.?type|^type|प्रकार|bhk/i,0,'जैसे: प्लॉट, 2BHK, दुकान'],['बजट',/budget|बजट|price|rate/i,1],['इलाका',/area|location|locality|sector|colony|इलाका/i]],
+  r:['साइट देखने आएँगे','साइट दिखाई','रेट पर बात चल रही','डील पक्की','बाद में कॉल','फ़ोन नहीं उठा','बजट कम है','रुचि नहीं'],
+  w:[['🏠 प्रॉपर्टी की जानकारी','नमस्ते {n} जी 🙏 आपकी ज़रूरत ({प्रॉपर्टी का प्रकार}, {इलाका}, बजट {बजट}) के हिसाब से अच्छी प्रॉपर्टी उपलब्ध है। साइट देखने कब आ सकते हैं?'],['📍 साइट विज़िट','नमस्ते {n} जी, साइट विज़िट का समय पक्का कर लें? अपना सुविधाजनक समय बताइए।']]},
+ insurance:{l:'🛡️ बीमा (इंश्योरेंस)',h:'पॉलिसी का प्रकार, पॉलिसी नंबर, प्रीमियम, रिन्यूअल तारीख़',s:['नया','बात चल रही','पॉलिसी बनी ✅','नहीं बनी'],np:'जैसे: परिवार के लिए हेल्थ पॉलिसी',
+  f:[['पॉलिसी का प्रकार',/policy.?type|plan|product|प्रकार/i,0,'जैसे: हेल्थ, गाड़ी, जीवन'],['पॉलिसी नंबर',/policy.?(no|num)|पॉलिसी नंबर/i],['प्रीमियम',/premium|प्रीमियम/i,1],['रिन्यूअल तारीख़',/renew|expiry|expire|due.?date|रिन्यू/i,0,'जैसे: 10 मार्च']],
+  r:['कोटेशन भेजा','पॉलिसी बनी','रिन्यू हो गया','सोचकर बताएँगे','बाद में कॉल','फ़ोन नहीं उठा','रुचि नहीं'],
+  w:[['🔔 रिन्यूअल याद','नमस्ते {n} जी 🙏 आपकी पॉलिसी {पॉलिसी नंबर} की रिन्यूअल तारीख़ {रिन्यूअल तारीख़} है। समय पर रिन्यू कराएँ ताकि सुरक्षा बनी रहे।'],['📄 कोटेशन','नमस्ते {n} जी, आपके लिए {पॉलिसी का प्रकार} पॉलिसी का प्रीमियम {प्रीमियम} बन रहा है। कोई सवाल हो तो बताइए।']]},
+ service:{l:'🔧 सर्विस / रिपेयर (CCTV, AC आदि)',h:'सामान, समस्या, पता, चार्ज, काम पूरा होने का मैसेज',s:['नई शिकायत','काम चल रहा','काम पूरा ✅','रद्द'],np:'जैसे: कल सुबह 11 बजे आने को कहा',
+  f:[['सामान / मशीन',/product|item|machine|device|model|सामान/i,0,'जैसे: CCTV, AC, RO'],['समस्या',/problem|issue|complaint|fault|समस्या/i],['पता',/address|पता/i],['चार्ज',/charge|bill|fees|amount|चार्ज/i,1]],
+  r:['मिस्त्री भेजा','काम पूरा','पार्ट्स का इंतज़ार','कोटेशन भेजा','बाद में कॉल','फ़ोन नहीं उठा','रद्द किया'],
+  w:[['🔧 शिकायत दर्ज','नमस्ते {n} जी 🙏 आपकी {सामान / मशीन} की शिकायत दर्ज हो गई है। हमारा मिस्त्री जल्द आपसे संपर्क करेगा।'],['✅ काम पूरा','{n} जी, आपका काम पूरा हो गया है। कुल चार्ज {चार्ज}। धन्यवाद 🙏']]},
+ edu:{l:'🎓 कोचिंग / स्कूल एडमिशन',h:'छात्र का नाम, क्लास / कोर्स, फ़ीस, फ़ीस याद वाले मैसेज',s:['नई पूछताछ','बात चल रही','एडमिशन हुआ ✅','नहीं आया'],np:'जैसे: डेमो क्लास के लिए शनिवार को आएँगे',
+  f:[['छात्र का नाम',/student|छात्र|child|ward/i],['क्लास / कोर्स',/class|course|कक्षा|grade|batch/i],['फ़ीस',/fee|फ़ीस/i,1]],
+  r:['डेमो क्लास तय','एडमिशन हुआ','फ़ीस बाकी','बाद में कॉल','फ़ोन नहीं उठा','रुचि नहीं'],
+  w:[['🎓 एडमिशन जानकारी','नमस्ते {n} जी 🙏 {क्लास / कोर्स} के एडमिशन चल रहे हैं, फ़ीस {फ़ीस} है। डेमो क्लास के लिए अपना समय बताइए।'],['🧾 फ़ीस याद','नमस्ते {n} जी, {छात्र का नाम} की फ़ीस {फ़ीस} बाकी है। सुविधा अनुसार जमा कर दें। धन्यवाद 🙏']]}};
+var CAT='gen';
+function catKey(){var k='';try{k=(ME&&ME.user_metadata&&ME.user_metadata.crm_cat)||localStorage.getItem('lc_crm_cat_'+(ME&&ME.id))||''}catch(e){}return CATS[k]?k:''}
+function CD(){return CATS[CAT]||CATS.gen}
+function applyCat(){CAT=catKey()||'gen';var d=CD();S4.forEach(function(s,i){s[1]=d.s[i]});SM['new'][1]=CAT==='gen'?SMD['new']:d.s[0];SM.converted[1]=CAT==='gen'?SMD.converted:d.s[2];SM.lost[1]=CAT==='gen'?SMD.lost:d.s[3];RESULTS=d.r||RES0}
+function fMatch(d,k){k=String(k||'').trim();return k.toLowerCase()===d[0].toLowerCase()||!!(d[1]&&d[1].test(k))}
+function catVals(c){var X=c?XT(c):[],used={},out=[];CD().f.forEach(function(d){var i=-1,j;for(j=0;j<X.length;j++)if(!used[j]&&String(X[j][0]).trim().toLowerCase()===d[0].toLowerCase()){i=j;break}
+  if(i<0)for(j=0;j<X.length;j++)if(!used[j]&&d[1]&&d[1].test(String(X[j][0]).trim())){i=j;break}if(i>=0)used[i]=1;out.push({d:d,k:i>=0?X[i][0]:d[0],v:i>=0?X[i][1]:'',i:i})});return out}
+function fmtV(d,v){return d[2]&&num(v)&&/^[\s₹rs.,\d\/-]+$/i.test(String(v))?rs(num(v)):v}
+function isCatAmt(k){return CD().f.some(function(d){return d[2]&&fMatch(d,k)})}
+function fillT(t,c){var cv=catVals(c);return t.replace(/\{n\}/g,(c.name||'').trim()).replace(/ ?\{v\}/,c.lead_value?' '+rs(c.lead_value):'').replace(/\{([^}]+)\}/g,function(m,k){var z=cv.find(function(x){return x.d[0]===k});return z&&z.v?fmtV(z.d,z.v):'____'})}
+function catPick(){var S=sheet('🏷️ आपका काम क्या है?');S.b.appendChild(el('div','k',T('चुनने पर लीड के खाने, स्टेटस, कॉल के नतीजे और WhatsApp मैसेज उसी काम के हिसाब से बदल जाएँगे। आपकी लीड वैसी ही रहेंगी।')));var cur=catKey();
+  CATK.forEach(function(k){var d=CATS[k],r=el('div','lead'+(k===cur?' sel':''));r.dataset.cat=k;var mm=el('div','m');mm.appendChild(el('b','',T(d.l)));mm.appendChild(el('div','k',T(d.h)));r.appendChild(mm);if(k===cur)r.appendChild(el('b','','✓'));r.onclick=function(){S.close();catSet(k)};S.b.appendChild(r)});trDom(S.b)}
+async function catSet(k){try{localStorage.setItem('lc_crm_cat_'+ME.id,k)}catch(e){}ME.user_metadata=Object.assign({},ME.user_metadata||{},{crm_cat:k});applyCat();render();toast('✓ '+T(CD().l));
+  try{var r=await sb.auth.updateUser({data:{crm_cat:k}});if(r&&r.data&&r.data.user&&r.data.user.user_metadata&&r.data.user.user_metadata.crm_cat===k)ME=r.data.user}catch(e){}}
 
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -161,7 +198,7 @@ function fuOf(c){var m=m10(c.mobile);return FU.filter(function(f){return f.ref_i
 function XT(c){return Array.isArray(c&&c.extra)?c.extra.filter(function(p){return Array.isArray(p)&&p[0]}):[]}
 var AMTRE=/pending|बकाया|due|outstanding|balance|overdue|arrear|बाकी|amount|राशि|emi/i;
 function num(v){var n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0}
-function amtKeys(){var k={};C.forEach(function(c){XT(c).forEach(function(p){if(AMTRE.test(p[0])&&num(p[1]))k[p[0]]=1})});return Object.keys(k)}
+function amtKeys(){var k={};C.forEach(function(c){XT(c).forEach(function(p){if((AMTRE.test(p[0])||isCatAmt(p[0]))&&num(p[1]))k[p[0]]=1})});return Object.keys(k)}
 var NAMEX=/father|पिता|company|branch|bank|product|scheme|agent|allocat|executive|manager|file|guarantor|co-?app|dealer|ref/i;
 function mapHead(H,R){var low=H.map(function(h){return String(h||'').trim().toLowerCase()});
   function find(list,bad){for(var i=0;i<low.length;i++){var h=low[i];if(!h)continue;if(bad&&bad.test(h))continue;if(list.some(function(n){return h===n||h.indexOf(n)>=0}))return i}return -1}
@@ -270,6 +307,7 @@ function vLeads(m){if(LQ.stage&&!S4M[LQ.stage])LQ.stage='';
   var due=dueToday().length+overdue().length;
   if(due){var bn=el('button','ban');bn.type='button';bn.innerHTML='<span>⏰</span><b>'+esc(T('आज फ़ोन करने हैं:'))+' '+due+'</b><i>›</i>';bn.onclick=function(){FUTAB='today';go('fu')};m.appendChild(bn)}
   if(INBOX.length){var bi=el('button','ban g');bi.type='button';bi.innerHTML='<span>📥</span><b>'+esc(T('नई लीड आई हैं:'))+' '+INBOX.length+'</b><i>›</i>';bi.onclick=function(){$('bell').onclick()};m.appendChild(bi)}
+  if(!catKey()){var bc=el('button','ban');bc.type='button';bc.id='catban';bc.innerHTML='<span>🏷️</span><b>'+esc(T('अपना काम चुनें, CRM उसी हिसाब से बदल जाएगा'))+'</b><i>›</i>';bc.onclick=catPick;m.appendChild(bc)}else{var cc=el('button','chip',T(CD().l)+' ▾');cc.type='button';cc.id='catchip';cc.style.margin='0 0 8px';cc.onclick=catPick;m.appendChild(cc)}
   var ad=el('button','btn big',T('＋ नई लीड जोड़ें'));ad.type='button';ad.onclick=function(){editLead(null)};m.appendChild(ad);
   var q=el('input','srch');q.type='search';q.placeholder=T('🔍 नाम या नंबर से खोजें');q.value=LQ.q;m.appendChild(q);
   var ch=el('div','chips');m.appendChild(ch);var srow=el('div','selrow');m.appendChild(srow);var box=el('div');m.appendChild(box);var bar=null;
@@ -288,7 +326,7 @@ function vLeads(m){if(LQ.stage&&!S4M[LQ.stage])LQ.stage='';
   q.oninput=function(){LQ.q=q.value;LQ.page=0;draw()};draw()}
 function nextFU(c){return fuOf(c).filter(function(f){return f.status!=='done'&&f.due_at}).sort(function(a,b){return new Date(a.due_at)-new Date(b.due_at)})[0]}
 function leadRow(c){var st=S4M[simpleOf(c)];var r=el('div','lead');var a=el('div','av',initials(c.name));a.style.setProperty('--c',st[2]);r.appendChild(a);
-  var mm=el('div','m');mm.appendChild(el('b','',c.name||c.mobile));var line=el('div','k');var p=el('span','pill',T(st[1]));p.style.setProperty('--pb',st[3]);p.style.setProperty('--pc',st[2]);line.appendChild(p);if(c.business)line.appendChild(document.createTextNode(' '+c.business));mm.appendChild(line);var xx=XT(c);if(xx.length){var xa=xx.filter(function(p){return AMTRE.test(p[0])}).slice(0,1).concat(xx.filter(function(p){return !AMTRE.test(p[0])}).slice(0,1));if(xa.length<2)xa=xx.slice(0,2);mm.appendChild(el('div','xl',xa.map(function(p){return p[0]+': '+p[1]}).join(' · ')))}
+  var mm=el('div','m');mm.appendChild(el('b','',c.name||c.mobile));var line=el('div','k');var p=el('span','pill',T(st[1]));p.style.setProperty('--pb',st[3]);p.style.setProperty('--pc',st[2]);line.appendChild(p);if(c.business)line.appendChild(document.createTextNode(' '+c.business));mm.appendChild(line);var xx=XT(c),cvs=catVals(c).filter(function(z){return z.v}).slice(0,2);if(cvs.length)mm.appendChild(el('div','xl',cvs.map(function(z){return T(z.d[0])+': '+fmtV(z.d,z.v)}).join(' · ')));else if(xx.length){var xa=xx.filter(function(p){return AMTRE.test(p[0])}).slice(0,1).concat(xx.filter(function(p){return !AMTRE.test(p[0])}).slice(0,1));if(xa.length<2)xa=xx.slice(0,2);mm.appendChild(el('div','xl',xa.map(function(p){return p[0]+': '+p[1]}).join(' · ')))}
   var nf=nextFU(c);if(nf){var late=new Date(nf.due_at)<new Date();mm.appendChild(el('div','nx'+(late?' late':''),(late?'⚠️ ':'⏰ ')+T('अगला फ़ोन')+': '+whenTxt(nf.due_at)))}r.appendChild(mm);
   var qa=el('div','qa');if(c.mobile){var t=el('a','qc','📞');t.href='tel:+91'+m10(c.mobile);t.setAttribute('aria-label','call');t.onclick=function(e){e.stopPropagation();logAct(c,'call')};qa.appendChild(t);var w=el('a','qw','💬');w.href=waLink(c);w.target='_blank';w.rel='noopener';w.setAttribute('aria-label','WhatsApp');w.onclick=function(e){e.stopPropagation();logAct(c,'wa')};qa.appendChild(w)}r.appendChild(qa);
   r.onclick=function(){openLead(c.id)};return r}
@@ -310,14 +348,16 @@ function editLead(c,pre){var S=sheet(c?'✏️ जानकारी बदल�
   function fld(box,k,lab,type){var w=el('div');w.appendChild(el('label','',T(lab)));var i=el('input');i.type=type;if(type==='tel'){i.inputMode='numeric';i.maxLength=14}i.value=c?(c[k]==null?'':c[k]):((pre&&pre[k])||'');F[k]=i;w.appendChild(i);box.appendChild(w);return i}
   var main=el('div');S.b.appendChild(main);fld(main,'name','नाम *','text');fld(main,'mobile','मोबाइल नंबर *','tel');var dup=el('div');main.appendChild(dup);
   fld(main,'business','दुकान / कंपनी (ज़रूरी नहीं)','text');
-  main.appendChild(el('label','',T('नोट (ज़रूरी नहीं)')));var nt=el('textarea');nt.rows=2;nt.maxLength=1000;nt.placeholder=T('जैसे: 50 कार्ड चाहिए, रेट पूछा');nt.value=c?(c.note||''):'';main.appendChild(nt);
+  var CV=c?catVals(c):CD().f.map(function(d){return {d:d,k:d[0],v:'',i:-1}}),CF=[],CUSED={};
+  CV.forEach(function(z){if(z.i>=0)CUSED[z.i]=1;var w=el('div');w.appendChild(el('label','',T(z.d[0])));var i=el('input');i.maxLength=300;if(z.d[2])i.inputMode='decimal';i.value=z.v||'';if(z.d[3])i.placeholder=T(z.d[3]);i.dataset.cf=z.d[0];w.appendChild(i);main.appendChild(w);CF.push([z.k,i])});
+  main.appendChild(el('label','',T('नोट (ज़रूरी नहीं)')));var nt=el('textarea');nt.rows=2;nt.maxLength=1000;nt.placeholder=T(CD().np||'जैसे: 50 कार्ड चाहिए, रेट पूछा');nt.value=c?(c.note||''):'';main.appendChild(nt);
   var mb2=el('button','lnk',T('➕ और जानकारी (ज़रूरी नहीं)'));mb2.type='button';S.b.appendChild(mb2);var more=el('div','grid2');more.hidden=true;S.b.appendChild(more);mb2.onclick=function(){more.hidden=!more.hidden};
   fld(more,'whatsapp','WhatsApp नंबर (अलग हो तो)','tel');fld(more,'city','शहर / जगह','text');fld(more,'email','ईमेल','email');fld(more,'designation','पद','text');fld(more,'interest','किस चीज़ में रुचि','text');fld(more,'lead_value','अंदाज़न कितने ₹ का काम','number');
   var w1=el('div');w1.appendChild(el('label','',T('लीड कहाँ से आई')));var so=el('select');SOURCES.forEach(function(s){var o=el('option','',T(s[1]));o.value=s[0];if((c?c.lead_source:'manual')===s[0])o.selected=true;so.appendChild(o)});w1.appendChild(so);more.appendChild(w1);
   var w2=el('div');w2.appendChild(el('label','',T('स्टेटस')));var st=el('select');S4.forEach(function(s){var o=el('option','',T(s[1]));o.value=s[0];if((c?simpleOf(c):'new')===s[0])o.selected=true;st.appendChild(o)});w2.appendChild(st);more.appendChild(w2);
   var XF=[],xw=el('div');S.b.appendChild(xw);
   function xrow(k,v){var w=el('div');var lb=el('input');lb.value=k||'';lb.placeholder=T('खाने का नाम (जैसे: Loan ID)');lb.maxLength=60;lb.style.cssText='font-size:13px;color:var(--mut);margin-bottom:2px';var i=el('input');i.value=v||'';i.maxLength=300;w.appendChild(lb);w.appendChild(i);xw.appendChild(w);XF.push([lb,i])}
-  var cx=c?XT(c):[];if(cx.length)xw.appendChild(el('div','hd2',T('📋 फ़ाइल की जानकारी')));cx.forEach(function(p){xrow(p[0],p[1])});
+  var cx=c?XT(c).filter(function(p,j){return !CUSED[j]}):[];if(cx.length)xw.appendChild(el('div','hd2',T('📋 फ़ाइल की जानकारी')));cx.forEach(function(p){xrow(p[0],p[1])});
   var xa=el('button','lnk',T('＋ नया खाना जोड़ें (जैसे: Loan ID, बकाया राशि)'));xa.type='button';xa.onclick=function(){xrow('','');trDom(xw)};S.b.appendChild(xa);
   var er=el('div','err');S.b.appendChild(er);
   F.mobile.addEventListener('input',function(){dup.textContent='';var mb=m10(F.mobile.value);if(mb.length!==10)return;var d=C.find(function(x){return m10(x.mobile)===mb&&(!c||x.id!==c.id)});if(d){var b=el('div','warnbox');b.innerHTML='⚠️ '+esc(T('यह नंबर पहले से CRM में है:'))+' <b>'+esc(d.name)+'</b> ';var o=el('button','btn sm sec',T('वही खोलें'));o.onclick=function(){S.close();openLead(d.id)};b.appendChild(o);dup.appendChild(b);trDom(b)}});
@@ -328,7 +368,7 @@ function editLead(c,pre){var S=sheet(c?'✏️ जानकारी बदल�
     var dd=C.find(function(x){return m10(x.mobile)===mb&&(!c||x.id!==c.id)});if(dd){er.textContent=T('यह नंबर पहले से CRM में है');return}
     var v=F.lead_value.value===''?null:Math.max(0,Math.round(+F.lead_value.value)||0);
     var stage=(c&&simpleOf(c)===st.value)?stageOf(c):s4to(st.value);
-    var row={name:nm.slice(0,80),mobile:mb,whatsapp:wa||null,email:em||null,business:F.business.value.trim().slice(0,80),designation:F.designation.value.trim()||null,city:F.city.value.trim()||null,interest:F.interest.value.trim()||null,lead_value:v,lead_source:so.value,stage:stage,note:nt.value.trim(),extra:XF.map(function(z){return [z[0].value.trim(),z[1].value.trim()]}).filter(function(p){return p[0]&&p[1]}).slice(0,40)};
+    var row={name:nm.slice(0,80),mobile:mb,whatsapp:wa||null,email:em||null,business:F.business.value.trim().slice(0,80),designation:F.designation.value.trim()||null,city:F.city.value.trim()||null,interest:F.interest.value.trim()||null,lead_value:v,lead_source:so.value,stage:stage,note:nt.value.trim(),extra:(function(){var sn={};return CF.map(function(z){return [String(z[0]).trim(),z[1].value.trim()]}).concat(XF.map(function(z){return [z[0].value.trim(),z[1].value.trim()]})).filter(function(p){var k=p[0].toLowerCase();if(!p[0]||!p[1]||sn[k])return false;sn[k]=1;return true}).slice(0,40)})()};
     sv.disabled=true;var r=c?await sb.from('studio_contacts').update(row).eq('id',c.id).select('id').single():await sb.from('studio_contacts').insert(Object.assign({src:'manual'},row)).select('id').single();
     if(r.error){sv.disabled=false;er.textContent=/duplicate|unique/i.test(r.error.message)?T('यह नंबर पहले से CRM में है'):T('सेव नहीं हुआ')+': '+errTxt(r.error);return}
     S.close();toast('✓ सेव हो गया');await loadAll();render();openLead(r.data.id)};
@@ -382,13 +422,14 @@ async function openLead(id){var c=C.find(function(x){return x.id===id});if(!c)re
 async function waTpl(c){var S=sheet('📋 WhatsApp मैसेज चुनें');var nm=(c.name||'').trim();
   if(window.__MYCARD===undefined){try{var r=await sb.from('studio_designs').select('slug').eq('user_id',ME.id).eq('product_type','visiting').eq('status','published').order('created_at',{ascending:false}).limit(1);window.__MYCARD=(r.data&&r.data[0]&&r.data[0].slug)||''}catch(e){window.__MYCARD=''}}
   var link=window.__MYCARD?'https://livecard.in/v/'+window.__MYCARD:'';
-  var L=[['👋 पहली बात','नमस्ते {n} जी 🙏 आपसे जुड़कर अच्छा लगा। कोई भी जानकारी चाहिए तो इसी नंबर पर बताइए।',1],
+  var L0=[['👋 पहली बात','नमस्ते {n} जी 🙏 आपसे जुड़कर अच्छा लगा। कोई भी जानकारी चाहिए तो इसी नंबर पर बताइए।',1],
     ['💰 रेट / कोटेशन','नमस्ते {n} जी, आपने जो रेट पूछा था उसकी जानकारी:\n'],
     ['⏰ फ़ॉलो-अप याद','नमस्ते {n} जी, पिछली बात के बारे में याद दिला रहा हूँ। क्या आज बात हो सकती है?'],
     ['🧾 पेमेंट याद','नमस्ते {n} जी, आपका {v} भुगतान बाकी है। सुविधा अनुसार भेज दें। धन्यवाद 🙏'],
     ['🙏 धन्यवाद','{n} जी, हमें चुनने के लिए धन्यवाद 🙏 आगे भी सेवा का मौका दीजिए।']];
+  var L=(CD().w||[]).concat(CAT==='gen'?L0:[L0[0],L0[4]]);
   S.b.appendChild(el('div','k',T('मैसेज चुनें, WhatsApp में खुल जाएगा। भेजने से पहले बदल सकते हैं।')));
-  L.forEach(function(z){var t=T(z[1]).replace(/\{n\}/g,nm).replace(/ ?\{v\}/,c.lead_value?' '+rs(c.lead_value):'')+(z[2]&&link?'\n'+T('मेरा डिजिटल कार्ड:')+' '+link:'');var d=el('div','lead');var mm=el('div','m');mm.appendChild(el('b','',T(z[0])));var p=el('div','k',t);p.style.whiteSpace='pre-wrap';mm.appendChild(p);d.appendChild(mm);
+  L.forEach(function(z){var t=fillT(T(z[1]),c)+(z[2]&&link?'\n'+T('मेरा डिजिटल कार्ड:')+' '+link:'');var d=el('div','lead');var mm=el('div','m');mm.appendChild(el('b','',T(z[0])));var p=el('div','k',t);p.style.whiteSpace='pre-wrap';mm.appendChild(p);d.appendChild(mm);
     d.onclick=function(){logAct(c,'wa');window.open(waLink(c)+'?text='+encodeURIComponent(t),'_blank');S.close()};S.b.appendChild(d)})}
 
 function fuRow(f,after){var c=cOf(f),late=f.status!=='done'&&f.due_at&&new Date(f.due_at)<sod();var r=el('div','lead');r.style.cursor='default';
@@ -433,10 +474,10 @@ function vFU(m){m.appendChild(el('h2','',T('⏰ आज के फ़ोन')));v
 
 /* ---------- simple summary ---------- */
 function vHisab(m){m.appendChild(el('h2','',T('📊 हिसाब')));var cnt=function(k){return C.filter(function(c){return simpleOf(c)===k}).length};var g=el('div','kp');
-  [['कुल लीड',C.length,'#334155',''],['बात चल रही',cnt('talk'),'#d97706','talk'],['ग्राहक बने',cnt('won'),'#16a34a','won'],['नहीं बने',cnt('lost'),'#dc2626','lost']].forEach(function(k){var d=el('div','kpi');d.style.setProperty('--c',k[2]);d.appendChild(el('div','k',T(k[0])));d.appendChild(el('b','',String(k[1])));d.onclick=function(){LQ.stage=k[3];go('leads')};g.appendChild(d)});m.appendChild(g);
+  [['कुल लीड',C.length,'#334155',''],[S4M.talk[1],cnt('talk'),'#d97706','talk'],[CAT==='gen'?'ग्राहक बने':S4M.won[1],cnt('won'),'#16a34a','won'],[CAT==='gen'?'नहीं बने':S4M.lost[1],cnt('lost'),'#dc2626','lost']].forEach(function(k){var d=el('div','kpi');d.style.setProperty('--c',k[2]);d.appendChild(el('div','k',T(k[0])));d.appendChild(el('b','',String(k[1])));d.onclick=function(){LQ.stage=k[3];go('leads')};g.appendChild(d)});m.appendChild(g);
   var won=0;C.forEach(function(c){if(simpleOf(c)==='won')won+=+c.lead_value||0});amtKeys().forEach(function(k){var t=0,n=0,tw=0;C.forEach(function(c){XT(c).forEach(function(p){if(p[0]===k){var v=num(p[1]);t+=v;if(v)n++;if(simpleOf(c)==='won')tw+=v}})});var w=el('div','card');w.style.marginTop='12px';w.innerHTML='<div class="k">💰 '+esc(T('कुल'))+' '+esc(k)+' ('+n+' '+esc(T('लीड'))+')</div><b style="font:700 22px Poppins">'+rs(t)+'</b>'+(tw?'<div class="k">'+esc(T('जिनका स्टेटस "ग्राहक बना" है'))+': '+rs(tw)+'</div>':'');m.appendChild(w)});
   if(won){var w=el('div','card');w.style.marginTop='12px';w.innerHTML='<div class="k">'+esc(T('✅ ग्राहकों से कुल काम'))+'</div><b style="font:700 22px Poppins">'+rs(won)+'</b>';m.appendChild(w)}
-  var bx=el('div','col1');bx.style.marginTop='8px';[['⬆ CSV / Excel फ़ाइल से लीड जोड़ें',fileImport],['📥 सारी लीड Excel में निकालें',csv],['📇 सेव किए कार्ड से लीड लाएँ',netImport],['📈 पूरी रिपोर्ट',function(){go('rep')}],['🗂️ स्टेज वाला बोर्ड',function(){go('pipe')}]].forEach(function(z){var b=el('button','btn sec',T(z[0]));b.type='button';b.onclick=z[1];bx.appendChild(b)});m.appendChild(bx)}
+  var bx=el('div','col1');bx.style.marginTop='8px';[['🏷️ काम की कैटेगरी बदलें',catPick],['⬆ CSV / Excel फ़ाइल से लीड जोड़ें',fileImport],['📥 सारी लीड Excel में निकालें',csv],['📇 सेव किए कार्ड से लीड लाएँ',netImport],['📈 पूरी रिपोर्ट',function(){go('rep')}],['🗂️ स्टेज वाला बोर्ड',function(){go('pipe')}]].forEach(function(z){var b=el('button','btn sec',T(z[0]));b.type='button';b.onclick=z[1];bx.appendChild(b)});m.appendChild(bx)}
 
 /* ---------- reports ---------- */
 function vRep(m){var h=el('div','row');h.style.justifyContent='space-between';h.appendChild(el('h2','',T('रिपोर्ट')));var x=el('button','btn sm ok',T('📥 Excel (CSV)'));x.onclick=csv;h.appendChild(x);m.appendChild(h);rangeChips(m,render);
@@ -477,6 +518,7 @@ $('addTop').onclick=function(){editLead(null)};
 async function start(){var s=await sb.auth.getSession();ME=s.data&&s.data.session&&s.data.session.user;
   if(!ME){$('main').innerHTML='<div class="empty"><b>🔐</b>'+esc(T('CRM देखने के लिए लॉगिन करें'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/?next=crm">'+esc(T('लॉगिन करें'))+'</a></div>';trDom($('main'));return}
   if(ME.user_metadata&&ME.user_metadata.crm_off===true){$('main').innerHTML='<div class="empty"><b>📇</b>'+esc(T('Mini CRM बंद है। मेनू में जाकर चालू करें, आपकी लीड सुरक्षित हैं।'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/#me">'+esc(T('मेनू खोलें'))+'</a></div>';try{$('nav').hidden=true}catch(e){}trDom($('main'));return}
+  applyCat();
   try{await loadAll()}catch(e){$('main').innerHTML='<div class="empty"><b>⚠️</b>'+esc(T('लोड नहीं हुआ, इंटरनेट देखकर दोबारा खोलें'))+'</div>';return}
   var h=(location.hash||'').slice(1);if(h&&(NAVS.some(function(n){return n[0]===h})||['pipe','rep','dash'].indexOf(h)>-1))VIEW=h;nav();render();if(h==='new'){try{history.replaceState(null,'','#leads')}catch(e){}editLead(null)}}
 window.__crm={sbSet:function(x){sb=x},start:start};
