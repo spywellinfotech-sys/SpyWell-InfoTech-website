@@ -79,6 +79,45 @@
     return r;
   }
   function T(h) { try { return window.I18N && I18N.tr ? (I18N.tr(h, I18N.lang) || h) : h; } catch (e) { return h; } }
+  /* ---------- card completion (10–100%) ---------- */
+  /* [key, weight, label, kind, hint]  kind: f=field, img, gal=any website photo, list=services, base=name+mobile */
+  var DONE = [
+    ['base', 10, '👤 नाम और मोबाइल', 'base'],
+    ['photo', 10, '🤳 आपकी फ़ोटो', 'img'],
+    ['logo', 7, '🏷️ लोगो', 'img'],
+    ['business', 8, '🏪 दुकान / कंपनी का नाम', 'f'],
+    ['designation', 3, '💼 पद', 'f'],
+    ['email', 5, '📧 ईमेल', 'f'],
+    ['address', 5, '📍 पता', 'f'],
+    ['city', 3, '🏙️ शहर', 'f'],
+    ['state', 2, '🗺️ राज्य', 'f'],
+    ['pin', 2, '🔢 पिन कोड', 'f'],
+    ['maplink', 6, '📌 लोकेशन (Google Maps)', 'f', 'कार्ड पर लोकेशन बटन चालू होगा'],
+    ['dealsin', 5, '🛒 किस चीज़ का काम (Deals in)', 'f'],
+    ['about', 7, '📝 कारोबार के बारे में', 'f'],
+    ['hours', 3, '🕘 खुलने का समय', 'f'],
+    ['facebook', 3, '📘 Facebook', 'f', 'कार्ड पर Facebook बटन चालू होगा'],
+    ['instagram', 3, '📸 Instagram', 'f', 'कार्ड पर Instagram बटन चालू होगा'],
+    ['youtube', 2, '▶️ YouTube', 'f', 'कार्ड पर YouTube बटन चालू होगा'],
+    ['linkedin', 2, '💼 LinkedIn', 'f', 'कार्ड पर LinkedIn बटन चालू होगा'],
+    ['gbiz', 2, '⭐ Google रिव्यू लिंक', 'f', 'कार्ड पर "रिव्यू दें" बटन चालू होगा'],
+    ['website', 2, '🌐 अपनी वेबसाइट', 'f', 'कार्ड पर वेबसाइट बटन चालू होगा'],
+    ['services', 6, '🛠️ सेवाएँ / प्रोडक्ट', 'list'],
+    ['gallery', 4, '🖼️ वेबसाइट की फ़ोटो', 'gal']
+  ];
+  var SOCIAL = { facebook: 1, instagram: 1, youtube: 1, linkedin: 1 };
+  /* C = content_json of a visiting card → {pct, miss:[item…]} ; invitation → null */
+  function score(C) {
+    C = C || {}; var F = C.fields || {}, I = C.images || {}, got = 0, miss = [];
+    function has(v) { v = String(v == null ? '' : v).trim(); return !!v && !/^none$/i.test(v); }
+    function img(k) { return !!(I[k] && I[k].url); }
+    DONE.forEach(function (d) {
+      var k = d[0], ok = d[3] === 'base' ? has(F.name) && has(F.mobile) : d[3] === 'img' ? img(k) : d[3] === 'gal' ? ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'cover'].some(img) : d[3] === 'list' ? (Array.isArray(C[k]) && C[k].some(has)) : has(F[k]);
+      if (ok) got += d[1]; else miss.push(d);
+    });
+    miss.sort(function (a, b) { return b[1] - a[1]; });
+    return { pct: Math.max(10, Math.min(100, got)), miss: miss };
+  }
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
   function btn(css, txt) { var b = el('button', 'margin:0;min-height:0;width:auto;' + css, txt); b.type = 'button'; return b; }
   function loadImg(file) { return new Promise(function (res) { var img = new Image(), u = URL.createObjectURL(file); img.onload = function () { res({ img: img, u: u }); }; img.onerror = function () { URL.revokeObjectURL(u); res(null); }; img.src = u; }); }
@@ -148,7 +187,68 @@
     var wrap = el('div', 'max-width:560px;margin:0 auto;padding:12px 12px 110px'); ov.appendChild(wrap);
     if (o.note) wrap.appendChild(el('div', 'background:#fff4c2;border:1.5px solid #f0c24b;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700;font-size:14px;color:#5a4500', o.note));
     wrap.appendChild(el('div', 'font-size:13px;color:#6b5b5b;margin:2px 4px 10px', '⭐ वाले खाने ज़रूरी हैं, बाकी चाहें तो खाली छोड़ दें।'));
-    var dirty = false, inputs = {}, firstPick = null;
+    var dirty = false, inputs = {}, firstPick = null, tiles = {}, meterUpd = function () { }, meterTop = null;
+    if (type === 'visiting') {
+      /* header: % pill + thin bar */
+      var hpill = el('button', 'flex:none;margin:0;min-height:0;width:auto;border:0;border-radius:99px;padding:6px 11px;background:#fff;color:#b30e15;font-weight:800;font-size:14px', '');
+      hpill.type = 'button'; top.appendChild(hpill);
+      var hbar = el('div', 'position:absolute;left:0;bottom:0;height:4px;width:0;background:#ffc21a;transition:width .35s'); top.appendChild(hbar);
+      meterTop = el('div', 'background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1.5px solid #f3d3d4');
+      wrap.appendChild(meterTop);
+      hpill.onclick = function () { meterTop.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+      var mh = el('div', 'display:flex;align-items:baseline;justify-content:space-between;gap:8px');
+      mh.appendChild(el('div', 'font-weight:800;font-size:16px;color:#7a0a10', T('📊 आपका कार्ड कितना पूरा है')));
+      var mpc = el('div', 'font-weight:900;font-size:26px;line-height:1'); mh.appendChild(mpc); meterTop.appendChild(mh);
+      var mtr = el('div', 'height:12px;border-radius:99px;background:#f1e3e1;overflow:hidden;margin:10px 0 6px'), mfl = el('div', 'height:100%;width:10%;border-radius:99px;transition:width .35s,background .35s'); mtr.appendChild(mfl); meterTop.appendChild(mtr);
+      var mmsg = el('div', 'font-size:13.5px;font-weight:700;color:#444'); meterTop.appendChild(mmsg);
+      var msoc = el('div', 'display:none;margin-top:10px;background:#eef5ff;border-radius:12px;padding:9px 10px;font-size:13px;font-weight:700;color:#0b3d7a'); msoc.appendChild(el('div', '', T('🔗 सोशल मीडिया लिंक भरते ही कार्ड पर उनके बटन चालू हो जाएँगे, ताकि ग्राहक सीधे आपके पेज पर जा सकें।'))); 
+      var mlist = el('div', 'display:flex;flex-wrap:wrap;gap:7px;margin-top:10px'); meterTop.appendChild(mlist);
+      var mmore = btn('display:none;margin-top:8px;padding:4px 0;border:0;background:none;color:#b30e15;font-weight:800;font-size:13.5px;text-decoration:underline', ''); meterTop.appendChild(mmore);
+      meterTop.appendChild(msoc); var mslist = el('div', 'display:flex;flex-wrap:wrap;gap:7px;margin-top:8px'); msoc.appendChild(mslist);
+      var showAll = false; mmore.onclick = function () { showAll = !showAll; meterUpd(); };
+      var liveC = function () {
+        var S = { fields: {}, images: C.images };
+        Object.keys(C.fields).forEach(function (k) { S.fields[k] = C.fields[k]; });
+        Object.keys(inputs).forEach(function (k) { S.fields[k] = inputs[k].value; });
+        if (lists && lists.services) S.services = lists.services[0].value.split('\n'); else S.services = C.services;
+        return S;
+      };
+      var jump = function (d) {
+        var k = d[0], t = null;
+        if (d[3] === 'img') t = tiles[k];
+        else if (d[3] === 'gal') t = galCard;
+        else if (d[3] === 'list') t = lists && lists.services && lists.services[0];
+        else if (d[3] === 'base') t = inputs.name && !String(inputs.name.value).trim() ? inputs.name : inputs.mobile;
+        else t = k === 'hours' ? hoursSel : inputs[k];
+        if (!t) return;
+        if (t.closest && t.closest('details')) det.open = true;
+        t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        try { if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) setTimeout(function () { try { t.focus({ preventScroll: true }); } catch (e) { } }, 350); } catch (e) { }
+        if (d[3] === 'img' || d[3] === 'gal') { t.style.transition = 'box-shadow .3s'; t.style.boxShadow = '0 0 0 3px #ffc21a'; setTimeout(function () { t.style.boxShadow = ''; }, 1600); }
+      };
+      meterUpd = function () {
+        var r = score(liveC()), p = r.pct, col = p >= 80 ? '#16a34a' : p >= 50 ? '#ea8a0a' : '#d4141c';
+        mpc.textContent = p + '%'; mpc.style.color = col; mfl.style.width = p + '%'; mfl.style.background = col;
+        hpill.textContent = p + '% ' + T('पूरा'); hbar.style.width = p + '%';
+        mmsg.textContent = p >= 100 ? T('🎉 बहुत बढ़िया! आपका कार्ड 100% पूरा है।') : p >= 80 ? T('लगभग पूरा! बस थोड़ी जानकारी और भरें।') : p >= 50 ? T('अच्छा चल रहा है। नीचे वाली जानकारी भरें, कार्ड और भरोसेमंद लगेगा।') : T('पूरी जानकारी वाला कार्ड ग्राहक ज़्यादा देखते हैं। नीचे दबाकर भरें:');
+        var soc = r.miss.filter(function (d) { return SOCIAL[d[0]]; }), oth = r.miss.filter(function (d) { return !SOCIAL[d[0]]; });
+        msoc.style.display = soc.length ? '' : 'none';
+        mlist.textContent = ''; mslist.textContent = '';
+        var chip = function (d, box, blue) {
+          var b = btn('display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border:1.5px solid ' + (blue ? '#9cc0f0' : '#e8a3a6') + ';border-radius:12px;background:' + (blue ? '#fff' : '#fff8f8') + ';color:' + (blue ? '#0b3d7a' : '#7a0a10') + ';text-align:left', '');
+          var l1 = el('span', 'font-weight:800;font-size:13.5px'); l1.textContent = T(d[2]) + '  +' + d[1] + '%'; b.appendChild(l1);
+          if (d[4] && !blue) b.appendChild(el('span', 'font-size:11.5px;font-weight:700;color:#1b6b35', T(d[4])));
+          b.onclick = function () { jump(d); }; box.appendChild(b);
+        };
+        soc.forEach(function (d) { chip(d, mslist, true); });
+        var N = showAll ? oth.length : Math.min(6, oth.length);
+        oth.slice(0, N).forEach(function (d) { chip(d, mlist); });
+        var rest = oth.length - Math.min(6, oth.length);
+        mmore.style.display = rest > 0 ? '' : 'none';
+        mmore.textContent = showAll ? T('कम दिखाएँ') : '+' + rest + ' ' + T('और देखें');
+      };
+      ov.addEventListener('input', function () { meterUpd(); }); ov.addEventListener('change', function () { meterUpd(); });
+    }
     function card(title, parent) { var c = el('div', 'background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)'); if (title) c.appendChild(el('div', 'font-weight:800;font-size:16px;color:#7a0a10;margin-bottom:8px', title)); (parent || wrap).appendChild(c); return c; }
     function inpCss(req) { return 'display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1.5px solid ' + (req ? '#e8a3a6' : '#d9d4d4') + ';border-radius:12px;font:16px inherit;background:#fff'; }
     /* ---------- photos ---------- */
@@ -158,7 +258,7 @@
       var th = el('div', 'width:' + sz + 'px;height:' + sz + 'px;border-radius:' + ((k === 'photo' || k === 'couple') ? '50%' : '14px') + ';background:#f1e8e7 center/cover no-repeat;border:2px dashed #e0b9bb;display:flex;align-items:center;justify-content:center;font-size:28px;color:#c9a3a5;cursor:pointer');
       var bt = btn('padding:6px 10px;border:0;border-radius:10px;background:#d4141c;color:#fff;font-weight:800;font-size:12.5px', '');
       var rm = btn('padding:2px 6px;border:0;background:none;color:#888;font-size:12px;text-decoration:underline', 'हटाएँ');
-      function paint() { var im = C.images[k]; if (im && im.url) { th.style.backgroundImage = 'url("' + im.url + '")'; th.style.backgroundSize = k === 'logo' ? 'contain' : 'cover'; th.style.border = '2px solid #e0b9bb'; th.textContent = ''; bt.textContent = '📷 बदलें'; rm.style.display = ''; } else { th.style.backgroundImage = ''; th.textContent = '＋'; bt.textContent = '📷 जोड़ें'; rm.style.display = 'none'; } try { I18N.apply && I18N.apply(box); } catch (e) { } }
+      function paint() { var im = C.images[k]; if (im && im.url) { th.style.backgroundImage = 'url("' + im.url + '")'; th.style.backgroundSize = k === 'logo' ? 'contain' : 'cover'; th.style.border = '2px solid #e0b9bb'; th.textContent = ''; bt.textContent = '📷 बदलें'; rm.style.display = ''; } else { th.style.backgroundImage = ''; th.textContent = '＋'; bt.textContent = '📷 जोड़ें'; rm.style.display = 'none'; } try { I18N.apply && I18N.apply(box); } catch (e) { } try { meterUpd(); } catch (e) { } }
       paint();
       var fi = el('input'); fi.type = 'file'; fi.accept = 'image/jpeg,image/png,image/webp'; fi.style.display = 'none';
       bt.onclick = function () { fi.click(); }; th.onclick = function () { fi.click(); };
@@ -179,9 +279,10 @@
         var old = C.images[k] || {}; C.images[k] = { url: (R().BUCKET || '') + path, size: old.size || d[2] || 0, pos: 50 };
         dirty = true; paint();
       };
-      box.appendChild(th); box.appendChild(el('div', 'font-size:12px;font-weight:700;color:#444;text-align:center;line-height:1.25', lab)); box.appendChild(bt); box.appendChild(rm); box.appendChild(fi); parent.appendChild(box);
+      tiles[k] = box; box.appendChild(th); box.appendChild(el('div', 'font-size:12px;font-weight:700;color:#444;text-align:center;line-height:1.25', lab)); box.appendChild(bt); box.appendChild(rm); box.appendChild(fi); parent.appendChild(box);
       if (!firstPick) firstPick = fi;
     }
+    var hoursSel = null, galCard = null, lists = {}, det = null;
     var pc = card('📷 फ़ोटो'), pmsg = el('div', 'font-size:13px;color:#b00020;margin-top:6px');
     var prow = el('div', 'display:flex;gap:14px;flex-wrap:wrap'); pc.appendChild(prow); pc.appendChild(pmsg);
     (MAINPH[type] || []).forEach(function (k) { photoTile(k, prow); });
@@ -192,7 +293,7 @@
       var P0 = HID ? { d: '', o: '', c: '', ok: true, days: [true, true, true, true, true, true, false] } : parseHours(cur || 'Daily 9am-6pm');
       var lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px'); lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
       var hid = el('input'); hid.type = 'hidden'; hid.setAttribute('data-k', k); hid.value = cur;
-      var sel = el('select', inpCss(false) + ';appearance:auto');
+      var sel = el('select', inpCss(false) + ';appearance:auto'); hoursSel = sel;
       HDAYS.forEach(function (d) { var op = el('option', '', T(d[1])); op.value = d[0]; sel.appendChild(op); });
       sel.value = P0.d;
       var DS = P0.days.slice(), dw = el('div', 'display:none;flex-wrap:wrap;gap:6px;margin-top:8px'), dbs = [];
@@ -234,7 +335,7 @@
           try { var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=' + la + '&lon=' + lo); if (r.ok) { var j = await r.json(), a = j.address || {}; A = { street: [a.house_number, a.road, a.neighbourhood || a.suburb || a.quarter, a.village || a.hamlet].filter(Boolean).join(', '), city: a.city || a.town || a.municipality || a.village || a.county || a.state_district || '', state: a.state || '', pin: a.postcode || '' }; } } catch (e) { }
           if (!A || !A.city) { try { var r2 = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=' + la + '&longitude=' + lo); if (r2.ok) { var j2 = await r2.json(); A = A || {}; A.city = A.city || j2.city || j2.locality || ''; A.state = A.state || j2.principalSubdivision || ''; A.pin = A.pin || j2.postcode || ''; A.street = A.street || (j2.locality && j2.locality !== j2.city ? j2.locality : ''); } } catch (e) { } }
           var n = 0; if (A) { if (setIf('address', A.street)) n++; if (setIf('city', A.city)) n++; if (setIf('state', A.state)) n++; if (/^\d{6}$/.test(String(A.pin).replace(/\s/g, '')) && setIf('pin', String(A.pin).replace(/\s/g, ''))) n++; }
-          b.disabled = false; b.textContent = T('📍 लोकेशन दोबारा लें');
+          b.disabled = false; b.textContent = T('📍 लोकेशन दोबारा लें'); try { meterUpd(); } catch (e) { }
           m.style.color = '#1b6b35'; m.textContent = n ? T('✓ लोकेशन और पता भर गया। जाँच लें, बदल भी सकते हैं।') : T('✓ लोकेशन लिंक भर गया। पता खुद जाँच लें।');
         }, function (e) {
           if (fin) return; fin = true; clearTimeout(guard);
@@ -274,11 +375,10 @@
       crow.appendChild(b);
     });
     /* ---------- more (optional, folded away) ---------- */
-    var det = el('details', 'background:#fff;border-radius:16px;padding:0;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)');
+    det = el('details', 'background:#fff;border-radius:16px;padding:0;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)');
     var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', type === 'visiting' ? '➕ और जानकारी – मिनी वेबसाइट / पोर्टफोलियो (चाहें तो)' : '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);
     var mw = el('div', 'padding:0 14px 14px'); det.appendChild(mw); wrap.appendChild(det);
     if (type === 'visiting') mw.appendChild(el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', T('यहाँ भरी सारी जानकारी और फ़ोटो आपकी मिनी वेबसाइट / पोर्टफोलियो पर दिखती है।')));
-    var lists = {};
     function listBox(key, title, hint, max) {
       var c = card(title, mw); c.style.boxShadow = 'none'; c.style.border = '1px solid #eee';
       c.appendChild(el('div', 'font-size:12.5px;color:#777;margin-bottom:6px', hint));
@@ -317,9 +417,10 @@
     if (restF.length) { var rc = card('📝 बाकी जानकारी', mw); rc.style.boxShadow = 'none'; rc.style.border = '1px solid #eee'; restF.forEach(function (k) { field(k, rc); }); }
     var restP = Object.keys(IM).filter(function (k) { return (MAINPH[type] || []).indexOf(k) < 0; });
     if (restP.length) {
-      var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
+      var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); galCard = gc; gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
       var grow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); gc.appendChild(grow); restP.forEach(function (k) { photoTile(k, grow, true); });
     }
+    try { meterUpd(); } catch (e) { }
     /* ---------- save bar ---------- */
     var bar = el('div', 'position:fixed;left:0;right:0;bottom:0;z-index:3;background:#fff;border-top:1px solid #eee;padding:10px 12px calc(10px + env(safe-area-inset-bottom))');
     var msg = el('div', 'max-width:560px;margin:0 auto 6px;font-size:13.5px;font-weight:700;color:#b00020;text-align:center');
@@ -353,5 +454,5 @@
     try { if (window.I18N && I18N.apply) I18N.apply(ov); } catch (e) { }
     if (o.photo && firstPick) setTimeout(function () { try { firstPick.click(); } catch (e) { } }, 150);
   }
-  window.LCQuickEdit = { open: open, parseHours: parseHours, composeHours: composeHours };
+  window.LCQuickEdit = { open: open, parseHours: parseHours, composeHours: composeHours, score: score };
 })();
