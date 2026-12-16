@@ -1,0 +1,4 @@
+-- Applied 2026-12-16 as migration crm_followup_due_time_push.
+-- Sends a push at each Mini CRM follow-up's due time (cron every 15 min), skips users who turned the CRM off,
+-- never repeats for the same follow-up; morning digest now opens the CRM's "today's calls" tab.
+-- See functions public.lc_push_followups_due() and public.lc_push_followups(); cron job lc-push-followups-due '*/15 * * * *'.
