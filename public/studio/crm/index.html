@@ -70,6 +70,23 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 .err{color:var(--bad);font-size:13.5px;margin-top:6px}
 .pg{display:flex;justify-content:center;gap:8px;margin:10px 0}
 .warnbox{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
+[hidden]{display:none!important}
+html,body{font-size:16px}
+.btn{min-height:46px;font-size:15.5px}.btn.sm{min-height:38px}
+.btn.big{display:block;width:100%;font-size:17px;padding:14px;margin:4px 0 10px;border-radius:14px}
+.ban{display:flex;align-items:center;gap:10px;width:100%;border:1.5px solid #fdba74;background:#fff7ed;color:#9a3412;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;text-align:left}
+.ban.g{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}.ban span{font-size:22px}.ban b{flex:1;font-size:15.5px}.ban i{font-style:normal;font-size:24px}
+.srch{font-size:16px;padding:12px}
+.chip{padding:8px 14px;font-size:14.5px}
+.lead .m b{font-size:16px}
+.qa a,.qa button{width:46px;height:46px;font-size:20px}.qa .qc{background:#eff6ff;border-color:#bfdbfe}.qa .qw{background:#dcfce7;border-color:#86efac}
+.nx{font-size:13.5px;color:#b45309;margin-top:3px;font-weight:600}.nx.late{color:#dc2626}
+.lnk{border:0;background:none;color:var(--red);font-weight:700;padding:12px 4px;display:block;margin:6px auto;font-size:15px;cursor:pointer}
+.big2{display:flex;gap:10px;margin:14px 0}.big2 a{flex:1;text-align:center;text-decoration:none;font-size:17px;padding:14px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.hd2{font-weight:700;margin:16px 0 6px;font-size:15.5px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}.sg button.on{border-color:var(--c);background:var(--c);color:#fff}
+.nxbox{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.col1 .btn{display:block;width:100%;margin-top:8px}
 </style>
 </head>
 <body>
@@ -86,19 +103,21 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>window.I18N_PICKER=false</script>
 <script src="/studio/i18n-data.js?v=20261128a"></script>
-<script src="/studio/i18n-extra.js?v=20261215crm2"></script>
+<script src="/studio/i18n-extra.js?v=20261216crm3"></script>
 <script src="/studio/i18n.js?v=20261129a"></script>
 <script>
 (function(){
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}});
 var T=function(x){try{return window.I18N&&I18N.tr?I18N.tr(x):x}catch(e){return x}};
-var ME=null,C=[],FU=[],CALLS=[],INBOX=[],SAVED=[],VIEW='dash',RANGE={k:'30'},LQ={q:'',stage:'',src:'',page:0},FUTAB='today';
+var ME=null,C=[],FU=[],CALLS=[],INBOX=[],SAVED=[],VIEW='leads',RANGE={k:'30'},LQ={q:'',stage:'',src:'',page:0},FUTAB='today';
 var STAGES=[['new','नया','#64748b','#f1f5f9'],['contacted','संपर्क हुआ','#0ea5e9','#e0f2fe'],['interested','रुचि है','#7c3aed','#ede9fe'],['followup','फ़ॉलो-अप','#f59e0b','#fef3c7'],['negotiation','बातचीत/रेट','#ea580c','#ffedd5'],['converted','ग्राहक बना ✅','#16a34a','#dcfce7'],['lost','नहीं बना','#dc2626','#fee2e2']];
 var SM={};STAGES.forEach(function(s){SM[s[0]]=s});
 var SOURCES=[['card','डिजिटल विज़िटिंग कार्ड'],['network','सेव किए कार्ड'],['website','वेबसाइट'],['whatsapp','WhatsApp'],['referral','रेफ़रल'],['manual','खुद जोड़ा'],['calllog','कॉल लॉग'],['other','अन्य']];
 var SRM={};SOURCES.forEach(function(s){SRM[s[0]]=s[1]});
 var RESULTS=['रुचि है','ऑर्डर मिला','कोटेशन/रेट भेजा','मीटिंग तय','पेमेंट बाकी','बाद में कॉल','व्यस्त था','फ़ोन नहीं उठा','स्विच ऑफ़','ग़लत नंबर','रुचि नहीं'];
-var NAVS=[['dash','🏠','डैशबोर्ड'],['pipe','🗂️','Pipeline'],['leads','👥','लीड्स'],['fu','⏰','फ़ॉलो-अप'],['rep','📈','रिपोर्ट']];
+var NAVS=[['leads','👥','लीड'],['fu','⏰','आज के फ़ोन'],['hisab','📊','हिसाब']];
+var S4=[['new','नया','#64748b','#f1f5f9'],['talk','बात चल रही','#d97706','#fef3c7'],['won','ग्राहक बना ✅','#16a34a','#dcfce7'],['lost','नहीं बना','#dc2626','#fee2e2']];var S4M={};S4.forEach(function(s){S4M[s[0]]=s});
+var QUICK=[['2 घंटे बाद',function(){return new Date(Date.now()+2*36e5)}],['कल सुबह',function(){var e=new Date(Date.now()+864e5);e.setHours(10,0,0,0);return e}],['3 दिन बाद',function(){var e=new Date(Date.now()+3*864e5);e.setHours(10,0,0,0);return e}],['1 हफ़्ते बाद',function(){var e=new Date(Date.now()+7*864e5);e.setHours(10,0,0,0);return e}]];
 
 function $(i){return document.getElementById(i)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -114,6 +133,9 @@ function rangeFrom(){var k=RANGE.k,n=new Date();if(k==='today')return sod();if(k
 function rangeTo(){return RANGE.k==='custom'&&RANGE.b?eod(RANGE.b):eod()}
 function inR(s){if(!s)return false;var t=new Date(s);return t>=rangeFrom()&&t<=rangeTo()}
 function stageOf(c){return c.stage||'new'}
+function simpleOf(c){var s=stageOf(c);return s==='new'?'new':s==='converted'?'won':s==='lost'?'lost':'talk'}
+function s4to(k){return k==='new'?'new':k==='won'?'converted':k==='lost'?'lost':'contacted'}
+function whenTxt(s){var d=new Date(s),t=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}),k=Math.round((sod(d)-sod())/864e5);return (k===0?T('आज'):k===1?T('कल'):dt(s))+' '+t}
 function waLink(c){var w=m10(c.whatsapp||c.mobile);return w?'https://wa.me/91'+w:''}
 function sheet(title){var o=el('div','sheet'),b=el('div');o.appendChild(b);var h=el('div','sh');h.appendChild(el('b','',T(title)));var x=el('button','x','✕');x.type='button';x.onclick=function(){o.remove()};h.appendChild(x);b.appendChild(h);o.addEventListener('click',function(e){if(e.target===o)o.remove()});document.body.appendChild(o);return {o:o,b:b,close:function(){o.remove()}}}
 function errTxt(e){var m=String(e&&e.message||e||'');if(/no_mobile|mobile_check/.test(m))return T('इसमें सही मोबाइल नंबर नहीं है');if(/duplicate|unique/i.test(m))return T('यह नंबर पहले से CRM में है');if(/check constraint|too long|char_length/i.test(m))return T('कोई जानकारी बहुत लंबी है, छोटी करके दोबारा सेव करें');if(/fetch|network/i.test(m))return T('इंटरनेट जाँचकर दोबारा कोशिश करें');return m}
@@ -137,11 +159,11 @@ function overdue(){var s=sod();return openFU().filter(function(f){return f.due_a
 function bell(){var n=dueToday().length+overdue().length+INBOX.length;$('bellN').hidden=!n;$('bellN').textContent=n>99?'99+':n}
 
 /* ---------- shell ---------- */
-function nav(){var s=$('side'),n=$('nav');s.textContent='';n.textContent='';NAVS.forEach(function(v){
-  var a=el('button',VIEW===v[0]?'on':'');a.type='button';a.innerHTML='<span>'+v[1]+'</span>'+esc(T(v[2]));a.onclick=function(){go(v[0])};s.appendChild(a);
-  var b=el('button',VIEW===v[0]?'on':'');b.type='button';b.innerHTML='<b>'+v[1]+'</b>'+esc(T(v[2]));b.onclick=function(){go(v[0])};n.appendChild(b)})}
+function nav(){var s=$('side'),n=$('nav'),cur=(VIEW==='rep'||VIEW==='pipe'||VIEW==='dash')?'hisab':VIEW;s.textContent='';n.textContent='';NAVS.forEach(function(v){
+  var a=el('button',cur===v[0]?'on':'');a.type='button';a.innerHTML='<span>'+v[1]+'</span>'+esc(T(v[2]));a.onclick=function(){go(v[0])};s.appendChild(a);
+  var b=el('button',cur===v[0]?'on':'');b.type='button';b.innerHTML='<b>'+v[1]+'</b>'+esc(T(v[2]));b.onclick=function(){go(v[0])};n.appendChild(b)})}
 function go(v){VIEW=v;try{history.replaceState(null,'','#'+v)}catch(e){}nav();render();window.scrollTo(0,0)}
-function render(){var m=$('main');m.textContent='';({dash:vDash,pipe:vPipe,leads:vLeads,fu:vFU,rep:vRep}[VIEW]||vDash)(m);trDom(m)}
+function render(){var m=$('main');m.textContent='';({dash:vDash,pipe:vPipe,leads:vLeads,fu:vFU,rep:vRep,hisab:vHisab}[VIEW]||vLeads)(m);trDom(m)}
 function rangeChips(box,cb){var row=el('div','chips');[['today','आज'],['7','7 दिन'],['30','30 दिन'],['month','इस महीने'],['custom','अपनी तारीख़']].forEach(function(z){var b=el('button','chip'+(RANGE.k===z[0]?' on':''),T(z[1]));b.type='button';b.onclick=function(){RANGE.k=z[0];if(z[0]==='custom'){var a=prompt(T('शुरू की तारीख़ (YYYY-MM-DD)'),RANGE.a||new Date(Date.now()-29*864e5).toISOString().slice(0,10));if(!a)return;var c=prompt(T('आखिरी तारीख़ (YYYY-MM-DD)'),RANGE.b||new Date().toISOString().slice(0,10));if(!c)return;RANGE.a=a;RANGE.b=c}cb()};row.appendChild(b)});
   if(RANGE.k==='custom'&&RANGE.a)row.appendChild(el('span','k',RANGE.a+' → '+RANGE.b));box.appendChild(row)}
 
@@ -200,25 +222,29 @@ function vPipe(m){
     board.scrollLeft=0;trDom(board)}
   q.oninput=function(){LQ.q=q.value;draw()};draw()}
 var PLIM={};
-async function setStage(c,to){if(stageOf(c)===to)return;var old=c.stage;c.stage=to;c.stage_at=new Date().toISOString();var r=await sb.from('studio_contacts').update({stage:to}).eq('id',c.id);if(r.error){c.stage=old;toast('नहीं बदला: '+r.error.message)}else toast('✓ '+T(SM[to][1]));if(VIEW==='pipe'||VIEW==='dash')render()}
+async function setStage(c,to){if(stageOf(c)===to)return;var old=c.stage;c.stage=to;c.stage_at=new Date().toISOString();var r=await sb.from('studio_contacts').update({stage:to}).eq('id',c.id);if(r.error){c.stage=old;toast('नहीं बदला: '+r.error.message)}else toast('✓ '+T(S4M[simpleOf(c)][1]));if(VIEW!=='fu')render()}
 
 /* ---------- leads ---------- */
-function vLeads(m){
-  var h=el('div','row');h.style.justifyContent='space-between';h.appendChild(el('h2','',T('लीड्स')));var ad=el('button','btn sm','＋ '+T('नई लीड'));ad.onclick=function(){editLead(null)};h.appendChild(ad);m.appendChild(h);
-  var q=el('input');q.placeholder=T('🔍 नाम, नंबर, कंपनी, शहर खोजें');q.value=LQ.q;m.appendChild(q);
-  var f=el('div','row');f.style.margin='8px 0';var s1=el('select'),s2=el('select');[['','सभी स्टेज']].concat(STAGES.map(function(s){return [s[0],s[1]]})).forEach(function(o){var op=el('option','',T(o[1]));op.value=o[0];if(LQ.stage===o[0])op.selected=true;s1.appendChild(op)});
-  [['','सभी सोर्स']].concat(SOURCES).forEach(function(o){var op=el('option','',T(o[1]));op.value=o[0];if(LQ.src===o[0])op.selected=true;s2.appendChild(op)});s1.style.flex=s2.style.flex='1';f.appendChild(s1);f.appendChild(s2);m.appendChild(f);
-  var nb=el('button','btn sec sm',T('📇 सेव किए कार्ड CRM में जोड़ें'));nb.onclick=netImport;m.appendChild(nb);
-  var box=el('div');box.style.marginTop='10px';m.appendChild(box);
-  function draw(){box.textContent='';var s=q.value.trim().toLowerCase(),L=C.filter(function(c){return (!LQ.stage||stageOf(c)===LQ.stage)&&(!LQ.src||c.lead_source===LQ.src)&&(!s||[c.name,c.mobile,c.business,c.city,c.email].join(' ').toLowerCase().indexOf(s)>-1)});
-    box.appendChild(el('div','k',L.length+' '+T('लीड्स')));
-    if(!L.length){var e=el('div','empty');e.innerHTML='<b>👥</b>'+esc(T(C.length?'इस फ़िल्टर में कोई लीड नहीं':'अभी कोई लीड नहीं — ＋ नई लीड जोड़ें या सेव किए कार्ड से लाएँ'));box.appendChild(e);trDom(box);return}
-    var P=50,pages=Math.ceil(L.length/P);if(LQ.page>=pages)LQ.page=0;L.slice(LQ.page*P,LQ.page*P+P).forEach(function(c){box.appendChild(leadRow(c))});
-    if(pages>1){var pg=el('div','pg');var a=el('button','btn sec sm','‹');a.disabled=!LQ.page;a.onclick=function(){LQ.page--;draw();window.scrollTo(0,0)};var b=el('button','btn sec sm','›');b.disabled=LQ.page>=pages-1;b.onclick=function(){LQ.page++;draw();window.scrollTo(0,0)};pg.appendChild(a);pg.appendChild(el('span','k',(LQ.page+1)+' / '+pages));pg.appendChild(b);box.appendChild(pg)}trDom(box)}
-  q.oninput=function(){LQ.q=q.value;LQ.page=0;draw()};s1.onchange=function(){LQ.stage=s1.value;LQ.page=0;draw()};s2.onchange=function(){LQ.src=s2.value;LQ.page=0;draw()};draw()}
-function leadRow(c){var st=SM[stageOf(c)];var r=el('div','lead');var a=el('div','av',initials(c.name));a.style.setProperty('--c',st[2]);r.appendChild(a);
-  var mm=el('div','m');mm.appendChild(el('b','',c.name||c.mobile));var p=el('span','pill',T(st[1]));p.style.setProperty('--pb',st[3]);p.style.setProperty('--pc',st[2]);var line=el('div','k');line.appendChild(p);line.appendChild(document.createTextNode(' '+[c.business,c.lead_value?rs(c.lead_value):'',c.city].filter(Boolean).join(' · ')));mm.appendChild(line);r.appendChild(mm);
-  var qa=el('div','qa');if(c.mobile){var t=el('a','','📞');t.href='tel:+91'+m10(c.mobile);t.onclick=function(e){e.stopPropagation();logAct(c,'call')};qa.appendChild(t);var w=el('a','','💬');w.href=waLink(c);w.target='_blank';w.rel='noopener';w.onclick=function(e){e.stopPropagation();logAct(c,'wa')};qa.appendChild(w)}r.appendChild(qa);
+function vLeads(m){if(LQ.stage&&!S4M[LQ.stage])LQ.stage='';
+  var due=dueToday().length+overdue().length;
+  if(due){var bn=el('button','ban');bn.type='button';bn.innerHTML='<span>⏰</span><b>'+esc(T('आज फ़ोन करने हैं:'))+' '+due+'</b><i>›</i>';bn.onclick=function(){FUTAB='today';go('fu')};m.appendChild(bn)}
+  if(INBOX.length){var bi=el('button','ban g');bi.type='button';bi.innerHTML='<span>📥</span><b>'+esc(T('नई लीड आई हैं:'))+' '+INBOX.length+'</b><i>›</i>';bi.onclick=function(){$('bell').onclick()};m.appendChild(bi)}
+  var ad=el('button','btn big',T('＋ नई लीड जोड़ें'));ad.type='button';ad.onclick=function(){editLead(null)};m.appendChild(ad);
+  var q=el('input','srch');q.type='search';q.placeholder=T('🔍 नाम या नंबर से खोजें');q.value=LQ.q;m.appendChild(q);
+  var ch=el('div','chips');m.appendChild(ch);var box=el('div');m.appendChild(box);
+  function draw(){var s=q.value.trim().toLowerCase(),M=C.filter(function(c){return !s||[c.name,c.mobile,c.business,c.city].join(' ').toLowerCase().indexOf(s)>-1});
+    ch.textContent='';[['','सभी']].concat(S4).forEach(function(z){var n=z[0]?M.filter(function(c){return simpleOf(c)===z[0]}).length:M.length;var b=el('button','chip'+(LQ.stage===z[0]?' on':''),T(z[1])+' ('+n+')');b.type='button';b.onclick=function(){LQ.stage=z[0];LQ.page=0;draw()};ch.appendChild(b)});
+    box.textContent='';var L=M.filter(function(c){return !LQ.stage||simpleOf(c)===LQ.stage});
+    if(!L.length){var e=el('div','empty');e.innerHTML='<b>👥</b>'+esc(T(C.length?'इसमें कोई लीड नहीं':'अभी कोई लीड नहीं। ऊपर "＋ नई लीड जोड़ें" दबाएँ।'));box.appendChild(e)}
+    else{var P=50,pages=Math.ceil(L.length/P);if(LQ.page>=pages)LQ.page=0;L.slice(LQ.page*P,LQ.page*P+P).forEach(function(c){box.appendChild(leadRow(c))});
+      if(pages>1){var pg=el('div','pg');var a=el('button','btn sec sm','‹');a.disabled=!LQ.page;a.onclick=function(){LQ.page--;draw();window.scrollTo(0,0)};var b=el('button','btn sec sm','›');b.disabled=LQ.page>=pages-1;b.onclick=function(){LQ.page++;draw();window.scrollTo(0,0)};pg.appendChild(a);pg.appendChild(el('span','k',(LQ.page+1)+' / '+pages));pg.appendChild(b);box.appendChild(pg)}}
+    var nb=el('button','lnk',T('📇 सेव किए कार्ड से लीड लाएँ'));nb.type='button';nb.onclick=netImport;box.appendChild(nb);trDom(ch);trDom(box)}
+  q.oninput=function(){LQ.q=q.value;LQ.page=0;draw()};draw()}
+function nextFU(c){return fuOf(c).filter(function(f){return f.status!=='done'&&f.due_at}).sort(function(a,b){return new Date(a.due_at)-new Date(b.due_at)})[0]}
+function leadRow(c){var st=S4M[simpleOf(c)];var r=el('div','lead');var a=el('div','av',initials(c.name));a.style.setProperty('--c',st[2]);r.appendChild(a);
+  var mm=el('div','m');mm.appendChild(el('b','',c.name||c.mobile));var line=el('div','k');var p=el('span','pill',T(st[1]));p.style.setProperty('--pb',st[3]);p.style.setProperty('--pc',st[2]);line.appendChild(p);if(c.business)line.appendChild(document.createTextNode(' '+c.business));mm.appendChild(line);
+  var nf=nextFU(c);if(nf){var late=new Date(nf.due_at)<new Date();mm.appendChild(el('div','nx'+(late?' late':''),(late?'⚠️ ':'⏰ ')+T('अगला फ़ोन')+': '+whenTxt(nf.due_at)))}r.appendChild(mm);
+  var qa=el('div','qa');if(c.mobile){var t=el('a','qc','📞');t.href='tel:+91'+m10(c.mobile);t.setAttribute('aria-label','call');t.onclick=function(e){e.stopPropagation();logAct(c,'call')};qa.appendChild(t);var w=el('a','qw','💬');w.href=waLink(c);w.target='_blank';w.rel='noopener';w.setAttribute('aria-label','WhatsApp');w.onclick=function(e){e.stopPropagation();logAct(c,'wa')};qa.appendChild(w)}r.appendChild(qa);
   r.onclick=function(){openLead(c.id)};return r}
 function logAct(c,k){sb.rpc('crm_log',{p_contact:c.id,p_kind:k}).then(function(){},function(){})}
 
@@ -226,63 +252,76 @@ async function netImport(){var S=sheet('📇 सेव किए कार्ड
   var r=await sb.from('studio_saved_cards').select('id,title,subtitle,mobile,whatsapp,slug,product_type').order('created_at',{ascending:false}).limit(500);var L=(r.data||[]).filter(function(x){var mb=m10(x.mobile||x.whatsapp);return mb&&!C.some(function(c){return m10(c.mobile)===mb})});
   S.b.lastChild.remove();if(!L.length){S.b.appendChild(el('div','empty',T('सेव किए सारे कार्ड पहले से CRM में हैं (या उनमें नंबर नहीं है)।')));trDom(S.b);return}
   L.forEach(function(x){var rw=el('div','lead');rw.style.cursor='default';rw.appendChild(el('div','av',initials(x.title)));var mm=el('div','m');mm.appendChild(el('b','',x.title));mm.appendChild(el('div','k',(x.subtitle||'')+' · +91 '+m10(x.mobile||x.whatsapp)));rw.appendChild(mm);
-    var b=el('button','btn sm ok',T('+ जोड़ें'));b.onclick=async function(){b.disabled=true;var q=await sb.rpc('crm_import',{p_src:'saved',p_id:x.id});if(q.error){toast(T('नहीं जुड़ा: ')+errTxt(q.error));b.disabled=false;return}b.textContent='✓';await loadAll()};rw.appendChild(b);S.b.appendChild(rw)});trDom(S.b)}
+    var b=el('button','btn sm ok',T('+ जोड़ें'));b.onclick=async function(){b.disabled=true;var q=await sb.rpc('crm_import',{p_src:'saved',p_id:x.id});if(q.error){toast(T('नहीं जुड़ा: ')+errTxt(q.error));b.disabled=false;return}b.textContent='✓';await loadAll();render()};rw.appendChild(b);S.b.appendChild(rw)});trDom(S.b)}
 
 /* ---------- lead form ---------- */
-function editLead(c,pre){var S=sheet(c?'✏️ लीड बदलें':'＋ नई लीड');var F={},g=el('div','grid2');
-  var defs=[['name','नाम *','text'],['mobile','मोबाइल नंबर *','tel'],['whatsapp','WhatsApp नंबर (अलग हो तो)','tel'],['email','ईमेल','email'],['business','कंपनी / दुकान','text'],['designation','पद (Designation)','text'],['city','शहर / जगह','text'],['interest','किस चीज़ में रुचि (प्रोडक्ट/सर्विस)','text'],['lead_value','लीड वैल्यू ₹ (अंदाज़न)','number']];
-  defs.forEach(function(d){var w=el('div');w.appendChild(el('label','',T(d[1])));var i=el('input');i.type=d[2];if(d[2]==='tel'){i.inputMode='numeric';i.maxLength=14}i.value=c?(c[d[0]]==null?'':c[d[0]]):((pre&&pre[d[0]])||'');F[d[0]]=i;w.appendChild(i);g.appendChild(w)});
-  var w1=el('div');w1.appendChild(el('label','',T('लीड कहाँ से आई')));var so=el('select');SOURCES.forEach(function(s){var o=el('option','',T(s[1]));o.value=s[0];if((c?c.lead_source:'manual')===s[0])o.selected=true;so.appendChild(o)});w1.appendChild(so);g.appendChild(w1);
-  var w2=el('div');w2.appendChild(el('label','',T('स्टेज')));var st=el('select');STAGES.forEach(function(s){var o=el('option','',T(s[1]));o.value=s[0];if((c?stageOf(c):'new')===s[0])o.selected=true;st.appendChild(o)});w2.appendChild(st);g.appendChild(w2);S.b.appendChild(g);
-  S.b.appendChild(el('label','',T('नोट')));var nt=el('textarea');nt.rows=3;nt.maxLength=1000;nt.value=c?(c.note||''):'';S.b.appendChild(nt);
-  var dup=el('div');F.mobile.parentNode.appendChild(dup);var er=el('div','err');S.b.appendChild(er);
+function editLead(c,pre){var S=sheet(c?'✏️ जानकारी बदलें':'＋ नई लीड');var F={};
+  function fld(box,k,lab,type){var w=el('div');w.appendChild(el('label','',T(lab)));var i=el('input');i.type=type;if(type==='tel'){i.inputMode='numeric';i.maxLength=14}i.value=c?(c[k]==null?'':c[k]):((pre&&pre[k])||'');F[k]=i;w.appendChild(i);box.appendChild(w);return i}
+  var main=el('div');S.b.appendChild(main);fld(main,'name','नाम *','text');fld(main,'mobile','मोबाइल नंबर *','tel');var dup=el('div');main.appendChild(dup);
+  fld(main,'business','दुकान / कंपनी (ज़रूरी नहीं)','text');
+  main.appendChild(el('label','',T('नोट (ज़रूरी नहीं)')));var nt=el('textarea');nt.rows=2;nt.maxLength=1000;nt.placeholder=T('जैसे: 50 कार्ड चाहिए, रेट पूछा');nt.value=c?(c.note||''):'';main.appendChild(nt);
+  var mb2=el('button','lnk',T('➕ और जानकारी (ज़रूरी नहीं)'));mb2.type='button';S.b.appendChild(mb2);var more=el('div','grid2');more.hidden=true;S.b.appendChild(more);mb2.onclick=function(){more.hidden=!more.hidden};
+  fld(more,'whatsapp','WhatsApp नंबर (अलग हो तो)','tel');fld(more,'city','शहर / जगह','text');fld(more,'email','ईमेल','email');fld(more,'designation','पद','text');fld(more,'interest','किस चीज़ में रुचि','text');fld(more,'lead_value','अंदाज़न कितने ₹ का काम','number');
+  var w1=el('div');w1.appendChild(el('label','',T('लीड कहाँ से आई')));var so=el('select');SOURCES.forEach(function(s){var o=el('option','',T(s[1]));o.value=s[0];if((c?c.lead_source:'manual')===s[0])o.selected=true;so.appendChild(o)});w1.appendChild(so);more.appendChild(w1);
+  var w2=el('div');w2.appendChild(el('label','',T('स्टेटस')));var st=el('select');S4.forEach(function(s){var o=el('option','',T(s[1]));o.value=s[0];if((c?simpleOf(c):'new')===s[0])o.selected=true;st.appendChild(o)});w2.appendChild(st);more.appendChild(w2);
+  var er=el('div','err');S.b.appendChild(er);
   F.mobile.addEventListener('input',function(){dup.textContent='';var mb=m10(F.mobile.value);if(mb.length!==10)return;var d=C.find(function(x){return m10(x.mobile)===mb&&(!c||x.id!==c.id)});if(d){var b=el('div','warnbox');b.innerHTML='⚠️ '+esc(T('यह नंबर पहले से CRM में है:'))+' <b>'+esc(d.name)+'</b> ';var o=el('button','btn sm sec',T('वही खोलें'));o.onclick=function(){S.close();openLead(d.id)};b.appendChild(o);dup.appendChild(b);trDom(b)}});
-  var bar=el('div','row');bar.style.marginTop='12px';var sv=el('button','btn',T('सेव करें'));var cn=el('button','btn sec',T('रद्द करें'));cn.onclick=S.close;bar.appendChild(sv);bar.appendChild(cn);S.b.appendChild(bar);
+  var sv=el('button','btn big',T('✅ सेव करें'));sv.type='button';sv.style.marginTop='12px';S.b.appendChild(sv);
   sv.onclick=async function(){er.textContent='';var mb=m10(F.mobile.value),nm=F.name.value.trim();if(!nm){er.textContent=T('नाम लिखें');return}if(!/^[6-9]\d{9}$/.test(mb)){er.textContent=T('सही 10 अंक का मोबाइल नंबर लिखें (6, 7, 8 या 9 से शुरू)');return}
-    var em=F.email.value.trim();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent=T('ईमेल सही नहीं है');return}
-    var wa=m10(F.whatsapp.value);if(F.whatsapp.value&&!/^[6-9]\d{9}$/.test(wa)){er.textContent=T('WhatsApp नंबर 10 अंक का हो');return}
+    var em=F.email.value.trim();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){more.hidden=false;er.textContent=T('ईमेल सही नहीं है');return}
+    var wa=m10(F.whatsapp.value);if(F.whatsapp.value&&!/^[6-9]\d{9}$/.test(wa)){more.hidden=false;er.textContent=T('WhatsApp नंबर 10 अंक का हो');return}
     var dd=C.find(function(x){return m10(x.mobile)===mb&&(!c||x.id!==c.id)});if(dd){er.textContent=T('यह नंबर पहले से CRM में है');return}
     var v=F.lead_value.value===''?null:Math.max(0,Math.round(+F.lead_value.value)||0);
-    var row={name:nm.slice(0,80),mobile:mb,whatsapp:wa||null,email:em||null,business:F.business.value.trim().slice(0,80),designation:F.designation.value.trim()||null,city:F.city.value.trim()||null,interest:F.interest.value.trim()||null,lead_value:v,lead_source:so.value,stage:st.value,note:nt.value.trim()};
+    var stage=(c&&simpleOf(c)===st.value)?stageOf(c):s4to(st.value);
+    var row={name:nm.slice(0,80),mobile:mb,whatsapp:wa||null,email:em||null,business:F.business.value.trim().slice(0,80),designation:F.designation.value.trim()||null,city:F.city.value.trim()||null,interest:F.interest.value.trim()||null,lead_value:v,lead_source:so.value,stage:stage,note:nt.value.trim()};
     sv.disabled=true;var r=c?await sb.from('studio_contacts').update(row).eq('id',c.id).select('id').single():await sb.from('studio_contacts').insert(Object.assign({src:'manual'},row)).select('id').single();
     if(r.error){sv.disabled=false;er.textContent=/duplicate|unique/i.test(r.error.message)?T('यह नंबर पहले से CRM में है'):T('सेव नहीं हुआ')+': '+errTxt(r.error);return}
-    S.close();toast('✓ सेव हो गया');await loadAll();openLead(r.data.id);if(VIEW!=='dash')render()};
+    S.close();toast('✓ सेव हो गया');await loadAll();render();openLead(r.data.id)};
   trDom(S.b)}
 
 /* ---------- lead detail ---------- */
-async function openLead(id){var c=C.find(function(x){return x.id===id});if(!c)return;var st=SM[stageOf(c)];var S=sheet(c.name||c.mobile);var b=S.b;
-  var hd=el('div','row');var av=el('div','av',initials(c.name));av.style.setProperty('--c',st[2]);av.style.width=av.style.height='52px';hd.appendChild(av);var info=el('div');info.style.flex='1';
-  info.appendChild(el('div','k',[c.designation,c.business].filter(Boolean).join(', ')||T('लीड')));info.appendChild(el('div','',c.mobile?'+91 '+m10(c.mobile):''));if(c.email)info.appendChild(el('div','k',c.email));hd.appendChild(info);b.appendChild(hd);
-  var ac=el('div','row');ac.style.margin='12px 0';if(c.mobile){var t=el('a','btn',T('📞 कॉल'));t.href='tel:+91'+m10(c.mobile);t.style.textDecoration='none';t.onclick=function(){logAct(c,'call');setTimeout(function(){callResult(c)},1500)};ac.appendChild(t);var w=el('a','btn wa',T('💬 WhatsApp'));w.href=waLink(c);w.target='_blank';w.rel='noopener';w.style.textDecoration='none';w.onclick=function(){logAct(c,'wa')};ac.appendChild(w)}
-  var rv=el('button','btn sec',T('⭐ रिव्यू माँगें'));rv.onclick=async function(){var u=window.__GBIZ;if(u===undefined){var r=await sb.from('studio_designs').select('content_json->fields->>gbiz').eq('user_id',ME.id).eq('product_type','visiting').not('content_json->fields->>gbiz','is',null).limit(1);u=window.__GBIZ=(r.data&&r.data[0]&&r.data[0].gbiz)||''}
-    if(!u){if(confirm(T('पहले अपना Google रिव्यू लिंक जोड़ें। अभी जोड़ें?')))location.href='/studio/review-qr/';return}
-    var n=m10(c.whatsapp||c.mobile),m=T('नमस्ते')+' '+(c.name||'')+' 🙏\n'+T('हमें चुनने के लिए धन्यवाद। अगर हमारी सेवा पसंद आई हो तो कृपया Google पर अपना रिव्यू ज़रूर दें:')+'\n'+u;logAct(c,'wa');window.open('https://wa.me/'+(n?'91'+n:'')+'?text='+encodeURIComponent(m),'_blank')};ac.appendChild(rv);
-  if(c.mobile){var tp=el('button','btn sec',T('📋 WhatsApp मैसेज'));tp.onclick=function(){waTpl(c)};ac.appendChild(tp)}
-  var e=el('button','btn sec',T('✏️ बदलें'));e.onclick=function(){S.close();editLead(c)};ac.appendChild(e);b.appendChild(ac);
-  // stage
-  b.appendChild(el('label','',T('स्टेज')));var sr=el('div','chips');STAGES.forEach(function(s){var x=el('button','chip'+(s[0]===stageOf(c)?' on':''),T(s[1]));x.onclick=async function(){await setStage(c,s[0]);S.close();openLead(c.id)};sr.appendChild(x)});b.appendChild(sr);
-  if(stageOf(c)!=='converted'){var cv=el('button','btn ok',T('✅ ग्राहक बन गया (Convert)'));cv.onclick=async function(){await setStage(c,'converted');S.close();openLead(c.id)};b.appendChild(cv)}
-  var det=el('div','card');det.style.marginTop='12px';[['लीड सोर्स',SRM[c.lead_source]||c.lead_source],['रुचि',c.interest],['लीड वैल्यू',c.lead_value!=null?rs(c.lead_value):''],['शहर',c.city],['फ़ोल्डर',c.coll],['जुड़ी',dt(c.created_at)],['नोट',c.note]].forEach(function(z){if(!z[1])return;var r=el('div');r.style.margin='3px 0';r.innerHTML='<span class="k">'+esc(T(z[0]))+':</span> '+esc(T(z[1]));det.appendChild(r)});
-  if(c.card_slug){var a=el('a','btn sec sm',T('🪪 इनका डिजिटल कार्ड देखें'));a.href='/'+(c.card_type==='invitation'?'inv':'v')+'/'+c.card_slug;a.target='_blank';a.style.cssText='display:inline-block;margin-top:8px;text-decoration:none';det.appendChild(a)}b.appendChild(det);
-  // follow-ups
-  var fh=el('div','row');fh.style.justifyContent='space-between';fh.appendChild(el('b','',T('⏰ फ़ॉलो-अप')));var nf=el('button','btn sm',T('＋ फ़ॉलो-अप'));nf.onclick=function(){schedFU(c,null,function(){S.close();openLead(c.id)})};fh.appendChild(nf);b.appendChild(fh);
-  var cr=el('button','btn sec sm',T('📝 कॉल का नतीजा लिखें'));cr.style.margin='6px 0';cr.onclick=function(){callResult(c,function(){S.close();openLead(c.id)})};b.appendChild(cr);
-  var fl=fuOf(c).sort(function(a,b){return (a.status==='done')-(b.status==='done')||new Date(a.due_at)-new Date(b.due_at)});if(!fl.length)b.appendChild(el('div','k',T('कोई फ़ॉलो-अप नहीं')));fl.forEach(function(f){b.appendChild(fuRow(f,function(){S.close();openLead(c.id)}))});
-  // timeline
-  b.appendChild(el('b','',T('🕘 पूरी हिस्ट्री')));var nr=el('div','row');nr.style.margin='6px 0';nr.style.flexWrap='nowrap';var ni=el('input');ni.placeholder=T('नोट लिखें (जैसे: कल दुकान पर मिले)');ni.maxLength=500;var nb2=el('button','btn sm',T('जोड़ें'));nb2.style.flex='0 0 auto';
-  nb2.onclick=async function(){var v=ni.value.trim();if(!v)return;nb2.disabled=true;var q=await sb.rpc('crm_log',{p_contact:c.id,p_kind:'note',p_detail:v});nb2.disabled=false;if(q.error){toast(T('सेव नहीं हुआ')+': '+errTxt(q.error));return}toast('✓ सेव हो गया');S.close();openLead(c.id)};nr.appendChild(ni);nr.appendChild(nb2);b.appendChild(nr);
-  var tl=el('div','tl');tl.appendChild(el('div','k',T('लोड हो रहा है…')));b.appendChild(tl);trDom(b);
+async function saveNext(c,f,d,after){var r=f?await sb.from('studio_followups').update({due_at:d.toISOString()}).eq('id',f.id):await sb.from('studio_followups').insert({ref_src:'man',ref_id:c.id,name:c.name,mobile:m10(c.mobile)||null,kind:'task',due_at:d.toISOString()});
+  if(r.error){toast(T('सेव नहीं हुआ')+': '+errTxt(r.error));return}toast(T('✓ याद रहेगा:')+' '+whenTxt(d));await loadAll();render();if(after)after()}
+async function askReview(c){var u=window.__GBIZ;if(u===undefined){var r=await sb.from('studio_designs').select('content_json->fields->>gbiz').eq('user_id',ME.id).eq('product_type','visiting').not('content_json->fields->>gbiz','is',null).limit(1);u=window.__GBIZ=(r.data&&r.data[0]&&r.data[0].gbiz)||''}
+  if(!u){if(confirm(T('पहले अपना Google रिव्यू लिंक जोड़ें। अभी जोड़ें?')))location.href='/studio/review-qr/';return}
+  var n=m10(c.whatsapp||c.mobile),m=T('नमस्ते')+' '+(c.name||'')+' 🙏\n'+T('हमें चुनने के लिए धन्यवाद। अगर हमारी सेवा पसंद आई हो तो कृपया Google पर अपना रिव्यू ज़रूर दें:')+'\n'+u;logAct(c,'wa');window.open('https://wa.me/'+(n?'91'+n:'')+'?text='+encodeURIComponent(m),'_blank')}
+async function openLead(id){var c=C.find(function(x){return x.id===id});if(!c)return;var S=sheet(c.name||c.mobile);var b=S.b;function re(){S.close();openLead(c.id)}
+  var st=S4M[simpleOf(c)];var hd=el('div','row');var av=el('div','av',initials(c.name));av.style.setProperty('--c',st[2]);hd.appendChild(av);var info=el('div');info.style.flex='1';if(c.business)info.appendChild(el('div','k',c.business));info.appendChild(el('div','',c.mobile?'+91 '+m10(c.mobile):''));hd.appendChild(info);b.appendChild(hd);
+  if(c.mobile){var bb=el('div','big2');var t=el('a','btn',T('📞 कॉल करें'));t.href='tel:+91'+m10(c.mobile);t.onclick=function(){logAct(c,'call')};bb.appendChild(t);var w=el('a','btn wa',T('💬 WhatsApp'));w.href=waLink(c);w.target='_blank';w.rel='noopener';w.onclick=function(){logAct(c,'wa')};bb.appendChild(w);b.appendChild(bb)}
+  // status
+  b.appendChild(el('div','hd2',T('स्टेटस')));var sg=el('div','sg');S4.forEach(function(s){var x=el('button',s[0]===simpleOf(c)?'on':'',T(s[1]));x.type='button';x.style.setProperty('--c',s[2]);x.onclick=async function(){x.disabled=true;if(simpleOf(c)!==s[0])await setStage(c,s4to(s[0]));re()};sg.appendChild(x)});b.appendChild(sg);
+  // next call
+  b.appendChild(el('div','hd2',T('⏰ अगला फ़ोन कब करना है?')));var nf=nextFU(c);
+  if(nf){var nb=el('div','nxbox');var late=new Date(nf.due_at)<new Date();var tx=el('div','',(late?'⚠️ ':'')+whenTxt(nf.due_at)+(nf.purpose?' · '+nf.purpose:''));tx.style.cssText='flex:1;font-weight:700'+(late?';color:#dc2626':'');nb.appendChild(tx);
+    var dn=el('button','btn sm ok',T('✓ हो गया'));dn.type='button';dn.onclick=async function(){dn.disabled=true;var q=await sb.from('studio_followups').update({status:'done',done_at:new Date().toISOString()}).eq('id',nf.id);if(q.error){dn.disabled=false;toast(T('सेव नहीं हुआ')+': '+errTxt(q.error));return}toast('✓ हो गया');await loadAll();render();re()};nb.appendChild(dn);b.appendChild(nb)}
+  b.appendChild(el('div','k',T(nf?'तारीख़ बदलनी हो तो चुनें:':'एक दबाएँ, उस दिन सुबह फ़ोन में याद आएगी:')));
+  var qc=el('div','chips');QUICK.forEach(function(z){var x=el('button','chip',T(z[0]));x.type='button';x.onclick=function(){x.disabled=true;saveNext(c,nf,z[1](),re)};qc.appendChild(x)});var cu=el('button','chip',T('📅 तारीख़ चुनें'));cu.type='button';cu.onclick=function(){schedFU(c,nf||null,function(){render();re()})};qc.appendChild(cu);b.appendChild(qc);
+  // notes + history
+  b.appendChild(el('div','hd2',T('📝 नोट')));var nr=el('div','row');nr.style.flexWrap='nowrap';var ni=el('input');ni.placeholder=T('नोट लिखें (जैसे: कल दुकान पर मिले)');ni.maxLength=500;var nb2=el('button','btn sm',T('जोड़ें'));nb2.type='button';nb2.style.flex='0 0 auto';
+  nb2.onclick=async function(){var v=ni.value.trim();if(!v)return;nb2.disabled=true;var q=await sb.rpc('crm_log',{p_contact:c.id,p_kind:'note',p_detail:v});nb2.disabled=false;if(q.error){toast(T('सेव नहीं हुआ')+': '+errTxt(q.error));return}toast('✓ सेव हो गया');re()};nr.appendChild(ni);nr.appendChild(nb2);b.appendChild(nr);
+  if(c.note){var cn=el('div','card');cn.style.cssText='margin:8px 0 0;white-space:pre-wrap';cn.textContent=c.note;b.appendChild(cn)}
+  var tl=el('div','tl');tl.appendChild(el('div','k',T('लोड हो रहा है…')));b.appendChild(tl);
+  // more options
+  var mo=el('button','btn sec',T('⋯ और विकल्प'));mo.type='button';mo.style.cssText='width:100%;margin-top:16px';var mx=el('div','col1');mx.hidden=true;mo.onclick=function(){mx.hidden=!mx.hidden;mo.textContent=T(mx.hidden?'⋯ और विकल्प':'▴ कम विकल्प')};b.appendChild(mo);b.appendChild(mx);
+  if(c.mobile){var tp=el('button','btn sec',T('📋 तैयार WhatsApp मैसेज'));tp.type='button';tp.onclick=function(){waTpl(c)};mx.appendChild(tp)}
+  var e=el('button','btn sec',T('✏️ जानकारी बदलें'));e.type='button';e.onclick=function(){S.close();editLead(c)};mx.appendChild(e);
+  var cr=el('button','btn sec',T('📝 कॉल का नतीजा लिखें'));cr.type='button';cr.onclick=function(){callResult(c,re)};mx.appendChild(cr);
+  var rv=el('button','btn sec',T('⭐ रिव्यू माँगें'));rv.type='button';rv.onclick=function(){askReview(c)};mx.appendChild(rv);
+  var det=el('div','card');det.style.marginTop='10px';[['लीड सोर्स',SRM[c.lead_source]||c.lead_source],['रुचि',c.interest],['लीड वैल्यू',c.lead_value!=null?rs(c.lead_value):''],['शहर',c.city],['ईमेल',c.email],['जुड़ी',dt(c.created_at)]].forEach(function(z){if(!z[1])return;var r=el('div');r.style.margin='3px 0';r.innerHTML='<span class="k">'+esc(T(z[0]))+':</span> '+esc(T(z[1]));det.appendChild(r)});
+  if(c.card_slug){var a=el('a','btn sec sm',T('🪪 इनका डिजिटल कार्ड देखें'));a.href='/'+(c.card_type==='invitation'?'inv':'v')+'/'+c.card_slug;a.target='_blank';a.style.cssText='display:inline-block;margin-top:8px;text-decoration:none';det.appendChild(a)}if(det.childNodes.length)mx.appendChild(det);
+  var dl=el('button','btn sec',T('🗑️ यह लीड हटाएँ'));dl.type='button';dl.style.cssText='color:#dc2626;border-color:#fecaca';dl.onclick=async function(){if(!confirm(T('यह लीड और इसकी पूरी हिस्ट्री हमेशा के लिए हट जाएगी। हटाएँ?')))return;dl.disabled=true;
+    var fq=fuOf(c).filter(function(f){return f.status!=='done'}).map(function(f){return f.id});if(fq.length)await sb.from('studio_followups').delete().in('id',fq);
+    var q=await sb.from('studio_contacts').delete().eq('id',c.id);if(q.error){dl.disabled=false;toast(T('नहीं हटी')+': '+errTxt(q.error));return}S.close();toast('✓ लीड हट गई');await loadAll();render()};mx.appendChild(dl);trDom(b);
+  // history (load)
   var r=await sb.from('studio_crm_activity').select('kind,detail,meta,created_at').eq('contact_id',c.id).order('created_at',{ascending:false}).limit(200);var A=(r.data||[]).map(function(x){return {t:x.created_at,k:x.kind,d:x.detail,m:x.meta||{}}});
   var hasAct=A.some(function(x){return x.k==='call_result'});CALLS.forEach(function(x){var cc=cOf(x);if(cc&&cc.id===c.id&&!hasAct)A.push({t:x.done_at||x.created_at,k:'call_result',d:x.outcome,m:{note:x.note,amount:x.amount}})});
   if(!A.some(function(x){return x.k==='created'||x.k==='imported'}))A.push({t:c.created_at,k:'created',d:c.lead_source||c.src});
   A.sort(function(a,b){return new Date(b.t)-new Date(a.t)});tl.textContent='';
-  var LB={created:['➕ लीड बनी','#64748b'],imported:['📥 CRM में जोड़ी','#0ea5e9'],stage:['🔁 स्टेज बदली','#7c3aed'],converted:['✅ ग्राहक बना','#16a34a'],call_result:['📞 कॉल का नतीजा','#7c3aed'],note:['📝 नोट','#334155'],wa:['💬 WhatsApp खोला','#25d366'],call:['📞 कॉल बटन दबाया','#0ea5e9'],fu_scheduled:['⏰ फ़ॉलो-अप तय','#f59e0b'],fu_done:['✅ फ़ॉलो-अप पूरा','#16a34a'],fu_moved:['📅 फ़ॉलो-अप आगे किया','#f59e0b'],edited:['✏️ बदला','#64748b']};
-  A.forEach(function(x){var lb=LB[x.k]||[x.k,'#999'];var it=el('div','it');it.style.setProperty('--c',lb[1]);var txt=T(lb[0]);if(x.k==='stage'||x.k==='converted'){txt+=': '+T((SM[x.m.from]||['',x.m.from||'—'])[1])+' → '+T((SM[x.m.to||x.d]||['',x.d])[1])}else if(x.k==='call_result'){txt+=': '+(x.d||'')+(x.m.amount!=null?' · '+rs(x.m.amount):'')}else if(x.k==='fu_scheduled'&&x.m.due){txt+=': '+dt(x.m.due,true)+(x.d?' · '+x.d:'')}else if(x.k==='created'||x.k==='imported'){txt+=x.d?' ('+T(SRM[x.d]||x.d)+')':''}else if(x.d)txt+=': '+x.d;
-    it.appendChild(el('div','',txt));it.appendChild(el('div','k',dt(x.t,true)+(x.m&&x.m.note?' · '+x.m.note:'')));tl.appendChild(it)});
-  if(!A.length)tl.appendChild(el('div','k','—'));trDom(tl);
-  var dl=el('button','btn sec sm',T('🗑️ यह लीड हटाएँ'));dl.style.cssText='margin-top:16px;color:#dc2626;border-color:#fecaca';dl.onclick=async function(){if(!confirm(T('यह लीड और इसकी पूरी हिस्ट्री हमेशा के लिए हट जाएगी। हटाएँ?')))return;dl.disabled=true;
-    var fq=fuOf(c).filter(function(f){return f.status!=='done'}).map(function(f){return f.id});if(fq.length)await sb.from('studio_followups').delete().in('id',fq);
-    var q=await sb.from('studio_contacts').delete().eq('id',c.id);if(q.error){dl.disabled=false;toast(T('नहीं हटी')+': '+errTxt(q.error));return}S.close();toast('✓ लीड हट गई');await loadAll();render()};b.appendChild(dl);trDom(dl)}
+  var LB={created:['➕ लीड बनी','#64748b'],imported:['📥 CRM में जोड़ी','#0ea5e9'],stage:['🔁 स्टेटस बदला','#7c3aed'],converted:['✅ ग्राहक बना','#16a34a'],call_result:['📞 कॉल का नतीजा','#7c3aed'],note:['📝 नोट','#334155'],wa:['💬 WhatsApp खोला','#25d366'],call:['📞 कॉल किया','#0ea5e9'],fu_scheduled:['⏰ अगला फ़ोन तय','#f59e0b'],fu_done:['✅ फ़ोन हो गया','#16a34a'],fu_moved:['📅 तारीख़ बदली','#f59e0b'],edited:['✏️ बदला','#64748b']};
+  function item(x){var lb=LB[x.k]||[x.k,'#999'];var it=el('div','it');it.style.setProperty('--c',lb[1]);var txt=T(lb[0]);if(x.k==='stage'||x.k==='converted'){var to=x.m.to||x.d;txt+=': '+T((S4M[simpleOf({stage:to})]||['',to])[1])}else if(x.k==='call_result'){txt+=': '+(x.d||'')+(x.m.amount!=null?' · '+rs(x.m.amount):'')}else if(x.k==='fu_scheduled'&&x.m.due){txt+=': '+whenTxt(x.m.due)}else if(x.k==='created'||x.k==='imported'){txt+=x.d?' ('+T(SRM[x.d]||x.d)+')':''}else if(x.d)txt+=': '+x.d;
+    it.appendChild(el('div','',txt));it.appendChild(el('div','k',dt(x.t,true)+(x.m&&x.m.note?' · '+x.m.note:'')));return it}
+  A.slice(0,5).forEach(function(x){tl.appendChild(item(x))});if(A.length>5){var all=el('button','lnk',T('पूरी हिस्ट्री देखें')+' ('+A.length+')');all.type='button';all.style.margin='0';all.onclick=function(){all.remove();A.slice(5).forEach(function(x){tl.appendChild(item(x))});trDom(tl)};tl.appendChild(all)}
+  if(!A.length)tl.appendChild(el('div','k','—'));trDom(tl)}
 
 async function waTpl(c){var S=sheet('📋 WhatsApp मैसेज चुनें');var nm=(c.name||'').trim();
   if(window.__MYCARD===undefined){try{var r=await sb.from('studio_designs').select('slug').eq('user_id',ME.id).eq('product_type','visiting').eq('status','published').order('created_at',{ascending:false}).limit(1);window.__MYCARD=(r.data&&r.data[0]&&r.data[0].slug)||''}catch(e){window.__MYCARD=''}}
@@ -329,12 +368,18 @@ function callResult(c,after){var S=sheet('📝 कॉल का नतीजा'
     S.close();toast('✓ सेव हो गया');await loadAll();if(after)after();else render()};trDom(S.b)}
 
 /* ---------- follow-ups ---------- */
-function vFU(m){m.appendChild(el('h2','',T('फ़ॉलो-अप')));var tabs=el('div','chips'),O=openFU(),s=sod(),e=eod();
-  var G={today:dueToday(),over:overdue(),up:O.filter(function(f){return f.due_at&&new Date(f.due_at)>e}),done:FU.filter(function(f){return f.status==='done'}).sort(function(a,b){return new Date(b.done_at)-new Date(a.done_at)}).slice(0,200)};
-  [['today','आज'],['over','देर वाले'],['up','आगे के'],['done','पूरे हुए']].forEach(function(z){var b=el('button','chip'+(FUTAB===z[0]?' on':''),T(z[1])+' ('+G[z[0]].length+')');b.onclick=function(){FUTAB=z[0];render()};tabs.appendChild(b)});m.appendChild(tabs);
+function vFU(m){m.appendChild(el('h2','',T('⏰ आज के फ़ोन')));var tabs=el('div','chips'),O=openFU(),e=eod();if(FUTAB==='over')FUTAB='today';
+  var G={today:overdue().concat(dueToday()),up:O.filter(function(f){return f.due_at&&new Date(f.due_at)>e}),done:FU.filter(function(f){return f.status==='done'}).sort(function(a,b){return new Date(b.done_at)-new Date(a.done_at)}).slice(0,200)};
+  [['today','आज करने हैं'],['up','आगे के'],['done','हो गए']].forEach(function(z){var b=el('button','chip'+(FUTAB===z[0]?' on':''),T(z[1])+' ('+G[z[0]].length+')');b.type='button';b.onclick=function(){FUTAB=z[0];render()};tabs.appendChild(b)});m.appendChild(tabs);
   var L=G[FUTAB].slice().sort(function(a,b){return FUTAB==='done'?0:new Date(a.due_at)-new Date(b.due_at)});
-  if(!L.length){var em=el('div','empty');em.innerHTML='<b>'+(FUTAB==='over'?'👏':'🎉')+'</b>'+esc(T(FUTAB==='over'?'कोई फ़ॉलो-अप देर से नहीं':'यहाँ कोई फ़ॉलो-अप नहीं'));m.appendChild(em);return}
+  if(!L.length){var em=el('div','empty');em.innerHTML='<b>🎉</b>'+esc(T(FUTAB==='today'?'आज कोई फ़ोन बाकी नहीं':'यहाँ कुछ नहीं'));m.appendChild(em);if(!FU.length)m.appendChild(el('div','k',T('किसी लीड को खोलकर "अगला फ़ोन कब करना है?" में तारीख़ चुनें, वह यहाँ दिखेगी और फ़ोन में याद आएगी।')));return}
   var last='';L.forEach(function(f){var dk=new Date(f.due_at).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});if(FUTAB==='up'&&dk!==last){last=dk;var h=el('div','k',dk);h.style.cssText='margin:12px 0 6px;font-weight:700;color:#334155';m.appendChild(h)}m.appendChild(fuRow(f))})}
+
+/* ---------- simple summary ---------- */
+function vHisab(m){m.appendChild(el('h2','',T('📊 हिसाब')));var cnt=function(k){return C.filter(function(c){return simpleOf(c)===k}).length};var g=el('div','kp');
+  [['कुल लीड',C.length,'#334155',''],['बात चल रही',cnt('talk'),'#d97706','talk'],['ग्राहक बने',cnt('won'),'#16a34a','won'],['नहीं बने',cnt('lost'),'#dc2626','lost']].forEach(function(k){var d=el('div','kpi');d.style.setProperty('--c',k[2]);d.appendChild(el('div','k',T(k[0])));d.appendChild(el('b','',String(k[1])));d.onclick=function(){LQ.stage=k[3];go('leads')};g.appendChild(d)});m.appendChild(g);
+  var won=0;C.forEach(function(c){if(simpleOf(c)==='won')won+=+c.lead_value||0});if(won){var w=el('div','card');w.style.marginTop='12px';w.innerHTML='<div class="k">'+esc(T('✅ ग्राहकों से कुल काम'))+'</div><b style="font:700 22px Poppins">'+rs(won)+'</b>';m.appendChild(w)}
+  var bx=el('div','col1');bx.style.marginTop='8px';[['📥 सारी लीड Excel में निकालें',csv],['📇 सेव किए कार्ड से लीड लाएँ',netImport],['📈 पूरी रिपोर्ट',function(){go('rep')}],['🗂️ स्टेज वाला बोर्ड',function(){go('pipe')}]].forEach(function(z){var b=el('button','btn sec',T(z[0]));b.type='button';b.onclick=z[1];bx.appendChild(b)});m.appendChild(bx)}
 
 /* ---------- reports ---------- */
 function vRep(m){var h=el('div','row');h.style.justifyContent='space-between';h.appendChild(el('h2','',T('रिपोर्ट')));var x=el('button','btn sm ok',T('📥 Excel (CSV)'));x.onclick=csv;h.appendChild(x);m.appendChild(h);rangeChips(m,render);
@@ -374,7 +419,7 @@ $('addTop').onclick=function(){editLead(null)};
 async function start(){var s=await sb.auth.getSession();ME=s.data&&s.data.session&&s.data.session.user;
   if(!ME){$('main').innerHTML='<div class="empty"><b>🔐</b>'+esc(T('CRM देखने के लिए लॉगिन करें'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/?next=crm">'+esc(T('लॉगिन करें'))+'</a></div>';trDom($('main'));return}
   try{await loadAll()}catch(e){$('main').innerHTML='<div class="empty"><b>⚠️</b>'+esc(T('लोड नहीं हुआ, इंटरनेट देखकर दोबारा खोलें'))+'</div>';return}
-  var h=(location.hash||'').slice(1);if(h&&NAVS.some(function(n){return n[0]===h}))VIEW=h;nav();render()}
+  var h=(location.hash||'').slice(1);if(h&&(NAVS.some(function(n){return n[0]===h})||['pipe','rep','dash'].indexOf(h)>-1))VIEW=h;nav();render()}
 window.__crm={sbSet:function(x){sb=x},start:start};
 if(!window.__CRM_TEST)start();
 })();
