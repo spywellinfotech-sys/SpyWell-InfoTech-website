@@ -88,7 +88,29 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
     if(isSite)window.StudioRender.site(box,(tp.data&&tp.data.config)||{},c,{cardUrl:'/v/'+encodeURIComponent(s),onAct:track,onShagun:shagunSave,noShagun:sty.shagun_off===true,onThread:async function(){var x=await sb.rpc('studio_enquiry_thread',{p_slug:s,p_visitor:vid});return x.error?[]:(x.data||[])},onThreadReply:async function(id,txt){var x=await sb.rpc('studio_enquiry_visitor_reply',{p_slug:s,p_visitor:vid,p_enquiry:id,p_body:txt});return x.error?'err':x.data},onEnquiry:async function(n,m,msg,c2,l){var x=await sb.rpc('studio_enquiry_add',{p_slug:s,p_name:n,p_mobile:m,p_message:msg,p_visitor:vid,p_city:c2||null,p_loc:l||null});return x.error?'err':x.data}});
     else window.StudioRender.render(box,t,(tp.data&&tp.data.config)||{},c,{onAct:track,onEnquiry:async function(n,m,msg,c2,l){var x=await sb.rpc('studio_enquiry_add',{p_slug:s,p_name:n,p_mobile:m,p_message:msg,p_visitor:vid,p_city:c2||null,p_loc:l||null});return x.error?'err':x.data},onShagun:shagunSave,noShagun:sty.shagun_off===true})}
   paint(cj);
-  setTimeout(function(){try{if(!box.querySelector('.sr-done')||navigator.webdriver||sessionStorage.getItem('lc_dpop'))return;sessionStorage.setItem('lc_dpop','1')}catch(e){}
+  /* "Claim Your Card": admin-made card still waiting for its owner -> owner logs in and takes it */
+  if(t==='visiting'&&!cs&&!isSite&&q.get('pv')!=='1'){try{var cpv=false;try{cpv=!!(window.frameElement&&window.frameElement.getAttribute('aria-hidden')==='true')}catch(e){}
+    if(!cpv)sb.rpc('studio_claim_info',{p_slug:s}).then(function(x){var d=x&&x.data;if(!d||d.c!==true)return;window.__lcClaimable=true;
+      var TT=function(z){try{return window.I18N&&window.I18N.tr?window.I18N.tr(z):z}catch(e){return z}};
+      function el(tag,txt,css){var e=document.createElement(tag);if(txt)e.textContent=TT(txt);if(css)e.style.cssText=css;return e}
+      var bar=el('div','','max-width:400px;width:calc(100% - 28px);box-sizing:border-box;margin:0 auto 14px;padding:12px 14px;background:#fff;border:1px solid #f0c98a;border-radius:16px;text-align:center;box-shadow:0 4px 14px rgba(122,10,16,.12)');bar.id='lc-claim';
+      bar.appendChild(el('div','🔑 क्या यह आपका कार्ड है?','font-weight:700;color:#7a0a10;font-size:15px'));
+      var cb=el('button','Claim Your Card','display:block;width:100%;margin-top:8px;padding:13px;border:0;border-radius:99px;background:linear-gradient(120deg,#f59a1a,#d4141c);color:#fff;font:800 17px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(212,20,28,.3)');cb.type='button';
+      bar.appendChild(cb);bar.appendChild(el('div','लॉगिन करें, कार्ड आपके खाते में आ जाएगा और आप इसे खुद बदल सकेंगे।','font-size:12px;color:#7a6248;margin-top:6px'));
+      box.parentNode.insertBefore(bar,box.nextSibling);
+      cb.onclick=function(){
+        var ov=el('div');ov.className='mkm';var w=el('div');
+        w.appendChild(el('h3','🔑 अपना कार्ड लें'));
+        w.appendChild(el('p','यह कार्ड LiveCard टीम ने आपके लिए बनाया है। लॉगिन करते ही यह आपके खाते में आ जाएगा।'));
+        if(d.hint){var p2=el('p','Google से इसी Gmail से लॉगिन करें:','margin:0 0 6px');w.appendChild(p2);w.appendChild(el('div',d.hint,'font-weight:800;color:#8b1a2b;font-size:16px;margin:0 0 14px;word-break:break-all'))}
+        else w.appendChild(el('p','लॉगिन करने के बाद LiveCard टीम पुष्टि करके कार्ड आपके खाते में डाल देगी।'));
+        var go=el('a','🔐 लॉगिन करके कार्ड लें');go.className='p';go.href='/studio/?claim='+encodeURIComponent(s);go.target='_top';
+        var wa=el('a','💬 मदद चाहिए? WhatsApp करें');wa.className='s';wa.target='_blank';wa.rel='noopener';
+        wa.href='https://wa.me/919837900303?text='+encodeURIComponent('नमस्ते LiveCard टीम 🙏\nयह मेरा कार्ड है, इसे मेरे खाते में डाल दीजिए:\nhttps://livecard.in/v/'+s);
+        var no=el('button','बाद में');no.type='button';no.onclick=function(){ov.remove()};ov.onclick=function(e){if(e.target===ov)ov.remove()};
+        w.appendChild(go);w.appendChild(wa);w.appendChild(no);ov.appendChild(w);document.body.appendChild(ov)}
+    },function(){})}catch(e){}}
+  setTimeout(function(){try{if(window.__lcClaimable||!box.querySelector('.sr-done')||navigator.webdriver||sessionStorage.getItem('lc_dpop'))return;sessionStorage.setItem('lc_dpop','1')}catch(e){}
     var TT=function(x){try{return window.I18N&&window.I18N.tr?window.I18N.tr(x):x}catch(e){return x}};
     var mk=document.getElementById('mkb'),hr=(mk&&mk.href)||'/studio/';
     var ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:lcpf .3s ease';
