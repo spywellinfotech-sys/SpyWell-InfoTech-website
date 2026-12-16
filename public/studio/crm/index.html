@@ -420,7 +420,7 @@ async function start(){var s=await sb.auth.getSession();ME=s.data&&s.data.sessio
   if(!ME){$('main').innerHTML='<div class="empty"><b>🔐</b>'+esc(T('CRM देखने के लिए लॉगिन करें'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/?next=crm">'+esc(T('लॉगिन करें'))+'</a></div>';trDom($('main'));return}
   if(ME.user_metadata&&ME.user_metadata.crm_off===true){$('main').innerHTML='<div class="empty"><b>📇</b>'+esc(T('Mini CRM बंद है। मेनू में जाकर चालू करें, आपकी लीड सुरक्षित हैं।'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/#me">'+esc(T('मेनू खोलें'))+'</a></div>';try{$('nav').hidden=true}catch(e){}trDom($('main'));return}
   try{await loadAll()}catch(e){$('main').innerHTML='<div class="empty"><b>⚠️</b>'+esc(T('लोड नहीं हुआ, इंटरनेट देखकर दोबारा खोलें'))+'</div>';return}
-  var h=(location.hash||'').slice(1);if(h&&(NAVS.some(function(n){return n[0]===h})||['pipe','rep','dash'].indexOf(h)>-1))VIEW=h;nav();render()}
+  var h=(location.hash||'').slice(1);if(h&&(NAVS.some(function(n){return n[0]===h})||['pipe','rep','dash'].indexOf(h)>-1))VIEW=h;nav();render();if(h==='new'){try{history.replaceState(null,'','#leads')}catch(e){}editLead(null)}}
 window.__crm={sbSet:function(x){sb=x},start:start};
 if(!window.__CRM_TEST)start();
 })();

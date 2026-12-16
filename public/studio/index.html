@@ -1501,21 +1501,28 @@ function lcHandoverSheet(x){var url='https://livecard.in/'+(x.type==='invitation
   var c=mk('button','','बंद करें');c.type='button';c.style.cssText='display:block;width:100%;margin:10px 0 0;padding:12px;border:1px solid #ddd;border-radius:14px;background:#fff;color:#444;font-weight:700';c.onclick=function(){o.remove()};b.appendChild(c);
   document.body.appendChild(o)}
 function addSheet(){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center';
-  var bx=document.createElement('div');bx.style.cssText='background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box';o.appendChild(bx);
-  var h=mk('b','','➕ नया बनाएँ');h.style.cssText='display:block;font-size:18px;margin-bottom:12px';bx.appendChild(h);
-  var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
+  var bx=document.createElement('div');bx.style.cssText='background:#fff;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box';o.appendChild(bx);
+  var h=mk('b','','➕ क्या बनाना है?');h.style.cssText='display:block;font-size:19px;margin-bottom:12px';bx.appendChild(h);
   function close(){o.remove()}
-  [['👤','नया कॉन्टैक्ट','#0f9d58',function(){setTab('saved');setTimeout(function(){try{var d=$('ct-det');if(d&&!d.open)$('ct-addb').click();else if(d)d.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}},250)}],
-   ['🪪','नया विज़िटिंग कार्ड','#d4141c',function(){NEWCO=true;lcHaveCard(function(){pick('visiting')})}],
-   ['💌','नया इनविटेशन कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}],
-   ['🚗','नया कार QR','#1a56db',function(){location.href='/studio/carqr/'}],
-   ['🎉','शुभकामना / ऑफ़र','#ea580c',function(){try{openGr()}catch(e){}}],
-   ['🎬','वीडियो बनाएँ (फ़्री)','#0ea5e9',function(){location.href='/studio/video/'}],
-   ['⭐','Google रिव्यू QR','#1a73e8',function(){location.href='/studio/review-qr/'}],
-   ['📷','कार्ड स्कैन करें','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]].concat(window.__lcAdm?[['🛠️','ग्राहक का कार्ड बनाएँ','#0f172a',function(){lcCardFor()}],['✉️','किसी को इनवाइट करें','#16a34a',function(){lcInvite()}]]:[]).forEach(function(x){
-    var b=mk('button','');b.type='button';b.style.cssText='margin:0;min-height:0;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1.5px solid #f0d6d6;background:#fff;color:#1c1414;font-weight:800;font-size:14.5px;text-align:left';
-    var ic=mk('span','',x[0]);ic.style.cssText='width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:'+x[2];b.appendChild(ic);b.appendChild(mk('span','',x[1]));
-    b.onclick=function(){close();x[3]()};g.appendChild(b)});
+  var crmOff=document.body.classList.contains('crm-off');
+  var main=mk('button','');main.type='button';main.style.cssText='margin:0 0 12px;min-height:0;width:100%;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:0;background:linear-gradient(135deg,#d4141c,#7a0a10);color:#fff;text-align:left';
+  var mi=mk('span','','🪪');mi.style.cssText='width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;background:rgba(255,255,255,.18)';main.appendChild(mi);
+  var mt=mk('span','');var mb=mk('b','','अपना विज़िटिंग कार्ड बनाएँ');mb.style.cssText='display:block;font-size:17px';mt.appendChild(mb);var ms=mk('small','','2 मिनट में, फ़्री · QR और मिनी वेबसाइट के साथ');ms.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';mt.appendChild(ms);main.appendChild(mt);
+  main.onclick=function(){close();NEWCO=true;lcHaveCard(function(){pick('visiting')})};bx.appendChild(main);
+  var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
+  var L=[['🎉','ऑफ़र / शुभकामना पोस्ट','WhatsApp पर भेजें','#ea580c',function(){try{openGr()}catch(e){}}],
+   ['⭐','Google रिव्यू QR','दुकान पर लगाएँ','#1a73e8',function(){location.href='/studio/review-qr/'}],
+   ['🎬','दुकान का वीडियो','फ़्री, फ़ोटो से','#0ea5e9',function(){location.href='/studio/video/'}]];
+  if(!crmOff)L.push(['👥','नया ग्राहक / लीड','Mini CRM में जोड़ें','#0f9d58',function(){location.href='/studio/crm/#new'}],
+   ['📷','किसी का कार्ड स्कैन','नंबर अपने-आप सेव','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]);
+  L.push(['💌','शादी / फ़ंक्शन निमंत्रण','डिजिटल कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}],
+   ['🚗','गाड़ी का QR स्टिकर','स्कैन से कॉल','#1a56db',function(){location.href='/studio/carqr/'}]);
+  if(window.__lcAdm)L.push(['🛠️','ग्राहक का कार्ड बनाएँ','एडमिन','#0f172a',function(){lcCardFor()}],['✉️','किसी को इनवाइट करें','एडमिन','#16a34a',function(){lcInvite()}]);
+  L.forEach(function(x){
+    var b=mk('button','');b.type='button';b.style.cssText='margin:0;min-height:0;display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:14px;border:1.5px solid #f0d6d6;background:#fff;color:#1c1414;text-align:left';
+    var ic=mk('span','',x[0]);ic.style.cssText='width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:'+x[3];b.appendChild(ic);
+    var tx=mk('span','');tx.style.cssText='min-width:0';var tb=mk('b','',x[1]);tb.style.cssText='display:block;font-size:14.5px;line-height:1.25';tx.appendChild(tb);var ts=mk('small','',x[2]);ts.style.cssText='display:block;font-size:12px;color:#777;margin-top:2px';tx.appendChild(ts);b.appendChild(tx);
+    b.onclick=function(){close();x[4]()};g.appendChild(b)});
   var c=mk('button','alt','बंद करें');c.type='button';c.style.marginTop='12px';c.onclick=close;bx.appendChild(c);o.onclick=function(e){if(e.target===o)close()};document.body.appendChild(o)}
 try{document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('tb-add');if(b)b.onclick=addSheet});var tb0=document.getElementById('tb-add');if(tb0)tb0.onclick=addSheet}catch(e){}
 function openVw(slug,pt,title,tab,eid){
