@@ -91,8 +91,7 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
   /* "Claim Your Card": admin-made card still waiting for its owner -> owner logs in and takes it */
   if(t==='visiting'&&!cs&&!isSite&&q.get('pv')!=='1'){try{var cpv=false;try{cpv=!!(window.frameElement&&window.frameElement.getAttribute('aria-hidden')==='true')}catch(e){}
     if(!cpv)sb.rpc('studio_claim_info',{p_slug:s}).then(function(x){var d=x&&x.data;if(!d||d.c!==true)return;window.__lcClaimable=true;
-      var TT=function(z){try{return window.I18N&&window.I18N.tr?window.I18N.tr(z):z}catch(e){return z}};
-      function el(tag,txt,css){var e=document.createElement(tag);if(txt)e.textContent=TT(txt);if(css)e.style.cssText=css;return e}
+      function el(tag,txt,css){var e=document.createElement(tag);if(txt)e.textContent=txt;if(css)e.style.cssText=css;return e}
       var bar=el('div','','max-width:400px;width:calc(100% - 28px);box-sizing:border-box;margin:0 auto 14px;padding:12px 14px;background:#fff;border:1px solid #f0c98a;border-radius:16px;text-align:center;box-shadow:0 4px 14px rgba(122,10,16,.12)');bar.id='lc-claim';
       bar.appendChild(el('div','🔑 क्या यह आपका कार्ड है?','font-weight:700;color:#7a0a10;font-size:15px'));
       var cb=el('button','Claim Your Card','display:block;width:100%;margin-top:8px;padding:13px;border:0;border-radius:99px;background:linear-gradient(120deg,#f59a1a,#d4141c);color:#fff;font:800 17px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(212,20,28,.3)');cb.type='button';
