@@ -852,11 +852,15 @@ function fuExport(){
 function fuImport(file,msg){
   var fr=new FileReader();fr.onload=async function(){
     try{var R=csvParse(String(fr.result||''));if(R.length<2){msg.textContent='फ़ाइल खाली है';return}
-      var H=R[0].map(function(h){return h.trim().toLowerCase()});function ix(names){for(var i=0;i<H.length;i++)if(names.some(function(n){return H[i]===n||H[i].indexOf(n)>=0}))return i;return -1}
-      var iN=ix(['name','नाम','first name']),iM=ix(['mobile','phone','number','मोबाइल','contact']),iB=ix(['business','company','shop','organization']),iG=ix(['group','collection','label']),iT=ix(['note','notes']);
+      var H0=R[0].map(function(h){return String(h||'').trim()}),H=H0.map(function(h){return h.toLowerCase()});function ix(names,bad){for(var i=0;i<H.length;i++){if(bad&&bad.test(H[i]))continue;if(names.some(function(n){return H[i]===n||H[i].indexOf(n)>=0}))return i}return -1}
+      function mobRate(i){var n=0,t=0;R.slice(1,201).forEach(function(r){var v=String(r[i]||'').trim();if(!v)return;t++;var d=v.replace(/\.0+$/,'').replace(/\D/g,'');if(d.length>=10&&d.length<=13&&/^[6-9]\d{9}$/.test(d.slice(-10)))n++});return t?n/t:0}
+      var iM=-1;for(var q=0;q<H.length&&iM<0;q++)if(/mobile|phone|मोबाइल|फ़ोन|whatsapp|cell/.test(H[q])&&mobRate(q)>=0.5)iM=q;
+      for(q=0;q<H.length&&iM<0;q++)if(/number|contact|no\.?$/.test(H[q])&&mobRate(q)>=0.5)iM=q;
+      for(q=0;q<H.length&&iM<0;q++)if(mobRate(q)>=0.6)iM=q;
+      var iN=H.indexOf('name');if(iN<0)iN=ix(['customer name','client name','borrower','full name','नाम']);if(iN<0)iN=ix(['name'],/father|dealer|fos|agent|manager|executive|company|branch|bank|product|scheme|guarantor|ref/);iB=ix(['business','company','shop','organization']),iG=ix(['group','collection','label']),iT=ix(['note','notes']);
       if(iM<0){msg.textContent='फ़ाइल में Mobile / Phone कॉलम नहीं मिला';return}
       var have={};CT.forEach(function(x){if(x.mob)have[String(x.mob).slice(-10)]=1});var out=[],skip=0,bad=0;
-      R.slice(1).forEach(function(r){var m=String(r[iM]||'').replace(/\D/g,'').slice(-10);if(!/^[6-9][0-9]{9}$/.test(m)){bad++;return}if(have[m]){skip++;return}have[m]=1;var n=((iN>=0?r[iN]:'')||'').trim()||('+91 '+m);out.push({user_id:ME.id,name:n.slice(0,80),mobile:m,business:iB>=0?(r[iB]||'').trim().slice(0,80)||null:null,coll:iG>=0?(r[iG]||'').trim().slice(0,30)||null:null,note:iT>=0?(r[iT]||'').trim().slice(0,300)||null:null,src:'manual'})});
+      R.slice(1).forEach(function(r){var m=String(r[iM]||'').trim().replace(/\.0+$/,'').replace(/\D/g,'').slice(-10);if(!/^[6-9][0-9]{9}$/.test(m)){bad++;return}if(have[m]){skip++;return}have[m]=1;var n=String((iN>=0?r[iN]:'')||'').replace(/\s+/g,' ').trim()||('+91 '+m);var ex=[],ln=0;H0.forEach(function(h,j){if(!h||j===iM||j===iN||j===iB||j===iG||j===iT||ex.length>=40)return;var v=String(r[j]==null?'':r[j]).replace(/\s+/g,' ').trim().replace(/^(-?\d+)\.0+$/,'$1').slice(0,300);if(!v)return;if(ln+h.length+v.length>7000)return;ln+=h.length+v.length+8;ex.push([h.slice(0,60),v])});out.push({extra:ex,user_id:ME.id,name:n.slice(0,80),mobile:m,business:iB>=0?(r[iB]||'').trim().slice(0,80)||null:null,coll:iG>=0?(r[iG]||'').trim().slice(0,30)||null:null,note:iT>=0?(r[iT]||'').trim().slice(0,300)||null:null,src:'manual'})});
       var ok=0;for(var i=0;i<out.length;i+=200){var e=await sb.from('studio_contacts').insert(out.slice(i,i+200));if(e.error){msg.textContent='कुछ कॉन्टैक्ट सेव नहीं हुए ('+ok+' जुड़े)';loadSaved();return}ok+=Math.min(200,out.length-i)}
       msg.textContent='✓ '+ok+' नए जुड़े · '+skip+' पहले से थे · '+bad+' गलत नंबर छोड़े';window.FUMSG=msg.textContent;loadSaved()}catch(e){msg.textContent='इम्पोर्ट नहीं हुआ, फ़ाइल जाँचें'}};
   fr.readAsText(file,'utf-8')}
