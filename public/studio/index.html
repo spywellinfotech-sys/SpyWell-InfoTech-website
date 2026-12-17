@@ -2509,7 +2509,9 @@ async function fnTile(){
     past.forEach(function(e){if(FNED===e.id){form(e);return}var d=mk('div','','🎊 '+e.title+' · '+fnDate(e.fdate).split(',')[1].trim());d.style.cssText='font-size:12px;margin-top:6px;display:flex;justify-content:space-between;gap:8px';var x=mk('span','','🗑');x.style.cursor='pointer';x.onclick=async function(){if(!confirm('हटाना है?'))return;var q=await sb.from('studio_functions').delete().eq('id',e.id);if(q.error)return;var oth=!fnPhotoFree(e.photo,e.id);if(e.photo&&!oth){try{await sb.storage.from('fn-photos').remove([e.photo])}catch(z){}}FN=FN.filter(function(z){return z.id!==e.id});fnTile()};d.appendChild(x);pd.appendChild(d)})}
 }
 var BILL=null,BILLOPEN=false,BILLED=-1,BILLMAX=5;
-function billNorm(d){d=d||{};if(Array.isArray(d.items))return d.items;if(d.acc||d.upi||d.gst||d.baddr||d.bank||d.name)return [d];return []}
+var BILLUPI=/^[a-z0-9._-]{2,50}@[a-z][a-z0-9.-]{1,30}$/;
+function billPay(e){var u=String(e.upi||'').replace(/\s+/g,'').toLowerCase(),q=(window.StudioRender&&typeof e.qr==='string'&&e.qr.indexOf(StudioRender.BUCKET)===0&&e.qr.indexOf('..')<0)?e.qr:'';if(!BILLUPI.test(u))u='';if(!u&&!q)return null;return {upi:u,name:String(e.name||'').slice(0,60),qr:q}}
+function billNorm(d){d=d||{};if(Array.isArray(d.items))return d.items;if(d.acc||d.upi||d.gst||d.baddr||d.bank||d.name||d.qr)return [d];return []}
 async function billSave(list){var q=await sb.from('studio_billing').upsert({user_id:ME.id,d:{items:list},updated_at:new Date().toISOString()});return !q.error}
 async function billTile(){
   var box=$('c-bill');if(!box)return;
@@ -2537,7 +2539,7 @@ async function billTile(){
     function ln(l,v,sec){if(!v)return;var x=mk('div','');x.appendChild(mk('span','k',l+': '));x.appendChild(mk('b','',sec?mask(v):v));lst.appendChild(x)}
     if(e.name&&e.name!==ttl(e,i))ln('नाम',e.name);ln('बैंक',e.bank?e.bank+(e.branch?' ('+e.branch+')':''):e.branch);
     var ac=mk('div','');ac.appendChild(mk('span','k','A/c: '));ac.appendChild(mk('b','',mask(e.acc)+(e.atype?' ('+e.atype+')':'')));if(e.acc)lst.appendChild(ac);
-    ln('IFSC',e.ifsc);ln('UPI',e.upi);ln('GSTIN',e.gst);ln('पता',e.baddr);
+    ln('IFSC',e.ifsc);ln('UPI',e.upi);if(e.qr)ln('पेमेंट QR','✓ फ़ोटो लगी है');ln('GSTIN',e.gst);ln('पता',e.baddr);
     var dr=mk('div','');dr.style.cssText='display:flex;align-items:stretch;gap:8px';lst.style.flex='1';lst.style.minWidth='0';dr.appendChild(lst);
     var br=mk('div','');br.style.cssText='flex:none;width:96px;display:flex;align-items:center;justify-content:center';
     var lg=document.createElement('img');lg.src='/studio/livecard-stamp.png';lg.alt='LiveCard.in';lg.width=96;lg.height=96;lg.loading='lazy';lg.style.cssText='width:96px;height:96px;object-fit:contain;opacity:.95';lg.onerror=function(){lg.remove()};br.appendChild(lg);
@@ -2550,6 +2552,7 @@ async function billTile(){
     var dl=mk('button','alt','🗑');dl.type='button';dl.setAttribute('aria-label','डिलीट करें');dl.style.cssText=bs+'flex:none;width:44px;color:#b00020';
     dl.onclick=async function(){if(!confirm('यह बैंक / बिलिंग कार्ड हटाना है?'))return;var nl=L.filter(function(_,k){return k!==i});if(!(await billSave(nl))){alert('डिलीट नहीं हो पाया।');return}BILL=nl;BILLED=-1;billTile()};
     rw.appendChild(w);rw.appendChild(cp);rw.appendChild(ed);rw.appendChild(dl);c.appendChild(rw);
+    var pq=billPay(e);if(pq&&window.StudioRender&&StudioRender.paySheet){var pb=mk('button','','💳 पेमेंट QR दिखाएँ / भेजें');pb.type='button';pb.style.cssText=bs+'width:100%;margin-top:6px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border:0';pb.onclick=function(){StudioRender.paySheet(pq,{lang:0})};c.appendChild(pb)}
     var more=mk('div','');more.hidden=true;var mh=mk('div','','📲 बिना सेव नंबर पर WhatsApp भेजें  ▼');mh.style.cssText='margin-top:6px;padding:0 12px;height:38px;box-sizing:border-box;display:flex;align-items:center;border-radius:10px;background:#ffc21a;color:#5a0509;font-weight:800;cursor:pointer;font-size:13px';
     mh.onclick=function(){more.hidden=!more.hidden;mh.textContent=mh.textContent.replace(/[▼▲]$/,more.hidden?'▼':'▲')};
     var nr=mk('div','');nr.style.cssText='margin-top:6px;background:#e8f7f5;border-radius:10px;padding:8px 10px';
@@ -2563,16 +2566,31 @@ async function billTile(){
     var f=mk('div','');
     function fld(lbl,key,ph,mx,area,mode){f.appendChild(mk('label','',lbl));var x=document.createElement(area?'textarea':'input');if(area)x.rows=2;x.maxLength=mx;x.placeholder=ph||'';x.value=e[key]||'';if(mode)x.setAttribute('inputmode',mode);f.appendChild(x);return x}
     var I={};I.name=fld('खाताधारक / फर्म का नाम','name','जैसे: Ramesh Kumar / ABC Traders',80);I.bank=fld('बैंक का नाम','bank','जैसे: State Bank of India',60);I.branch=fld('ब्रांच (खाली छोड़ सकते हैं)','branch','',60);
-    I.acc=fld('खाता नंबर','acc','',24,false,'numeric');f.appendChild(mk('label','','खाते का प्रकार'));var at=document.createElement('select');[['','चुनें'],['Saving','Saving (बचत खाता)'],['Current','Current (चालू खाता)']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];at.appendChild(op)});at.value=e.atype||'';f.appendChild(at);I.ifsc=fld('IFSC कोड','ifsc','जैसे: SBIN0001234',11);I.upi=fld('UPI ID (खाली छोड़ सकते हैं)','upi','जैसे: name@upi',60);
+    I.acc=fld('खाता नंबर','acc','',24,false,'numeric');f.appendChild(mk('label','','खाते का प्रकार'));var at=document.createElement('select');[['','चुनें'],['Saving','Saving (बचत खाता)'],['Current','Current (चालू खाता)']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];at.appendChild(op)});at.value=e.atype||'';f.appendChild(at);I.ifsc=fld('IFSC कोड','ifsc','जैसे: SBIN0001234',11);I.upi=fld('UPI ID (खाली छोड़ सकते हैं)','upi','जैसे: name@upi',60);I.upi.autocapitalize='off';I.upi.spellcheck=false;
+    var QV=e.qr||'',QB=null;f.appendChild(mk('label','','💳 पेमेंट QR की फ़ोटो (PhonePe / Google Pay / Paytm, चाहें तो)'));
+    var qr=mk('div','');qr.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';var qth=document.createElement('img');qth.alt='';qth.style.cssText='width:72px;height:72px;object-fit:contain;border:1px solid #ddd;border-radius:10px;background:#fff';if(QV)qth.src=QV;else qth.hidden=true;qr.appendChild(qth);
+    var qfi=document.createElement('input');qfi.type='file';qfi.accept='image/*';qfi.hidden=true;qr.appendChild(qfi);
+    var qpk=mk('button','alt',QV?'🔄 QR फ़ोटो बदलें':'📷 QR फ़ोटो लगाएँ');qpk.type='button';qpk.style.cssText='width:auto;margin:0;flex:none';qpk.onclick=function(){qfi.click()};qr.appendChild(qpk);
+    var qrm=mk('button','alt','हटाएँ');qrm.type='button';qrm.style.cssText='width:auto;margin:0;flex:none;color:#b00020';qrm.hidden=!QV;qrm.onclick=function(){QV='';QB=null;qth.hidden=true;qrm.hidden=true;qpk.textContent='📷 QR फ़ोटो लगाएँ';qmsg.textContent=''};qr.appendChild(qrm);f.appendChild(qr);
+    var qmsg=mk('div','');qmsg.style.cssText='font-size:12.5px;margin-top:4px;color:#555';f.appendChild(qmsg);
+    qfi.onchange=function(){var fl=qfi.files[0];qfi.value='';if(!fl)return;if(fl.size>15*1024*1024){qmsg.textContent='फ़ोटो बहुत बड़ी है।';return}qmsg.textContent='फ़ोटो पढ़ी जा रही है…';
+      var u=URL.createObjectURL(fl),im=new Image();im.onerror=function(){qmsg.textContent='यह फ़ोटो खुल नहीं पाई।'};im.onload=function(){var sc=Math.min(1,1000/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));var cx=cv.getContext('2d',{willReadFrequently:true});cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(im,0,0,cv.width,cv.height);
+        cv.toBlob(function(bl){if(!bl){qmsg.textContent='यह फ़ोटो खुल नहीं पाई।';return}QB=bl;qth.src=URL.createObjectURL(bl);qth.hidden=false;qrm.hidden=false;qpk.textContent='🔄 QR फ़ोटो बदलें';qmsg.textContent='✓ फ़ोटो लग गई। सेव दबाएँ।';
+          withJsqr(function(){var t='';try{var d=cx.getImageData(0,0,cv.width,cv.height),r=window.jsQR(d.data,cv.width,cv.height,{inversionAttempts:'attemptBoth'});t=r&&r.data||''}catch(x){}
+            var m=/^upi:\/\/pay\?/i.test(t)?new URLSearchParams(t.slice(t.indexOf('?')+1)):null,pa=m?(m.get('pa')||'').trim().toLowerCase():'';
+            if(pa&&BILLUPI.test(pa)){I.upi.value=pa;if(!I.name.value.trim()&&m.get('pn'))I.name.value=m.get('pn').slice(0,80);qmsg.textContent='✓ QR पढ़ लिया: '+pa}
+            else if(t)qmsg.textContent='यह UPI पेमेंट का QR नहीं लगता। UPI ऐप का "My QR" वाला QR लगाएँ।';
+            else qmsg.textContent='QR पढ़ा नहीं जा सका, फ़ोटो फिर भी लग जाएगी। UPI ID खुद भर दें।'})},'image/jpeg',0.9)};im.src=u};
     I.gst=fld('GSTIN (हो तो)','gst','',15);I.baddr=fld('बिलिंग पता (खाली छोड़ सकते हैं)','baddr','',200,true);
     var er=mk('div','');er.style.cssText='color:#b00020;font-size:13px;margin-top:6px';
     var sv=mk('button','','💾 सेव करें');sv.type='button';sv.style.marginTop='10px';
     sv.onclick=async function(){er.textContent='';var o={};Object.keys(I).forEach(function(k){o[k]=I[k].value.trim()});o.ifsc=o.ifsc.toUpperCase();o.gst=o.gst.toUpperCase();o.acc=o.acc.replace(/\s+/g,'');o.atype=at.value;
+      o.upi=o.upi.replace(/\s+/g,'').toLowerCase();if(o.upi&&!BILLUPI.test(o.upi)){er.textContent='UPI ID सही नहीं है (जैसे naam@okicici)';return}
       if(o.acc&&!/^[0-9]{6,24}$/.test(o.acc)){er.textContent='खाता नंबर में सिर्फ़ अंक लिखें (6 से 24)';return}
       if(o.ifsc&&!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(o.ifsc)){er.textContent='IFSC कोड सही नहीं है (जैसे SBIN0001234)';return}
       if(o.gst&&!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/.test(o.gst)){er.textContent='GSTIN सही नहीं है (15 अक्षर)';return}
-      if(!(o.acc||o.upi||o.gst||o.baddr)){er.textContent='कम से कम खाता नंबर, UPI, GSTIN या पता भरें';return}
-      sv.disabled=true;var nl=L.slice();if(i<nl.length)nl[i]=o;else nl.push(o);var ok=await billSave(nl);sv.disabled=false;
+      if(!(o.acc||o.upi||o.gst||o.baddr||QV||QB)){er.textContent='कम से कम खाता नंबर, UPI, GSTIN या पता भरें';return}
+      sv.disabled=true;if(QB){var qp=ME.id+'/billing/payqr-'+Date.now()+'.jpg',qu=await sb.storage.from('studio-assets').upload(qp,QB,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});if(qu.error){sv.disabled=false;er.textContent='QR फ़ोटो अपलोड नहीं हो पाई। दोबारा कोशिश करें।';return}try{sb.from('studio_assets').insert({user_id:ME.id,path:qp,mime:'image/jpeg',size_bytes:QB.size}).then(function(){},function(){})}catch(x){}QV=StudioRender.BUCKET+qp;QB=null}if(QV)o.qr=QV;var nl=L.slice();if(i<nl.length)nl[i]=o;else nl.push(o);var ok=await billSave(nl);sv.disabled=false;
       if(!ok){er.textContent='सेव नहीं हो पाया। दोबारा कोशिश करें।';return}BILL=nl;BILLED=-1;BILLOPEN=true;billTile()};
     f.appendChild(er);f.appendChild(sv);
     if(L.length){var cn=mk('button','alt','रद्द करें');cn.type='button';cn.onclick=function(){BILLED=-1;billTile()};f.appendChild(cn)}
