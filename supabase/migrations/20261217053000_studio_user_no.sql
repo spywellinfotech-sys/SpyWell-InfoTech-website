@@ -1,0 +1,6 @@
+-- LiveCard user number (applied via MCP on Dec 17 2026; kept here for the record)
+-- studio_profiles.user_no bigint NOT NULL UNIQUE, from sequence studio_user_no_seq (starts 1001), shown as "LC" || user_no.
+-- Backfilled in profile created_at order (44 users -> LC1001..LC1044). Trigger studio_profiles_user_no:
+--   insert -> nextval (client value ignored); update -> keeps old value (never changes). Numbers of deleted users are not reused.
+-- studio_admin_customers(p_search) returns user_no as last column and matches "LC1005" / "1005".
+-- lc_qr_tier(p_id) returns 'uno' (card owner's user_no; null while an admin-made card waits for its customer's login).

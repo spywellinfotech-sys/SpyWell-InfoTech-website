@@ -1925,11 +1925,11 @@ function qrFull(x){var o=document.getElementById('qrfull');if(o)o.remove();var u
   var dl=tb('⬇️ QR डाउनलोड',function(){var du=cv.toDataURL('image/png');if(window.ViNative&&ViNative.save){var r='';try{r=ViNative.save(du.split(',')[1],'livecard-qr-'+Date.now())}catch(e){}dl.textContent=r?'✅ गैलरी में सेव हुआ':'❌ सेव नहीं हुआ';setTimeout(function(){dl.textContent='⬇️ QR डाउनलोड'},2500);return}var a=document.createElement('a');a.href=du;a.download='livecard-qr.png';document.body.appendChild(a);a.click();a.remove()});dl.style.cssText+=';background:#fff;color:#d4141c;border:1.5px solid #d4141c;margin-top:4px';dl.hidden=true;bd.appendChild(dl);var upw=mk('div','');bd.appendChild(upw);var cw=mk('div','','Created with LiveCard.in');cw.style.cssText='font-size:15px;font-weight:800;color:#7a0a10;letter-spacing:.3px;margin:6px 0 14px';bd.appendChild(cw);
   function pdfBtn(lbl){var pb=tb(lbl,async function(){pb.disabled=true;pb.textContent='⏳ बन रहा है…';try{if(!window.LCPrint){await new Promise(function(res,rej){var s2=document.createElement('script');s2.src='/studio/printcard.js?v=19';s2.onload=res;s2.onerror=rej;document.head.appendChild(s2)})}var rr2=await LCPrint.pdf([x],'livecard-'+x.slug);pb.textContent=rr2==='saved'?'✅ PDF सेव हुआ':rr2==='png'?'✅ गैलरी में सेव (फ़ोटो)':'❌ नहीं हुआ'}catch(e){pb.textContent='❌ नहीं हुआ'}pb.disabled=false;setTimeout(function(){pb.textContent=lbl},3000)});pb.style.cssText+=';background:#7a0a10;margin-top:4px';return pb}
   try{LCQR.tier(sb,x.id).then(async function(t){if(!document.body.contains(o))return;
-    if(!t.paid){upw.appendChild(LCQR.upsell(x.id));return}
-    var lg='';try{lg=await LCQR.logo(sb,x)}catch(e){}var ini=LCQR.initial(x);
-    try{await LCQR.draw(cv,u,900,'paid',{logo:lg,initial:ini});cv.style.webkitTouchCallout=''}catch(e){}
-    dl.hidden=false;tg.textContent='⭐ आपका अपना लोगो वाला QR';
-    var pp=tb('🖨️ प्रिंट फ़ाइल (बड़ा PNG)',async function(){pp.disabled=true;try{var c=await LCQR.printPng(u,{logo:lg,initial:ini,name:nm.textContent});var r=LCQR.save(c,'livecard-qr-print-'+x.slug);pp.textContent=r==='saved'?'✅ सेव हुआ':'❌ सेव नहीं हुआ'}catch(e){pp.textContent='❌ नहीं हुआ'}pp.disabled=false;setTimeout(function(){pp.textContent='🖨️ प्रिंट फ़ाइल (बड़ा PNG)'},2500)});
+    if(!t.paid){try{LCQR.draw(cv,u,900,'free',{uno:t.uno})}catch(e){}upw.appendChild(LCQR.upsell(x.id));return}
+    var lg='';var ini=LCQR.initial(x);
+    try{await LCQR.draw(cv,u,900,'paid',{uno:t.uno});cv.style.webkitTouchCallout=''}catch(e){}
+    dl.hidden=false;tg.textContent='⭐ डाउनलोड और प्रिंट वाला QR';
+    var pp=tb('🖨️ प्रिंट फ़ाइल (बड़ा PNG)',async function(){pp.disabled=true;try{var c=await LCQR.printPng(u,{uno:t.uno,name:nm.textContent});var r=LCQR.save(c,'livecard-qr-print-'+x.slug);pp.textContent=r==='saved'?'✅ सेव हुआ':'❌ सेव नहीं हुआ'}catch(e){pp.textContent='❌ नहीं हुआ'}pp.disabled=false;setTimeout(function(){pp.textContent='🖨️ प्रिंट फ़ाइल (बड़ा PNG)'},2500)});
     pp.style.cssText+=';background:#fff;color:#7a0a10;border:1.5px solid #7a0a10;margin-top:4px';bd.insertBefore(pp,dl.nextSibling);
     var pb=pdfBtn('📄 PDF (कार्ड साइज़)');bd.insertBefore(pb,pp.nextSibling);
     if(t.why==='admin'){var pl=document.createElement('a');pl.href='/studio/printcard/';pl.textContent='🖨️ सभी कार्ड प्रिंट करें';pl.style.cssText='color:#7a0a10;font-weight:700';bd.insertBefore(pl,pb.nextSibling)}})}catch(e){}
@@ -2157,13 +2157,14 @@ async function dash(user){
   $('tabbar').hidden=false;document.body.style.paddingBottom='84px';document.documentElement.style.setProperty('--i18n-lift','64px');setTab(pend0?'saved':location.hash.slice(1)||'home');
   $('d-mail').textContent=user.email||'';
   var meta=user.user_metadata||{};
-  var p=await sb.from('studio_profiles').select('full_name,phone').eq('id',user.id).maybeSingle();
+  var p=await sb.from('studio_profiles').select('full_name,phone,user_no').eq('id',user.id).maybeSingle();
   var prof=p.data;
   if(!prof){
     var sun={};try{sun=JSON.parse(localStorage.getItem('sp_su_name')||'{}')}catch(e){}
     prof={full_name:(meta.full_name||sun.full_name||'').slice(0,80)||null,phone:meta.phone||sun.phone||null};
     await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});try{lcHit('/studio/#new-user')}catch(e){}
   }
+  try{var _uno=prof&&prof.user_no;if(!_uno){var _p2=await sb.from('studio_profiles').select('user_no').eq('id',user.id).maybeSingle();_uno=_p2.data&&_p2.data.user_no}if(_uno){var _um=$('d-uno');if(!_um){_um=document.createElement('div');_um.id='d-uno';_um.className='k';_um.style.cssText='margin:2px 0 0;font-size:12.5px;font-weight:800;color:#b30e15';$('d-mail').after(_um)}_um.textContent='🆔 यूज़र नं. LC'+_uno}}catch(e){}
   $('d-name').textContent=prof.full_name||'ग्राहक';try{var _fn=(prof.full_name||'').trim().split(/\s+/)[0];$('hl-n').textContent=_fn?', '+_fn+'!':'!'}catch(e){}
   PFP=prof;try{setTimeout(function(){pfComplete(user,prof)},3500)}catch(e){}
   var a=await sb.rpc('studio_is_admin');
