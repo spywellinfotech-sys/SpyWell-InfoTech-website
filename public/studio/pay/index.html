@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>पेमेंट QR | LiveCard</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0f7a37">
+<link rel="icon" href="/studio/livecard-logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f2;color:#1c1414;font:16px/1.45 Poppins,Hind,system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;padding-bottom:30px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0f7a37,#16a34a);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top b{flex:1;font-size:18px}.top a{color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.2);border-radius:99px;padding:7px 13px}
+.wrap{max-width:460px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+h2{font-size:17px;margin:0 0 8px;color:#0f5a2a}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input[type=text]{width:100%;padding:12px;border:1.5px solid #cfe5d6;border-radius:12px;font:inherit;background:#fff}
+.btn{display:block;width:100%;margin:12px 0 0;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;font:800 16px inherit;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:#fff;color:#0f7a37;border:1.5px solid #0f7a37}.btn:disabled{opacity:.6}
+.k{font-size:13px;color:#5b6b60;margin-top:6px}.e{color:#b00020;font-size:14px;font-weight:700;margin-top:8px}.ok{color:#0a7a3b;font-size:14px;font-weight:700;margin-top:8px}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.who img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#eee}.who b{display:block;font-size:17px}
+.qp{display:flex;align-items:center;gap:12px;margin-top:6px}.qp img{width:84px;height:84px;object-fit:contain;border:1px solid #ddd;border-radius:10px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .btn{margin-top:8px;font-size:14.5px;padding:12px 6px}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
+<script src="/studio/qr.js"></script><script src="/studio/render.js?v=20261217pay"></script>
+</head><body>
+<div class="top"><b>💳 पेमेंट QR</b><a id="home" href="/studio/">🏠 होम</a></div>
+<div class="wrap" id="app"><div class="card k">लोड हो रहा है…</div></div>
+<script>
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',R=window.StudioRender,app=document.getElementById('app');
+function $(i){return document.getElementById(i)}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function card(){var c=mk('div','card');app.appendChild(c);return c}
+function fail(a,b){app.textContent='';var c=card();c.appendChild(mk('h2','',a));if(b)c.appendChild(mk('div','k',b))}
+if(!window.supabase||!R||!R.payPanel){fail('पेज लोड नहीं हो पाया','इंटरनेट जाँचकर दोबारा खोलें।');return}
+var q=new URLSearchParams(location.search),slug=(q.get('s')||'').toLowerCase();
+var UPI=/^[a-z0-9._-]{2,50}@[a-z][a-z0-9.-]{1,30}$/;
+function who(c,cj){var f=cj.fields||{},im=cj.images||{},w=mk('div','who');if(im.photo&&im.photo.url&&im.photo.url.indexOf(R.BUCKET)===0){var p=mk('img');p.src=im.photo.url;p.alt='';w.appendChild(p)}
+  var t=mk('div');t.appendChild(mk('b','',f.business||f.name||''));if(f.business&&f.name)t.appendChild(mk('span','k',f.name));w.appendChild(t);c.appendChild(w)}
+/* ---------- public: /pay/<slug> ---------- */
+if(slug){
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>60){fail('यह लिंक सही नहीं है','भेजने वाले से पूरा लिंक दोबारा माँगें।');return}
+  var sp=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshToken:false}});
+  (async function(){
+    var r=await sp.from('studio_designs').select('content_json').eq('slug',slug).eq('status','published').eq('product_type','visiting').maybeSingle();
+    if(r.error){fail('अभी खुल नहीं पाया','थोड़ी देर बाद दोबारा कोशिश करें।');return}
+    if(!r.data){fail('यह कार्ड उपलब्ध नहीं है','हो सकता है यह हटा दिया गया हो।');return}
+    var cj=R.normalize('visiting',r.data.content_json||{}),L=(cj.style.lang&&cj.style.lang!=='hi')?1:0,p=R.payInfo(cj);
+    document.documentElement.lang=L?'en':'hi';$('home').textContent=L?'View card':'कार्ड देखें';$('home').href='/v/'+slug;
+    document.querySelector('.top b').textContent=L?'💳 Payment':'💳 पेमेंट';
+    app.textContent='';var c=card();who(c,cj);
+    if(!p){c.appendChild(mk('div','k',L?'This card has no payment details yet.':'इस कार्ड पर अभी पेमेंट की जानकारी नहीं है।'));return}
+    c.appendChild(R.payPanel(p,{lang:L,slug:slug}));
+  })();
+  return;
+}
+/* ---------- owner: add / change / share own payment QR ---------- */
+var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}}),ME=null,D=null,C=null,NEWQR=null;
+function loadJsqr(){return new Promise(function(ok){if(window.jsQR)return ok(true);var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=function(){ok(true)};s.onerror=function(){ok(false)};document.head.appendChild(s)})}
+function readImg(file){return new Promise(function(ok){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src=u})}
+function canvasOf(im,max){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c}
+async function decodeQr(im){
+  try{if(window.BarcodeDetector){var bd=new BarcodeDetector({formats:['qr_code']}),a=await bd.detect(im);if(a&&a.length)return a[0].rawValue}}catch(e){}
+  if(!(await loadJsqr()))return '';
+  var sizes=[1000,700,1400];for(var i=0;i<sizes.length;i++){try{var c=canvasOf(im,sizes[i]),d=c.getContext('2d').getImageData(0,0,c.width,c.height),r=window.jsQR(d.data,c.width,c.height,{inversionAttempts:'attemptBoth'});if(r&&r.data)return r.data}catch(e){}}
+  return ''}
+function upiFrom(t){t=String(t||'');if(!/^upi:\/\/pay\?/i.test(t))return null;try{var u=new URLSearchParams(t.slice(t.indexOf('?')+1)),pa=(u.get('pa')||'').trim().toLowerCase(),pn=(u.get('pn')||'').trim();return UPI.test(pa)?{pa:pa,pn:pn.slice(0,50)}:null}catch(e){return null}}
+(async function(){
+  var s=await sb.auth.getSession();ME=s.data&&s.data.session&&s.data.session.user;
+  if(!ME){app.textContent='';var c=card();c.appendChild(mk('h2','','💳 अपना पेमेंट QR बनाएँ'));c.appendChild(mk('div','k','पहले LiveCard में लॉग इन करें। फिर अपनी UPI ID जोड़कर QR ग्राहकों को भेजें।'));var a=mk('a','btn','लॉग इन करें');a.href='/studio/';c.appendChild(a);return}
+  var r=await sb.from('studio_designs').select('id,slug,status,updated_at,org_id,content_json').eq('user_id',ME.id).eq('product_type','visiting').order('updated_at',{ascending:false});
+  var pf=await sb.from('studio_profiles').select('card_json').eq('id',ME.id).maybeSingle();var defid=(pf.data&&pf.data.card_json&&pf.data.card_json.default_card)||'';
+  var vis=((r.data)||[]).filter(function(x){return !x.org_id&&!/^demo/.test(x.slug||'')});
+  var want=q.get('d');D=vis.filter(function(x){return x.id===want})[0]||vis.filter(function(x){return x.id===defid})[0]||vis.filter(function(x){return x.status==='published'})[0]||vis[0]||null;
+  if(!D){app.textContent='';var c2=card();c2.appendChild(mk('h2','','पहले अपना विज़िटिंग कार्ड बनाएँ'));c2.appendChild(mk('div','k','पेमेंट QR आपके LiveCard के साथ जुड़ता है।'));var a2=mk('a','btn','कार्ड बनाएँ');a2.href='/studio/';c2.appendChild(a2);return}
+  C=D.content_json||{};draw(vis);
+})();
+function draw(vis){
+  app.textContent='';var cj=R.normalize('visiting',C),f=cj.fields,p=R.payInfo(cj);
+  if(vis&&vis.length>1){var pc=card();pc.appendChild(mk('label','','किस कार्ड पर?'));var se=mk('select');se.style.cssText='width:100%;padding:11px;border:1.5px solid #cfe5d6;border-radius:12px;font:inherit;background:#fff';vis.forEach(function(x){var o=mk('option','',((x.content_json&&x.content_json.fields&&(x.content_json.fields.business||x.content_json.fields.name))||x.slug)+(x.status==='published'?'':' (ड्राफ़्ट)'));o.value=x.id;if(x.id===D.id)o.selected=true;se.appendChild(o)});se.onchange=function(){location.href='/studio/pay/?d='+encodeURIComponent(se.value)};pc.appendChild(se)}
+  if(p){var c=card();c.appendChild(R.payPanel(p,{lang:0,slug:D.status==='published'?D.slug:''}));
+    var lk=D.status==='published'?R.payLink(D.slug):'';
+    if(lk){var tw=mk('div','two'),wa=mk('a','btn','💬 WhatsApp पर लिंक');wa.href='https://wa.me/?text='+encodeURIComponent('UPI से पेमेंट करें'+(p.name?': '+p.name:'')+(p.upi?'\nUPI ID: '+p.upi:'')+'\n'+lk);wa.target='_blank';wa.rel='noopener';
+      var cp=mk('button','btn alt','🔗 लिंक कॉपी');cp.type='button';cp.onclick=function(){try{navigator.clipboard.writeText(lk).then(function(){cp.textContent='✓ कॉपी हुआ'},function(){prompt('लिंक',lk)})}catch(e){prompt('लिंक',lk)}};
+      tw.appendChild(wa);tw.appendChild(cp);c.appendChild(tw);c.appendChild(mk('div','k','यह लिंक खोलते ही ग्राहक को आपका पेमेंट QR दिखेगा। आपके कार्ड पर भी "पेमेंट करें" बटन दिख रहा है।'))}
+    else c.appendChild(mk('div','k','कार्ड प्रकाशित (लाइव) होने के बाद पेमेंट लिंक और कार्ड पर "पेमेंट करें" बटन दिखेगा।'))}
+  var e=card();e.appendChild(mk('h2','',p?'✏️ पेमेंट की जानकारी बदलें':'💳 अपना पेमेंट QR जोड़ें'));
+  e.appendChild(mk('div','k','ग्राहक आपका QR स्कैन करके सीधे आपके बैंक खाते में पैसे भेजेंगे। LiveCard बीच में कोई पैसा नहीं लेता।'));
+  e.appendChild(mk('label','','📷 अपने PhonePe / Google Pay / Paytm QR की फ़ोटो लगाएँ (सबसे आसान)'));
+  var fi=mk('input');fi.type='file';fi.accept='image/*';fi.hidden=true;e.appendChild(fi);
+  var qp=mk('div','qp'),th=mk('img');th.alt='';var curQr=(cj.images.payqr&&cj.images.payqr.url)||'';if(curQr)th.src=curQr;else th.hidden=true;qp.appendChild(th);
+  var pk=mk('button','btn alt',curQr?'🔄 QR फ़ोटो बदलें':'＋ QR फ़ोटो चुनें');pk.type='button';pk.style.margin='0';pk.onclick=function(){fi.click()};qp.appendChild(pk);e.appendChild(qp);
+  var rm=null;if(curQr){rm=mk('button','','QR फ़ोटो हटाएँ');rm.type='button';rm.style.cssText='border:0;background:none;color:#888;text-decoration:underline;font-size:13px;margin-top:6px;cursor:pointer';e.appendChild(rm)}
+  var qm=mk('div','k');e.appendChild(qm);
+  e.appendChild(mk('label','','UPI ID'));var ui=mk('input');ui.type='text';ui.maxLength=60;ui.placeholder='naam@okicici';ui.autocapitalize='off';ui.spellcheck=false;ui.value=f.upi||'';e.appendChild(ui);
+  e.appendChild(mk('div','k','UPI ID आपके UPI ऐप में "प्रोफ़ाइल" में मिलती है। QR फ़ोटो लगाने पर यह अपने-आप भर जाती है।'));
+  e.appendChild(mk('label','','UPI पर नाम (जिसके खाते में पैसा आएगा)'));var ni=mk('input');ni.type='text';ni.maxLength=50;ni.value=f.upi_name||'';ni.placeholder=f.business||f.name||'';e.appendChild(ni);
+  var er=mk('div','e'),sv=mk('button','btn','💾 सेव करें');sv.type='button';e.appendChild(er);e.appendChild(sv);
+  var dropQr=false;if(rm)rm.onclick=function(){dropQr=true;NEWQR=null;th.hidden=true;rm.hidden=true;qm.textContent='सेव करने पर QR फ़ोटो हट जाएगी।'};
+  fi.onchange=async function(){var file=fi.files[0];fi.value='';if(!file)return;er.textContent='';qm.className='k';qm.textContent='फ़ोटो पढ़ी जा रही है…';
+    if(file.size>15*1024*1024){qm.className='e';qm.textContent='फ़ोटो बहुत बड़ी है। दूसरी फ़ोटो चुनें।';return}
+    var im=await readImg(file);if(!im){qm.className='e';qm.textContent='यह फ़ोटो खुल नहीं पाई। दूसरी फ़ोटो चुनें।';return}
+    var txt=await decodeQr(im),u=upiFrom(txt);
+    var c=canvasOf(im,1000);c.toBlob(function(b){NEWQR=b;dropQr=false;th.src=URL.createObjectURL(b);th.hidden=false;
+      if(u){if(!ui.value.trim()||ui.value.trim().toLowerCase()!==u.pa)ui.value=u.pa;if(u.pn&&!ni.value.trim())ni.value=u.pn;qm.className='ok';qm.textContent='✓ QR पढ़ लिया: '+u.pa+(u.pn?' ('+u.pn+')':'')+'. सेव दबाएँ।'}
+      else if(txt){qm.className='e';qm.textContent='यह UPI पेमेंट का QR नहीं लगता। अपने UPI ऐप का "Receive money / My QR" वाला QR लगाएँ।'}
+      else{qm.className='k';qm.textContent='QR पढ़ा नहीं जा सका। फ़ोटो फिर भी लग जाएगी। UPI ID खुद भर दें तो "UPI ऐप से पेमेंट" बटन भी चलेगा।'}},'image/jpeg',0.9)};
+  sv.onclick=async function(){er.textContent='';var up=ui.value.replace(/\s+/g,'').toLowerCase(),nm=ni.value.trim();
+    if(up&&!UPI.test(up)){er.textContent='UPI ID सही नहीं है। ऐसे लिखें: naam@okicici';ui.focus();return}
+    if(txtIsQrOnly())return;
+    sv.disabled=true;sv.textContent='⏳ सेव हो रहा है…';
+    try{
+      var qurl=null;
+      if(NEWQR){var path=ME.id+'/'+D.id+'/payqr-'+Date.now()+'.jpg',u=await sb.storage.from('studio-assets').upload(path,NEWQR,{contentType:'image/jpeg',upsert:false,cacheControl:'31536000'});
+        if(u.error)throw new Error('up');try{await sb.from('studio_assets').insert({user_id:ME.id,design_id:D.id,path:path,mime:'image/jpeg',size_bytes:NEWQR.size})}catch(e2){}qurl=R.BUCKET+path}
+      var cur=await sb.from('studio_designs').select('content_json').eq('id',D.id).single();if(cur.error)throw new Error('rd');
+      var cn=cur.data.content_json||{};cn.fields=cn.fields||{};cn.images=cn.images||{};
+      if(up)cn.fields.upi=up;else delete cn.fields.upi;if(nm)cn.fields.upi_name=nm;else delete cn.fields.upi_name;
+      if(qurl)cn.images.payqr={url:qurl,size:0,pos:50};else if(dropQr)delete cn.images.payqr;
+      var w=await sb.from('studio_designs').update({content_json:cn}).eq('id',D.id).select('id').single();if(w.error||!w.data)throw new Error('wr');
+      C=cn;NEWQR=null;draw(vis);window.scrollTo({top:0,behavior:'smooth'});
+    }catch(x){sv.disabled=false;sv.textContent='💾 सेव करें';er.textContent='सेव नहीं हुआ। इंटरनेट जाँचकर दोबारा दबाएँ।'}};
+  function txtIsQrOnly(){var up=ui.value.trim(),hasQ=!!NEWQR||(!!curQr&&!dropQr);if(!up&&!hasQ&&!(f.upi||curQr)){er.textContent='UPI ID भरें या QR फ़ोटो लगाएँ।';return true}return false}
+}
+})();
+</script>
+</body></html>

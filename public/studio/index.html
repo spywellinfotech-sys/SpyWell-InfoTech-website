@@ -1516,7 +1516,8 @@ function addSheet(){var o=document.createElement('div');o.style.cssText='positio
   var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
   var L=[['🎉','ऑफ़र / शुभकामना पोस्ट','WhatsApp पर भेजें','#ea580c',function(){try{openGr()}catch(e){}}],
    ['⭐','Google रिव्यू QR','दुकान पर लगाएँ','#1a73e8',function(){location.href='/studio/review-qr/'}],
-   ['🎬','दुकान का वीडियो','फ़्री, फ़ोटो से','#0ea5e9',function(){location.href='/studio/video/'}]];
+   ['🎬','दुकान का वीडियो','फ़्री, फ़ोटो से','#0ea5e9',function(){location.href='/studio/video/'}],
+   ['💳','मेरा पेमेंट QR','UPI से पैसे लें','#16a34a',function(){location.href='/studio/pay/'}]];
   if(!crmOff)L.push(['👥','नया ग्राहक / लीड','Mini CRM में जोड़ें','#0f9d58',function(){location.href='/studio/crm/#new'}],
    ['📷','किसी का कार्ड स्कैन','नंबर अपने-आप सेव','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]);
   L.push(['💌','शादी / फ़ंक्शन निमंत्रण','डिजिटल कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}],

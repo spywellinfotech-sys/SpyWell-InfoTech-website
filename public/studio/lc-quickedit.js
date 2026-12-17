@@ -9,7 +9,8 @@
       ['👤 ज़रूरी जानकारी', ['name', 'mobile', 'business', 'designation', 'whatsapp', 'email']],
       ['📍 पता', ['address', 'city', 'state', 'pin', 'maplink']],
       ['🏪 कारोबार के बारे में', ['dealsin', 'about', 'hours']],
-      ['🌐 सोशल मीडिया और लिंक', ['facebook', 'instagram', 'youtube', 'linkedin', 'website', 'gbiz', 'ytvideo']]
+      ['🌐 सोशल मीडिया और लिंक', ['facebook', 'instagram', 'youtube', 'linkedin', 'website', 'gbiz', 'ytvideo']],
+      ['💳 पेमेंट QR (UPI)', ['upi', 'upi_name']]
     ],
     invitation: [
       ['💌 ज़रूरी जानकारी', ['bride', 'groom', 'date', 'time', 'venue']],
@@ -281,7 +282,7 @@
         if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { pmsg.textContent = T('सिर्फ JPG, PNG या WEBP फ़ोटो चलेगी।'); return; }
         if (f.size > 15 * 1024 * 1024) { pmsg.textContent = T('फ़ोटो बहुत बड़ी है। दूसरी फ़ोटो चुनें।'); return; }
         var L = await loadImg(f); if (!L) { pmsg.textContent = T('यह फ़ोटो खुल नहीं पाई। दूसरी फ़ोटो चुनें।'); return; }
-        var blob = CROP[k] ? await cropper(L.img, k === 'photo' || k === 'couple') : await shrink(L.img, k === 'logo' && f.type === 'image/png');
+        var blob = CROP[k] ? await cropper(L.img, k === 'photo' || k === 'couple') : await shrink(L.img, (k === 'logo' || k === 'payqr') && f.type === 'image/png');
         URL.revokeObjectURL(L.u); if (!blob) return;
         bt.disabled = true; bt.textContent = '⏳';
         var path = (ME_ID || D.user_id) + '/' + D.id + '/' + k + '-' + Date.now() + (blob.type === 'image/png' ? '.png' : '.jpg');
@@ -389,7 +390,16 @@
     }
     (SECT[type] || []).forEach(function (s) {
       var keys = s[1].filter(function (k) { return FL[k]; }); if (!keys.length) return;
-      var c = card(s[0]); if (keys.indexOf('maplink') >= 0) gpsBox(c); keys.forEach(function (k) { field(k, c); });
+      var c = card(s[0]); if (keys.indexOf('maplink') >= 0) gpsBox(c);
+      if (type === 'visiting' && keys.indexOf('upi') >= 0) c.appendChild(el('div', 'font-size:13px;color:#555;line-height:1.4', T('UPI ID भरें तो आपके कार्ड पर "पेमेंट करें" बटन आएगा। ग्राहक स्कैन करके सीधे आपके खाते में पैसे भेजेंगे।')));
+      keys.forEach(function (k) { field(k, c); });
+      if (type === 'visiting' && keys.indexOf('upi') >= 0) {
+        if (inputs.upi) { inputs.upi.placeholder = 'naam@okicici'; inputs.upi.autocapitalize = 'off'; inputs.upi.spellcheck = false; }
+        c.appendChild(el('div', 'font-size:13px;color:#555;margin:12px 0 6px', T('या अपने PhonePe / Google Pay / Paytm का QR फ़ोटो लगाएँ (चाहें तो):')));
+        var pqr = el('div', 'display:flex;gap:14px;flex-wrap:wrap'); c.appendChild(pqr); photoTile('payqr', pqr, true);
+        var pql = el('a', 'display:block;margin-top:10px;text-align:center;padding:11px;border-radius:12px;border:1.5px solid #0f7a37;color:#0f7a37;font-weight:800;text-decoration:none', T('📤 अपना पेमेंट QR देखें / शेयर करें'));
+        pql.href = '/studio/pay/'; c.appendChild(pql);
+      }
       if (type === 'visiting' && keys.indexOf('about') >= 0) kl(c.firstChild, s[0], '💼 मेरे बारे में');
     });
     if (type === 'visiting') {
@@ -462,7 +472,7 @@
       if (type !== 'visiting' || !(ONLY_BIZ[k] || ONLY_PRO[k])) { field(k, rc); return; }
       var bx = el('div', ''); rc.appendChild(bx); field(k, bx); kl(bx, !!ONLY_BIZ[k], !!ONLY_PRO[k], 'show');
     }); }
-    var restP = Object.keys(IM).filter(function (k) { return (MAINPH[type] || []).indexOf(k) < 0; });
+    var restP = Object.keys(IM).filter(function (k) { return (MAINPH[type] || []).indexOf(k) < 0 && !tiles[k]; });
     if (restP.length) {
       var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); galCard = gc; if (type === 'visiting') kl(gc.firstChild, '🖼️ वेबसाइट की फ़ोटो', '🖼️ काम की फ़ोटो'); gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
       var grow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); gc.appendChild(grow); restP.forEach(function (k) { photoTile(k, grow, true); });
@@ -482,6 +492,7 @@
         var v = inputs[k].value.trim(), f = FL[k];
         if (f[2] === 'tel' && v) { v = v.replace(/\D/g, ''); if (v.length > 10 && /^91/.test(v)) v = v.slice(-10); if (k !== 'pin' && v.length !== 10 && !bad) bad = [k, 'मोबाइल नंबर 10 अंकों का होना चाहिए।']; }
         if (REQ[type][k] && !v && !bad) bad = [k, 'यह जानकारी ज़रूरी है।'];
+        if (k === 'upi' && v) { v = v.replace(/\s+/g, '').toLowerCase(); if (!/^[a-z0-9._-]{2,50}@[a-z][a-z0-9.-]{1,30}$/.test(v) && !bad) bad = [k, 'UPI ID सही नहीं है। ऐसे लिखें: naam@okicici']; }
         if (v) C.fields[k] = v; else delete C.fields[k];
       });
       if (bad) { msg.textContent = T(bad[1]); inputs[bad[0]].style.borderColor = '#d4141c'; if (inputs[bad[0]].closest('details')) det.open = true; inputs[bad[0]].scrollIntoView({ block: 'center', behavior: 'smooth' }); try { inputs[bad[0]].focus(); } catch (e) { } return; }
