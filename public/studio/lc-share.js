@@ -97,9 +97,9 @@
   // ---- sheet (lock, or once-a-day reminder) ----
   function sheet(lock) {
     var ov = document.getElementById('lc-sharelock'); if (ov) ov.remove();
-    ov = el('div', 'position:fixed;inset:0;z-index:2147483000;background:rgba(20,6,8,.72);display:flex;align-items:flex-end;justify-content:center;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif');
+    ov = el('div', 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:stretch;justify-content:center;overflow:auto;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif');
     ov.id = 'lc-sharelock'; ov.setAttribute('role', 'dialog'); ov.setAttribute('data-lock', lock ? '1' : '0');
-    var s = el('div', 'width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;color:#2b1a14;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)');
+    var s = el('div', 'width:100%;max-width:520px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:#fff;color:#2b1a14;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))');
     s.appendChild(el('div', 'font-size:42px;text-align:center;line-height:1', lock ? '🔒' : '📢'));
     s.appendChild(el('div', 'font-weight:800;font-size:19px;color:#8b1a2b;text-align:center;margin-top:6px', 'LiveCard फ़्री में चालू रखने के लिए अपना कार्ड ' + need() + ' बार शेयर करें'));
     s.appendChild(el('div', 'font-size:14px;color:#5b4a44;text-align:center;margin-top:6px', lock
@@ -139,7 +139,7 @@
     else if (ov && (ov.getAttribute('data-lock') === '1' || !active() || ST.done)) ov.remove();
     if (active() && !ST.locked && HOME) {
       var dk = 'lc_sgpop_' + UID, today = new Date().toISOString().slice(0, 10);
-      try { if (localStorage.getItem(dk) !== today && !document.getElementById('lc-sharelock')) { localStorage.setItem(dk, today); setTimeout(function () { if (active() && !ST.locked && !document.getElementById('vw')) sheet(false) }, 4000) } } catch (e) { }
+      try { if (localStorage.getItem(dk) !== today && !document.getElementById('lc-sharelock')) { setTimeout(function () { if (active() && !ST.locked && !ST.done && !document.getElementById('lc-sharelock')) { try { localStorage.setItem(dk, today) } catch (x) { } sheet(false) } }, 800) } } catch (e) { }
     }
   }
   function set(st) { ST = st; save(st); apply() }
