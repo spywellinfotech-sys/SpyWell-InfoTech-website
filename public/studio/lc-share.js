@@ -1,5 +1,5 @@
 /* LiveCard: free users share their card 5 times to keep using LiveCard free (Dec 17 2026).
-   Rule (John): a share tap counts, whether or not the link is opened. Paid users are exempt.
+   Rule (John): a real share counts (app left for 5s+), link opened or not; FB share = 5. Paid users are exempt.
    - Banner with progress on studio home and app home while shares are short.
    - After the grace time (new users 24 hours, earlier users till 19 Dec night) a free user with a
      published card who has not shared 5 times sees a lock sheet on studio pages: the card stays
@@ -41,21 +41,67 @@
   function active(st) { st = st || ST; return !!(st && st.on && !st.exempt && !st.done && st.slug) }
   function toast(t) { var d = el('div', 'position:fixed;left:12px;right:12px;bottom:96px;z-index:2147483600;background:#14532d;color:#fff;padding:14px;border-radius:14px;font:700 15px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center', t); d.onclick = function () { d.remove() }; document.body.appendChild(d); setTimeout(function () { d.remove() }, 5000) }
 
-  // ---- share actions (count first, then open the share) ----
-  function tap(via) {
-    var was = ST && ST.done;
-    rpc('lc_share_tap', { p_via: via, p_slug: (ST && ST.slug) || null }).then(function (st) { if (st) { set(st); if (st.done && !was) toast('🎉 धन्यवाद! आपने ' + st.need + ' बार शेयर कर दिया। LiveCard फ़्री में चालू है।') } }).catch(function () { });
+  // ---- share actions ----
+  // A share counts only after the app really went to WhatsApp/Telegram/Facebook and stayed there
+  // for a few seconds (John, 17 Dec: bare taps were closing the popup). WhatsApp/Telegram/other:
+  // the user then says how many people got it (1-5). Facebook: one share = the whole 5.
+  var AWAY_MS = 5000, PEND = null, COOL = 0;
+  function tap(via, n) {
+    var was = ST && ST.done; COOL = Date.now();
+    rpc('lc_share_tap', { p_via: via, p_slug: (ST && ST.slug) || null, p_n: n || 1 }).then(function (st) { if (st) { set(st); if (st.done && !was) toast('🎉 धन्यवाद! आपके ' + st.need + ' शेयर पूरे हो गए। LiveCard फ़्री में चालू है।'); else if (!st.done) toast('✓ ' + Math.min(st.shares, st.need) + '/' + st.need + ' शेयर हो गए') } }).catch(function () { toast('शेयर गिना नहीं जा सका, इंटरनेट देखकर फिर कोशिश करें') });
   }
-  function shareWA() { tap('wa'); var u = 'https://wa.me/?text=' + encodeURIComponent(msg()); try { window.open(u, '_blank', 'noopener') || (location.href = u) } catch (e) { location.href = u } }
+  function watch(via) {
+    if (PEND && PEND.iv) clearInterval(PEND.iv);
+    var p = PEND = { via: via, t0: Date.now(), out: 0, tick: Date.now(), done: false };
+    p.iv = setInterval(function () {
+      var now = Date.now(), gap = now - p.tick; p.tick = now;
+      if (gap > 3000 && !p.out) back(p, gap);             // page was paused while the other app was open
+      if (now - p.t0 > 600000) { clearInterval(p.iv); if (PEND === p) PEND = null }
+    }, 500);
+  }
+  function left2(p) { if (p && !p.done && !p.out && Date.now() - p.t0 < 15000) p.out = Date.now() }
+  function back(p, away) {
+    if (!p || p.done) return;
+    if (away == null) { if (!p.out) return; away = Date.now() - p.out }
+    if (away < AWAY_MS) { p.out = 0; toast('मैसेज भेजकर ही वापस आएँ, तभी शेयर गिना जाएगा'); return }
+    p.done = true; clearInterval(p.iv); if (PEND === p) PEND = null;
+    if (Date.now() - COOL < 10000) return;
+    if (p.via === 'fb') { tap('fb', need()); return }
+    howMany(p.via);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left2(PEND); else back(PEND) });
+  window.addEventListener('blur', function () { left2(PEND) });
+  window.addEventListener('pagehide', function () { left2(PEND) });
+  window.addEventListener('focus', function () { setTimeout(function () { back(PEND) }, 300) });
+  document.addEventListener('resume', function () { back(PEND) }, false);
+  function howMany(via) {
+    var o = document.getElementById('lc-sharehm'); if (o) o.remove();
+    o = el('div', 'position:fixed;inset:0;z-index:2147483500;background:rgba(20,6,8,.75);display:flex;align-items:center;justify-content:center;padding:18px;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif'); o.id = 'lc-sharehm';
+    var c = el('div', 'width:100%;max-width:420px;background:#fff;color:#2b1a14;border-radius:20px;padding:20px 16px;text-align:center');
+    var app = via === 'tg' ? 'Telegram' : via === 'wa' ? 'WhatsApp' : '';
+    c.appendChild(el('div', 'font-weight:800;font-size:18px;color:#8b1a2b', app ? app + ' पर कितने लोगों को भेजा?' : 'कितने लोगों को भेजा?'));
+    c.appendChild(el('div', 'font-size:13px;color:#6b5a54;margin-top:4px', 'एक बार में 5 लोगों को चुनकर भेज सकते हैं।'));
+    var r = el('div', 'display:flex;gap:8px;justify-content:center;margin-top:14px');
+    [1, 2, 3, 4, 5].forEach(function (n) { var b = el('button', 'flex:1;margin:0;min-height:0;padding:13px 0;border:0;border-radius:12px;background:#25d366;color:#fff;font:800 18px system-ui,sans-serif;cursor:pointer', String(n)); b.type = 'button'; b.onclick = function () { o.remove(); tap(via, n) }; r.appendChild(b) });
+    c.appendChild(r);
+    var no = el('button', 'margin:12px 0 0;background:none;border:0;color:#777;font:600 14px system-ui,sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer', 'भेजा नहीं'); no.type = 'button'; no.onclick = function () { o.remove() };
+    c.appendChild(no); o.appendChild(c); document.body.appendChild(o);
+  }
+  function openUrl(u) { try { window.open(u, '_blank', 'noopener') || (location.href = u) } catch (e) { location.href = u } }
+  function shareWA() { watch('wa'); openUrl('https://wa.me/?text=' + encodeURIComponent(msg())) }
+  function shareTG() { watch('tg'); var m = msg().replace(link() + '\n', ''); openUrl('https://t.me/share/url?url=' + encodeURIComponent(link()) + '&text=' + encodeURIComponent(m)) }
+  // Facebook gets LiveCard's own home page, not the user's card, so their phone number is not on a public post (John).
+  function fbLink() { return 'https://livecard.in/' + (ST && ST.uno ? '?r=' + ST.uno : '') }
+  function shareFB() { watch('fb'); openUrl('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(fbLink())) }
   function shareOther() {
-    tap('other'); var m = msg();
+    watch('other'); var m = msg();
     try { if (window.ViNative && ViNative.shareText) { ViNative.shareText(m); return } } catch (e) { }
     if (navigator.share) { navigator.share({ text: m }).catch(function () { }); return }
     try { navigator.clipboard.writeText(m); toast('✓ मैसेज कॉपी हो गया, किसी को भी पेस्ट करके भेजें') } catch (e) { window.prompt('यह मैसेज कॉपी करके भेजें', m) }
   }
-  // Existing share buttons in the studio (card share / link) count too.
+  // Existing share buttons in the studio (card share / link) count the same way.
   function hookOld() {
-    try { if (typeof window.shTick === 'function' && !window.shTick.__lc) { var o = window.shTick; window.shTick = function (id) { try { tap('card') } catch (e) { } return o.apply(this, arguments) }; window.shTick.__lc = 1 } } catch (e) { }
+    try { if (typeof window.shTick === 'function' && !window.shTick.__lc) { var o = window.shTick; window.shTick = function (id) { try { if (active()) watch('card') } catch (e) { } return o.apply(this, arguments) }; window.shTick.__lc = 1 } } catch (e) { }
   }
 
   // ---- progress pieces ----
@@ -69,10 +115,16 @@
     w.appendChild(t); w.appendChild(tr); return w;
   }
   function btns(dark) {
-    var r = el('div', 'display:flex;gap:8px;margin-top:10px');
-    var a = el('button', 'flex:1.5;margin:0;padding:12px 8px;min-height:0;border:0;border-radius:12px;background:#25d366;color:#fff;font:800 15px system-ui,sans-serif;cursor:pointer', '📲 WhatsApp पर भेजें'); a.type = 'button'; a.onclick = shareWA;
-    var b = el('button', 'flex:1;margin:0;padding:12px 8px;min-height:0;border-radius:12px;font:800 14px system-ui,sans-serif;cursor:pointer;' + (dark ? 'border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.12);color:#fff' : 'border:1.5px solid #25a35a;background:#fff;color:#15803d'), '📤 दूसरे ऐप से'); b.type = 'button'; b.onclick = shareOther;
-    r.appendChild(a); r.appendChild(b); return r;
+    var w = el('div', 'margin-top:10px');
+    function mk(txt, css, fn) { var x = el('button', 'margin:0;min-height:0;border-radius:12px;cursor:pointer;' + css, txt); x.type = 'button'; x.onclick = fn; return x }
+    w.appendChild(mk('📲 WhatsApp पर भेजें', 'display:block;width:100%;padding:13px 8px;border:0;background:#25d366;color:#fff;font:800 16px system-ui,sans-serif', shareWA));
+    var r = el('div', 'display:flex;gap:8px;margin-top:8px');
+    r.appendChild(mk('✈️ Telegram', 'flex:1;padding:11px 4px;border:0;background:#229ed9;color:#fff;font:800 14px system-ui,sans-serif', shareTG));
+    r.appendChild(mk('📘 Facebook (1 = 5)', 'flex:1.3;padding:11px 4px;border:0;background:#1877f2;color:#fff;font:800 14px system-ui,sans-serif', shareFB));
+    w.appendChild(r);
+    w.appendChild(mk('📤 दूसरे ऐप से', 'display:block;width:100%;margin-top:8px;padding:10px 8px;font:700 14px system-ui,sans-serif;' + (dark ? 'border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.12);color:#fff' : 'border:1.5px solid #25a35a;background:#fff;color:#15803d'), shareOther));
+    w.appendChild(el('div', 'font-size:12px;margin-top:6px;text-align:center;opacity:.85', 'Facebook पर 1 शेयर = पूरे 5। WhatsApp/Telegram पर जितने लोगों को भेजेंगे, उतने गिने जाएँगे।'));
+    return w;
   }
   function dt(s) { try { return new Date(s).toLocaleString('hi-IN', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) } catch (e) { return '' } }
 
@@ -127,7 +179,7 @@
   // While locked, taps anywhere outside the sheet only bring the sheet back.
   document.addEventListener('click', function (e) {
     if (!ST || !ST.locked || !active() || PLANMODE) return;
-    var ov = document.getElementById('lc-sharelock'); if (ov && ov.contains(e.target)) return;
+    var ov = document.getElementById('lc-sharelock'); if (ov && ov.contains(e.target)) return; var hm = document.getElementById('lc-sharehm'); if (hm && hm.contains(e.target)) return;
     if (APPHOME) return; // app home tiles lead to /studio/, which shows the sheet
     e.preventDefault(); e.stopPropagation(); sheet(true);
   }, true);
