@@ -7,9 +7,10 @@
 .top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
 .top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:10px}.top b{flex:1;font-size:17px}
 .wrap{max-width:1000px;margin:auto;padding:12px}
-.seg{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.seg button{flex:1;min-width:70px;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:8px;font-weight:700;font-size:14px}.seg button.on{background:var(--w);color:#fff}
-.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:720px){.kp{grid-template-columns:repeat(4,1fr)}}
-.k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.k i{font-style:normal;font-size:12.5px;color:var(--mut);display:block}.k b{font-size:24px;display:block;margin-top:2px}.k s{text-decoration:none;font-size:12px;font-weight:700}
+.seg{display:flex;gap:5px;margin:2px 0 10px}.seg button{flex:1;min-width:0;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:6px 2px;font-weight:700;font-size:13px;white-space:nowrap}.seg button.on{background:var(--w);color:#fff}
+.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:720px){.kp{grid-template-columns:repeat(3,1fr)}}
+.more{margin:12px 0}.more>summary{cursor:pointer;list-style:none;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 14px;font-weight:800;font-size:15px}.more>summary::-webkit-details-marker{display:none}.more>summary span{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
+.k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}.k i{font-style:normal;font-size:12.5px;color:var(--mut);display:block}.k b{font-size:21px;display:block;margin-top:1px;line-height:1.2}.k s{text-decoration:none;font-size:12px;font-weight:700}
 .up{color:var(--g)}.dn{color:#b00020}
 .c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.c h3{margin:0 0 10px;font-size:16px}
 .g2{display:grid;grid-template-columns:1fr;gap:0 12px}@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}}
@@ -72,10 +73,9 @@ async function live(){var r=await sb.rpc('lc_admin_live',{p_min:5});if(r.error){
   var on=L.filter(function(x){return now-new Date(x.last)<5*60000}),rec=L.filter(function(x){return now-new Date(x.last)>=5*60000});
   function row(x,live){var who=x.name?esc(x.name):'<span class="muted">Visitor #'+esc(x.vid)+'</span>';var em=x.email?'<div class="muted">'+esc(x.email)+'</div>':'';var ch=x.uid?'<a href="/studio/?chat='+encodeURIComponent(x.uid)+'&cn='+encodeURIComponent(x.name||x.email||'User')+'" style="flex:none;align-self:center;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px">💬 Message</a>':(x.key?'<button type="button" data-vk="'+esc(x.key)+'" data-vn="'+esc(x.vid)+'" style="flex:none;align-self:center;background:#16a34a;color:#fff;border:0;font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer;position:relative">💬 Chat'+(x.unread?' <span style="background:#fde047;color:#111;border-radius:99px;padding:0 6px;margin-left:2px">'+x.unread+'</span>':'')+'</button>':'');
     return '<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)"><span style="flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:'+(live?(Date.now()-new Date(x.last)<90000?'#16a34a;box-shadow:0 0 0 4px #dcfce7':'#f59e0b;box-shadow:0 0 0 4px #fef3c7'):'#cbd5e1')+'"></span><div style="flex:1;min-width:0"><b>'+who+'</b>'+em+'<div style="font-size:13.5px;margin-top:2px">'+esc(pgName(x.path,x.cards))+'</div><div style="font-size:13px;margin-top:2px">📍 '+(geoTxt(x)?esc(geoTxt(x)):'<span class="muted">जगह अभी पता नहीं</span>')+'</div>'+interest(x)+'<div class="muted">'+esc(x.dev||'')+(x.app?' · 📱 App':' · 🌐 Browser')+' · '+ago(x.last)+' · on site since '+ago(x.first).replace(' ago','')+'</div></div>'+ch+'</div>'}
-  $('live').innerHTML='<div class="c" style="border:2px solid #16a34a"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:17px">🟢 Live now</b><span class="muted">refreshes every 20s</span></div>'+
-    '<div style="display:flex;gap:10px;margin:10px 0"><div class="k" style="flex:1;text-align:center"><b style="font-size:24px;color:#16a34a">'+nf(d.now)+'</b><div class="muted">online now (5 min)</div></div><div class="k" style="flex:1;text-align:center"><b style="font-size:24px">'+nf(d.users)+'</b><div class="muted">logged-in users</div></div><div class="k" style="flex:1;text-align:center"><b style="font-size:24px">'+nf(d.h1)+'</b><div class="muted">last 1 hour</div></div></div>'+
-    (on.length?on.map(function(x){return row(x,1)}).join(''):'<div class="muted" style="padding:8px 0">Nobody is online right now.</div>')+
-    (rec.length?'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Earlier in the last hour ('+rec.length+')</summary>'+rec.map(function(x){return row(x,0)}).join('')+'</details>':'')+'</div>'}
+  $('live').innerHTML='<div class="c" style="border:2px solid #16a34a;padding:11px 13px;margin-top:0"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px"><b style="font-size:16px">🟢 अभी ऑनलाइन: <span style="color:#16a34a">'+nf(d.now)+'</span></b><span class="muted" style="font-size:13.5px">· लॉगिन वाले '+nf(d.users)+' · पिछले 1 घंटे में '+nf(d.h1)+'</span></div>'+
+    on.map(function(x){return row(x,1)}).join('')+
+    (rec.length?'<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:14px">पिछले 1 घंटे में आए ('+rec.length+')</summary>'+rec.map(function(x){return row(x,0)}).join('')+'</details>':'')+'</div>'}
 function nf(n){return Number(n||0).toLocaleString('en-IN')}
 function ch(a,b){if(!b)return a?'<s class="up">नया</s>':'';var p=Math.round((a-b)/b*100);return '<s class="'+(p>=0?'up':'dn')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'%</s>'}
 function kpi(t,v,extra){return '<div class="k"><i>'+t+'</i><b>'+nf(v)+'</b>'+(extra||'')+'</div>'}
@@ -91,11 +91,16 @@ var FN=[['/studio/#login','लॉगिन स्क्रीन देखी'],
 function draw(r){var s=r.site||{},u=r.users||{},dz=r.designs||{},c=r.cards||{},m=r.money||{},f=r.funnel||{},days=r.days;
   var cr=dz.created||{},pb=dz.published||{},sumO=function(o){return Object.keys(o).reduce(function(a,k){return a+(o[k]||0)},0)};
   var rev=(m.pub||0)+(m.cart||0)+(m.carqr||0)+(m.ai||0);
-  var h='<div class="kp">'+kpi('🌐 वेबसाइट विज़िट',s.visits,ch(s.visits,s.visits_prev))+kpi('👥 यूनिक विज़िटर',s.uniq,ch(s.uniq,s.uniq_prev))+kpi('🆕 नए यूज़र',u.new,ch(u.new,u.new_prev))+kpi('👤 कुल यूज़र',u.total)
-   +kpi('✏️ नए कार्ड/डिज़ाइन',sumO(cr))+kpi('🚀 प्रकाशित',sumO(pb))+kpi('👁 कार्ड व्यूज़',c.views,ch(c.views,c.views_prev))+kpi('💰 कमाई (₹)',rev,'<s class="muted">'+nf(m.orders)+' ऑर्डर</s>')+'</div>';
-  h+='<div class="muted" style="margin:6px 2px">पिछले '+days+' दिन · बदलाव उससे पहले के '+days+' दिन से तुलना। वेबसाइट ट्रैकिंग 28 नवंबर 2026 से चालू है।</div>';
+  var sp=function(x){return x?' <s class="muted">· '+x+'</s>':''};
+  var h='<div class="kp">'+kpi('🌐 वेबसाइट विज़िट',s.visits,ch(s.visits,s.visits_prev))+kpi('👥 यूनिक विज़िटर',s.uniq,ch(s.uniq,s.uniq_prev))+kpi('🆕 नए यूज़र',u.new,ch(u.new,u.new_prev)+sp('कुल '+nf(u.total)))
+   +kpi('🚀 प्रकाशित कार्ड',sumO(pb),sp(nf(sumO(cr))+' बने'))+kpi('👁 कार्ड व्यूज़',c.views,ch(c.views,c.views_prev))+kpi('💰 कमाई (₹)',rev,'<s class="muted">'+nf(m.orders)+' ऑर्डर</s>')+'</div>';
+  h+='<div class="muted" style="margin:5px 2px;font-size:12px">पिछले '+days+' दिन · ▲▼ = उससे पहले के '+days+' दिन से तुलना</div>';
   h+=card('📊 रोज़ की विज़िट (livecard.in)',bars(s.series,days,'n'));
-  h+='<div class="g2">'+card('🔗 लोग कहाँ से आए',list(s.sources))+card('📄 सबसे ज़्यादा देखे पेज',list(s.pages))+'</div>';
+  h+=card('🔗 लोग कहाँ से आए',list((s.sources||[]).slice(0,6)));
+  h+=TOPC(c);
+  /* 17 Dec 2026: rarely used charts folded into one box (closed by default) */
+  h+='<details class="more" id="more"'+(MOPEN?' open':'')+'><summary>📂 और आँकड़े ▼<span>पेज · डिवाइस · भाषा · समय · लॉगिन फ़नल · रोज़ के यूज़र और कार्ड · क्लिक · कमाई का हिसाब</span></summary>';
+  h+=card('📄 सबसे ज़्यादा देखे पेज',list(s.pages));
   h+='<div class="g2">'+card('📱 डिवाइस',list(s.devices))+card('🌏 भाषा',list(s.langs,function(x){return {en:'English',hi:'हिंदी'}[x.k]||x.k}))+'</div>';
   var hr=[];for(var i=0;i<24;i++)hr.push({d:String(i),n:0});(s.hours||[]).forEach(function(x){hr[x.h].n=x.n});var mx=Math.max(1,Math.max.apply(null,hr.map(function(x){return x.n})));
   h+=card('🕐 दिन में किस समय ज़्यादा लोग आते हैं',' <div class="bars" style="height:90px">'+hr.map(function(x){return '<div title="'+x.d+':00 – '+x.n+'" style="height:'+Math.max(2,Math.round(x.n/mx*100))+'%"></div>'}).join('')+'</div><div class="bx"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>');
@@ -105,9 +110,11 @@ function draw(r){var s=r.site||{},u=r.users||{},dz=r.designs||{},c=r.cards||{},m
   h+='<div class="g2">'+card('👁 रोज़ के कार्ड व्यूज़',bars(c.series,days,'n')+'<div class="muted">यूनिक देखने वाले: '+nf(c.uniq)+' · कार्ड: '+nf((c.surface||{}).card)+' · वेबसाइट: '+nf((c.surface||{}).site)+' · नाम-मोबाइल देने वाले: '+nf(c.leads)+'</div>')
     +card('👆 कार्ड पर क्या दबाया',list((c.clicks||[]).map(function(x){return {k:CK[x.k]||x.k,n:x.n}})))+'</div>';
   h+=card('📣 कार्ड देखने वाले कहाँ से आए (सोशल मीडिया / सीधा लिंक)',list(c.src)+'<div class="muted">Facebook / Instagram ऐप से खुले कार्ड अलग गिने जाते हैं। यह गिनती 16 दिसंबर 2026 से सही है, उससे पहले के व्यूज़ "सीधा लिंक" में हैं।</div>');
-  h+=card('🏆 सबसे ज़्यादा देखे गए कार्ड','<div class="top10">'+((c.top||[]).map(function(x,i){var u=(x.p==='invitation'?'/inv/':'/v/')+encodeURIComponent(x.s);return '<div class="row"><span class="n" style="min-width:22px;text-align:left">'+(i+1)+'.</span><span class="l" style="flex:1"><a href="'+u+'" target="_blank">'+esc(x.t||x.s)+'</a> <span class="muted">'+(x.p==='invitation'?'💌':'📇')+'</span></span><span class="n">'+nf(x.n)+'</span></div>'}).join('')||'<div class="muted">अभी कोई डेटा नहीं।</div>')+'</div>');
   h+=card('💰 कमाई का हिसाब (₹)',list([{k:'प्रकाशन / प्लान',n:m.pub||0},{k:'कार्ट',n:m.cart||0},{k:'कार QR',n:m.carqr||0},{k:'AI रीड',n:m.ai||0}])+'<div class="muted">अभी पेमेंट बंद (फ़्री) है, इसलिए कमाई 0 दिख सकती है।</div>');
-  $('out').innerHTML=h}
+  h+='<div class="muted" style="margin:4px 2px">वेबसाइट ट्रैकिंग 28 नवंबर 2026 से चालू है।</div></details>';
+  $('out').innerHTML=h;var mo=$('more');if(mo)mo.addEventListener('toggle',function(){MOPEN=mo.open})}
+var MOPEN=false;
+function TOPC(c){return card('🏆 सबसे ज़्यादा देखे गए कार्ड','<div class="top10">'+((c.top||[]).map(function(x,i){var u=(x.p==='invitation'?'/inv/':'/v/')+encodeURIComponent(x.s);return '<div class="row"><span class="n" style="min-width:22px;text-align:left">'+(i+1)+'.</span><span class="l" style="flex:1"><a href="'+u+'" target="_blank">'+esc(x.t||x.s)+'</a> <span class="muted">'+(x.p==='invitation'?'💌':'📇')+'</span></span><span class="n">'+nf(x.n)+'</span></div>'}).join('')||'<div class="muted">अभी कोई डेटा नहीं।</div>')+'</div>')}
 async function load(){$('out').innerHTML='<div class="muted" style="padding:30px;text-align:center">लोड हो रहा है…</div>';var r=await sb.rpc('lc_admin_insights',{p_days:D});if(r.error){$('out').innerHTML='<div class="err">'+(/admin/.test(r.error.message)?'यह पेज सिर्फ़ एडमिन के लिए है।':'डेटा नहीं मिल पाया। दोबारा खोलें।')+'</div>';return}draw(r.data||{})}
 function seg(){$('seg').innerHTML='';[[1,'आज'],[7,'7 दिन'],[30,'30 दिन'],[90,'90 दिन'],[365,'1 साल']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];if(x[0]===D)b.className='on';b.onclick=function(){D=x[0];seg();load()};$('seg').appendChild(b)})}
 (async function(){try{sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}seg();load();live();setInterval(function(){if(!document.hidden)live()},20000)}catch(e){$('out').innerHTML='<div class="err">लोड नहीं हो पाया।</div>'}})();
