@@ -155,7 +155,7 @@
     s.appendChild(el('div', 'font-size:42px;text-align:center;line-height:1', lock ? '🔒' : '📢'));
     s.appendChild(el('div', 'font-weight:800;font-size:19px;color:#8b1a2b;text-align:center;margin-top:6px', 'LiveCard फ़्री में चालू रखने के लिए अपना कार्ड ' + need() + ' बार शेयर करें'));
     s.appendChild(el('div', 'font-size:14px;color:#5b4a44;text-align:center;margin-top:6px', lock
-      ? 'आपका कार्ड सबके लिए खुला है। कार्ड बदलना, नया कार्ड, Mini CRM और बाकी ऐप ' + need() + ' शेयर पूरे होते ही फिर खुल जाएँगे।'
+      ? 'आपका कार्ड सबके लिए खुला है। कार्ड बदलना, नया कार्ड, CRM और बाकी ऐप ' + need() + ' शेयर पूरे होते ही फिर खुल जाएँगे।'
       : 'हर शेयर गिना जाता है।' + (ST.grace_until ? ' ' + dt(ST.grace_until) + ' तक ' + need() + ' शेयर पूरे करें, उसके बाद ऐप के बाकी काम शेयर के बाद ही खुलेंगे।' : '')));
     s.appendChild(bar(false)); s.appendChild(btns(false));
     var lk = el('a', 'display:block;text-align:center;margin-top:12px;padding:11px;border-radius:12px;border:1.5px solid #8b1a2b;color:#8b1a2b;text-decoration:none;font-weight:800', '👀 मेरा कार्ड देखें'); lk.href = link(ST).replace(/\?r=\d+$/, '');
