@@ -8,9 +8,9 @@
 .top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:10px}.top b{flex:1;font-size:17px}
 .wrap{max-width:1000px;margin:auto;padding:12px}
 .seg{display:flex;gap:5px;margin:2px 0 10px}.seg button{flex:1;min-width:0;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:6px 2px;font-weight:700;font-size:13px;white-space:nowrap}.seg button.on{background:var(--w);color:#fff}
-.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}@media(min-width:720px){.kp{grid-template-columns:repeat(3,1fr)}}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media(min-width:720px){.kp{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .more{margin:12px 0}.more>summary{cursor:pointer;list-style:none;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px 14px;font-weight:800;font-size:15px}.more>summary::-webkit-details-marker{display:none}.more>summary span{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}
-.k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}.k i{font-style:normal;font-size:12.5px;color:var(--mut);display:block}.k b{font-size:21px;display:block;margin-top:1px;line-height:1.2}.k s{text-decoration:none;font-size:12px;font-weight:700}
+.k{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 7px;min-width:0}.k i{font-style:normal;font-size:11px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.k b{font-size:17px;display:block;line-height:1.2}.k s{text-decoration:none;font-size:10.5px;font-weight:700;line-height:1.2}
 .up{color:var(--g)}.dn{color:#b00020}
 .c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.c h3{margin:0 0 10px;font-size:16px}
 .g2{display:grid;grid-template-columns:1fr;gap:0 12px}@media(min-width:720px){.g2{grid-template-columns:1fr 1fr}}
@@ -91,9 +91,9 @@ var FN=[['/studio/#login','लॉगिन स्क्रीन देखी'],
 function draw(r){var s=r.site||{},u=r.users||{},dz=r.designs||{},c=r.cards||{},m=r.money||{},f=r.funnel||{},days=r.days;
   var cr=dz.created||{},pb=dz.published||{},sumO=function(o){return Object.keys(o).reduce(function(a,k){return a+(o[k]||0)},0)};
   var rev=(m.pub||0)+(m.cart||0)+(m.carqr||0)+(m.ai||0);
-  var sp=function(x){return x?' <s class="muted">· '+x+'</s>':''};
-  var h='<div class="kp">'+kpi('🌐 वेबसाइट विज़िट',s.visits,ch(s.visits,s.visits_prev))+kpi('👥 यूनिक विज़िटर',s.uniq,ch(s.uniq,s.uniq_prev))+kpi('🆕 नए यूज़र',u.new,ch(u.new,u.new_prev)+sp('कुल '+nf(u.total)))
-   +kpi('🚀 प्रकाशित कार्ड',sumO(pb),sp(nf(sumO(cr))+' बने'))+kpi('👁 कार्ड व्यूज़',c.views,ch(c.views,c.views_prev))+kpi('💰 कमाई (₹)',rev,'<s class="muted">'+nf(m.orders)+' ऑर्डर</s>')+'</div>';
+  var sp=function(x){return x?' <s class="muted">'+x+'</s>':''};
+  var h='<div class="kp">'+kpi('🌐 विज़िट',s.visits,ch(s.visits,s.visits_prev))+kpi('👥 यूनिक',s.uniq,ch(s.uniq,s.uniq_prev))+kpi('🆕 नए यूज़र',u.new,ch(u.new,u.new_prev)+sp('कुल '+nf(u.total)))
+   +kpi('🚀 प्रकाशित',sumO(pb),sp(nf(sumO(cr))+' बने'))+kpi('👁 व्यूज़',c.views,ch(c.views,c.views_prev))+kpi('💰 कमाई ₹',rev,'<s class="muted">'+nf(m.orders)+' ऑर्डर</s>')+'</div>';
   h+='<div class="muted" style="margin:5px 2px;font-size:12px">पिछले '+days+' दिन · ▲▼ = उससे पहले के '+days+' दिन से तुलना</div>';
   h+=card('📊 रोज़ की विज़िट (livecard.in)',bars(s.series,days,'n'));
   h+=card('🔗 लोग कहाँ से आए',list((s.sources||[]).slice(0,6)));
