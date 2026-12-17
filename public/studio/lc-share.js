@@ -120,9 +120,6 @@
       var rf = el('button', 'margin:0;background:none;border:0;color:#666;font:600 14px system-ui,sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer', '🔄 दोबारा जाँचें'); rf.type = 'button'; rf.onclick = function () { load(true) }; lw.appendChild(rf);
       var lo = el('button', 'margin:0;background:none;border:0;color:#999;font:600 13px system-ui,sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer', 'लॉगआउट'); lo.type = 'button';
       lo.onclick = async function () { try { if (window.sb && sb.auth) await sb.auth.signOut() } catch (e) { } try { localStorage.removeItem('spywell-studio-auth') } catch (e) { } location.href = '/studio/' }; lw.appendChild(lo);
-    } else {
-      var no = el('button', 'margin:0;background:none;border:0;color:#666;font:600 15px system-ui,sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer', 'बाद में'); no.type = 'button'; no.onclick = function () { ov.remove() }; lw.appendChild(no);
-      ov.onclick = function (e) { if (e.target === ov) ov.remove() };
     }
     s.appendChild(lw); ov.appendChild(s); document.body.appendChild(ov);
     try { document.activeElement && document.activeElement.blur && document.activeElement.blur() } catch (e) { }
@@ -139,7 +136,7 @@
     banner();
     var ov = document.getElementById('lc-sharelock');
     if (active() && ST.locked && !PLANMODE) { if (!APPHOME) sheet(true); else if (ov) ov.remove() }
-    else if (ov && ov.getAttribute('data-lock') === '1') ov.remove();
+    else if (ov && (ov.getAttribute('data-lock') === '1' || !active() || ST.done)) ov.remove();
     if (active() && !ST.locked && HOME) {
       var dk = 'lc_sgpop_' + UID, today = new Date().toISOString().slice(0, 10);
       try { if (localStorage.getItem(dk) !== today && !document.getElementById('lc-sharelock')) { localStorage.setItem(dk, today); setTimeout(function () { if (active() && !ST.locked && !document.getElementById('vw')) sheet(false) }, 4000) } } catch (e) { }
