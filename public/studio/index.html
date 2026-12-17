@@ -2701,8 +2701,10 @@ function pfSum(){var f=PFV||{},b=$('pf-sum');b.textContent='';[['👤',f.name],[
 var _pfSum0=pfSum;pfSum=function(){_pfSum0();try{pfPlan()}catch(e){}try{pfSett()}catch(e){}};
 var _psSeq=0;async function pfSett(){var box=$('pf-sett');if(!box)return;var my=++_psSeq;
   var u=await sb.auth.getUser();var uid=u&&u.data&&u.data.user&&u.data.user.id;if(!uid||my!==_psSeq)return;
-  var r=await sb.from('studio_designs').select('id,title,content_json').eq('user_id',uid).eq('product_type','visiting').is('org_id',null).order('created_at',{ascending:false}).limit(4);if(my!==_psSeq)return;
-  var L=(r&&r.data)||[];box.textContent='';
+  var r=await sb.from('studio_designs').select('id,title,content_json').eq('user_id',uid).eq('product_type','visiting').is('org_id',null).order('created_at',{ascending:false}).limit(40);if(my!==_psSeq)return;
+  /* cards the admin made for customers (handover list) are edited from the Super Admin panel, not here */
+  var HOX={};if(window.__lcAdm!==false){try{var ho=await sb.rpc('studio_admin_handovers');(ho.data||[]).forEach(function(z){if(z&&z.design_id)HOX[z.design_id]=1})}catch(e){}if(my!==_psSeq)return}
+  var L=((r&&r.data)||[]).filter(function(x){return !HOX[x.id]}).slice(0,4);box.textContent='';
   var c=mk('div','');c.style.cssText='margin:8px 0;background:#fff;border:1.5px solid #f0d6d6;border-radius:12px;padding:10px 12px';c.appendChild(mk('b','','🪪 मेरा कार्ड (बदलें और सेटिंग)'));
   L.forEach(function(x){var st=(x.content_json&&x.content_json.style)||{};var PN=(st.kind==='portfolio'||st.kind==='student')?'पोर्टफ़ोलियो पेज':'मिनी वेबसाइट';
     var tgt=mk('div','');tgt.hidden=L.length>1;var t=mk('button','','🪪 '+(x.title||'कार्ड')+(st.site===true?'  · 🌐':'')+(L.length>1?'  ▾':''));t.type='button';t.style.cssText='display:block;width:100%;text-align:left;margin:10px 0 0;padding:10px 12px;min-height:0;border-radius:10px;border:1.5px solid #f0c9c9;background:#fff7f6;color:#7a0a10;font-weight:800;font-size:14.5px';
@@ -2719,8 +2721,8 @@ var _psSeq=0;async function pfSett(){var box=$('pf-sett');if(!box)return;var my=
     var er=mk('div','');er.style.cssText='display:flex;gap:6px;margin-top:8px';
     function eb(t,h2){var a=mk('a','',t);a.href=h2;a.style.cssText='flex:1;text-align:center;background:#fff1f0;color:#7a0a10;border:1.5px solid #f0c9c9;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13.5px;text-decoration:none';er.appendChild(a)}
     eb('✏️ कार्ड एडिट','/studio/editor/?v=20261129&id='+x.id);eb('🌐 '+PN+' एडिट','/studio/webeditor/?v=20261129&id='+x.id+'&tab=info');tgt.appendChild(er)});
-  var iv=await sb.from('studio_designs').select('id,title').eq('user_id',uid).eq('product_type','invitation').order('updated_at',{ascending:false}).limit(6);if(my!==_psSeq)return;
-  var IVL=(iv&&iv.data)||[],ivb=mk('div','');ivb.hidden=true;if(IVL.length){var ivh=mk('button','','💌 निमंत्रण कार्ड ('+IVL.length+')  ▾');ivh.type='button';ivh.style.cssText='display:block;width:100%;text-align:left;margin:10px 0 0;padding:10px 12px;min-height:0;border-radius:10px;border:1.5px solid #f0c9c9;background:#fff7f6;color:#7a0a10;font-weight:800;font-size:14.5px';ivh.onclick=function(){ivb.hidden=!ivb.hidden;ivh.textContent=ivh.textContent.replace(/[▾▴]$/,ivb.hidden?'▾':'▴')};c.appendChild(ivh);c.appendChild(ivb)}
+  var iv=await sb.from('studio_designs').select('id,title').eq('user_id',uid).eq('product_type','invitation').order('updated_at',{ascending:false}).limit(30);if(my!==_psSeq)return;
+  var IVL=((iv&&iv.data)||[]).filter(function(x){return !HOX[x.id]}).slice(0,6),ivb=mk('div','');ivb.hidden=true;if(IVL.length){var ivh=mk('button','','💌 निमंत्रण कार्ड ('+IVL.length+')  ▾');ivh.type='button';ivh.style.cssText='display:block;width:100%;text-align:left;margin:10px 0 0;padding:10px 12px;min-height:0;border-radius:10px;border:1.5px solid #f0c9c9;background:#fff7f6;color:#7a0a10;font-weight:800;font-size:14.5px';ivh.onclick=function(){ivb.hidden=!ivb.hidden;ivh.textContent=ivh.textContent.replace(/[▾▴]$/,ivb.hidden?'▾':'▴')};c.appendChild(ivh);c.appendChild(ivb)}
   IVL.forEach(function(x){var r2=mk('div','');r2.style.cssText='display:flex;align-items:center;gap:8px;margin-top:8px';var t2=mk('div','','💌 '+(x.title||'इनविटेशन'));t2.style.cssText='flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';r2.appendChild(t2);
     var a2=mk('a','','✏️ एडिट');a2.href='/studio/editor/?v=20261129&id='+x.id;a2.style.cssText='flex:none;background:#fff1f0;color:#7a0a10;border:1.5px solid #f0c9c9;border-radius:10px;padding:7px 12px;font-weight:700;font-size:13.5px;text-decoration:none';r2.appendChild(a2);ivb.appendChild(r2)});
   box.appendChild(c)}
