@@ -10,4 +10,4 @@ var ua=navigator.userAgent,d=/iphone|ipad/i.test(ua)?'iPhone':/android/i.test(ua
 var r=document.referrer;if(r&&r.indexOf(location.host)>-1)r='';var sc='';try{sc=window.lcSrc()}catch(e){}try{if(sc)sessionStorage.setItem('lc_src',sc);else sc=sessionStorage.getItem('lc_src')||''}catch(e){}if(sc)r='src:'+sc;
 fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_site_hit',{method:'POST',keepalive:true,headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify({p_path:location.pathname,p_ref:r,p_vid:v,p_dev:d,p_lang:(document.documentElement.lang||'')})}).catch(function(){})}catch(e){}})();
 
-(function(){try{var s=document.createElement('script');s.src='/studio/lc-live.js?v=4';s.async=true;document.head.appendChild(s)}catch(e){}})();
+(function(){try{var s=document.createElement('script');s.src='/studio/lc-live.js?v=5';s.async=true;document.head.appendChild(s)}catch(e){}})();

@@ -10,8 +10,14 @@
   function app(){try{return !!(window.ViNative||(parent!==window&&parent.ViNative))}catch(e){return false}}
   function tok(){try{var j=JSON.parse(localStorage.getItem('spywell-studio-auth')||localStorage.getItem('sb-rxhanrtoaplwphmwpgqg-auth-token')||'null');if(j&&j.currentSession)j=j.currentSession;if(j&&j.access_token&&(!j.expires_at||j.expires_at*1000>Date.now()+5000))return j.access_token}catch(e){}return ''}
   function where(){var p=location.pathname;if(window.__lcTab)p+='#'+window.__lcTab;else if(/[?&]t=([^&]+)/.test(location.search)&&/\/studio\/view/.test(p))p+='?'+location.search.slice(1,60);return p}
+  /* rough place (city/state) from a free IP lookup, once per 12h; the IP itself is not saved */
+  var G=null,gsent=0;try{G=JSON.parse(localStorage.getItem('lc_geo')||'null');if(G&&!(G.t>Date.now()-432e5))G=null}catch(e){G=null}
+  function geo(){if(G)return;function keep(c,r,n){if(!c&&!r&&!n)return false;G={city:c||'',region:r||'',country:n||'',t:Date.now()};try{localStorage.setItem('lc_geo',JSON.stringify(G))}catch(e){}gsent=0;ping();return true}
+    function j(u){return fetch(u,{credentials:'omit'}).then(function(r){return r.ok?r.json():Promise.reject(r)})}
+    j('https://get.geojs.io/v1/ip/geo.json').then(function(x){if(!keep(x.city,x.region,x.country))throw 0}).catch(function(){j('https://ipapi.co/json/').then(function(x){keep(x.city,x.region,x.country_name)}).catch(function(){})})}
   function ping(){if(document.hidden)return;var h={'content-type':'application/json',apikey:K},t=tok();if(t)h.Authorization='Bearer '+t;
-    fetch(U,{method:'POST',keepalive:true,headers:h,body:JSON.stringify({p_vid:v,p_path:where(),p_dev:d,p_app:app()})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.m&&+j.m>+(localStorage.getItem('lc_vchat_seen')||0))chat(true)}).catch(function(){})}
+    var b={p_vid:v,p_path:where(),p_dev:d,p_app:app()};if(G&&!gsent){b.p_geo={city:G.city,region:G.region,country:G.country};gsent=1}
+    fetch(U,{method:'POST',keepalive:true,headers:h,body:JSON.stringify(b)}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.m&&+j.m>+(localStorage.getItem('lc_vchat_seen')||0))chat(true)}).catch(function(){})}
 
   /* live chat with LiveCard team (opens only when the team writes first) */
   var CH=null,last=0,poll=null,B='https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/';
@@ -44,7 +50,7 @@
       R.appendChild(w);R.appendChild(bub);document.body.appendChild(host);CH={w:w,list:list,bub:bub};pull()}
     if(open){CH.w.style.display='flex';CH.bub.style.display='none';pull();if(!poll)poll=setInterval(function(){if(!document.hidden)pull()},8000)}}
   window.lcVChat=chat;
-  setTimeout(ping,1500);setInterval(ping,45000);
+  setTimeout(ping,1500);setTimeout(geo,2500);setInterval(ping,45000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){ping();setTimeout(seen,700)}});
   window.lcLivePing=ping;
 }catch(e){}})();
