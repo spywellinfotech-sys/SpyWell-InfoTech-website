@@ -1258,8 +1258,8 @@ module.exports = QRCode;
 
 return module.exports})();
 var QRCode=M.index,L=M.QRErrorCorrectLevel;
-function matrix(text){var q=new QRCode(-1,L.M);q.addData(String(text));q.make();return q}
-function draw(canvas,text,px){var q=matrix(text),n=q.getModuleCount(),quiet=4,cell=Math.max(2,Math.floor((px||320)/(n+quiet*2))),size=cell*(n+quiet*2);
+function matrix(text,ec){var q=new QRCode(-1,(ec&&L[ec]!=null)?L[ec]:L.M);q.addData(String(text));q.make();return q}
+function draw(canvas,text,px,ec){var q=matrix(text,ec),n=q.getModuleCount(),quiet=4,cell=Math.max(2,Math.floor((px||320)/(n+quiet*2))),size=cell*(n+quiet*2);
   canvas.width=size;canvas.height=size;var x=canvas.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,size,size);x.fillStyle='#000000';
   for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))x.fillRect((c+quiet)*cell,(r+quiet)*cell,cell,cell);return size}
 window.StudioQR={draw:draw};
