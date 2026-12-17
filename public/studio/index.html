@@ -2164,7 +2164,7 @@ async function dash(user){
     prof={full_name:(meta.full_name||sun.full_name||'').slice(0,80)||null,phone:meta.phone||sun.phone||null};
     await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});try{lcHit('/studio/#new-user')}catch(e){}
   }
-  try{var _uno=prof&&prof.user_no;if(!_uno){var _p2=await sb.from('studio_profiles').select('user_no').eq('id',user.id).maybeSingle();_uno=_p2.data&&_p2.data.user_no}if(_uno){var _um=$('d-uno');if(!_um){_um=document.createElement('div');_um.id='d-uno';_um.className='k';_um.style.cssText='margin:2px 0 0;font-size:12.5px;font-weight:800;color:#b30e15';$('d-mail').after(_um)}_um.textContent='🆔 यूज़र नं. LC'+_uno}}catch(e){}
+  try{var _uno=prof&&prof.user_no;if(!_uno){var _p2=await sb.from('studio_profiles').select('user_no').eq('id',user.id).maybeSingle();_uno=_p2.data&&_p2.data.user_no}if(_uno){var _um=$('d-uno');if(!_um){_um=document.createElement('div');_um.id='d-uno';_um.className='k';_um.style.cssText='margin:2px 0 0;font-size:12.5px;font-weight:800;color:#b30e15';$('d-mail').after(_um)}_um.textContent='🆔 यूज़र नं. LC'+('0000000'+String(_uno).replace(/\D/g,'')).slice(-7)}}catch(e){}
   $('d-name').textContent=prof.full_name||'ग्राहक';try{var _fn=(prof.full_name||'').trim().split(/\s+/)[0];$('hl-n').textContent=_fn?', '+_fn+'!':'!'}catch(e){}
   PFP=prof;try{setTimeout(function(){pfComplete(user,prof)},3500)}catch(e){}
   var a=await sb.rpc('studio_is_admin');

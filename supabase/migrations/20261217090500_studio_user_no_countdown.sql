@@ -1,0 +1,5 @@
+-- Applied via Supabase MCP as migration studio_user_no_countdown (Dec 17, 2026).
+-- User numbers now count down: LC1001 -> LC9999999, LC1002 -> LC9999998 ... (same order).
+-- New profiles take the next lower number from studio_user_no_down_seq (never reused).
+-- Old numbers kept in studio_profiles.user_no_old (admin search + old ?r= referral links still work).
+-- Display everywhere is 'LC' + 7 digits, zero-padded.

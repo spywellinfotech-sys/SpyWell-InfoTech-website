@@ -18,7 +18,7 @@ function logo(sb,x){var im=(x&&x.content_json&&x.content_json.images)||null;
   return sb.from('studio_designs').select('im:content_json->images').eq('id',x.id).maybeSingle().then(function(g){return pick(g&&g.data&&g.data.im)},function(){return ''})}
 function initial(x){var f=(x&&x.content_json&&x.content_json.fields)||{};return String(f.business||f.name||(x&&x.title)||'L').trim().charAt(0).toUpperCase()||'L'}
 /* Draw onto canvas (Dec 17 2026: John asked that every QR carry the LiveCard logo, never the user's photo/logo,
-   plus the user's LiveCard number). Both modes now draw the LiveCard app icon in the middle and "LC1005" under it
+   plus the user's LiveCard number). Both modes now draw the LiveCard app icon in the middle and "LC9999995" (7 digits) under it
    when opt.uno is given. mode/logo/initial are kept so old callers still work. Returns a Promise when done. */
 var ICON='/studio/vicard-icon.png';
 function mark(x,S,b,X){x.textAlign='center';x.textBaseline='middle';var fs=Math.round(b*0.22);
@@ -27,7 +27,7 @@ function mark(x,S,b,X){x.textAlign='center';x.textBaseline='middle';var fs=Math.
   x.textAlign='center';x.font='700 '+Math.round(b*0.11)+'px system-ui,Arial,sans-serif';x.fillStyle='#7a0a10';x.fillText('livecard.in',S/2,S/2+fs*0.9)}
 function draw(cv,url,px,mode,opt){opt=opt||{};var S=window.StudioQR.draw(cv,url,px||900,'H');var x=cv.getContext('2d');
   var tok=(cv.__lcqTok||0)+1;cv.__lcqTok=tok;
-  var b=Math.round(S*0.24),X=Math.round((S-b)/2),r=Math.round(b*0.18),uno=opt.uno?('LC'+String(opt.uno).replace(/\D/g,'')):'';
+  var b=Math.round(S*0.24),X=Math.round((S-b)/2),r=Math.round(b*0.18),uno=opt.uno?('LC'+('0000000'+String(opt.uno).replace(/\D/g,'')).slice(-7)):'';
   function box(){x.fillStyle='#ffffff';rr(x,X-4,X-4,b+8,b+8,r);x.fill()}
   box();
   return img(ICON).then(function(im){if(cv.__lcqTok!==tok)return cv;
@@ -45,7 +45,7 @@ function guard(cv){cv.style.webkitTouchCallout='none';cv.style.userSelect='none'
 function printPng(url,o){o=o||{};var W=2400,H=2900,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
   var q=document.createElement('canvas');return draw(q,url,2000,'paid',o).then(function(){x.imageSmoothingEnabled=false;var qs=2000;x.drawImage(q,(W-qs)/2,160,qs,qs);x.imageSmoothingEnabled=true;
     x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#14203d';x.font='800 120px system-ui,Arial,sans-serif';if(o.name)x.fillText(String(o.name).slice(0,30),W/2,2390);
-    x.fillStyle='#5a6a8c';x.font='600 76px system-ui,Arial,sans-serif';x.fillText(url.replace(/^https?:\/\//,''),W/2,2540);if(o.uno){x.fillStyle='#b30e15';x.font='800 64px system-ui,Arial,sans-serif';x.fillText('User No. LC'+String(o.uno).replace(/\D/g,''),W/2,2800)}
+    x.fillStyle='#5a6a8c';x.font='600 76px system-ui,Arial,sans-serif';x.fillText(url.replace(/^https?:\/\//,''),W/2,2540);if(o.uno){x.fillStyle='#b30e15';x.font='800 64px system-ui,Arial,sans-serif';x.fillText('User No. LC'+('0000000'+String(o.uno).replace(/\D/g,'')).slice(-7),W/2,2800)}
     x.fillStyle='#9ca3af';x.font='600 56px system-ui,Arial,sans-serif';x.fillText('Scan to open my card',W/2,2680);return c})}
 function save(c,name){var du=c.toDataURL('image/png');if(window.ViNative&&ViNative.save){var r='';try{r=ViNative.save(du.split(',')[1],name)}catch(e){}return r?'saved':'fail'}
   var a=document.createElement('a');a.href=du;a.download=name+'.png';document.body.appendChild(a);a.click();a.remove();return 'saved'}
