@@ -369,7 +369,7 @@ function editLead(c,pre){var S=sheet(c?'✏️ जानकारी बदल�
     var v=F.lead_value.value===''?null:Math.max(0,Math.round(+F.lead_value.value)||0);
     var stage=(c&&simpleOf(c)===st.value)?stageOf(c):s4to(st.value);
     var row={name:nm.slice(0,80),mobile:mb,whatsapp:wa||null,email:em||null,business:F.business.value.trim().slice(0,80),designation:F.designation.value.trim()||null,city:F.city.value.trim()||null,interest:F.interest.value.trim()||null,lead_value:v,lead_source:so.value,stage:stage,note:nt.value.trim(),extra:(function(){var sn={};return CF.map(function(z){return [String(z[0]).trim(),z[1].value.trim()]}).concat(XF.map(function(z){return [z[0].value.trim(),z[1].value.trim()]})).filter(function(p){var k=p[0].toLowerCase();if(!p[0]||!p[1]||sn[k])return false;sn[k]=1;return true}).slice(0,40)})()};
-    sv.disabled=true;var r=c?await sb.from('studio_contacts').update(row).eq('id',c.id).select('id').single():await sb.from('studio_contacts').insert(Object.assign({src:'manual'},row)).select('id').single();
+    sv.disabled=true;var r=c?await sb.from('studio_contacts').update(row).eq('id',c.id).select('id').single():await sb.from('studio_contacts').insert(Object.assign({src:'manual',user_id:ME.id},row)).select('id').single();
     if(r.error){sv.disabled=false;er.textContent=/duplicate|unique/i.test(r.error.message)?T('यह नंबर पहले से CRM में है'):T('सेव नहीं हुआ')+': '+errTxt(r.error);return}
     S.close();toast('✓ सेव हो गया');await loadAll();render();openLead(r.data.id)};
   trDom(S.b)}
