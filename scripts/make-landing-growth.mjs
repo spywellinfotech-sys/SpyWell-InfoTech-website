@@ -3,7 +3,7 @@
 // Run: node scripts/make-landing-growth.mjs
 // Each page has its own search intent; see docs/SEO-GROWTH-REPORT.md for the keyword map.
 import fs from 'fs';
-import { LOCAL, LOCAL_NAMES, LOCAL_MOCK } from './seo-local-data.mjs';
+import { LOCAL, LOCAL_NAMES, LOCAL_MOCK, mkCard } from './seo-local-data.mjs';
 const ROOT = new URL('../public/dyname/', import.meta.url).pathname;
 const O = 'https://livecard.in';
 const DATE = new Date().toISOString().slice(0, 10);
@@ -30,10 +30,28 @@ const MOCK = {
 };
 
 const S = [
+{slug:'digital-visiting-card', go:'visiting', mock:'card',
+ mockHtml: mkCard('🦷', 'Dr. Neha Agarwal', 'Dental Clinic · Dehradun', 'dr-neha-agarwal'),
+ title:'Digital Visiting Card – Meaning, How It Works & Examples | LiveCard.in',
+ desc:'What a digital visiting card is, how it works and how it compares with a paper card: one link and QR with call, WhatsApp, map and save-contact buttons. डिजिटल विज़िटिंग कार्ड क्या है।',
+ h1:'Digital Visiting Card: Meaning, How It Works and Examples',
+ lead:'A digital visiting card is your visiting card on a link. Instead of a printed card that ends up in a drawer, people get one link or QR code that opens your name, work, phone, WhatsApp, address and map on their phone, and saves your number in one tap.',
+ hi:'छपे कार्ड की जगह एक लाइव लिंक: नाम, फ़ोन, WhatsApp, पता और काम सब एक जगह। नंबर या पता बदले तो कार्ड दोबारा छपवाने की ज़रूरत नहीं।',
+ secTitle:'How a digital visiting card works',
+ sec:`<ol><li><b>You fill your details once:</b> name, business, phone, WhatsApp, address, photos and services.</li><li><b>You get a link and a QR code:</b> for example livecard.in/v/yourname.</li><li><b>The other person opens it on their phone:</b> from WhatsApp, a scan of the QR, or an NFC tap. No app is needed.</li><li><b>They act in one tap:</b> call you, send a WhatsApp message, open the map or save your number.</li></ol>
+<p>When your number, address or offer changes, you edit the card once and everyone who has the link sees the new details. A paper card cannot do that.</p>
+<p><b>Examples by profession:</b> <a href="/dyname/digital-visiting-card-for-doctors/">doctors and clinics</a> · <a href="/dyname/digital-visiting-card-for-shops/">shops</a> · <a href="/dyname/digital-visiting-card-for-property-dealers/">property dealers</a> · <a href="/dyname/digital-visiting-card-for-insurance-agents/">insurance agents</a> · <a href="/dyname/digital-visiting-card-for-coaching-institutes/">coaching institutes</a></p>
+<p lang="hi">हिंदी में पढ़ें: <a href="/dyname/blog/digital-visiting-card-kya-hai/">डिजिटल विज़िटिंग कार्ड क्या है?</a></p>`,
+ feats:['Your own short link, for example livecard.in/v/yourname','Call, WhatsApp, email and Google Maps buttons','QR code you can download and print on shop boards, bills and packaging','Add products, services, photos, social links and a gallery','Change details any time: the same link always shows the latest card','Save to phone contacts in one tap','Works on every phone, no app needed to view'],
+ steps:['Sign up with your mobile number','Pick a design and fill in your details','Publish and share the link or QR'],
+ faq:[['What is a digital visiting card?','It is a visiting card that lives on a web link instead of paper. It opens in any phone browser and has buttons to call, WhatsApp, email, open the map and save the contact.'],['Do people need to install an app to see my card?','No. The card opens in any phone browser from a link, QR code or NFC tap.'],['Can I change my details after publishing?','Yes. Edit the card any time and the same link and QR show the updated details immediately.'],['Can I print the QR code?','Yes. Open My card, tap the QR button, then download or print it.'],['Does a digital card replace printed cards completely?','Many people keep a few printed cards and put the QR code on them. The printed card then opens your live digital card, so the details are never out of date.']],
+ rel:['google-review-qr','digital-business-card-maker','online-visiting-card','free-digital-business-card','mini-website','nfc-visiting-card','corporate-visiting-cards','how-it-works']},
+
 {slug:'free-digital-business-card', go:'visiting', mock:'card',
- title:'Free Digital Business Card – Make One in 2 Minutes | LiveCard',
- desc:'Make a free digital business card with your own link and QR code. No design skills, no app needed to view, share on WhatsApp. फ़्री डिजिटल बिज़नेस कार्ड बनाएँ।',
- h1:'Free Digital Business Card for India',
+ mockHtml: mkCard('PM', 'Priya Malhotra', 'Interior Designer · Chandigarh', 'priya-malhotra', ['📞 Call', '💬 WhatsApp', '🖼️ Work', '💾 Save']),
+ title:'Free Digital Business Card – No Charges, No Printing | LiveCard.in',
+ desc:'Free digital business card for freelancers, professionals and small businesses in India: your own link and QR, ₹0 to make and share, no credit card needed. फ़्री डिजिटल बिज़नेस कार्ड बनाएँ।',
+ h1:'Free Digital Business Card: ₹0 to Make, Share and Update',
  lead:'You do not need to pay a designer or a printer to get a professional business card. LiveCard gives you a live digital business card with its own link and QR code, built from your phone in about two minutes.',
  hi:'बिना किसी ख़र्च के अपना डिजिटल बिज़नेस कार्ड बनाइए। अपना लिंक और QR मिलेगा, जिसे WhatsApp, इंस्टाग्राम या दुकान के बोर्ड पर लगा सकते हैं।',
  secTitle:'What is free, exactly?',
@@ -49,20 +67,21 @@ const S = [
  rel:['digital-business-card-maker','online-visiting-card','digital-visiting-card','plans']},
 
 {slug:'online-visiting-card', go:'visiting', mock:'card',
- title:'Online Visiting Card – Share by Link, QR or WhatsApp | LiveCard',
- desc:'An online visiting card that opens on any phone from a link or QR. Share it on WhatsApp, Instagram bio, email signature and Google profile. ऑनलाइन विज़िटिंग कार्ड।',
- h1:'Online Visiting Card that people can open anywhere',
+ mockHtml: mkCard('AM', 'CA Arjun Mehta', 'Chartered Accountant · Hazratganj, Lucknow', 'ca-arjun-mehta', ['📞 Call', '💬 WhatsApp', '📧 Email', '💾 Save']),
+ title:'Online Visiting Card – Share on WhatsApp, Instagram & Google | LiveCard.in',
+ desc:'An online visiting card lives on a link: put it in WhatsApp chats, your Instagram bio, email signature and Google Business Profile at the same time. ऑनलाइन विज़िटिंग कार्ड शेयर करें।',
+ h1:'Online Visiting Card: One Link for WhatsApp, Instagram, Email and Google',
  lead:'A visiting card is only useful when people have it at the moment they need you. An online visiting card lives on a link, so it can sit in WhatsApp chats, your Instagram bio, your email signature and your Google Business profile at the same time.',
  hi:'ऑनलाइन विज़िटिंग कार्ड एक लिंक पर रहता है। ग्राहक कभी भी WhatsApp चैट से खोलकर सीधे कॉल या मैसेज कर सकता है, कार्ड खोने का डर नहीं।',
  secTitle:'Where to put your online visiting card',
  sec:`<ul class="f"><li><b>WhatsApp:</b> send it after every enquiry, or set it as your WhatsApp Business link.</li><li><b>Instagram and Facebook bio:</b> one link with all your contact options.</li><li><b>Email signature:</b> add “View my card” with your LiveCard link.</li><li><b>Google Business Profile:</b> use it as your website link if you do not have a site.</li><li><b>Shop counter, bills and delivery bags:</b> print the QR code.</li><li><b>Events and exhibitions:</b> show the QR on your phone; visitors scan and save.</li></ul>`,
  feats:['Opens in any browser, no app install for the viewer','Rich preview with your photo when shared on WhatsApp','Save-to-contacts button for one-tap saving','QR code for offline places','View count so you know your card is being opened','Hindi and English text on the same card'],
  steps:['Create your card in the Studio','Publish to get your link and QR','Paste the link in WhatsApp, bio and signature'],
- faq:[['How is an online visiting card different from a PDF card?','A PDF is a file that goes out of date. An online card is a live page: when you change a detail, everyone with the link sees the new version.'],['Will it look good on WhatsApp?','Yes. The link shows a preview with your name and image before it is opened.'],['Can people save my number from it?','Yes. The Save button adds your details to their phone contacts.'],['Does it work without the LiveCard app?','Yes. Viewers only need a browser. The app is optional and only for card owners.']],
+ faq:[['How is an online visiting card different from a PDF card?','A PDF is a file that goes out of date. An online card is a live page: when you change a detail, everyone with the link sees the new version.'],['Will it look good on WhatsApp?','Yes. The link shows a preview with your name and image before it is opened.'],['Can people save my number from it?','Yes. The Save button adds your details to their phone contacts.'],['Does it work without the LiveCard app?','Yes. Viewers only need a browser. The app is optional and only for card owners.'],['How do I add the card to my Instagram bio?','Copy your LiveCard link from My card and paste it in the Website field of your Instagram profile.']],
  rel:['free-digital-business-card','digital-visiting-card','nfc-visiting-card','personal-website']},
 
 {slug:'digital-business-card-maker', go:'visiting', mock:'card',
- title:'Digital Business Card Maker – Templates, QR & Link | LiveCard',
+ title:'Digital Business Card Maker – Templates, QR & Link | LiveCard.in',
  desc:'Design a digital business card online with ready templates, colours, Hindi fonts, logo, QR code and contact buttons. Business card maker on your phone. बिज़नेस कार्ड मेकर।',
  h1:'Digital Business Card Maker on your phone',
  lead:'LiveCard Studio is a card maker built for phones. Choose a template, fill a short form and the card is designed for you, with the right spacing, contact buttons and QR code, ready to publish.',
@@ -81,7 +100,7 @@ const S = [
  rel:['free-digital-business-card','online-visiting-card','nfc-visiting-card','how-it-works']},
 
 {slug:'personal-website', go:'visiting', mock:'site', demo:'/studio/sample/',
- title:'Personal Website in Minutes – Your Own Link, No Coding | LiveCard',
+ title:'Personal Website in Minutes – Your Own Link, No Coding | LiveCard.in',
  desc:'Make a personal website for yourself: about, services, gallery, timings and contact on one link. For doctors, teachers, consultants and creators. पर्सनल वेबसाइट बनाएँ।',
  h1:'Personal Website for professionals, ready in minutes',
  lead:'Doctors, tutors, lawyers, consultants, artists and creators are often searched by name. A personal website gives that search a clear answer: who you are, what you offer, when you are available and how to reach you.',
@@ -95,7 +114,7 @@ const S = [
  rel:['mini-website','portfolio-page','online-visiting-card','digital-business-card-maker']},
 
 {slug:'invitation-card-maker', go:'invitation', mock:'inv',
- title:'Invitation Card Maker Online – 10 Occasions, Hindi Fonts | LiveCard',
+ title:'Invitation Card Maker Online – 10 Occasions, Hindi Fonts | LiveCard.in',
  desc:'Online invitation card maker for wedding, birthday, griha pravesh, puja, opening and more. Templates, animations, map, reminder and WhatsApp sharing. निमंत्रण कार्ड मेकर।',
  h1:'Invitation Card Maker for every function',
  lead:'Make an invitation for any occasion on your phone. Pick the occasion, and LiveCard fills suggested programmes, wording and layout for it; you change names, dates and venue and send it as a link.',
@@ -109,7 +128,7 @@ const S = [
  rel:['wedding-invitation-card','digital-invitation','free-greeting-card','how-it-works']},
 
 {slug:'wedding-invitation-card', go:'invitation', mock:'inv',
- title:'Wedding Invitation Card Online – Haldi, Mehndi, Shagun | LiveCard',
+ title:'Wedding Invitation Card Online – Haldi, Mehndi, Shagun | LiveCard.in',
  desc:'Digital wedding invitation card with all functions (haldi, mehndi, sangeet, shaadi, reception), venue map, calendar reminders and shagun by UPI. शादी का ऑनलाइन कार्ड।',
  h1:'Wedding Invitation Card with every function in one link',
  lead:'An Indian wedding is many events, not one. LiveCard puts haldi, mehndi, sangeet, the wedding and the reception in one invitation, each with its own date, time and venue, so guests never mix them up.',
@@ -122,7 +141,7 @@ const S = [
  rel:['invitation-card-maker','digital-invitation','free-greeting-card','digital-address-card']},
 
 {slug:'digital-address-card', go:'address', mock:'addr',
- title:'Digital Address Card – Send Home Address with Map Pin | LiveCard',
+ title:'Digital Address Card – Send Home Address with Map Pin | LiveCard.in',
  desc:'Send your full address, landmark, PIN and Google Maps location as one neat card. For guests, couriers and deliveries. पता कार्ड बनाएँ और WhatsApp पर भेजें।',
  h1:'Digital Address Card: your address, landmark and map in one tap',
  lead:'“Where exactly is your house?” Every guest, courier and delivery person asks it. A digital address card sends your full address, landmark, PIN code, phone and exact map location in one neat message.',
@@ -136,7 +155,7 @@ const S = [
  rel:['wedding-invitation-card','car-call-qr','online-visiting-card','free-digital-business-card']},
 
 {slug:'free-greeting-card', go:'greeting', mock:'greet',
- title:'Free Greeting Card Maker – Diwali, Holi, Eid, Birthday | LiveCard',
+ title:'Free Greeting Card Maker – Diwali, Holi, Eid, Birthday | LiveCard.in',
  desc:'Make free festival and occasion greeting cards with your name or shop, then share on WhatsApp. Diwali, Holi, Eid, Raksha Bandhan, birthday, new year and offers. फ़्री ग्रीटिंग कार्ड।',
  h1:'Free Greeting Cards with your name, for every festival',
  lead:'Festival greetings are the easiest way for a shop or a professional to stay in touch with customers. LiveCard makes a greeting card with ready wishes, colours and your name or shop at the bottom, free to create and share.',
@@ -148,7 +167,7 @@ const S = [
  steps:['Choose the occasion','Pick a message and colour, add your name or offer','Share on WhatsApp or download'],
  faq:[['Is the greeting card free?','Yes. Creating and sharing greeting cards is free.'],['Can I add my shop offer?','Yes. Add an offer and a validity date; it appears in large text.'],['Can I write my own message?','Yes. Choose a ready message or type your own.'],['Can I send it to many customers?','Yes. Share the same greeting to as many WhatsApp chats or groups as you like.']],
  rel:['greeting-cards','invitation-card-maker','free-digital-business-card','online-visiting-card']},{slug:'google-review-qr', go:'', cta:'/studio/review-qr/', ctaText:'Make Free Review QR', mock:'review',
- title:'Google Review QR Code & Link for Your Shop – Free | LiveCard',
+ title:'Google Review QR Code & Link for Your Shop – Free | LiveCard.in',
  desc:'Get more Google reviews: free printable Google Review QR poster for your counter, a review button on your digital card and one-tap WhatsApp review requests. गूगल रिव्यू QR।',
  h1:'Google Review QR Code and review button for your business',
  lead:'Most happy customers never leave a review because nobody asks at the right moment, and finding the review box on Google takes too many taps. LiveCard turns your Google review link into a counter QR poster, a button on your digital card and a ready WhatsApp message, so asking takes one second.',
@@ -164,7 +183,7 @@ const S = [
  faq:[['Where do I find my Google review link?','Open your business on Google Search or Maps while signed in as the owner, tap “Ask for reviews” and copy the link. It usually looks like g.page/r/…/review.'],['Do I need a Google Business Profile?','Yes. Reviews belong to your Google Business Profile. If you do not have one, create it free at business.google.com.'],['Will the QR open the review box directly?','Yes. When you use the review link from “Ask for reviews”, scanning opens the review form.'],['Can I offer a discount for a review?','No. Google does not allow rewards for reviews. Ask politely and let customers decide.'],['Is it free?','Yes. The poster, the card button and WhatsApp requests are free.']],
  rel:['free-digital-business-card','online-visiting-card','crm','digital-visiting-card']},
 {slug:'digital-visiting-card-saharanpur', go:'visiting', mock:'card',
- title:'Digital Visiting Card in Saharanpur – Free, Ready in 2 Minutes | LiveCard',
+ title:'Digital Visiting Card in Saharanpur – Free, Ready in 2 Minutes | LiveCard.in',
  desc:'Make a free digital visiting card for your shop, clinic or business in Saharanpur. Your own link and QR code, share on WhatsApp. सहारनपुर में फ़्री डिजिटल विज़िटिंग कार्ड बनाएँ।',
  h1:'Digital Visiting Card in Saharanpur',
  lead:'LiveCard is made in Saharanpur by SpyWell InfoTech. Shops, clinics, coaching centres, property dealers and every local business can make a free digital visiting card with its own link and QR code, right from the phone.',
@@ -172,10 +191,11 @@ const S = [
  secTitle:'Made for local businesses in Saharanpur',
  sec:`<p>Customers in Saharanpur find and call shops on WhatsApp more than anywhere else. A LiveCard visiting card opens on any phone, has Call, WhatsApp and Map buttons, and can be saved to contacts in one tap. Put the QR code on your counter, shop board or bill.</p>
 <div class="chips"><span>Shops &amp; showrooms</span><span>Doctors &amp; clinics</span><span>Coaching &amp; schools</span><span>Property dealers</span><span>Beauty parlours</span><span>Mobile &amp; electronics</span><span>Wood carving &amp; handicraft</span><span>Transport</span></div>
+<p>Have a shop or showroom in Saharanpur? See how shops use a <a href="/dyname/digital-visiting-card-for-shops/">digital visiting card for shops</a>, or start with a <a href="/dyname/free-digital-business-card/">free digital business card</a> in two minutes.</p>
 <p>All LiveCard plans are free right now. If you cannot make the card yourself, <a href="/dyname/card-banwaiye/">send your name and mobile</a> or message us on WhatsApp and we will make it for you, free.</p>`,
  feats:['Your own link such as livecard.in/v/yourname','QR code to print for your counter or bill','Call, WhatsApp, map and save-contact buttons','Shop photos, services and timings','Works in Hindi and English','Help from the LiveCard team in Saharanpur on WhatsApp'],
  steps:['Tap “Create Free Card” and sign in with your mobile number','Pick a design and add your shop details','Publish, print the QR and send the link on WhatsApp'],
- faq:[['Is it free?','Yes. All LiveCard plans are free right now, and people who open your card never pay.'],['Can you make the card for me?','Yes. Message the LiveCard team on WhatsApp or use the “We will make it for you” form, and we will make your card for you, free.'],['Do my customers need an app?','No. The card opens in any phone browser. Customers can save your number with one tap.'],['Is this only for Saharanpur?','No. LiveCard works anywhere in India. It is made in Saharanpur, so local businesses can also get help from our team here.']],
+ faq:[['Can you make the card for me?','Yes. Message the LiveCard team on WhatsApp or use the “We will make it for you” form, and we will make your card for you, free.'],['Do my customers need an app?','No. The card opens in any phone browser. Customers can save your number with one tap.'],['Is this only for Saharanpur?','No. LiveCard works anywhere in India. It is made in Saharanpur, so local businesses can also get help from our team here.']],
  rel:['digital-visiting-card-dehradun','digital-visiting-card-haridwar','digital-visiting-card-roorkee','digital-visiting-card-muzaffarnagar','free-digital-business-card','plans']},
 ...LOCAL
 ];
@@ -192,8 +212,8 @@ const HUB = (() => {
 function page(s) {
   const url = `${O}/${s.slug}/`, name = NAMES[s.slug], cta = s.cta || `/studio/?go=${s.go}`;
   const ld = {'@context':'https://schema.org','@graph':[
-    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'LiveCard',item:O+'/'},{'@type':'ListItem',position:2,name,item:url}]},
-    {'@type':'WebPage','@id':url,url,name:s.title,description:s.desc,inLanguage:['en','hi'],isPartOf:{'@id':O+'/#site'}},
+    {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'LiveCard.in',item:O+'/'},{'@type':'ListItem',position:2,name,item:url}]},
+    {'@type':'WebPage','@id':url,url,name:s.title,description:s.desc,inLanguage:['en','hi'],isPartOf:{'@id':O+'/#site'},publisher:{'@id':O+'/#org'}},
     {'@type':'HowTo',name:s.slug.startsWith('digital-visiting-card-')?'How to make a digital visiting card with LiveCard':`How to make a ${name.toLowerCase()} with LiveCard`,step:s.steps.map((t,i)=>({'@type':'HowToStep',position:i+1,text:t}))},
     {'@type':'FAQPage',mainEntity:s.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
   return `<!doctype html>
@@ -202,7 +222,7 @@ function page(s) {
 <meta name="description" content="${esc(s.desc)}">
 <link rel="canonical" href="${url}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(s.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${O}/dyname/og.jpg"><meta property="og:site_name" content="LiveCard"><meta property="og:locale" content="en_IN">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(s.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${O}/dyname/og.jpg"><meta property="og:site_name" content="LiveCard.in"><meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(s.title)}"><meta name="twitter:description" content="${esc(s.desc)}"><meta name="twitter:image" content="${O}/dyname/og.jpg">
 <meta name="theme-color" content="#ED1C24"><link rel="icon" href="/dyname/logo.png">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -215,7 +235,7 @@ function page(s) {
 <p>${esc(s.lead)}</p>
 <a class="cta" data-cta="hero_create" href="${cta}">${s.ctaText || 'Create Free Card'}</a>${s.demo ? `<a class="cta o" data-cta="hero_demo" href="${s.demo}">See a sample</a>` : ''}
 <div class="note">Free to create · No app needed to view · Hindi &amp; English</div>
-</div><div aria-label="Example (sample data)">${MOCK[s.mock]}<div class="note" style="text-align:center">Example with sample details</div></div></div>
+</div><div aria-label="Example (sample data)">${s.mockHtml || MOCK[s.mock]}<div class="note" style="text-align:center">Example with sample details</div></div></div>
 <div class="hi" lang="hi">${esc(s.hi)}</div>
 <h2>${esc(s.secTitle)}</h2>
 ${s.sec}
@@ -232,7 +252,7 @@ ${s.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></
 ${HUB}
 </main>
 <div class="sticky"><a data-cta="sticky_create" href="${cta}">${s.ctaText || 'Create Free Card'}</a></div>
-<footer><a href="/">Home</a><a href="/dyname/plans/">Plans</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><a href="/dyname/refund/">Refund</a><a href="/dyname/blog/">Blog</a><div style="margin-top:8px">© LiveCard by SpyWell InfoTech</div></footer>
+<footer><a href="/">Home</a><a href="/dyname/plans/">Plans</a><a href="/dyname/privacy/">Privacy</a><a href="/dyname/terms/">Terms</a><a href="/dyname/refund/">Refund</a><a href="/dyname/blog/">Blog</a><div style="margin-top:8px">© LiveCard.in by SpyWell InfoTech</div></footer>
 <script src="/dyname/lc-wa.js" defer></script></body></html>`;
 }
 

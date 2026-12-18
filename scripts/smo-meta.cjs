@@ -46,7 +46,7 @@ for (const rel of list) {
   if (!img || /\/og\.jpg$/.test(img)) img = ORIGIN + (CARDPIC(rel) ? '/og-card.jpg' : '/og.jpg');
   img = img.replace(/^https:\/\/livecard\.in\/dyname\//, ORIGIN + '/');
   h = addMeta(h, 'property', 'og:type', /^blog\/./.test(rel) ? 'article' : 'website');
-  h = addMeta(h, 'property', 'og:site_name', 'LiveCard');
+  h = addMeta(h, 'property', 'og:site_name', 'LiveCard.in');
   h = addMeta(h, 'property', 'og:locale', lang === 'hi' ? 'hi_IN' : 'en_IN');
   h = addMeta(h, 'property', 'og:title', title);
   h = addMeta(h, 'property', 'og:description', desc);

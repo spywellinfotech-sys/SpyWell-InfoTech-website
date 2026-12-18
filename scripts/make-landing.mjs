@@ -1,3 +1,5 @@
+// NOTE (Dec 2026): out of date. The pages it lists were edited by hand later, digital-visiting-card now comes from
+// make-landing-growth.mjs, and this script rewrites sitemap.xml from scratch. Do not run it as is.
 // Generates one SEO landing page per LiveCard service into public/dyname/<slug>/index.html
 // and rewrites public/dyname/sitemap.xml. Run: node scripts/make-landing.mjs
 import fs from 'fs';
