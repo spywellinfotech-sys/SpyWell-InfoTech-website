@@ -47,6 +47,24 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')app.insertBefore(aiTop,MW)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
   qt('💳','Smart Card ऑर्डर (QR / NFC)','#0f172a,#1d4ed8','/studio/smartorders/');
   qt('📧','अधूरे कार्ड · रिमाइंडर ईमेल','#7a0a10,#d4141c','/studio/mailremind/');
+  /* 18 Dec 2026: Play Store closed-testing tester list (LiveCard users' emails). Play has no API for email lists, so admin copies new ones into Play Console. */
+  (function(){var tb=h('div',{hidden:true,style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #86efac'});MB.insertBefore(tb,QG.nextSibling);
+    function cp(txt,msg){function ok(){msg.className='k';msg.textContent='✅ कॉपी हो गया। अब Play Console में पेस्ट करें।'}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb()});else fb();function fb(){var t=h('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){msg.className='e';msg.textContent='कॉपी नहीं हुआ।'}t.remove()}}
+    async function draw(){tb.textContent='…';var r=await sb.rpc('lc_admin_play_testers');tb.textContent='';if(r.error||!r.data){tb.appendChild(h('div',{class:'e',text:'लिस्ट नहीं खुली।'}));return}
+      var L=r.data.list||[],mk=r.data.mark?new Date(r.data.mark):null,N=L.filter(function(x){return !mk||new Date(x.at)>mk});
+      tb.appendChild(h('b',{text:'🧪 Play Store टेस्टर लिस्ट',style:'display:block;font-size:16px;color:#14532d'}));
+      tb.appendChild(h('div',{style:'font-size:13px;margin:4px 0 8px',text:'कुल यूज़र ईमेल: '+L.length+'   ·   🆕 नए (पिछली बार जोड़ने के बाद): '+N.length}));
+      if(mk)tb.appendChild(h('div',{style:'font-size:12px;color:#777;margin-bottom:8px',text:'पिछली बार जोड़े: '+dtt(mk)}));
+      var msg=h('div',{class:'k'}),row=h('div',{style:'display:flex;gap:6px;flex-wrap:wrap'});
+      function bt(t,bg,fg,f){return h('button',{type:'button',text:t,style:'width:auto;margin:0;min-height:0;padding:8px 11px;border-radius:10px;font-size:13px;font-weight:800;border:0;background:'+bg+';color:'+fg,onclick:f})}
+      if(N.length)row.appendChild(bt('📋 नए '+N.length+' कॉपी करें','#16a34a','#fff',function(){cp(N.map(function(x){return x.e}).join(', '),msg)}));
+      row.appendChild(bt('📋 सभी '+L.length+' कॉपी करें','#dcfce7','#14532d',function(){cp(L.map(function(x){return x.e}).join(', '),msg)}));
+      row.appendChild(bt('⬇️ CSV','#f1f5f9','#334155',function(){var b=new Blob([L.map(function(x){return x.e}).join('\n')+'\n'],{type:'text/csv'}),a=h('a',{href:URL.createObjectURL(b),download:'livecard-testers.csv'});document.body.appendChild(a);a.click();a.remove()}));
+      if(N.length)row.appendChild(bt('✅ Play में जोड़ दिए','#14532d','#fff',async function(){if(!confirm('क्या ये '+N.length+' नए ईमेल Play Console की "testers" लिस्ट में सेव कर दिए?'))return;await sb.rpc('lc_admin_play_testers_mark');draw()}));
+      tb.appendChild(row);tb.appendChild(msg);
+      tb.appendChild(h('div',{style:'font-size:12px;color:#555;margin-top:8px;line-height:1.5',text:'कैसे जोड़ें: Play Console › LiveCard › Test and release › Closed testing › Testers › "testers" लिस्ट खोलें › ईमेल पेस्ट करके Enter › Save changes › नीचे Save। फिर यहाँ "✅ Play में जोड़ दिए" दबाएँ। हफ़्ते में एक बार काफ़ी है।'}));
+      tb.appendChild(h('div',{style:'font-size:12px;color:#555;margin-top:4px',text:'टेस्टर जुड़ने का लिंक: play.google.com/apps/testing/com.spywell.vicard'}))}
+    qt('🧪','Play टेस्टर लिस्ट','#14532d,#16a34a',function(){tb.hidden=!tb.hidden;if(!tb.hidden){draw().catch(function(){});tb.scrollIntoView({behavior:'smooth',block:'start'})}})})();
   qt('💳','Razorpay · स्टोर पेमेंट','#0b2a6f,#2563eb','/studio/razorpay/');
   qt('💰','सर्विस चार्जेज़ और कीमतें','#0e5a6b,#1a8a9e',function(){window.__admMore(true);grpOpen(/पैसा, AI टोकन/);var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();setTimeout(function(){hd.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
   var KG=h('div',{class:'stats',style:'margin-top:0'}),XG=h('div',{class:'stats',style:'margin:0 0 10px'});app.appendChild(KG);MB.insertBefore(XG,QG.nextSibling);
