@@ -26,6 +26,12 @@
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e }
   function valid(m) { return /^[6-9][0-9]{9}$/.test(m) && !/^(\d)\1{9}$/.test(m) }
   function later(ms) { clearTimeout(timer); timer = setTimeout(check, ms) }
+  /* 18 Dec 2026 (John): number is required only for NEW accounts (made in the last 48 hours: sign up, or a Google/email login that made a new account).
+     Older users are asked once and can tap "Later"; asked again after 30 days. Login itself never needs a number. */
+  var NEWU = false;
+  function isNew(s) { try { var t = Date.parse((s.user && s.user.created_at) || ''); return !!t && Date.now() - t < 48 * 36e5 } catch (e) { return false } }
+  function sk() { return 'lc_mob_skip_' + UID }
+  function skipped() { try { var t = +localStorage.getItem(sk()) || 0; return Date.now() - t < 30 * 864e5 } catch (e) { return false } }
 
   async function check() {
     if (BUSY || document.getElementById('lc-mobgate')) return;
@@ -33,6 +39,8 @@
     if (s.user.id !== UID) { UID = s.user.id; tries = 0; DONE = false }
     if (DONE) { later(15000); return }
     if (okCached()) { DONE = true; later(15000); return }
+    NEWU = isNew(s);
+    if (!NEWU && skipped()) { DONE = true; later(15000); return }
     BUSY = true; var d = null;
     try { d = await rpc('lc_my_phone') } catch (e) { BUSY = false; later(4000); return }
     BUSY = false;
@@ -55,7 +63,7 @@
     var c = el('div', 'width:100%;max-width:420px;background:#fff;border-radius:22px;padding:24px 18px;box-shadow:0 12px 40px rgba(180,14,21,.18);text-align:center');
     c.appendChild(el('div', 'font-size:44px;line-height:1', '📱'));
     c.appendChild(el('div', 'font-size:21px;font-weight:800;margin:10px 0 4px;color:#b30e15', 'अपना मोबाइल नंबर डालें'));
-    c.appendChild(el('div', 'font-size:14.5px;color:#5b4a44;margin-bottom:14px', 'LiveCard चलाने के लिए मोबाइल नंबर ज़रूरी है। यही नंबर आपके कार्ड और ग्राहकों के कॉल/WhatsApp के लिए काम आएगा।'));
+    c.appendChild(el('div', 'font-size:14.5px;color:#5b4a44;margin-bottom:14px', NEWU ? 'नया खाता बनाने के लिए मोबाइल नंबर ज़रूरी है। यही नंबर आपके कार्ड और ग्राहकों के कॉल/WhatsApp के लिए काम आएगा।' : 'आपके खाते में मोबाइल नंबर नहीं है। डाल दें तो यह आपके कार्ड और ग्राहकों के कॉल/WhatsApp के लिए काम आएगा।'));
     var w = el('div', 'display:flex;align-items:center;border:2px solid #e9b8b8;border-radius:14px;overflow:hidden;background:#fff');
     w.appendChild(el('span', 'padding:0 10px;font-weight:800;color:#7a0a10;background:#fff1f0;align-self:stretch;display:flex;align-items:center', '+91'));
     var i = el('input', 'flex:1;min-width:0;border:0;outline:0;padding:14px 12px;font:700 20px/1 system-ui,sans-serif;letter-spacing:1px;background:transparent;color:#2b1a14');
@@ -65,6 +73,11 @@
     var er = el('div', 'min-height:20px;color:#c81e1e;font-size:14px;font-weight:700;margin-top:6px'); c.appendChild(er);
     var b = el('button', 'width:100%;margin-top:6px;border:0;border-radius:14px;padding:15px;font:800 17px system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#d4141c,#a50e14);cursor:pointer', '✅ सेव करें और आगे बढ़ें');
     b.type = 'button'; c.appendChild(b);
+    if (!NEWU) {
+      var ltr = el('button', 'width:100%;margin-top:10px;border:1.5px solid #e2d4d0;border-radius:14px;padding:12px;font:700 15px system-ui,sans-serif;color:#5b4a44;background:#fff;cursor:pointer', 'अभी नहीं, बाद में');
+      ltr.type = 'button'; c.appendChild(ltr);
+      ltr.onclick = function () { try { localStorage.setItem(sk(), String(Date.now())) } catch (e) { } DONE = true; o.remove(); later(15000) };
+    }
     var lo = el('button', 'margin-top:14px;border:0;background:none;color:#7a6a64;font-size:13.5px;text-decoration:underline;cursor:pointer', 'दूसरे खाते से लॉगिन करें');
     lo.type = 'button'; c.appendChild(lo);
     b.onclick = async function () {
