@@ -182,6 +182,8 @@
   document.addEventListener('click', function (e) {
     if (!ST || !ST.locked || !active() || PLANMODE) return;
     var ov = document.getElementById('lc-sharelock'); if (ov && ov.contains(e.target)) return; var hm = document.getElementById('lc-sharehm'); if (hm && hm.contains(e.target)) return;
+    // 18 Dec 2026: never block the mobile-number step or the app-update screen (they sit above this sheet; blocking them left users stuck)
+    if (e.target && e.target.closest && e.target.closest('#lc-mobgate,#lc-upd')) return;
     e.preventDefault(); e.stopPropagation(); sheet(true);
   }, true);
 
