@@ -1,7 +1,8 @@
 /* LiveCard: free users share their card 5 times to keep using LiveCard free (Dec 17 2026).
    Rule (John): a real share counts (app left for 5s+), link opened or not; FB share = 5. Paid users are exempt.
    - Banner with progress on studio home and app home while shares are short.
-   - After the grace time (new users 24 hours, earlier users till 19 Dec night) a free user with a
+   - Dec 18 2026: new users get 48 hours; after that every free user (card published or not, app home too)
+     sees the lock. Old note: after the grace time a free user with a
      published card who has not shared 5 times sees a lock sheet on studio pages: the card stays
      open for everyone, the rest of the app opens after 5 shares (or a plan).
    - Share text invites the person to make their own free LiveCard; link carries ?r=<user no.>.
@@ -30,15 +31,16 @@
   function save(st) { try { localStorage.setItem(ck(), JSON.stringify({ t: Date.now(), s: st })) } catch (e) { } }
   function cached() { try { var j = JSON.parse(localStorage.getItem(ck()) || 'null'); return j && j.s } catch (e) { return null } }
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e }
-  function link(st) { st = st || ST || {}; if (!st.slug) return 'https://livecard.in/'; return 'https://livecard.in/' + (st.ptype === 'invitation' ? 'inv/' : 'v/') + encodeURIComponent(st.slug) + (st.uno ? '?r=' + st.uno : '') }
+  function link(st) { st = st || ST || {}; if (!st.slug) return 'https://livecard.in/' + (st.uno ? '?r=' + st.uno : ''); return 'https://livecard.in/' + (st.ptype === 'invitation' ? 'inv/' : 'v/') + encodeURIComponent(st.slug) + (st.uno ? '?r=' + st.uno : '') }
   function msg(st) {
     st = st || ST || {}; var inv = st.ptype === 'invitation';
+    if (!st.slug) return 'नमस्ते 🙏\nमैं LiveCard इस्तेमाल करता हूँ। आप भी अपना फ़्री डिजिटल विज़िटिंग कार्ड 2 मिनट में बनाइए:\n' + link(st);
     return 'नमस्ते 🙏\n' + (inv ? 'यह मेरा डिजिटल निमंत्रण कार्ड है, एक बार ज़रूर देखें:' : 'यह मेरा डिजिटल विज़िटिंग कार्ड है, एक बार ज़रूर देखें:') + '\n' + link(st) +
       '\n\n🎁 आप भी अपना फ़्री डिजिटल विज़िटिंग कार्ड LiveCard पर 2 मिनट में बनाइए। ऊपर के लिंक पर "अपना फ़्री कार्ड बनाएँ" दबाएँ।';
   }
   function need() { return (ST && ST.need) || 5 }
   function left() { return Math.max(0, need() - ((ST && ST.shares) || 0)) }
-  function active(st) { st = st || ST; return !!(st && st.on && !st.exempt && !st.done && st.slug) }
+  function active(st) { st = st || ST; return !!(st && st.on && !st.exempt && !st.done) }
   function toast(t) { var d = el('div', 'position:fixed;left:12px;right:12px;bottom:96px;z-index:2147483600;background:#14532d;color:#fff;padding:14px;border-radius:14px;font:700 15px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center', t); d.onclick = function () { d.remove() }; document.body.appendChild(d); setTimeout(function () { d.remove() }, 5000) }
 
   // ---- share actions ----
@@ -131,7 +133,7 @@
   // ---- banner ----
   function banner() {
     var old = document.getElementById('lc-sharebar');
-    if (!(HOME || APPHOME) || !active() || (ST.locked && !APPHOME)) { if (old) old.remove(); return }
+    if (!(HOME || APPHOME) || !active() || ST.locked) { if (old) old.remove(); return }
     var c = old || el('div'); c.id = 'lc-sharebar'; c.className = HOME ? 'card' : '';
     c.style.cssText = 'margin:0 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#8b1a2b,#d4141c);color:#fff;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;box-shadow:0 6px 18px rgba(139,26,43,.25)';
     c.textContent = '';
@@ -155,11 +157,11 @@
     s.appendChild(el('div', 'font-size:42px;text-align:center;line-height:1', lock ? '🔒' : '📢'));
     s.appendChild(el('div', 'font-weight:800;font-size:19px;color:#8b1a2b;text-align:center;margin-top:6px', 'LiveCard फ़्री में चालू रखने के लिए अपना कार्ड ' + need() + ' बार शेयर करें'));
     s.appendChild(el('div', 'font-size:14px;color:#5b4a44;text-align:center;margin-top:6px', lock
-      ? 'आपका कार्ड सबके लिए खुला है। कार्ड बदलना, नया कार्ड, CRM और बाकी ऐप ' + need() + ' शेयर पूरे होते ही फिर खुल जाएँगे।'
+      ? (ST.slug ? 'आपका कार्ड सबके लिए खुला है। ' : '') + 'कार्ड बदलना, नया कार्ड, CRM और बाकी ऐप ' + need() + ' शेयर पूरे होते ही फिर खुल जाएँगे।'
       : 'हर शेयर गिना जाता है।' + (ST.grace_until ? ' ' + dt(ST.grace_until) + ' तक ' + need() + ' शेयर पूरे करें, उसके बाद ऐप के बाकी काम शेयर के बाद ही खुलेंगे।' : '')));
     s.appendChild(bar(false)); s.appendChild(btns(false));
     var lk = el('a', 'display:block;text-align:center;margin-top:12px;padding:11px;border-radius:12px;border:1.5px solid #8b1a2b;color:#8b1a2b;text-decoration:none;font-weight:800', '👀 मेरा कार्ड देखें'); lk.href = link(ST).replace(/\?r=\d+$/, '');
-    s.appendChild(lk);
+    if (ST.slug) s.appendChild(lk);
     if (!window.LC_PLAY) { var pl = el('a', 'display:block;text-align:center;margin-top:8px;padding:10px;border-radius:12px;background:#fff7e6;color:#92400e;text-decoration:none;font-weight:700;font-size:14px', '💳 प्लान लेने पर यह शर्त नहीं रहती'); pl.href = '/dyname/plans/';
       if (lock) pl.onclick = function (e) {
         e.preventDefault();
@@ -180,14 +182,13 @@
   document.addEventListener('click', function (e) {
     if (!ST || !ST.locked || !active() || PLANMODE) return;
     var ov = document.getElementById('lc-sharelock'); if (ov && ov.contains(e.target)) return; var hm = document.getElementById('lc-sharehm'); if (hm && hm.contains(e.target)) return;
-    if (APPHOME) return; // app home tiles lead to /studio/, which shows the sheet
     e.preventDefault(); e.stopPropagation(); sheet(true);
   }, true);
 
   function apply() {
     banner();
     var ov = document.getElementById('lc-sharelock');
-    if (active() && ST.locked && !PLANMODE) { if (!APPHOME) sheet(true); else if (ov) ov.remove() }
+    if (active() && ST.locked && !PLANMODE) sheet(true)
     else if (ov && (ov.getAttribute('data-lock') === '1' || !active() || ST.done)) ov.remove();
     if (active() && !ST.locked && HOME) {
       var dk = 'lc_sgpop_' + UID, today = new Date().toISOString().slice(0, 10);
