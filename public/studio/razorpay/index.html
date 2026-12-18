@@ -35,6 +35,7 @@ function em(e){var m=(e&&e.message)||'';for(var k in ERR)if(m.indexOf(k)>=0)retu
 async function load(){var r=await sb.rpc('lc_rzp_admin_get');if(r.error){say('डेटा नहीं मिला: '+r.error.message,true);return}draw(r.data)}
 function draw(D){app.textContent='';
   var s=h('div',{class:'c'});
+  if(D.use_env&&!D.secret_saved)s.appendChild(h('div',{class:'st ok',style:'margin-bottom:8px',text:'🔗 livecard.in पर पहले से लगी Razorpay (Live) चाबी से ही स्टोर का पेमेंट चल रहा है। नई चाबी डालने की ज़रूरत नहीं; चाहें तो नीचे से बदल सकते हैं।'}));
   s.appendChild(h('div',{class:'st '+(D.ready?'ok':'no'),text:D.ready?'✅ Razorpay चालू है। LiveCard और SpyWell InfoTech दोनों स्टोर पर "कार्ड / UPI / नेटबैंकिंग" से पेमेंट का बटन दिख रहा है।':'⚠️ Razorpay अभी बंद है। चाबियाँ सेव होने तक स्टोर पर सिर्फ़ UPI / कैश चलता रहेगा।'}));
   s.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'Razorpay से अब तक पेड स्टोर ऑर्डर: '+(D.paid||0)+(D.key_id?' · Key ID: '+D.key_id:'')}));
   if(D.key_id&&D.secret_saved){var t=h('button',{class:'btn g',text:D.enabled?'⏸ Razorpay बंद करें':'▶ Razorpay चालू करें'});t.onclick=async function(){t.disabled=true;var x=await sb.rpc('lc_rzp_admin_set',{p_enabled:!D.enabled});t.disabled=false;if(x.error){note(s,em(x.error),false);return}load()};s.appendChild(t)}

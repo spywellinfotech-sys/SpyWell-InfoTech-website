@@ -28,7 +28,14 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 async function creds(): Promise<{ key_id: string; secret: string; webhook: string; enabled: boolean }> {
   const { data } = await sb.rpc("lc_rzp_creds");
   const d = (data || {}) as any;
-  return { key_id: d.key_id || "", secret: d.secret || "", webhook: d.webhook || "", enabled: d.enabled !== false };
+  // keys saved on the admin page win; otherwise use the Razorpay keys livecard.in already uses (studio-pay / card-pay secrets)
+  const vault = !!(d.key_id && d.secret);
+  return {
+    key_id: vault ? d.key_id : (Deno.env.get("RAZORPAY_KEY_ID") || ""),
+    secret: vault ? d.secret : (Deno.env.get("RAZORPAY_KEY_SECRET") || ""),
+    webhook: d.webhook || Deno.env.get("RAZORPAY_WEBHOOK_SECRET") || "",
+    enabled: d.enabled !== false,
+  };
 }
 
 // mark paid exactly once; amount (paise) must match the saved order total
@@ -63,6 +70,13 @@ Deno.serve(async (req) => {
 
   let b: Record<string, any> = {};
   try { b = JSON.parse(raw); } catch { return json({ code: "bad_request" }, 400); }
+  // probe: are the site's existing keys there? records it so the store shows the button (no key is ever returned)
+  if (b.action === "probe") {
+    const env = !!(Deno.env.get("RAZORPAY_KEY_ID") && Deno.env.get("RAZORPAY_KEY_SECRET"));
+    await sb.from("lc_rzp_cfg").update({ use_env: env }).eq("id", 1);
+    const k = c.key_id || "";
+    return json({ env, ready: !!(c.key_id && c.secret), mode: k.startsWith("rzp_live_") ? "live" : k.startsWith("rzp_test_") ? "test" : "", webhook: !!c.webhook });
+  }
   if (!c.enabled || !c.key_id || !c.secret) return json({ code: "not_configured" }, 503);
   const auth = "Basic " + btoa(`${c.key_id}:${c.secret}`);
 

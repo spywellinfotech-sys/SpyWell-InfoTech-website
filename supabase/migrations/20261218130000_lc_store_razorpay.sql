@@ -105,3 +105,17 @@ $function$;
 -- studio_store_order: accept p_pay='rzp' when Razorpay is on for that store (applied with a DO-block replace on the live function):
 --   case when p_pay='upi' then 'upi' when p_pay='rzp' and lc_rzp_store_ok(d.id) then 'rzp' else 'cod' end
 -- 18 Dec 2026 prices (John): PVC 499, NFC 999 — store products, nfc_products qr-pvc / nfc-qr-pvc, studio_settings nfc_price_inr (data change, done by SQL).
+
+-- Same day: reuse the Razorpay keys livecard.in already has (edge secrets RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET used by studio-pay).
+-- lc-store-pay action "probe" sets lc_rzp_cfg.use_env when those secrets exist; admin-page keys still win if saved.
+alter table public.lc_rzp_cfg add column if not exists use_env boolean not null default false;
+create or replace function public.lc_rzp_ready() returns boolean
+language sql stable security definer set search_path to 'public' as $$
+  select coalesce((select c.enabled and ((coalesce(c.key_id,'') <> '' and exists (select 1 from vault.secrets where name = 'lc_rzp_secret')) or c.use_env)
+    from lc_rzp_cfg c where c.id = 1), false) $$;
+revoke all on function public.lc_rzp_ready() from public, anon, authenticated;
+-- lc_rzp_admin_get also returns use_env (see live definition).
+
+-- Same day: store orders remember the logged-in buyer (buyer_id = auth.uid()), and a card bought from an admin (LiveCard) store
+-- makes that buyer Premium/Verified once paid online or confirmed by the admin (status ok/sent/done). See live lc_user_premium.
+alter table public.studio_store_orders add column if not exists buyer_id uuid references auth.users(id) on delete set null;
