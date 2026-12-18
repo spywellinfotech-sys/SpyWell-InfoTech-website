@@ -8,6 +8,7 @@
 //   test     (admin JWT) {user_id?}    send that user's email to the ADMIN'S OWN login email only
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { sendMail } from "./smtp.ts";
+import { featuresHtml, featuresText } from "./features.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-lc-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -89,12 +90,13 @@ export function build(p: Person) {
 <p style="margin:6px 0 0;text-align:center;font:12.5px Arial,sans-serif;color:#777">बटन दबाने पर LiveCard खुलेगा। लॉगिन उसी Google खाते से करें जिससे खाता बनाया था।</p>
 ${cardLine}
 </td></tr>
+${featuresHtml(finish, btn)}
 <tr><td style="padding:16px 20px 20px;border-top:1px solid #f0e2d3;font:12px/1.6 Arial,sans-serif;color:#888;text-align:center">
 LiveCard · SpyWell InfoTech · <a href="${SITE}" style="color:#888">livecard.in</a><br>
 आपको यह ईमेल इसलिए मिला क्योंकि आपने LiveCard पर खाता बनाया है।<br>
 <a href="${unsub}" style="color:#888">ये याद दिलाने वाले ईमेल बंद करें</a>
 </td></tr></table></td></tr></table></body></html>`;
-  const text = `${first ? `नमस्ते ${first} जी,` : "नमस्ते,"}\n\n${lead}\n\n${noCard ? "" : (!p.live ? "- कार्ड लाइव (प्रकाशित) करें\n" : "") + miss.slice(0, 5).map((k) => "- " + LABEL[k][0]).join("\n") + "\n\n"}${btn}: ${finish}\n\n—\nLiveCard · SpyWell InfoTech · livecard.in\nये ईमेल बंद करें: ${unsub}\n`;
+  const text = `${first ? `नमस्ते ${first} जी,` : "नमस्ते,"}\n\n${lead}\n\n${noCard ? "" : (!p.live ? "- कार्ड लाइव (प्रकाशित) करें\n" : "") + miss.slice(0, 5).map((k) => "- " + LABEL[k][0]).join("\n") + "\n\n"}${btn}: ${finish}\n\n${featuresText()}—\nLiveCard · SpyWell InfoTech · livecard.in\nये ईमेल बंद करें: ${unsub}\n`;
   return { subject, html, text, unsub };
 }
 
