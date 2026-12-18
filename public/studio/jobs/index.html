@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>नौकरी (Jobs) – नौकरी दें या खोजें | LiveCard</title>
+<meta name="description" content="LiveCard Jobs: दुकानें और बिज़नेस फ़्री में नौकरी पोस्ट करें, नौकरी ढूँढने वाले एक टैप में आवेदन करें। Free local job posts and applications.">
+<link rel="canonical" href="https://livecard.in/studio/jobs/">
+<meta property="og:title" content="LiveCard Jobs – नौकरी दें या खोजें"><meta property="og:description" content="फ़्री में नौकरी पोस्ट करें और आवेदन करें।"><meta property="og:image" content="https://livecard.in/og.jpg">
+<link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--g:#0f766e;--ink:#1f2328;--mut:#5f6368;--line:#e6e8ec;--bg:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Hind,Poppins,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:40;background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}.top a{color:#fff;font-size:14px;text-decoration:none}
+.tabs{position:sticky;top:48px;z-index:39;display:flex;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}.tabs button{flex:1;min-width:88px;border:0;background:none;padding:11px 6px;font:700 14px inherit;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}.tabs button.on{color:var(--g);border-color:var(--g)}
+.wrap{max-width:640px;margin:auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:18px;margin:4px 0 8px}h3{font-size:16px;margin:0}
+label{display:block;font-weight:600;margin:9px 0 3px;font-size:13px;color:#333}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 14px;font:700 14px inherit;cursor:pointer;background:var(--g);color:#fff;text-decoration:none;text-align:center}.btn.w{width:100%;margin-top:12px;padding:12px}.btn.o{background:#fff;color:var(--g);border:1.5px solid var(--g)}.btn.r{background:#fff;color:var(--r);border:1.5px solid #f3c2c4}.btn.wa{background:#25d366}.btn:disabled{opacity:.5}
+.k{color:var(--mut);font-size:13px}.chip{display:inline-block;background:#ecfdf5;color:#065f46;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}.chip.g{background:#f1f3f4;color:#3c4043}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.err{color:#b00020;font-size:13px;margin-top:6px}.ok{color:#0f766e;font-size:13px;margin-top:6px;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:flex-end;justify-content:center}.sheet>div{background:#fff;border-radius:18px 18px 0 0;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:16px}
+.hero{background:linear-gradient(135deg,#ecfdf5,#f0fdfa);border:1px solid #a7f3d0}
+[hidden]{display:none!important}
+</style><script>window.I18N_PICKER=false</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
+</head><body>
+<div class="top"><b>💼 LiveCard Jobs</b><a href="/studio/">← Studio</a></div>
+<div class="tabs"><button data-t="find" class="on">🔍 नौकरी खोजें</button><button data-t="post">📢 नौकरी दें</button><button data-t="talent">👥 उम्मीदवार</button><button data-t="me">🙋 मेरी प्रोफ़ाइल</button></div>
+<div class="wrap">
+
+<section id="t-find">
+ <div class="card hero"><b>फ़्री लोकल नौकरियाँ</b><div class="k">दुकानें और बिज़नेस यहाँ नौकरी डालते हैं। आपकी प्रोफ़ाइल और कार्ड के साथ एक टैप में आवेदन करें।</div></div>
+ <div class="row"><input id="f-q" placeholder="काम / पद (जैसे सेल्समैन, अकाउंटेंट)"><input id="f-c" placeholder="शहर"></div>
+ <select id="f-t" style="margin-top:8px"><option value="">सभी तरह की नौकरी</option><option value="full">फ़ुल-टाइम</option><option value="part">पार्ट-टाइम</option><option value="intern">इंटर्नशिप</option><option value="contract">कॉन्ट्रैक्ट</option><option value="work_from_home">घर से काम</option></select>
+ <div id="f-list"></div>
+</section>
+
+<section id="t-post" hidden>
+ <div id="p-login" class="card empty" hidden>नौकरी पोस्ट करने के लिए लॉगिन करें।<br><a class="btn w" href="/studio/?go=jobs">लॉगिन / खाता बनाएँ</a></div>
+ <div id="p-wrap">
+  <button class="btn w" id="p-new">➕ नई नौकरी पोस्ट करें (फ़्री)</button>
+  <div id="p-list"></div>
+ </div>
+</section>
+
+<section id="t-talent" hidden>
+ <div class="card hero"><b>काम के लोग ढूँढें</b><div class="k">ये लोग नौकरी ढूँढ रहे हैं। प्रोफ़ाइल देखें और सीधे नौकरी का ऑफ़र भेजें।</div></div>
+ <div id="tl-login" class="card empty" hidden>उम्मीदवार देखने के लिए लॉगिन करें।<br><a class="btn w" href="/studio/?go=jobs">लॉगिन / खाता बनाएँ</a></div>
+ <div id="tl-wrap"><div class="row"><input id="tl-q" placeholder="काम / स्किल"><input id="tl-c" placeholder="शहर"></div><div id="tl-list"></div></div>
+</section>
+
+<section id="t-me" hidden>
+ <div id="m-login" class="card empty" hidden>प्रोफ़ाइल बनाने के लिए लॉगिन करें।<br><a class="btn w" href="/studio/?go=jobs">लॉगिन / खाता बनाएँ</a></div>
+ <div id="m-wrap">
+  <div class="card"><h2>🙋 मेरी जॉब प्रोफ़ाइल</h2><div class="k">यही जानकारी कंपनियों को दिखेगी। फ़ोन नंबर आपके कार्ड से दिखेगा, अलग से नहीं।</div>
+   <form id="m-form">
+    <label>नाम</label><input id="m-name" maxlength="60" required>
+    <div class="row"><div><label>आप क्या काम करते हैं / चाहते हैं</label><input id="m-role" maxlength="60" placeholder="जैसे सेल्समैन, ड्राइवर" required></div><div><label>शहर</label><input id="m-city" maxlength="60" required></div></div>
+    <div class="row"><div><label>अनुभव</label><input id="m-exp" maxlength="40" placeholder="जैसे 2 साल / फ़्रेशर"></div><div><label>आपका कार्ड / पोर्टफ़ोलियो</label><select id="m-card"><option value="">— कोई नहीं —</option></select></div></div>
+    <label>स्किल</label><input id="m-skills" maxlength="200" placeholder="जैसे Tally, कंप्यूटर, ड्राइविंग लाइसेंस">
+    <label>अपने बारे में</label><textarea id="m-about" maxlength="500"></textarea>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="m-open" style="width:auto" checked> मैं नौकरी ढूँढ रहा/रही हूँ (कंपनियों को दिखाएँ)</label>
+    <button class="btn w" type="submit">💾 प्रोफ़ाइल सेव करें</button><div id="m-msg"></div>
+   </form>
+   <div class="k" id="m-nocard" hidden>💡 टिप: <a href="/dyname/portfolio-page/">पोर्टफ़ोलियो कार्ड</a> बनाकर यहाँ जोड़ें, कंपनियाँ आपको जल्दी चुनती हैं।</div>
+  </div>
+  <div class="card"><h2>💼 मिले हुए ऑफ़र</h2><div id="m-offers"></div></div>
+  <div class="card"><h2>📨 मेरे आवेदन</h2><div id="m-apps"></div></div>
+ </div>
+</section>
+</div>
+
+<script>
+(function(){
+var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var $=function(i){return document.getElementById(i)},ME=null,PROF=null,CARDS=[],MYJOBS=[];
+var JT={full:'फ़ुल-टाइम',part:'पार्ट-टाइम',intern:'इंटर्नशिप',contract:'कॉन्ट्रैक्ट',work_from_home:'घर से काम'};
+var AS={new:'नया',seen:'देखा गया',shortlisted:'शॉर्टलिस्ट ✅',rejected:'नहीं चुना',hired:'नौकरी मिली 🎉'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(a,b){function f(n){return '₹'+Number(n).toLocaleString('en-IN')}if(a&&b)return f(a)+' – '+f(b)+' / माह';if(a)return f(a)+'+ / माह';if(b)return f(b)+' तक / माह';return ''}
+function ago(t){var d=(Date.now()-new Date(t))/864e5;return d<1?'आज':d<2?'कल':Math.floor(d)+' दिन पहले'}
+function el(h){var d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild}
+function sheet(html){var s=el('<div class="sheet"><div>'+html+'</div></div>');s.onclick=function(e){if(e.target===s)s.remove()};document.body.appendChild(s);return s}
+function err(x){var m=(x&&x.message)||'';return /सीमा/.test(m)?m:/duplicate|unique/i.test(m)?'आप पहले ही आवेदन कर चुके हैं':'कुछ गड़बड़ हुई, दोबारा कोशिश करें'}
+function T(e){try{window.lcTrack&&lcTrack(e[0],e[1]||{})}catch(x){}}
+
+/* tabs */
+var TAB='find';
+function tab(t){TAB=t;[].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.classList.toggle('on',b.dataset.t===t)});['find','post','talent','me'].forEach(function(x){$('t-'+x).hidden=x!==t});
+  if(t==='find')loadJobs();if(t==='post')loadMine();if(t==='talent')loadTalent();if(t==='me')loadMe();
+  try{history.replaceState(null,'','?tab='+t)}catch(e){}}
+[].forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){tab(b.dataset.t)}});
+
+/* ---------- find jobs ---------- */
+var ft;['f-q','f-c'].forEach(function(i){$(i).oninput=function(){clearTimeout(ft);ft=setTimeout(loadJobs,350)}});$('f-t').onchange=loadJobs;
+async function loadJobs(){var L=$('f-list');L.innerHTML='<div class="empty">लोड हो रहा है…</div>';
+  var r=await sb.rpc('lc_jobs_list',{p_q:$('f-q').value.trim(),p_city:$('f-c').value.trim(),p_type:$('f-t').value});
+  var a=r.data||[];L.innerHTML='';if(!a.length){L.innerHTML='<div class="empty">अभी कोई नौकरी नहीं मिली।<br>नौकरी देनी है? <b>“नौकरी दें”</b> टैब में फ़्री पोस्ट करें।</div>';return}
+  a.forEach(function(j){L.appendChild(jobCard(j))});
+  var q=new URLSearchParams(location.search).get('job');if(q&&!loadJobs.done){loadJobs.done=1;sessionStorage.removeItem('lc_job');var x=a.find(function(j){return j.id===q});if(x)detail(x)}}
+function jobCard(j){var c=el('<div class="card"><h3>'+esc(j.title)+'</h3><div class="k">🏢 '+esc(j.company)+' · 📍 '+esc(j.city)+' · '+ago(j.created_at)+'</div>'+
+  '<div style="margin-top:6px"><span class="chip">'+(JT[j.job_type]||'')+'</span>'+(money(j.salary_min,j.salary_max)?'<span class="chip g">'+money(j.salary_min,j.salary_max)+'</span>':'')+(j.experience?'<span class="chip g">अनुभव: '+esc(j.experience)+'</span>':'')+'</div>'+
+  '<div class="acts"><button class="btn" data-a="v">विवरण देखें</button>'+(j.mine?'<span class="chip g">आपकी पोस्ट</span>':j.applied?'<span class="chip">✅ आवेदन किया</span>':'<button class="btn o" data-a="ap">आवेदन करें</button>')+'<button class="btn wa" data-a="sh">शेयर</button></div></div>');
+  c.querySelector('[data-a=v]').onclick=function(){detail(j)};var ap=c.querySelector('[data-a=ap]');if(ap)ap.onclick=function(){apply(j)};
+  c.querySelector('[data-a=sh]').onclick=function(){var u='https://livecard.in/studio/jobs/?job='+j.id;T(['share_card',{method:'whatsapp',content_type:'job'}]);location.href='https://wa.me/?text='+encodeURIComponent('💼 नौकरी: '+j.title+'\n🏢 '+j.company+', 📍 '+j.city+(money(j.salary_min,j.salary_max)?'\n💰 '+money(j.salary_min,j.salary_max):'')+'\n\nआवेदन करें: '+u)};
+  return c}
+function detail(j){var s=sheet('<h2>'+esc(j.title)+'</h2><div class="k">🏢 '+esc(j.company)+' · 📍 '+esc(j.city)+'</div><div style="margin:8px 0"><span class="chip">'+(JT[j.job_type]||'')+'</span>'+(money(j.salary_min,j.salary_max)?'<span class="chip g">'+money(j.salary_min,j.salary_max)+'</span>':'')+'</div>'+
+  (j.experience?'<p><b>अनुभव:</b> '+esc(j.experience)+'</p>':'')+(j.skills?'<p><b>स्किल:</b> '+esc(j.skills)+'</p>':'')+(j.description?'<p style="white-space:pre-wrap">'+esc(j.description)+'</p>':'')+
+  (j.slug?'<a class="btn o w" href="/v/'+encodeURIComponent(j.slug)+'" target="_blank">🏢 कंपनी का कार्ड देखें</a>':'')+(j.mine||j.applied?'':'<button class="btn w" id="d-ap">आवेदन करें</button>')+'<button class="btn r w" id="d-x">बंद करें</button>');
+  s.querySelector('#d-x').onclick=function(){s.remove()};var b=s.querySelector('#d-ap');if(b)b.onclick=function(){s.remove();apply(j)}}
+async function needLogin(t){if(ME)return true;sessionStorage.setItem('lc_go','jobs');if(t)sessionStorage.setItem('lc_job',t);location.href='/studio/?go=jobs';return false}
+async function apply(j){if(!await needLogin(j.id))return;await myProfile();
+  if(!PROF){var s0=sheet('<h2>पहले अपनी जॉब प्रोफ़ाइल बनाएँ</h2><div class="k">नाम, काम और शहर भरें। यही जानकारी कंपनी को जाएगी।</div><button class="btn w" id="go-me">प्रोफ़ाइल बनाएँ</button>');s0.querySelector('#go-me').onclick=function(){s0.remove();sessionStorage.setItem('lc_job',j.id);tab('me')};return}
+  var s=sheet('<h2>आवेदन: '+esc(j.title)+'</h2><div class="k">आपकी प्रोफ़ाइल ('+esc(PROF.role)+', '+esc(PROF.city)+')'+(PROF.design_id?' और कार्ड':'')+' कंपनी को भेजी जाएगी।</div><label>कंपनी के लिए संदेश (ज़रूरी नहीं)</label><textarea id="a-msg" maxlength="500" placeholder="जैसे: मैं कल से जॉइन कर सकता हूँ"></textarea><button class="btn w" id="a-go">📨 आवेदन भेजें</button><div id="a-er" class="err"></div>');
+  s.querySelector('#a-go').onclick=async function(){this.disabled=true;var r=await sb.from('lc_job_apps').insert({job_id:j.id,message:s.querySelector('#a-msg').value.trim()||null});this.disabled=false;
+    if(r.error){s.querySelector('#a-er').textContent=err(r.error);return}T(['job_apply',{job_type:j.job_type}]);s.querySelector('div').innerHTML='<h2>✅ आवेदन भेज दिया</h2><div class="k">कंपनी को नोटिफ़िकेशन चला गया है। जवाब “मेरी प्रोफ़ाइल” में दिखेगा।</div><button class="btn w" onclick="this.closest(\'.sheet\').remove()">ठीक है</button>';j.applied=true;loadJobs()}}
+
+/* ---------- my profile ---------- */
+async function myCards(){if(CARDS.length||!ME)return;var r=await sb.from('studio_designs').select('id,title,slug,status,content_json').eq('user_id',ME.id).eq('product_type','visiting').order('updated_at',{ascending:false}).limit(20);CARDS=r.data||[]}
+async function myProfile(){if(!ME)return null;if(PROF)return PROF;var r=await sb.from('lc_talent').select('*').eq('user_id',ME.id).maybeSingle();PROF=r.data||null;return PROF}
+async function loadMe(){if(!ME){$('m-login').hidden=false;$('m-wrap').hidden=true;return}$('m-login').hidden=true;$('m-wrap').hidden=false;
+  await Promise.all([myCards(),myProfile()]);var sel=$('m-card');sel.length=1;CARDS.forEach(function(d){var f=(d.content_json&&d.content_json.fields)||{};var o=document.createElement('option');o.value=d.id;o.textContent=(f.name||f.business||d.title||'कार्ड')+(d.status==='published'?'':' (ड्राफ़्ट)');sel.appendChild(o)});
+  $('m-nocard').hidden=CARDS.length>0;
+  var p=PROF||{};var f0=(CARDS[0]&&CARDS[0].content_json&&CARDS[0].content_json.fields)||{};
+  $('m-name').value=p.name||f0.name||(ME.user_metadata&&ME.user_metadata.full_name)||'';$('m-role').value=p.role||f0.designation||'';$('m-city').value=p.city||f0.city||'';$('m-exp').value=p.experience||'';$('m-skills').value=p.skills||'';$('m-about').value=p.about||'';$('m-open').checked=p.open_to_work!==false;sel.value=p.design_id||(CARDS[0]?CARDS[0].id:'');
+  loadOffers();loadApps()}
+$('m-form').onsubmit=async function(e){e.preventDefault();var m=$('m-msg');m.className='';m.textContent='';var b=this.querySelector('button');b.disabled=true;
+  var row={user_id:ME.id,name:$('m-name').value.trim(),role:$('m-role').value.trim(),city:$('m-city').value.trim(),experience:$('m-exp').value.trim()||null,skills:$('m-skills').value.trim()||null,about:$('m-about').value.trim()||null,design_id:$('m-card').value||null,open_to_work:$('m-open').checked,updated_at:new Date().toISOString()};
+  var r=await sb.from('lc_talent').upsert(row);b.disabled=false;if(r.error){m.className='err';m.textContent=/check/i.test(r.error.message)?'नाम, काम और शहर कम से कम 2 अक्षर के हों':err(r.error);return}
+  PROF=row;m.className='ok';m.textContent='✅ प्रोफ़ाइल सेव हो गई';T(['talent_profile_save',{open:row.open_to_work?1:0}]);
+  var pj=sessionStorage.getItem('lc_job');if(pj){sessionStorage.removeItem('lc_job');var r2=await sb.rpc('lc_jobs_list',{});var j=(r2.data||[]).find(function(x){return x.id===pj});if(j){tab('find');apply(j)}}};
+async function loadOffers(){var L=$('m-offers');var r=await sb.rpc('lc_my_offers');var a=r.data||[];L.innerHTML=a.length?'':'<div class="k">अभी कोई ऑफ़र नहीं। प्रोफ़ाइल “नौकरी ढूँढ रहा हूँ” पर रखें, कंपनियाँ आपको ऑफ़र भेज सकती हैं।</div>';
+  a.forEach(function(o){var c=el('<div class="card" style="margin:8px 0"><b>'+esc(o.company||'एक बिज़नेस')+'</b>'+(o.job_title?' · '+esc(o.job_title):'')+'<div class="k">'+ago(o.created_at)+'</div><p style="white-space:pre-wrap;margin:6px 0">'+esc(o.message)+'</p><div class="acts">'+
+    (o.slug?'<a class="btn o" href="/v/'+encodeURIComponent(o.slug)+'" target="_blank">🏢 कार्ड / संपर्क</a>':'')+(o.status==='interested'?'<span class="chip">👍 रुचि भेजी</span>':o.status==='declined'?'<span class="chip g">मना किया</span>':'<button class="btn" data-s="interested">👍 रुचि है</button><button class="btn r" data-s="declined">मना करें</button>')+'</div></div>');
+    [].forEach.call(c.querySelectorAll('[data-s]'),function(b){b.onclick=async function(){await sb.from('lc_job_offers').update({status:b.dataset.s}).eq('id',o.id);T(['job_offer_reply',{status:b.dataset.s}]);loadOffers()}});L.appendChild(c)})}
+async function loadApps(){var L=$('m-apps');var r=await sb.from('lc_job_apps').select('id,status,created_at,job:lc_jobs(title,company,city)').eq('applicant_id',ME.id).order('created_at',{ascending:false}).limit(50);var a=r.data||[];
+  L.innerHTML=a.length?'':'<div class="k">अभी कोई आवेदन नहीं। “नौकरी खोजें” टैब में देखें।</div>';
+  a.forEach(function(x){L.appendChild(el('<div style="padding:8px 0;border-bottom:1px solid #eee"><b>'+esc(x.job?x.job.title:'यह नौकरी अब बंद है')+'</b> <span class="chip'+(x.status==='rejected'?' g':'')+'">'+(AS[x.status]||x.status)+'</span><div class="k">'+(x.job?esc(x.job.company)+' · '+esc(x.job.city)+' · ':'')+ago(x.created_at)+'</div></div>'))})}
+
+/* ---------- post jobs ---------- */
+async function loadMine(){if(!ME){$('p-login').hidden=false;$('p-wrap').hidden=true;return}$('p-login').hidden=true;$('p-wrap').hidden=false;
+  var L=$('p-list');var r=await sb.from('lc_jobs').select('*').eq('user_id',ME.id).order('created_at',{ascending:false});MYJOBS=r.data||[];
+  var cnt={};if(MYJOBS.length){var r2=await sb.from('lc_job_apps').select('job_id,status').in('job_id',MYJOBS.map(function(j){return j.id}));(r2.data||[]).forEach(function(a){cnt[a.job_id]=cnt[a.job_id]||{n:0,new:0};cnt[a.job_id].n++;if(a.status==='new')cnt[a.job_id].new++})}
+  L.innerHTML=MYJOBS.length?'':'<div class="empty">आपने अभी कोई नौकरी पोस्ट नहीं की।<br>ऊपर बटन से फ़्री पोस्ट करें, यह “नौकरी खोजें” में सबको दिखेगी।</div>';
+  MYJOBS.forEach(function(j){var c0=cnt[j.id]||{n:0,new:0},exp=new Date(j.expires_at)<new Date();
+    var c=el('<div class="card"><h3>'+esc(j.title)+'</h3><div class="k">📍 '+esc(j.city)+' · '+ago(j.created_at)+' · '+(j.status==='closed'?'❌ बंद':exp?'⌛ समय पूरा':'🟢 चालू')+'</div><div class="acts"><button class="btn" data-a="apps">📩 आवेदन ('+c0.n+(c0.new?', '+c0.new+' नए':'')+')</button><button class="btn o" data-a="ed">✏️ बदलें</button>'+
+      (j.status==='open'&&!exp?'<button class="btn r" data-a="cl">बंद करें</button>':'<button class="btn o" data-a="re">दोबारा चालू करें</button>')+'</div></div>');
+    c.querySelector('[data-a=apps]').onclick=function(){applicants(j)};c.querySelector('[data-a=ed]').onclick=function(){jobForm(j)};
+    var cl=c.querySelector('[data-a=cl]');if(cl)cl.onclick=async function(){await sb.from('lc_jobs').update({status:'closed'}).eq('id',j.id);loadMine()};
+    var re=c.querySelector('[data-a=re]');if(re)re.onclick=async function(){await sb.from('lc_jobs').update({status:'open',expires_at:new Date(Date.now()+30*864e5).toISOString()}).eq('id',j.id);loadMine()};
+    L.appendChild(c)})}
+$('p-new').onclick=function(){jobForm(null)};
+async function jobForm(j){await myCards();j=j||{};var biz=CARDS.find(function(d){return d.status==='published'})||CARDS[0];var bf=(biz&&biz.content_json&&biz.content_json.fields)||{};
+  var opts=CARDS.map(function(d){var f=(d.content_json&&d.content_json.fields)||{};return '<option value="'+d.id+'">'+esc(f.business||f.name||d.title||'कार्ड')+'</option>'}).join('');
+  var s=sheet('<h2>'+(j.id?'नौकरी बदलें':'📢 नई नौकरी पोस्ट करें')+'</h2>'+
+   '<label>पद / काम</label><input id="j-t" maxlength="80" placeholder="जैसे काउंटर सेल्समैन" value="'+esc(j.title||'')+'">'+
+   '<div class="row"><div><label>कंपनी / दुकान</label><input id="j-co" maxlength="80" value="'+esc(j.company||bf.business||bf.name||'')+'"></div><div><label>शहर</label><input id="j-ci" maxlength="60" value="'+esc(j.city||bf.city||'')+'"></div></div>'+
+   '<div class="row"><div><label>नौकरी का प्रकार</label><select id="j-ty">'+Object.keys(JT).map(function(k){return '<option value="'+k+'"'+(j.job_type===k?' selected':'')+'>'+JT[k]+'</option>'}).join('')+'</select></div><div><label>अनुभव</label><input id="j-ex" maxlength="40" placeholder="फ़्रेशर / 1-2 साल" value="'+esc(j.experience||'')+'"></div></div>'+
+   '<div class="row"><div><label>सैलरी कम से कम (₹/माह)</label><input id="j-s1" inputmode="numeric" value="'+(j.salary_min||'')+'"></div><div><label>ज़्यादा से ज़्यादा</label><input id="j-s2" inputmode="numeric" value="'+(j.salary_max||'')+'"></div></div>'+
+   '<label>ज़रूरी स्किल</label><input id="j-sk" maxlength="200" value="'+esc(j.skills||'')+'">'+
+   '<label>काम का विवरण</label><textarea id="j-de" maxlength="2000" placeholder="काम का समय, ज़िम्मेदारियाँ, सुविधाएँ…">'+esc(j.description||'')+'</textarea>'+
+   (CARDS.length?'<label>आपका बिज़नेस कार्ड (उम्मीदवार देख सकेंगे)</label><select id="j-ca"><option value="">— कोई नहीं —</option>'+opts+'</select>':'')+
+   '<button class="btn w" id="j-go">'+(j.id?'💾 सेव करें':'📢 पोस्ट करें (फ़्री)')+'</button><div class="err" id="j-er"></div><button class="btn r w" id="j-x">रद्द करें</button>');
+  var ca=s.querySelector('#j-ca');if(ca)ca.value=j.design_id||(biz?biz.id:'');s.querySelector('#j-x').onclick=function(){s.remove()};
+  s.querySelector('#j-go').onclick=async function(){var g=function(i){return s.querySelector(i).value.trim()},n=function(i){var v=parseInt(g(i).replace(/\D/g,''));return isNaN(v)?null:v},er=s.querySelector('#j-er');er.textContent='';
+    var row={title:g('#j-t'),company:g('#j-co'),city:g('#j-ci'),job_type:s.querySelector('#j-ty').value,experience:g('#j-ex')||null,salary_min:n('#j-s1'),salary_max:n('#j-s2'),skills:g('#j-sk')||null,description:g('#j-de')||null,design_id:ca?(ca.value||null):null};
+    if(row.title.length<3){er.textContent='पद / काम लिखें';return}if(row.company.length<2||row.city.length<2){er.textContent='कंपनी और शहर लिखें';return}
+    if(row.salary_min&&row.salary_max&&row.salary_min>row.salary_max){er.textContent='सैलरी की कम से कम रक़म ज़्यादा वाली से बड़ी है';return}
+    this.disabled=true;var r=j.id?await sb.from('lc_jobs').update(row).eq('id',j.id):await sb.from('lc_jobs').insert(row);this.disabled=false;
+    if(r.error){er.textContent=err(r.error);return}if(!j.id)T(['job_post',{job_type:row.job_type}]);s.remove();loadMine()}}
+async function applicants(j){var s=sheet('<h2>📩 आवेदन: '+esc(j.title)+'</h2><div id="ap-l"><div class="empty">लोड हो रहा है…</div></div><button class="btn r w" id="ap-x">बंद करें</button>');s.querySelector('#ap-x').onclick=function(){s.remove();loadMine()};
+  var r=await sb.rpc('lc_job_applicants',{p_job:j.id});var a=r.data||[],L=s.querySelector('#ap-l');L.innerHTML=a.length?'':'<div class="empty">अभी कोई आवेदन नहीं।<br>नौकरी को WhatsApp ग्रुप में शेयर करें, जल्दी आवेदन आएँगे।</div>';
+  a.forEach(function(x){var c=el('<div class="card"><b>'+esc(x.name||'उम्मीदवार')+'</b> · '+esc(x.role||'')+'<div class="k">📍 '+esc(x.city||'')+(x.experience?' · '+esc(x.experience):'')+' · '+ago(x.created_at)+'</div>'+(x.skills?'<div class="k">स्किल: '+esc(x.skills)+'</div>':'')+(x.message?'<p style="margin:6px 0;white-space:pre-wrap">💬 '+esc(x.message)+'</p>':'')+
+     '<div class="acts">'+(x.slug?'<a class="btn" href="/v/'+encodeURIComponent(x.slug)+'" target="_blank">📇 कार्ड / संपर्क</a>':'<span class="k">इस उम्मीदवार ने कार्ड नहीं जोड़ा</span>')+
+     '<select data-st style="width:auto;padding:8px">'+Object.keys(AS).map(function(k){return '<option value="'+k+'"'+(x.status===k?' selected':'')+'>'+AS[k]+'</option>'}).join('')+'</select></div></div>');
+    c.querySelector('[data-st]').onchange=async function(){await sb.from('lc_job_apps').update({status:this.value}).eq('id',x.app_id)};L.appendChild(c);
+    if(x.status==='new')sb.from('lc_job_apps').update({status:'seen'}).eq('id',x.app_id).then(function(){})})}
+
+/* ---------- talent ---------- */
+var tt;['tl-q','tl-c'].forEach(function(i){$(i).oninput=function(){clearTimeout(tt);tt=setTimeout(loadTalent,350)}});
+async function loadTalent(){if(!ME){$('tl-login').hidden=false;$('tl-wrap').hidden=true;return}$('tl-login').hidden=true;$('tl-wrap').hidden=false;
+  var L=$('tl-list');L.innerHTML='<div class="empty">लोड हो रहा है…</div>';var r=await sb.rpc('lc_talent_list',{p_q:$('tl-q').value.trim(),p_city:$('tl-c').value.trim()});var a=r.data||[];
+  L.innerHTML=a.length?'':'<div class="empty">अभी कोई उम्मीदवार नहीं मिला।<br>अपनी नौकरी पोस्ट करें और शेयर करें, लोग आवेदन करेंगे।</div>';
+  a.forEach(function(t){var c=el('<div class="card"><b>'+esc(t.name)+'</b> · '+esc(t.role)+'<div class="k">📍 '+esc(t.city)+(t.experience?' · '+esc(t.experience):'')+'</div>'+(t.skills?'<div class="k">स्किल: '+esc(t.skills)+'</div>':'')+(t.about?'<p style="margin:6px 0">'+esc(t.about)+'</p>':'')+
+    '<div class="acts">'+(t.slug?'<a class="btn o" href="/v/'+encodeURIComponent(t.slug)+'" target="_blank">📇 पोर्टफ़ोलियो</a>':'')+'<button class="btn" data-a="of">💼 नौकरी ऑफ़र भेजें</button></div></div>');
+    c.querySelector('[data-a=of]').onclick=function(){offer(t)};L.appendChild(c)})}
+async function offer(t){if(!MYJOBS.length){var r0=await sb.from('lc_jobs').select('id,title,status').eq('user_id',ME.id).eq('status','open');MYJOBS=r0.data||[]}
+  await myCards();var bz=(CARDS.find(function(d){return d.status==='published'})||{});var bzn=((bz.content_json&&bz.content_json.fields)||{}).business||'';
+  var s=sheet('<h2>💼 ऑफ़र: '+esc(t.name)+'</h2><div class="k">'+esc(t.role)+', '+esc(t.city)+'</div>'+(MYJOBS.length?'<label>किस नौकरी के लिए</label><select id="o-j"><option value="">— सामान्य ऑफ़र —</option>'+MYJOBS.filter(function(j){return j.status==='open'}).map(function(j){return '<option value="'+j.id+'">'+esc(j.title)+'</option>'}).join('')+'</select>':'')+
+    '<label>संदेश</label><textarea id="o-m" maxlength="800">नमस्ते '+esc(t.name)+' जी, '+(bzn?esc(bzn)+' में ':'हमारे यहाँ ')+esc(t.role)+' के काम के लिए आपकी ज़रूरत है। रुचि हो तो बताइए, हमारा कार्ड देखकर संपर्क करें।</textarea>'+
+    '<div class="k">उम्मीदवार को आपका बिज़नेस कार्ड दिखेगा ताकि वह आपसे संपर्क कर सके।</div><button class="btn w" id="o-go">📨 ऑफ़र भेजें</button><div class="err" id="o-er"></div><button class="btn r w" id="o-x">रद्द करें</button>');
+  s.querySelector('#o-x').onclick=function(){s.remove()};
+  s.querySelector('#o-go').onclick=async function(){var m=s.querySelector('#o-m').value.trim(),oj=s.querySelector('#o-j');if(m.length<5){s.querySelector('#o-er').textContent='संदेश लिखें';return}this.disabled=true;
+    var r=await sb.from('lc_job_offers').insert({to_user:t.user_id,job_id:oj&&oj.value?oj.value:null,message:m});this.disabled=false;if(r.error){s.querySelector('#o-er').textContent=err(r.error);return}
+    T(['job_offer_send',{}]);s.querySelector('div').innerHTML='<h2>✅ ऑफ़र भेज दिया</h2><div class="k">'+esc(t.name)+' को नोटिफ़िकेशन चला गया है। “रुचि है” दबाने पर आपको पता चलेगा।</div><button class="btn w" onclick="this.closest(\'.sheet\').remove()">ठीक है</button>'}}
+
+/* ---------- start ---------- */
+(async function(){var s=await sb.auth.getSession();ME=s.data.session?s.data.session.user:null;
+  var q=new URLSearchParams(location.search),t=q.get('tab');var pj=sessionStorage.getItem('lc_job');if(pj&&!q.get('job')){try{history.replaceState(null,'','?job='+pj)}catch(e){}}
+  tab(['find','post','talent','me'].indexOf(t)>=0?t:'find')})();
+})();
+</script>
+</body></html>

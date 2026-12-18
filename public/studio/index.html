@@ -1090,7 +1090,7 @@ async function loadList(){
     var setL=async function(v){LAY=v;localStorage.setItem('lc_layout',v);paintL();var cur=await sb.from('studio_profiles').select('card_json').eq('id',ME.id).maybeSingle();var cj=Object.assign({},(cur.data&&cur.data.card_json)||{});cj.home_layout=v;await sb.from('studio_profiles').update({card_json:cj}).eq('id',ME.id);if(v==='tiles'){sessionStorage.setItem('lc_lay','1');location.href='/studio/apphome/'}};
     lc.onclick=function(){setL('classic')};lt.onclick=function(){setL('tiles')}}catch(e){}
   try{var gq=sessionStorage.getItem('lc_go')||new URLSearchParams(location.search).get('go');sessionStorage.removeItem('lc_go');
-    if(gq==='store'){location.replace('/store/#checkout');return}if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat|finish)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
+    if(gq==='store'){location.replace('/store/#checkout');return}if(gq==='jobs'){location.replace('/studio/jobs/'+(sessionStorage.getItem('lc_job')?'?job='+sessionStorage.getItem('lc_job'):''));return}if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat|finish)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
       setTimeout(function(){if(gq==='finish'){lcFinishCard()}else if(gq==='visiting'||gq==='invitation'){var gb=document.querySelector('[data-new='+gq+']');if(gb)gb.click()}
         else if(gq==='ref'){setTab('home');if(typeof openRef==='function')openRef()}
         else if(gq==='inbox'){if(typeof openInbox==='function')openInbox()}else if(gq==='chat'){if(typeof openChat==='function')openChat()}else if(gq==='greeting')openGr();else if(gq==='address')openAd('home');
@@ -1526,6 +1526,7 @@ function addSheet(){var o=document.createElement('div');o.style.cssText='positio
   var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
   var L=[['🎉','ऑफ़र / शुभकामना पोस्ट','WhatsApp पर भेजें','#ea580c',function(){try{openGr()}catch(e){}}],
    ['⭐','Google रिव्यू QR','दुकान पर लगाएँ','#1a73e8',function(){location.href='/studio/review-qr/'}],
+   ['💼','नौकरी (Jobs)','नौकरी दें या खोजें','#0f766e',function(){location.href='/studio/jobs/'}],
    ['🎬','दुकान का वीडियो','फ़्री, फ़ोटो से','#0ea5e9',function(){location.href='/studio/video/'}],
    ['💳','मेरा पेमेंट QR','UPI से पैसे लें','#16a34a',function(){location.href='/studio/pay/'}]];
   if(!crmOff)L.push(['📷','किसी का कार्ड स्कैन','नंबर अपने-आप सेव','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]);

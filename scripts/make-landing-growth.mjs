@@ -15,7 +15,7 @@ const NAMES = {
   'wedding-invitation-card': 'Wedding Invitation Card', 'digital-address-card': 'Digital Address Card',
   'car-call-qr': 'Car Call QR', 'free-greeting-card': 'Free Greeting Card', 'mini-website': 'Mini Website',
   'portfolio-page': 'Portfolio Page', 'digital-invitation': 'Digital Invitation', 'nfc-visiting-card': 'NFC Visiting Card',
-  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'how-it-works': 'How it works', 'plans': 'Plans', 'crm': 'Mini CRM & FollowUp',
+  'greeting-cards': 'Greeting & Offer Cards', 'google-review-qr': 'Google Review QR', 'free-job-posting': 'Free Job Posting', 'how-it-works': 'How it works', 'plans': 'Plans', 'crm': 'Mini CRM & FollowUp',
   'digital-visiting-card-saharanpur': 'Digital Visiting Card in Saharanpur'
 };
 
@@ -26,6 +26,7 @@ const MOCK = {
   addr: `<div class="mk"><div class="mk-h"><div class="mk-av">🏠</div><div><b>Meena Verma</b><small>House 12, Gali 4, Near Shiv Mandir</small></div></div><div class="mk-b"><span>📍 Open map</span><span>📋 Copy address</span><span>💬 WhatsApp</span></div><div class="mk-l">Saharanpur, Uttar Pradesh · 247001</div></div>`,
   greet: `<div class="mk gr"><div class="mk-e">🪔</div><b class="mk-n">दीपावली की हार्दिक शुभकामनाएँ</b><small>दीयों की रोशनी से आपका घर जगमगाए</small><div class="mk-l">— Sharma Electricals · 50% तक छूट</div></div>`,
   review: `<div class="mk" style="text-align:center"><b style="font:700 22px Arial;color:#4285f4">G<span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span>g<span style="color:#34a853">l</span><span style="color:#ea4335">e</span></b><div style="color:#fbbc05;font-size:28px;letter-spacing:3px">★★★★★</div><small>Sharma Electricals · Liked our service?</small><div class="mk-b" style="justify-content:center"><span style="background:#1a73e8;color:#fff;border-color:#1a73e8">⭐ Write a Google review</span></div><div class="mk-l">+ printable QR poster for your counter</div></div>`,
+  job: `<div class="mk"><div class="mk-h"><div class="mk-av" style="background:#0f766e">💼</div><div><b>Counter Salesman</b><small>Sharma Electricals · Saharanpur</small></div></div><div class="mk-b"><span>Full-time</span><span>₹10,000–14,000</span><span>Fresher OK</span></div><div class="mk-b"><span style="background:#0f766e;color:#fff;border-color:#0f766e">Apply with my card</span></div><div class="mk-l">livecard.in/studio/jobs</div></div>`,
   site: `<div class="mk"><div class="mk-h"><div class="mk-av">AK</div><div><b>Dr. Anjali Kapoor</b><small>Physiotherapist · 8 years</small></div></div><div class="mk-s">About · Services · Gallery · Timings · Contact</div><div class="mk-b"><span>📅 Book</span><span>💬 WhatsApp</span><span>📍 Clinic</span></div><div class="mk-l">livecard.in/v/dr-anjali</div></div>`
 };
 
@@ -166,7 +167,24 @@ const S = [
  feats:['Ready messages in Hindi for each festival','Several colour themes per occasion','Your name, shop and mobile at the bottom','Optional offer and validity line','Share as image or link on WhatsApp','Free to create and share'],
  steps:['Choose the occasion','Pick a message and colour, add your name or offer','Share on WhatsApp or download'],
  faq:[['Is the greeting card free?','Yes. Creating and sharing greeting cards is free.'],['Can I add my shop offer?','Yes. Add an offer and a validity date; it appears in large text.'],['Can I write my own message?','Yes. Choose a ready message or type your own.'],['Can I send it to many customers?','Yes. Share the same greeting to as many WhatsApp chats or groups as you like.']],
- rel:['greeting-cards','invitation-card-maker','free-digital-business-card','online-visiting-card']},{slug:'google-review-qr', go:'', cta:'/studio/review-qr/', ctaText:'Make Free Review QR', mock:'review',
+ rel:['greeting-cards','invitation-card-maker','free-digital-business-card','online-visiting-card']},{slug:'free-job-posting', go:'', cta:'/studio/jobs/?tab=post', ctaText:'Post a Free Job', mock:'job',
+ title:'Free Job Posting for Shops & Small Businesses – Hire Locally | LiveCard',
+ desc:'Post a job free and hire local staff: salesman, accountant, driver, receptionist. Job seekers apply with their LiveCard profile in one tap. फ़्री में नौकरी पोस्ट करें, लोकल स्टाफ़ पाएँ।',
+ h1:'Free Job Posting: hire local staff in a few taps',
+ lead:'Small shops and businesses usually hire through word of mouth, which is slow and reaches only a few people. LiveCard Jobs lets you post a vacancy free, share it on WhatsApp groups, and receive applications from people who come with their own profile and contact card.',
+ hi:'दुकान या बिज़नेस के लिए स्टाफ़ चाहिए? फ़्री में नौकरी पोस्ट कीजिए, WhatsApp ग्रुप में शेयर कीजिए, और आवेदन सीधे आपके फ़ोन पर पाइए। नौकरी ढूँढने वाले भी अपनी प्रोफ़ाइल बनाकर एक टैप में आवेदन करें।',
+ secTitle:'For businesses and for job seekers',
+ sec:`<table><tr><th>If you are hiring</th><th>If you need a job</th></tr>
+<tr><td>Post the role, salary, timings and city in a minute</td><td>Make a job profile: work you do, city, experience, skills</td></tr>
+<tr><td>Share the job link in WhatsApp groups</td><td>Search jobs by work and city and apply in one tap</td></tr>
+<tr><td>Get a notification for every application, shortlist or reject</td><td>Get notified when a business sends you a job offer</td></tr>
+<tr><td>Browse people who are open to work and send them an offer</td><td>Attach your <a href="/dyname/portfolio-page/">portfolio card</a> so employers see your details</td></tr></table>
+<p>Phone numbers are not listed publicly in the job board. Employers and candidates reach each other through the contact card each one chooses to share.</p>`,
+ feats:['Free job posts, open for 30 days and renewable','Full-time, part-time, internship, contract and work-from-home','Salary range, experience and skills on every post','Applications with the candidate’s profile and card','Talent list of people open to work, with one-tap job offers','Push notifications for applications and offers'],
+ steps:['Open LiveCard Jobs and sign in with your email','Post a job, or create your job profile if you are looking for work','Share the job link on WhatsApp and respond to applications'],
+ faq:[['Is posting a job free?','Yes. Posting jobs, applying and sending offers are free.'],['Who can see my job post?','Anyone who opens LiveCard Jobs can see open jobs. You can close a post at any time.'],['How do candidates contact me?','Applications arrive in your Jobs tab with the candidate’s profile and card. You decide whom to call.'],['Can I find candidates without posting a job?','Yes. The Talent tab lists people who are open to work; you can send any of them a job offer.'],['Is my phone number shown to everyone?','No. Job posts do not show phone numbers. Only the card you choose to attach is visible.']],
+ rel:['portfolio-page','personal-website','free-digital-business-card','online-visiting-card']},
+{slug:'google-review-qr', go:'', cta:'/studio/review-qr/', ctaText:'Make Free Review QR', mock:'review',
  title:'Google Review QR Code & Link for Your Shop – Free | LiveCard.in',
  desc:'Get more Google reviews: free printable Google Review QR poster for your counter, a review button on your digital card and one-tap WhatsApp review requests. गूगल रिव्यू QR।',
  h1:'Google Review QR Code and review button for your business',
