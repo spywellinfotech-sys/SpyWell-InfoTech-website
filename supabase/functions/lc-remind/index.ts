@@ -7,7 +7,7 @@
 //   preview  (admin JWT) {user_id?}    subject + html for one user, nothing sent
 //   test     (admin JWT) {user_id?}    send that user's email to the ADMIN'S OWN login email only
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { sendMail } from "./smtp.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-lc-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -106,13 +106,13 @@ async function smtpCfg() {
 }
 
 async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: ReturnType<typeof build>) {
-  const client = new SMTPClient({ connection: { hostname: c.host, port: c.port, tls: c.port === 465, auth: { username: c.user, password: c.pass } } });
-  try {
-    await client.send({
-      from: `${c.from_name} <${c.user}>`, to, subject: m.subject, content: m.text, html: m.html,
-      headers: { "List-Unsubscribe": `<${m.unsub}>, <mailto:${c.user}?subject=unsubscribe>` },
-    });
-  } finally { try { await client.close(); } catch (_) { /* ignore */ } }
+  let t: number | undefined;
+  const limit = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error("smtp timeout")), 40000); });
+  try { await Promise.race([limit, sendMail({
+    host: c.host, port: c.port, user: c.user, pass: c.pass, fromName: c.from_name || "LiveCard", to,
+    subject: m.subject, text: m.text, html: m.html, domain: "spywell.in",
+    headers: { "List-Unsubscribe": `<${m.unsub}>, <mailto:${c.user}?subject=unsubscribe>` },
+  })]); } finally { clearTimeout(t); }
 }
 
 async function adminUser(req: Request) {
