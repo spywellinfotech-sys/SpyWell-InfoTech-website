@@ -2662,7 +2662,7 @@ function locTile(){
   var sub=mk('div','','📌 दुकान · ऑफ़िस · साइट की लोकेशन सेव करें और एक दबाव में भेजें');sub.style.cssText='font-size:13px;color:#fff;opacity:.92;margin-top:2px';box.insertBefore(sub,h0.nextSibling);
   box.style.cssText+=';background:linear-gradient(135deg,#0a5c4a,#14b87a);border:0;color:#fff;box-shadow:0 8px 20px rgba(20,184,122,.35);position:relative;overflow:hidden';
   var wm=mk('div','','📍');wm.style.cssText='position:absolute;right:-6px;bottom:-14px;font-size:84px;opacity:.12;pointer-events:none';box.appendChild(wm)}
-function pkgOK(){var en=false,ok=false;Object.keys(SUBI).forEach(function(id){var i=SUBI[id];if(i&&i.enabled)en=true});if(!en)return true;
+function pkgOK(){var en=false,ok=false,lf=false;Object.keys(SUBI).forEach(function(id){var i=SUBI[id];if(i&&i.enabled)en=true;if(i&&i.launch_free)lf=true});if(!en||lf)return true;
   LIST.forEach(function(x){var i=SUBI[x.id];if(x.product_type==='visiting'&&i&&(i.plan==='site'||i.plan==='domain'))ok=true});return ok}
 function pkgLock(box,ic,title,sub){box.textContent='';box.hidden=false;var t=mk('div','');t.style.cssText='display:flex;align-items:center;gap:10px';t.appendChild(mk('span','',ic)).style.fontSize='30px';var tt=mk('div','');tt.appendChild(mk('b','',title)).style.display='block';tt.appendChild(mk('span','k',sub));t.appendChild(tt);box.appendChild(t);
   var l=mk('div','','🔒 यह सुविधा मिनी वेबसाइट प्लान के पैकेज में मिलती है (Address Cards + My saved locations + पूछताछ)।');l.style.cssText='margin-top:10px;background:#fff7e0;border:1px solid #f5d27a;border-radius:12px;padding:10px;font-size:14px;color:#5a3b00;font-weight:600';box.appendChild(l);
