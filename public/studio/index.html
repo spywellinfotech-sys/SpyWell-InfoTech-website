@@ -180,6 +180,25 @@ body{padding:0 0 24px 220px}
 <button type="button" class="link" data-go="login">वापस</button>
 </form>
 
+<script>/* Mobile number first on the login screen (John, 18 Dec 2026): no login button works until a valid mobile is typed. Kept in localStorage lc_pend_mob, saved to the profile after login (lc-mobgate.js / dash). */
+(function(){var f=document.getElementById('v-login');if(!f)return;
+  function V(m){return /^[6-9][0-9]{9}$/.test(m)&&!/^(\d)\1{9}$/.test(m)}
+  var w=document.createElement('div');w.id='li-mbw';w.style.cssText='order:-2;margin:0 0 12px;background:#fff1f0;border:1.5px solid #f0b4b0;border-radius:14px;padding:12px';
+  w.innerHTML='<label for="li-m" style="font-weight:800;color:#b30e15;display:block;margin:0 0 6px;font-size:16px">📱 सबसे पहले अपना मोबाइल नंबर डालें</label><input id="li-m" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल नंबर" style="font-size:19px;font-weight:700;letter-spacing:1px"><div id="li-merr" style="color:#c81e1e;font-size:14px;font-weight:700;min-height:18px;margin-top:4px"></div><div style="font-size:12.5px;color:#7a5a54">नंबर डालने के बाद ही नीचे के बटन चलेंगे।</div>';
+  f.insertBefore(w,f.firstChild);
+  var i=document.getElementById('li-m'),er=document.getElementById('li-merr');
+  try{var pv=localStorage.getItem('lc_pend_mob')||'';if(V(pv))i.value=pv}catch(e){}
+  function cur(){return (i.value||'').replace(/\D/g,'').slice(-10)}
+  function paint(){var ok=V(cur());[].forEach.call(f.querySelectorAll('button'),function(b){if(!w.contains(b))b.style.opacity=ok?'':'.45'});var gs=document.getElementById('g-gsi');if(gs){gs.style.pointerEvents=ok?'':'none';gs.style.opacity=ok?'':'.45'}
+    try{if(ok)localStorage.setItem('lc_pend_mob',cur())}catch(e){}return ok}
+  i.addEventListener('input',function(){var v=i.value.replace(/\D/g,'');if(v.length>10&&v.indexOf('91')===0)v=v.slice(2);i.value=v.slice(0,10);er.textContent='';paint()});
+  function block(e){var b=e.type==='submit'?null:(e.target.closest&&e.target.closest('button,a'));if(e.type!=='submit'&&(!b||w.contains(b)))return;
+    if(paint())return;e.preventDefault();e.stopImmediatePropagation();er.textContent='पहले सही 10 अंकों का मोबाइल नंबर लिखें';try{i.focus();w.scrollIntoView({block:'center'})}catch(x){}}
+  f.addEventListener('click',block,true);f.addEventListener('submit',block,true);
+  setInterval(paint,1500);paint();
+  /* sign-up / email form: fill the number typed here */
+  var o=document.getElementById('v-otp');if(o)new MutationObserver(function(){var m=document.getElementById('ot-m');if(!o.hidden&&m&&!m.value&&V(cur()))m.value=cur()}).observe(o,{attributes:true,attributeFilter:['hidden']});
+})();</script>
 <form class="card" id="v-otp" hidden>
 <h1>✉️ ईमेल कोड (OTP) से लॉगिन</h1>
 <div class="k" style="margin-bottom:10px">अपना ईमेल लिखें। हम 6 अंकों का कोड भेजेंगे। पासवर्ड की ज़रूरत नहीं। नया हो तो खाता भी बन जाएगा।</div>
@@ -2179,7 +2198,7 @@ async function dash(user){
   var prof=p.data;
   if(!prof){
     var sun={};try{sun=JSON.parse(localStorage.getItem('sp_su_name')||'{}')}catch(e){}
-    prof={full_name:(meta.full_name||sun.full_name||'').slice(0,80)||null,phone:meta.phone||sun.phone||null};
+    var _pm='';try{_pm=localStorage.getItem('lc_pend_mob')||''}catch(e){}if(!/^[6-9][0-9]{9}$/.test(_pm))_pm='';prof={full_name:(meta.full_name||sun.full_name||'').slice(0,80)||null,phone:meta.phone||sun.phone||_pm||null};
     await sb.from('studio_profiles').insert({id:user.id,full_name:prof.full_name,phone:prof.phone});try{lcHit('/studio/#new-user')}catch(e){}
   }
   try{var _uno=prof&&prof.user_no;if(!_uno){var _p2=await sb.from('studio_profiles').select('user_no').eq('id',user.id).maybeSingle();_uno=_p2.data&&_p2.data.user_no}if(_uno){var _um=$('d-uno');if(!_um){_um=document.createElement('div');_um.id='d-uno';_um.className='k';_um.style.cssText='margin:2px 0 0;font-size:12.5px;font-weight:800;color:#b30e15';$('d-mail').after(_um)}_um.textContent='🆔 यूज़र नं. LC'+('0000000'+String(_uno).replace(/\D/g,'')).slice(-7)}}catch(e){}
@@ -2898,4 +2917,4 @@ function apkSheet(){var o=document.createElement('div');o.style.cssText='positio
   var h=document.createElement('button');h.type='button';h.textContent='या सिर्फ़ होम स्क्रीन पर जोड़ें';h.style.cssText='width:100%;margin:10px 0 0;min-height:40px;background:#fff;color:#555;border:1px solid #ddd;border-radius:12px;font-size:14px';h.onclick=function(){o.remove();if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()};c.appendChild(h);
   o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 b.onclick=function(){if(AND){apkSheet();return}if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()}})();</script><script src="/studio/qr.js"></script><script src="/studio/lc-qr.js"></script><script src="/studio/promo-video.js?v=20261130b"></script>
-<script src="/studio/app-update.js?v=5"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=5" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=12"></script><script src="/studio/lc-share.js?v=5" defer></script><script src="/studio/lc-mobgate.js?v=1" defer></script></body></html>
+<script src="/studio/app-update.js?v=5"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=5" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=12"></script><script src="/studio/lc-share.js?v=5" defer></script><script src="/studio/lc-mobgate.js?v=2" defer></script></body></html>

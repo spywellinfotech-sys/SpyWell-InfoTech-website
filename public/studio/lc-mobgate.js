@@ -37,9 +37,15 @@
     try { d = await rpc('lc_my_phone') } catch (e) { BUSY = false; later(4000); return }
     BUSY = false;
     if (!d || d.ok === false) { later(4000); return }
-    if (d.phone) { setOk(); DONE = true; later(15000); return }
+    var pm = ''; try { pm = localStorage.getItem('lc_pend_mob') || '' } catch (e) { }
+    if (d.phone) { try { localStorage.removeItem('lc_pend_mob') } catch (e) { } setOk(); DONE = true; later(15000); return }
     if (d.profile === false && tries++ < 4) { later(2500); return }   // first login: profile row is being made
-    show(d.suggest || '');
+    if (valid(pm)) {   // number typed on the login screen before login
+      var r = null; try { r = await rpc('lc_set_phone', { p_phone: pm }) } catch (e) { }
+      try { localStorage.removeItem('lc_pend_mob') } catch (e) { }
+      if (r && r.ok) { setOk(); DONE = true; try { if (window.PFP) window.PFP.phone = pm } catch (e) { } later(15000); return }
+    }
+    show(valid(pm) ? pm : (d.suggest || ''));
   }
 
   function show(sug) {
