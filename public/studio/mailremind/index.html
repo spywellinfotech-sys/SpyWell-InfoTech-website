@@ -54,11 +54,11 @@ function draw(){
   var c=D.cfg;app.textContent='';
   /* on/off */
   var st=h('div',{class:'c'});var sw=h('button',{class:'sw '+(c.enabled?'on':'off'),text:c.enabled?'✅ चालू':'⛔ बंद'});
-  st.appendChild(h('div',{class:'big'},[h('span',{class:'ic',text:c.enabled?'📬':'📪'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:c.enabled?'रिमाइंडर ईमेल चालू हैं':'रिमाइंडर ईमेल बंद हैं'}),h('span',{class:'mut',text:c.enabled?(c.smtp_ok?'रोज़ सुबह 11 बजे अधूरे कार्ड वालों को ईमेल जाता है।':'चालू है, पर नीचे Zoho पासवर्ड सेव करके टेस्ट ईमेल सफल होने तक किसी ग्राहक को ईमेल नहीं जाएगा।'):'चालू करने पर रोज़ सुबह 11 बजे, नियमों के हिसाब से, अधूरे कार्ड वालों को ईमेल जाएगा।'})]),sw]));
+  st.appendChild(h('div',{class:'big'},[h('span',{class:'ic',text:c.enabled?'📬':'📪'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:c.enabled?'रिमाइंडर ईमेल चालू हैं':'रिमाइंडर ईमेल बंद हैं'}),h('span',{class:'mut',text:c.enabled?(c.smtp_ok?'रोज़ सुबह 11 बजे और रात 9 बजे अधूरे कार्ड वालों को ईमेल जाता है।':'चालू है, पर नीचे Zoho पासवर्ड सेव करके टेस्ट ईमेल सफल होने तक किसी ग्राहक को ईमेल नहीं जाएगा।'):'चालू करने पर रोज़ सुबह 11 बजे और रात 9 बजे, नियमों के हिसाब से, अधूरे कार्ड वालों को ईमेल जाएगा।'})]),sw]));
   if(c.last_run_at)st.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'पिछली बार: '+dt(c.last_run_at)+' · '+(c.last_run_res&&c.last_run_res.error?(c.last_run_res.error==='no_test'?'रुका: टेस्ट ईमेल अभी सफल नहीं हुआ':'रुका: पासवर्ड नहीं'):('भेजे '+((c.last_run_res&&c.last_run_res.sent)||0)+', फेल '+((c.last_run_res&&c.last_run_res.failed)||0)))}));
   sw.onclick=async function(){var to=!c.enabled;
     if(to){
-      if(!confirm((c.smtp_ok?'':'टेस्ट ईमेल सफल होने तक कोई ईमेल नहीं जाएगा। ')+'चालू करने पर रोज़ सुबह 11 बजे ग्राहकों को आपके नाम (info@spywell.in) से ईमेल जाएगा। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
+      if(!confirm((c.smtp_ok?'':'टेस्ट ईमेल सफल होने तक कोई ईमेल नहीं जाएगा। ')+'चालू करने पर रोज़ सुबह 11 बजे और रात 9 बजे ग्राहकों को आपके नाम (info@spywell.in) से ईमेल जाएगा। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
     sw.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{enabled:to}});sw.disabled=false;if(x.error){note(st,x.error.message,false);return}load()};
   app.appendChild(st);
   /* numbers */
@@ -83,7 +83,7 @@ function draw(){
   sm.appendChild(h('div',{class:'mut',text:'Zoho Mail में Two-Factor चालू है तो Zoho Mail → Settings → Security → App Passwords से नया पासवर्ड बनाकर यहाँ डालें। खाता zoho.com पर है तो सर्वर smtp.zoho.com रखें।'}));
   var ss=h('button',{class:'btn',text:'💾 सेव करें'});ss.onclick=async function(){ss.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{smtp_user:hu.value,smtp_host:hh.value,smtp_port:parseInt(hp.value),from_name:hn.value}});
     if(!x.error&&pw.value){var y=await sb.rpc('lc_mail_admin_set_pass',{p_pass:pw.value});pw.value='';if(y.error)x=y}ss.disabled=false;if(x.error){note(sm,'सेव नहीं हुआ: '+x.error.message,false);return}note(sm,'सेव हो गया ✅',true);setTimeout(load,800)};
-  var ts=h('button',{class:'btn g',text:'🧪 मुझे टेस्ट ईमेल भेजें'});ts.onclick=async function(){ts.disabled=true;var j=await fn({action:'test'});ts.disabled=false;if(j.ok){note(sm,'टेस्ट ईमेल '+j.to+' पर भेजा ✅ (एक ग्राहक का नमूना; उस ग्राहक को कुछ नहीं गया)। अब रोज़ सुबह 11 बजे ग्राहकों को ईमेल जा सकेंगे।',true);setTimeout(load,2500)}else note(sm,(ERR[j.code]||'नहीं गया')+(j.error?' ('+j.error+')':''),false)};
+  var ts=h('button',{class:'btn g',text:'🧪 मुझे टेस्ट ईमेल भेजें'});ts.onclick=async function(){ts.disabled=true;var j=await fn({action:'test'});ts.disabled=false;if(j.ok){note(sm,'टेस्ट ईमेल '+j.to+' पर भेजा ✅ (एक ग्राहक का नमूना; उस ग्राहक को कुछ नहीं गया)। अब रोज़ सुबह 11 बजे और रात 9 बजे ग्राहकों को ईमेल जा सकेंगे।',true);setTimeout(load,2500)}else note(sm,(ERR[j.code]||'नहीं गया')+(j.error?' ('+j.error+')':''),false)};
   sm.appendChild(ss);sm.appendChild(ts);app.appendChild(sm);
   /* people */
   var pb=h('div',{class:'c'});pb.appendChild(h('h2',{text:'👥 ग्राहक'}));var fl=h('div',{class:'flt'});pb.appendChild(fl);var lst=h('div');pb.appendChild(lst);
