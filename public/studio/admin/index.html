@@ -92,7 +92,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
     function sy(){bd.hidden=!op;ar.textContent=op?'▲':'▼'}var op=!!open;hd.onclick=function(){op=!op;GOPEN[gi]=op;sy();saveSt()};sy();g.appendChild(hd);g.appendChild(bd);MB.appendChild(g);return bd}
   function put(bd,fn){var d=h('div');bd.appendChild(d);fn(d);return d}
   var g1=grp('💰 पैसा, AI टोकन और प्लान','AI बैलेंस · सर्विस चार्जेज़ · UPI भुगतान · Refer & Earn · सीमाएँ');
-  var sv0=put(g1,svcTile);sv0.className='svcw';put(g1,trialPanel);put(g1,manPanel);put(g1,refPanel);put(g1,cfgPanel);
+  var sv0=put(g1,svcTile);sv0.className='svcw';put(g1,trialPanel);put(g1,manPanel);put(g1,refPanel);put(g1,ptsPanel);put(g1,cfgPanel);
   var gW=grp('🏆 लिंक व्यू इनाम','मासिक टॉप 3 · वॉलेट क्रेडिट');put(gW,lbPanel);
   var gL=grp('📈 लिंक व्यू रिपोर्ट','कौन सा लिंक कितना देखा गया · आज · 7 दिन · शेयर');put(gL,linkPanel);
   var g2=grp('🤖 AI सहायक','AI से चैट · AI सेटिंग');put(g2,chatPanel);put(g2,aiPanel);
@@ -244,6 +244,32 @@ async function refPanel(box){
   var tb=h('button',{class:'btn '+(on?'danger':'alt'),style:'margin-top:10px',text:on?'Refer & Earn बंद करें':'Refer & Earn चालू करें'});
   tb.onclick=async function(){tb.disabled=true;var e=await sb.from('studio_settings').update({v:on?'0':'1'}).eq('k','ref_enabled');if(e.error){m.className='e';m.textContent='बदला नहीं जा सका।';tb.disabled=false;return}refPanel(box)};
   c.appendChild(tb);c.appendChild(m);box.appendChild(c)}
+async function ptsPanel(box){
+  var st=await sb.rpc('lc_admin_points_stats');box.textContent='';var d=st.data||{};if(st.error||!d.tasks)return;
+  var c=h('div',{class:'card'});c.appendChild(h('b',{text:'🎁 Reward Points'}));
+  c.appendChild(h('div',{style:'margin-top:6px;font-weight:700;color:'+(d.on?'#0a7a2f':'#8b1a2b'),text:d.on?'✅ चालू है':'⛔ बंद है'}));
+  c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'यूज़र: '+(d.users||0)+' · कमाए: '+(d.earned||0)+' · एडमिन ±: '+(d.admin||0)+' · छूट में बदले: '+(d.redeemed||0)+' · बाकी: '+(d.open||0)}));
+  var m=h('div',{class:'k'});
+  function num(lbl,val){c.appendChild(h('label',{text:lbl,style:'display:block;margin-top:8px;font-weight:600'}));var i=h('input',{type:'number',min:0,value:String(val)});c.appendChild(i);return i}
+  var rt=num('कितने पॉइंट = ₹1',d.rate||10),mn=num('कम से कम कितने पॉइंट बदल सकते',d.min||100),mx=num('30 दिन में ज़्यादा से ज़्यादा कितने पॉइंट बदल सकते',d.max30||1000);
+  function cfg(on){return async function(){var e=await sb.rpc('lc_admin_points_config',{p_on:on,p_rate:parseInt(rt.value),p_min:parseInt(mn.value),p_max30:parseInt(mx.value)});
+    if(e.error||!e.data||!e.data.ok){m.className='e';m.textContent='सेव नहीं हुआ। संख्या जाँचें।';return}ptsPanel(box)}}
+  c.appendChild(h('button',{class:'btn',style:'margin-top:10px',text:'नियम सेव करें',onclick:cfg(!!d.on)}));
+  c.appendChild(h('b',{text:'हर काम के पॉइंट',style:'display:block;margin-top:14px'}));
+  c.appendChild(h('div',{class:'k',text:'पॉइंट बदलें, दिन की सीमा (0 = कोई सीमा नहीं) और चालू/बंद। "दिए" = अब तक कितनी बार दिए।'}));
+  d.tasks.forEach(function(t){var row=h('div',{style:'display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap;border-top:1px solid #eee;padding-top:8px'});
+    row.appendChild(h('div',{style:'flex:1 1 100%;font-weight:700',text:t.icon+' '+t.title+' · दिए: '+t.given}));
+    var pi=h('input',{type:'number',min:0,value:String(t.pts),style:'width:80px;margin:0'});var ci=t.repeat?h('input',{type:'number',min:0,value:String(t.cap||0),style:'width:70px;margin:0',title:'दिन की सीमा'}):null;
+    var ai=h('input',{type:'checkbox'});ai.checked=!!t.active;
+    row.appendChild(h('span',{class:'k',text:'पॉइंट'}));row.appendChild(pi);if(ci){row.appendChild(h('span',{class:'k',text:'दिन में'}));row.appendChild(ci)}
+    row.appendChild(h('label',{style:'display:flex;gap:4px;align-items:center;margin:0'},[ai,'चालू']));
+    var rm=h('span',{class:'k'});
+    row.appendChild(h('button',{class:'btn alt',style:'width:auto;margin:0;padding:6px 12px',text:'सेव',onclick:async function(){var e=await sb.rpc('lc_admin_reward_task_set',{p_key:t.key,p_pts:parseInt(pi.value),p_active:ai.checked,p_cap:ci?parseInt(ci.value):null});rm.textContent=(e.error||!e.data||!e.data.ok)?'नहीं हुआ':'✅'}}));row.appendChild(rm);
+    c.appendChild(row)});
+  var tb=h('button',{class:'btn '+(d.on?'danger':'alt'),style:'margin-top:12px',text:d.on?'Reward Points बंद करें':'Reward Points चालू करें',onclick:cfg(!d.on)});
+  c.appendChild(tb);c.appendChild(m);
+  c.appendChild(h('div',{class:'k',text:'पॉइंट नकद नहीं हैं। यूज़र इन्हें वॉलेट पेज पर छूट (₹ वॉलेट) में बदलता है, जो अगले पेमेंट में अपने-आप कटती है।'}));
+  box.appendChild(c)}
 async function dirPanel(box){
   var r=await sb.from('studio_settings').select('k,v').in('k',['directory_public','dir_price_inr','dir_free_until']);box.textContent='';if(r.error)return;
   var S={};(r.data||[]).forEach(function(x){S[x.k]=x.v});var open=S.directory_public==='1';
@@ -520,7 +546,7 @@ function custView(){
         h('div',{class:'k',text:'ग्राहक इसी Gmail से लॉगिन करेगा तो कार्ड अपने आप उसके खाते में चला जाएगा और यहाँ असली यूज़र बनकर दिखेगा।'}),pm,
         (function(){var dl=ab('🗑️ कार्ड मिटाएँ','color:#b00020;border-color:#b00020',async function(){if(!dl.dataset.a){dl.dataset.a='1';dl.textContent='पक्का मिटाएँ? दोबारा दबाएँ';return}dl.disabled=true;
           var x=await sb.from('studio_designs').delete().eq('id',z.design_id).select('id');if(x.error||!x.data||!x.data.length){pm.textContent='मिटाया नहीं जा सका';dl.disabled=false;return}HOD=null;window.__draw()});return dl})()])))});
-    var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}
+    var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var PTS={};try{var pq=await sb.rpc('lc_admin_points_map');PTS=pq.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}
     RD.forEach(function(c){var x=EX[c.id]||{};var pbx=h('div',{class:'k'});var ph=String(c.phone||'').replace(/\D/g,'').slice(-10);var msg=h('div',{class:'k',style:'margin-top:6px'});
       function act(label,cls,fn){return h('button',{class:'btn '+(cls||''),text:label,onclick:fn})}
       var bl=act(x.blocked?'✅ अनब्लॉक करें':'🚫 ब्लॉक करें',x.blocked?'':'',async function(){
@@ -531,6 +557,10 @@ function custView(){
         if(!wl.dataset.o){wl.dataset.o='1';var ip=h('input',{type:'number',placeholder:'+50 जोड़ने के लिए, -50 घटाने के लिए',style:'margin-top:6px'});msg.textContent='';msg.appendChild(ip);
           var ok=act('सेव','',async function(){var v=parseInt(ip.value);if(!v){return}var e=await sb.rpc('studio_admin_wallet_adjust',{p_user:c.id,p_amt:v,p_note:''});
             if(e.error||!e.data||!e.data.ok){msg.textContent=e.data&&e.data.error==='low_balance'?'वॉलेट में इतने पैसे नहीं।':'नहीं हुआ';return}load()});msg.appendChild(ok);ip.focus()}});
+      var pt=act('🎁 पॉइंट ±','',async function(){
+        if(!pt.dataset.o){pt.dataset.o='1';var ip=h('input',{type:'number',placeholder:'+50 जोड़ने के लिए, -50 घटाने के लिए',style:'margin-top:6px'});var rn=h('input',{placeholder:'कारण (ज़रूरी)',maxlength:'120',style:'margin-top:6px'});msg.textContent='';msg.appendChild(ip);msg.appendChild(rn);
+          var ok=act('सेव','',async function(){var v=parseInt(ip.value);if(!v)return;var e=await sb.rpc('lc_admin_points_adjust',{p_user:c.id,p_pts:v,p_note:rn.value});var d=e.data||{};
+            if(e.error||!d.ok){msg.appendChild(h('div',{class:'e',text:d.error==='reason'?'कारण लिखें।':d.error==='low_balance'?'इतने पॉइंट नहीं हैं (अभी '+d.balance+')।':'नहीं हुआ'}));return}load()});msg.appendChild(ok);ip.focus()}});
       var del=act('🗑️ यूज़र हटाएँ','d',async function(){
         if(!del.dataset.a){del.dataset.a='1';del.textContent='पक्का? इसके सारे कार्ड/वॉलेट मिट जाएँगे';return}
         if(del.dataset.a==='1'){del.dataset.a='2';del.textContent='आख़िरी बार: हाँ, हमेशा के लिए हटाएँ';return}
@@ -541,7 +571,7 @@ function custView(){
       h('div',{class:'k',text:'कार्ड: '+c.designs+' · प्रकाशित: '+c.published+' · जुड़े: '+dtt(c.created_at)}),
       (c.shares!=null?h('div',{class:'k',style:'font-weight:700;color:'+(c.share_exempt?'#1a7f37':(c.shares>=5?'#1a7f37':'#b45309')),text:'📤 शेयर: '+c.shares+'/5'+(c.share_exempt?' (पेड, शर्त नहीं)':(c.shares>=5?' ✅':''))+' · 👀 लिंक खोला: '+(c.share_opens||0)+' लोग · 🙋 लिंक से जुड़े: '+(c.share_signups||0)}):null),
       h('div',{class:'k',text:'लॉगिन: '+(x.prov||'—').replace('google','Google').replace('email','ईमेल')+' · आख़िरी बार: '+(x.last?dtt(x.last):'—')+(x.blocked?' · ब्लॉक है':'')}),
-      h('div',{class:'k',text:'वॉलेट: ₹'+(x.wallet||0)}),
+      h('div',{class:'k',text:'वॉलेट: ₹'+(x.wallet||0)+' · 🎁 पॉइंट: '+(PTS[c.id]||0)}),
       (function(){var u=US[c.id]||{},L=[];function a(k,ic,t,pk){if(u[k])L.push(ic+' '+t+(u[k]>1||pk?' '+u[k]:'')+(pk&&u[pk]?' ('+u[pk]+' लाइव)':''))}
         a('vc','🪪','विज़िटिंग कार्ड',1);if(u.vc&&u.vcp){L[L.length-1]=L[L.length-1].replace(' (', ' (')}a('site','🌐','मिनी वेबसाइट');a('inv','💌','इनविटेशन',1);
         if(u.inv&&u.invp)L[L.length-1]+=' ('+u.invp+' लाइव)';if(u.vc&&u.vcp){for(var i=0;i<L.length;i++)if(L[i].indexOf('विज़िटिंग')>0){L[i]+=' ('+u.vcp+' लाइव)';break}}
@@ -560,7 +590,7 @@ function custView(){
       c.published>0?h('button',{class:'btn',style:'background:#7a0a10;color:#fff',text:'🖨️ Print',onclick:async function(){var bx=pbx;bx.textContent='⏳…';var r=await sb.from('studio_designs').select('id,title,slug').eq('user_id',c.id).eq('product_type','visiting').eq('status','published');var D=(r.data||[]).filter(function(x){return x.slug});
         if(!D.length){bx.textContent='कोई प्रकाशित विज़िटिंग कार्ड नहीं';return}if(D.length===1){lcPrint(D,bx);return}bx.textContent='कौन सा कार्ड?';D.forEach(function(d){bx.appendChild(h('button',{class:'btn',text:'🖨️ '+(d.title||d.slug),onclick:function(){lcPrint([d],bx)}}))})}}):null,
       h('button',{class:'btn',text:'+3 क्रेडिट दें',onclick:async function(){var y=await sb.rpc('studio_admin_grant',{p_user:c.id,p_n:3});var e=document.getElementById('cr-'+c.id);if(y.error){e.textContent='क्रेडिट नहीं जुड़ा';return}e.textContent='AI क्रेडिट: '+y.data}}),
-      pbx,wl,bl,x.admin?h('div',{class:'k',text:'🛡️ यह Admin खाता है, हटाया/ब्लॉक नहीं हो सकता।'}):del,msg]);
+      pbx,wl,pt,bl,x.admin?h('div',{class:'k',text:'🛡️ यह Admin खाता है, हटाया/ब्लॉक नहीं हो सकता।'}):del,msg]);
       list.appendChild(card)})}
   q.oninput=function(){clearTimeout(tm);tm=setTimeout(load,350)};load()}
 async function cardsView(){

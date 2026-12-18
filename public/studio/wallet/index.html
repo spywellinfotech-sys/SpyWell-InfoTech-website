@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reward Points वॉलेट | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#8b1a2b;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:640px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.bal{background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;border:0;text-align:center;padding:20px 14px}
+.bal .n{font-size:40px;font-weight:900;line-height:1.1}.bal .s{opacity:.9;font-size:13.5px}
+.chips{display:flex;gap:6px;margin-top:12px}.chips div{flex:1;background:rgba(255,255,255,.16);border-radius:10px;padding:6px 2px;font-size:12px}.chips b{display:block;font-size:16px}
+h2{font-size:16px;margin:0 0 8px}
+.t{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.t:first-of-type{border-top:0}
+.t .i{font-size:24px;width:32px;text-align:center}.t .m{flex:1;min-width:0}.t .m b{display:block;font-size:14.5px}.t .m span{color:var(--mut);font-size:12.5px}
+.t .p{flex:none;text-align:right;font-weight:900;color:var(--r);font-size:15px}.t .p small{display:block;font-weight:700;font-size:11.5px}
+.t.done .p{color:var(--g)}.t a.go{display:inline-block;margin-top:3px;background:#fff1f1;color:var(--r);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800;text-decoration:none}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:16px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;margin-top:10px;text-align:center;text-decoration:none}
+.btn[disabled]{opacity:.5}.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}
+input{width:100%;padding:11px;border:1.5px solid #d6d9e0;border-radius:12px;font:16px system-ui,sans-serif;background:#fff}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13.5px;margin-top:6px}.ok{color:var(--g);font-weight:800;margin-top:6px}
+.h{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.h:first-of-type{border-top:0}
+.h .a{font-weight:900;white-space:nowrap}.h .a.p{color:var(--g)}.h .a.m{color:var(--r)}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13px}
+</style></head>
+<body>
+<div class="top"><a href="/studio/">←</a><b>🎁 Reward Points वॉलेट</b></div>
+<div class="wrap" id="app"><div class="c k" style="text-align:center;padding:30px">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
+<script>
+(async function(){
+var $=function(i){return document.getElementById(i)},app=$('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var ses=await sb.auth.getSession();var USER=ses.data&&ses.data.session&&ses.data.session.user;
+if(!USER){app.textContent='';var c=h('div',{class:'c',style:'text-align:center'});c.appendChild(h('div',{style:'font-size:44px',text:'🎁'}));c.appendChild(h('b',{text:'पॉइंट देखने के लिए लॉगिन करें'}));c.appendChild(h('a',{class:'btn',href:'/studio/',text:'लॉगिन करें'}));app.appendChild(c);return}
+var GO={first_login:['https://livecard.in/app/LiveCard.apk','ऐप डाउनलोड करें'],card_live:['/studio/','कार्ड बनाएँ'],add_photo:['/studio/','कार्ड खोलें'],add_social:['/studio/','कार्ड खोलें'],add_location:['/studio/','कार्ड खोलें'],card_100:['/studio/','कार्ड खोलें'],mini_site:['/studio/webeditor/','वेबसाइट खोलें'],store_on:['/studio/store/','स्टोर खोलें'],share:['/studio/','शेयर करें'],ref_join:['/studio/?go=ref','लिंक भेजें'],ref_live:['/studio/?go=ref','लिंक भेजें']};
+function dt(s){try{return new Date(s).toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}catch(e){return ''}}
+async function load(msg){
+  var r=await sb.rpc('lc_points_me');var m=r&&r.data;app.textContent='';
+  if(r.error||!m){app.appendChild(h('div',{class:'c e',text:'वॉलेट नहीं खुला। थोड़ी देर बाद फिर खोलें।'}));return}
+  if(!m.on){app.appendChild(h('div',{class:'c',style:'text-align:center',text:'Reward Points अभी बंद हैं।'}));return}
+  var rate=m.rate||10;
+  var b=h('div',{class:'c bal'});b.appendChild(h('div',{class:'s',text:'आपके Reward Points'}));b.appendChild(h('div',{class:'n',text:String(m.balance)}));
+  b.appendChild(h('div',{class:'s',text:rate+' पॉइंट = ₹1 छूट · लगभग ₹'+Math.floor(m.balance/rate)+' की छूट'}));
+  if(m.new>0)b.appendChild(h('div',{style:'margin-top:8px;background:#fff;color:#16a34a;border-radius:99px;display:inline-block;padding:3px 12px;font-weight:800;font-size:13px',text:'🎉 +'+m.new+' नए पॉइंट मिले'}));
+  var ch=h('div',{class:'chips'});[['कुल कमाए',m.earned],['छूट वॉलेट','₹'+(m.wallet_inr||0)],['इस महीने बदल सकते',m.left30]].forEach(function(p){ch.appendChild(h('div',{},[h('b',{text:String(p[1])}),p[0]]))});b.appendChild(ch);app.appendChild(b);
+  /* redeem */
+  var rc=h('div',{class:'c'});rc.appendChild(h('h2',{text:'💱 पॉइंट को छूट में बदलें'}));
+  var mx=Math.min(m.balance,m.left30);mx=mx-(mx%rate);
+  rc.appendChild(h('div',{class:'k',text:'कम से कम '+m.min+' पॉइंट। बदली हुई छूट अगले प्लान, PVC/NFC कार्ड या स्टोर पेमेंट में अपने-आप कट जाती है।'}));
+  var inp=h('input',{type:'number',inputmode:'numeric',min:String(m.min),step:String(rate),value:String(mx>=m.min?mx:m.min),style:'margin-top:8px'});rc.appendChild(inp);
+  var pv=h('div',{class:'k',style:'margin-top:4px'});function upd(){var v=parseInt(inp.value,10)||0;pv.textContent='= ₹'+Math.floor(v/rate)+' की छूट'}inp.oninput=upd;upd();rc.appendChild(pv);
+  var er=h('div',{class:'e'});var bt=h('button',{class:'btn',type:'button',text:'छूट में बदलें'});if(mx<m.min){bt.disabled=true;er.className='k';er.textContent=m.balance<m.min?'अभी '+(m.min-m.balance)+' पॉइंट और चाहिए।':'इस महीने की बदलने की सीमा पूरी हो गई।'}
+  bt.onclick=async function(){er.className='e';er.textContent='';var v=parseInt(inp.value,10)||0;bt.disabled=true;var x=await sb.rpc('lc_points_redeem',{p_pts:v});var d=x&&x.data||{};
+    if(d.ok){load('✅ '+v+' पॉइंट से ₹'+d.inr+' की छूट वॉलेट में जुड़ गई।');return}
+    bt.disabled=false;var E={min:'कम से कम '+(d.min||m.min)+' पॉइंट डालें।',step:rate+' के गुणक में पॉइंट डालें (जैसे '+(rate*10)+', '+(rate*20)+')।',low:'इतने पॉइंट नहीं हैं।',cap:'इस महीने अब '+(d.left||0)+' पॉइंट तक ही बदल सकते हैं।',off:'Reward Points अभी बंद हैं।'};er.textContent=E[d.error]||'नहीं हुआ। दोबारा कोशिश करें।'};
+  rc.appendChild(bt);rc.appendChild(er);if(msg)rc.appendChild(h('div',{class:'ok',text:msg}));app.appendChild(rc);
+  /* earn */
+  var ec=h('div',{class:'c'});ec.appendChild(h('h2',{text:'⭐ पॉइंट कमाएँ'}));
+  (m.tasks||[]).forEach(function(t){if(!t.pts)return;var dn=!t.repeat&&t.done;var row=h('div',{class:'t'+(dn?' done':'')});row.appendChild(h('div',{class:'i',text:t.icon||'⭐'}));
+    var mid=h('div',{class:'m'},[h('b',{text:t.title}),h('span',{text:t.hint||''})]);
+    if(t.repeat){var sub='अब तक '+(t.count||0)+' बार';if(t.cap>0)sub+=' · आज '+(t.today||0)+'/'+t.cap;mid.appendChild(h('div',{class:'k',style:'font-size:12px',text:sub}))}
+    var g=GO[t.key];if(!dn&&g)mid.appendChild(h('a',{class:'go',href:g[0],text:g[1]+' →'}));row.appendChild(mid);
+    row.appendChild(h('div',{class:'p'},[(dn?'✅ ':'+')+t.pts,h('small',{text:dn?'मिल गए':(t.repeat?'हर बार':'पॉइंट')})]));ec.appendChild(row)});
+  app.appendChild(ec);
+  /* history */
+  var hc=h('div',{class:'c'});hc.appendChild(h('h2',{text:'📜 पॉइंट का हिसाब'}));
+  if(!(m.history||[]).length)hc.appendChild(h('div',{class:'k',text:'अभी कोई पॉइंट नहीं। ऊपर के काम करके कमाएँ।'}));
+  (m.history||[]).forEach(function(x){hc.appendChild(h('div',{class:'h'},[h('div',{},[h('div',{text:x.note||x.task}),h('div',{class:'k',style:'font-size:12px',text:dt(x.at)})]),h('div',{class:'a '+(x.pts>0?'p':'m'),text:(x.pts>0?'+':'')+x.pts})]))});
+  app.appendChild(hc);
+  app.appendChild(h('div',{class:'note',text:'ℹ️ Reward Points नकद नहीं हैं। इन्हें निकाला या किसी को भेजा नहीं जा सकता। ये सिर्फ़ LiveCard पर छूट के लिए हैं।'}));
+}
+load();
+})();
+</script>
+</body></html>
