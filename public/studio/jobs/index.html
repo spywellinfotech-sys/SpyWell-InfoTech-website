@@ -2,7 +2,7 @@
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>नौकरी (Jobs) – नौकरी दें या खोजें | LiveCard</title>
 <meta name="description" content="LiveCard Jobs: दुकानें और बिज़नेस फ़्री में नौकरी पोस्ट करें, नौकरी ढूँढने वाले एक टैप में आवेदन करें। Free local job posts and applications.">
-<link rel="canonical" href="https://livecard.in/studio/jobs/">
+<meta name="robots" content="noindex"><link rel="canonical" href="https://livecard.in/studio/jobs/">
 <meta property="og:title" content="LiveCard Jobs – नौकरी दें या खोजें"><meta property="og:description" content="फ़्री में नौकरी पोस्ट करें और आवेदन करें।"><meta property="og:image" content="https://livecard.in/og.jpg">
 <link rel="icon" href="/dyname/logo.png">
 <style>
@@ -199,6 +199,9 @@ async function offer(t){if(!MYJOBS.length){var r0=await sb.from('lc_jobs').selec
 
 /* ---------- start ---------- */
 (async function(){var s=await sb.auth.getSession();ME=s.data.session?s.data.session.user:null;
+  /* Dec 18 2026 (John): Jobs not live yet: only admins and users an admin switched on */
+  var ok=false;try{var g=await sb.rpc('lc_jobs_ok');if(g&&!g.error)ok=g.data===true;else if(ME){var ad=await sb.rpc('studio_is_admin');ok=!!(ad&&ad.data===true)}}catch(e){}
+  if(!ok){document.querySelectorAll('.tabs,.wrap').forEach(function(x){x.style.display='none'});var cs=document.createElement('div');cs.className='wrap';cs.innerHTML='<div class="card empty">💼 LiveCard Jobs जल्द आ रहा है।<br><a class="btn w" href="/studio/">← वापस</a></div>';document.body.appendChild(cs);return}
   var q=new URLSearchParams(location.search),t=q.get('tab');var pj=sessionStorage.getItem('lc_job');if(pj&&!q.get('job')){try{history.replaceState(null,'','?job='+pj)}catch(e){}}
   tab(['find','post','talent','me'].indexOf(t)>=0?t:'find')})();
 })();

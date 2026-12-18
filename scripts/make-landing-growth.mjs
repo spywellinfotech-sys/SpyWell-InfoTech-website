@@ -274,7 +274,10 @@ ${HUB}
 <script src="/dyname/lc-wa.js" defer></script></body></html>`;
 }
 
+// Dec 18 2026 (John): Jobs not live yet. Its page stays as it is (noindex) and is kept out of the sitemap until JOBS_LIVE is true.
+const JOBS_LIVE = false;
 for (const s of S) {
+  if (!JOBS_LIVE && s.slug === 'free-job-posting') continue;
   fs.mkdirSync(ROOT + s.slug, {recursive: true});
   // keep the hand-added "Which page do you need?" chooser (section.pick) when regenerating
   let out = page(s), f = `${ROOT}${s.slug}/index.html`;
@@ -283,7 +286,7 @@ for (const s of S) {
 }
 // sitemap: add missing URLs, keep everything else
 let sm = fs.readFileSync(ROOT + 'sitemap.xml', 'utf8');
-const add = S.filter(s => !sm.includes(`${O}/${s.slug}/`)).map(s => `<url><loc>${O}/${s.slug}/</loc><lastmod>${DATE}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`);
+const add = S.filter(s => (JOBS_LIVE || s.slug !== 'free-job-posting') && !sm.includes(`${O}/${s.slug}/`)).map(s => `<url><loc>${O}/${s.slug}/</loc><lastmod>${DATE}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`);
 if (add.length) sm = sm.replace('</urlset>', add.join('\n') + '\n</urlset>');
 fs.writeFileSync(ROOT + 'sitemap.xml', sm);
 console.log('pages', S.length, 'added to sitemap', add.length);

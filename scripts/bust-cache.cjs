@@ -3,7 +3,8 @@
 //    gets ?v=<content hash>. A changed file gets a new URL, so browsers and the CDN can never serve the old copy.
 //    Hand-written ?v= stamps are replaced; nobody has to bump them any more.
 // 2. Fresh pages: writes /version.json and puts a tiny check in every page. If a page was opened from an old cached
-//    copy, it reloads once from a fresh URL (only right after opening, so nothing being typed is lost); a page that is
+//    copy, it reloads once from a fresh URL (only right after opening and only before the first tap, so a screen the
+//    user just opened, like the chat, is not closed under them); a page that is
 //    already in use just shows a small "new version" bar instead.
 // Vite's own /assets/ files already carry hashes and are left alone. Generated link-preview pages are left alone.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -38,13 +39,13 @@ for (let pass = 0; pass < 3; pass++) {
 
 const CHECK = '<script>(function(){var V=' + JSON.stringify(BUILD) + ',K="lc_bv_";window.__LCV=V;' +
   'try{if(location.search.indexOf("_lcv=")>=0){var c=new URL(location.href);c.searchParams.delete("_lcv");history.replaceState(history.state,"",c.toString())}}catch(e){}' +
-  'var t0=Date.now();function bar(){if(document.getElementById("lc-newver")||!document.body)return;var b=document.createElement("div");b.id="lc-newver";' +
+  'var t0=Date.now(),tp=0;try{addEventListener("pointerdown",function(){tp=1},true);addEventListener("keydown",function(){tp=1},true)}catch(e){}function bar(){if(document.getElementById("lc-newver")||!document.body)return;var b=document.createElement("div");b.id="lc-newver";' +
   'b.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483647;background:#111;color:#fff;border-radius:14px;padding:11px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)";' +
   'b.innerHTML="<span style=\\"flex:1\\">\\u0928\\u092f\\u093e \\u0935\\u0930\\u094d\\u091c\\u093c\\u0928 \\u0906\\u092f\\u093e \\u0939\\u0948</span><button style=\\"border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:#ED1C24;color:#fff\\">\\u0930\\u093f\\u092b\\u093c\\u094d\\u0930\\u0947\\u0936</button>";' +
   'b.querySelector("button").onclick=go;document.body.appendChild(b)}' +
   'var NV=null;function go(){try{var u=new URL(location.href);u.searchParams.set("_lcv",NV||Date.now());location.replace(u.toString())}catch(e){location.reload()}}' +
   'function chk(){try{fetch("/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;NV=j.v;' +
-  'if(Date.now()-t0<6000){var k=K+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}go()}else bar()}).catch(function(){})}catch(e){}}' +
+  'if(Date.now()-t0<6000&&!tp){var k=K+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}go()}else bar()}).catch(function(){})}catch(e){}}' +
   'setTimeout(chk,800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()})})()</script>';
 
 let pages = 0;

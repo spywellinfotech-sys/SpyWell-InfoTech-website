@@ -591,16 +591,18 @@ function openChat(target){
   var PEER=null,PNAME='',BLK=false,mode='list';
   function close(){if(CHATTM){clearInterval(CHATTM);CHATTM=null}ov.remove();drawChatBtn()}
   function msg(t,c){var d=document.createElement('div');d.textContent=t;d.style.cssText='padding:18px;text-align:center;color:'+(c||'#666')+';font-size:14px';return d}
-  async function list(){mode='list';PEER=null;tt.textContent='मैसेज';mo.hidden=true;ft.style.display='none';bd.textContent='';
-    var r=await sb.rpc('studio_chat_inbox');if(mode!=='list')return;bd.textContent='';var a=(r&&r.data)||[];
+  async function list(){var first=mode!=='list'||!bd.firstChild;mode='list';PEER=null;tt.textContent='मैसेज';mo.hidden=true;ft.style.display='none';if(first){bd.textContent='';bd.appendChild(msg('लोड हो रहा है…'))}
+    var r=null;try{r=await sb.rpc('studio_chat_inbox')}catch(e){r={error:e}}if(mode!=='list')return;
+    if(!r||r.error){if(!first&&bd.querySelector('[data-chrow]'))return;bd.textContent='';bd.appendChild(msg('मैसेज लोड नहीं हुए। इंटरनेट देखकर दोबारा कोशिश करें।','#b00020'));var rt=document.createElement('button');rt.type='button';rt.textContent='🔄 दोबारा कोशिश करें';rt.style.cssText='display:block;margin:0 auto;width:auto;padding:10px 18px;border:0;border-radius:12px;background:#1d4ed8;color:#fff;font-weight:800';rt.onclick=function(){bd.textContent='';list()};bd.appendChild(rt);return}
+    bd.textContent='';var a=r.data||[];
     if(!a.length){bd.appendChild(msg('अभी कोई कॉन्टैक्ट नहीं। किसी का LiveCard कार्ड सेव कीजिए, फिर उसके आगे "💬 चैट" दबाइए।'));return}
-    a.forEach(function(p){var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:8px;background:#fff;border-radius:14px;cursor:pointer';
+    a.forEach(function(p){var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:8px;background:#fff;border-radius:14px;cursor:pointer';row.setAttribute('data-chrow','1');
       var av=document.createElement('div');av.textContent=(p.name||'#').trim()[0]||'#';av.style.cssText='flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#5b3df0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px';
       var mid=document.createElement('div');mid.style.cssText='flex:1;min-width:0';var n=document.createElement('div');n.textContent=p.name;n.style.cssText='font-weight:800;font-size:16px;color:#222';var l=document.createElement('div');l.textContent=p.last_body||'चैट शुरू कीजिए';l.style.cssText='font-size:13px;color:#667;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';mid.appendChild(n);mid.appendChild(l);
       row.appendChild(av);row.appendChild(mid);if(p.unread){var u=document.createElement('div');u.textContent=p.unread;u.style.cssText='flex:none;min-width:24px;height:24px;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 6px';row.appendChild(u)}
       row.onclick=function(){thread(p.peer,p.name,p.blocked)};bd.appendChild(row)})}
-  async function thread(peer,name,blocked,keep){mode='thread';PEER=peer;PNAME=name;BLK=!!blocked;tt.textContent=name;mo.hidden=false;ft.style.display=BLK?'none':'flex';
-    var r=await sb.rpc('studio_chat_thread',{p_peer:peer,p_limit:100});if(mode!=='thread'||PEER!==peer)return;var a=(r&&r.data)||[];
+  async function thread(peer,name,blocked,keep){if(!keep&&(mode!=='thread'||PEER!==peer)){bd.textContent='';bd.appendChild(msg('लोड हो रहा है…'))}mode='thread';PEER=peer;PNAME=name;BLK=!!blocked;tt.textContent=name;mo.hidden=false;ft.style.display=BLK?'none':'flex';
+    var r=null;try{r=await sb.rpc('studio_chat_thread',{p_peer:peer,p_limit:100})}catch(e){r={error:e}}if(mode!=='thread'||PEER!==peer)return;if(!r||r.error){if(keep)return;bd.textContent='';bd.appendChild(msg('मैसेज लोड नहीं हुए। थोड़ी देर में दोबारा खोलें।','#b00020'));return}var a=r.data||[];
     var atEnd=bd.scrollHeight-bd.scrollTop-bd.clientHeight<80;bd.textContent='';
     if(BLK)bd.appendChild(msg('आपने इस यूज़र को ब्लॉक किया है। ⋮ से अनब्लॉक करें।','#b00020'));
     else if(!a.length)bd.appendChild(msg('पहला मैसेज भेजिए'));
@@ -1529,6 +1531,8 @@ function addSheet(){var o=document.createElement('div');o.style.cssText='positio
    ['💼','नौकरी (Jobs)','नौकरी दें या खोजें','#0f766e',function(){location.href='/studio/jobs/'}],
    ['🎬','दुकान का वीडियो','फ़्री, फ़ोटो से','#0ea5e9',function(){location.href='/studio/video/'}],
    ['💳','मेरा पेमेंट QR','UPI से पैसे लें','#16a34a',function(){location.href='/studio/pay/'}]];
+  /* Dec 18 2026 (John): Jobs not live yet: only admins and users an admin switched on (lc_jobs_ok) */
+  if(!(window.__lcAdm||window.__lcJobs))L=L.filter(function(x){return x[1]!=='नौकरी (Jobs)'});
   if(!crmOff)L.push(['📷','किसी का कार्ड स्कैन','नंबर अपने-आप सेव','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]);
   L.push(['💌','शादी / फ़ंक्शन निमंत्रण','डिजिटल कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}],
    ['🚗','गाड़ी का QR स्टिकर','स्कैन से कॉल','#1a56db',function(){location.href='/studio/carqr/'}]);
@@ -2207,7 +2211,7 @@ async function dash(user){
   var a=await sb.rpc('studio_is_admin');
   $('d-admin').hidden=true;
   try{var _ob=document.getElementById('adm-sw');if(_ob)_ob.remove()}catch(e){}
-  try{var MD='user';try{MD=localStorage.getItem('st_mode')||'user'}catch(e){}var isA=!!(a&&a.data===true);window.__lcAdm=isA;if(!isA)try{lcJoinClaim()}catch(e){}try{if(window.LCCardSrc)LCCardSrc.boot(isA)}catch(e){}window.__lcStoreOK=isA;try{var _ps=$('pf-store');if(_ps)_ps.hidden=!isA}catch(e){}if(!isA){sb.rpc('studio_store_allowed').then(function(r){if(r&&r.data===true){window.__lcStoreOK=true;var _p=$('pf-store');if(_p)_p.hidden=false;try{myHome()}catch(e){}}}).catch(function(){})}try{var CQ=new URLSearchParams(location.search);if(isA&&CQ.get('chat')){setTimeout(function(){openChat({peer:CQ.get('chat'),name:CQ.get('cn')||'User'})},800);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}try{if(!isA)lcSupPoll()}catch(e){}try{window.lcHelp&&lcHelp.fab()}catch(e){}try{if(isA&&window.lcNewU)lcNewU.init()}catch(e){}try{if(isA)localStorage.setItem('lc_notrack','1')}catch(e){}if(!isA)MD='user';try{['c-plans','c-sub'].forEach(function(i){var e=$(i);if(e)e.style.setProperty('display',isA?'':'none',isA?'':'important')})}catch(e){}
+  try{var MD='user';try{MD=localStorage.getItem('st_mode')||'user'}catch(e){}var isA=!!(a&&a.data===true);window.__lcAdm=isA;try{if(isA)localStorage.setItem('lc_jobs_ok','1');sb.rpc('lc_jobs_ok').then(function(r){if(r&&!r.error){window.__lcJobs=r.data===true;try{if(r.data===true||isA)localStorage.setItem('lc_jobs_ok','1');else localStorage.removeItem('lc_jobs_ok')}catch(e){}}},function(){})}catch(e){}if(!isA)try{lcJoinClaim()}catch(e){}try{if(window.LCCardSrc)LCCardSrc.boot(isA)}catch(e){}window.__lcStoreOK=isA;try{var _ps=$('pf-store');if(_ps)_ps.hidden=!isA}catch(e){}if(!isA){sb.rpc('studio_store_allowed').then(function(r){if(r&&r.data===true){window.__lcStoreOK=true;var _p=$('pf-store');if(_p)_p.hidden=false;try{myHome()}catch(e){}}}).catch(function(){})}try{var CQ=new URLSearchParams(location.search);if(isA&&CQ.get('chat')){setTimeout(function(){openChat({peer:CQ.get('chat'),name:CQ.get('cn')||'User'})},800);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}try{if(!isA)lcSupPoll()}catch(e){}try{window.lcHelp&&lcHelp.fab()}catch(e){}try{if(isA&&window.lcNewU)lcNewU.init()}catch(e){}try{if(isA)localStorage.setItem('lc_notrack','1')}catch(e){}if(!isA)MD='user';try{['c-plans','c-sub'].forEach(function(i){var e=$(i);if(e)e.style.setProperty('display',isA?'':'none',isA?'':'important')})}catch(e){}
     var tba=$('tb-adm');if(tba)tba.hidden=!(isA&&MD==='both');if(isA&&MD==='both'&&H0==='#adm'&&!ADMR){ADMR=1;setTab('adm',true)}
     var _gc=$('pf-th'),_o2=document.getElementById('adm-top');if(_o2)_o2.remove();
     if(isA&&_gc){var tp=document.createElement('div');tp.id='adm-top';tp.style.cssText='display:flex;gap:4px;margin-top:6px;background:#fff1f0;border-radius:10px;padding:3px;border:1px solid #f0b4b0';

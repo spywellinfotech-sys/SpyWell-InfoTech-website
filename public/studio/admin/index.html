@@ -548,7 +548,7 @@ function custView(){
         h('div',{class:'k',text:'ग्राहक इसी Gmail से लॉगिन करेगा तो कार्ड अपने आप उसके खाते में चला जाएगा और यहाँ असली यूज़र बनकर दिखेगा।'}),pm,
         (function(){var dl=ab('🗑️ कार्ड मिटाएँ','color:#b00020;border-color:#b00020',async function(){if(!dl.dataset.a){dl.dataset.a='1';dl.textContent='पक्का मिटाएँ? दोबारा दबाएँ';return}dl.disabled=true;
           var x=await sb.from('studio_designs').delete().eq('id',z.design_id).select('id');if(x.error||!x.data||!x.data.length){pm.textContent='मिटाया नहीं जा सका';dl.disabled=false;return}HOD=null;window.__draw()});return dl})()])))});
-    var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var PTS={};try{var pq=await sb.rpc('lc_admin_points_map');PTS=pq.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}var PRM={};try{var pr=await sb.rpc('lc_admin_premium_map');PRM=pr.data||{}}catch(e){}
+    var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}var PTS={};try{var pq=await sb.rpc('lc_admin_points_map');PTS=pq.data||{}}catch(e){}var US={};try{var us=await sb.rpc('studio_admin_users_usage');US=us.data||{}}catch(e){}var PRM={};try{var pr=await sb.rpc('lc_admin_premium_map');PRM=pr.data||{}}catch(e){}var JOBM=null;try{var jm=await sb.rpc('lc_admin_jobs_map');if(jm&&!jm.error)JOBM=jm.data||{}}catch(e){}
     RD.forEach(function(c){var x=EX[c.id]||{};var pbx=h('div',{class:'k'});var ph=String(c.phone||'').replace(/\D/g,'').slice(-10);var msg=h('div',{class:'k',style:'margin-top:6px'});
       function act(label,cls,fn){return h('button',{class:'btn '+(cls||''),text:label,onclick:fn})}
       var bl=act(x.blocked?'✅ अनब्लॉक करें':'🚫 ब्लॉक करें',x.blocked?'':'',async function(){
@@ -587,6 +587,11 @@ function custView(){
         w.appendChild(h('span',{text:st?(st==='manual'?'✔ Verified · ⭐ Premium (हाथ से चालू)':'✔ Verified · ⭐ Premium (कार्ड ख़रीदा)'):'Premium नहीं (QR बंद)',style:'font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 10px;'+(st?'color:#065f46;background:#e7f7ee;border:1px solid #bfe8cf':'color:#6b7280;background:#f3f4f6;border:1px solid #e5e7eb')}));
         if(st!=='card'){var tg=h('button',{class:'btn',text:st?'Premium/QR बंद करें':'✔ Premium/QR चालू करें',onclick:async function(){tg.disabled=true;var e=await sb.rpc('lc_qr_grant_set',{p_user:c.id,p_on:!st,p_note:null});if(e.error){tg.disabled=false;tg.textContent='नहीं हुआ';return}load()}});w.appendChild(tg)}
         return w})(),
+      /* Dec 18 2026 (John): Jobs not live yet. Admin turns it on for chosen users. */
+      JOBM?(function(){var on=!!JOBM[c.id],w=h('div',{style:'margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap'});
+        w.appendChild(h('span',{text:on?'💼 Jobs दिख रहा है':'💼 Jobs बंद',style:'font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 10px;'+(on?'color:#065f46;background:#e7f7ee;border:1px solid #bfe8cf':'color:#6b7280;background:#f3f4f6;border:1px solid #e5e7eb')}));
+        var tg=h('button',{class:'btn',text:on?'Jobs छुपाएँ':'💼 Jobs दिखाएँ',onclick:async function(){tg.disabled=true;var e=await sb.rpc('lc_jobs_access_set',{p_user:c.id,p_on:!on});if(e.error){tg.disabled=false;tg.textContent='नहीं हुआ';return}JOBM[c.id]=!on;if(on)delete JOBM[c.id];load()}});w.appendChild(tg);
+        return w})():null,
       h('div',{},[
         ph.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+ph}):null,
         ph.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+ph,target:'_blank',rel:'noopener'}):null,
