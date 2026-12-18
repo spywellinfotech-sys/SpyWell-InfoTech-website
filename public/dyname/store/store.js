@@ -1,0 +1,141 @@
+/* LiveCard Store (livecard.in/store/): cart, choose the card to print, address from that card (editable), Razorpay, my orders. 18 Dec 2026 */
+(function () {
+  var SB_URL = 'https://rxhanrtoaplwphmwpgqg.supabase.co', SB_KEY = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+  var P = { pvc: { id: '4ac20708-dd49-4076-83b0-04ab352e8f0f', name: 'LiveCard PVC Smart Card', price: 499 }, nfc: { id: 'e06a7acf-7e8d-431b-a132-386d147711f0', name: 'LiveCard NFC Smart Card', price: 999 } };
+  var HOME = /\/dyname\//.test(location.pathname) ? '/dyname/store/' : '/store/';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
+  var cart = {}; try { cart = JSON.parse(localStorage.getItem('lc_store_cart') || '{}') || {}; } catch (e) { cart = {}; }
+  function saveCart() { try { localStorage.setItem('lc_store_cart', JSON.stringify(cart)); } catch (e) { } paintN(); }
+  function count() { var n = 0; for (var k in cart) if (P[k]) n += cart[k]; return n; }
+  function total() { var t = 0; for (var k in cart) if (P[k]) t += P[k].price * cart[k]; return t; }
+  function paintN() { var n = $('cartn'); if (n) n.textContent = count(); }
+  function add(k, go) { if (!P[k]) return; cart[k] = Math.min((cart[k] || 0) + 1, 20); saveCart(); if (go || !$('cartl')) { location.href = HOME + '#cart'; return; } paintCart(); var c = $('cart'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-add]'); if (b) { e.preventDefault(); add(b.getAttribute('data-add'), b.getAttribute('data-go')); } });
+  paintN();
+  var qs = new URLSearchParams(location.search); if (qs.get('add') && P[qs.get('add')]) { cart[qs.get('add')] = Math.max(cart[qs.get('add')] || 0, 1); saveCart(); try { history.replaceState(null, '', location.pathname + '#cart'); } catch (e) { } }
+  if (!$('cartl')) return; // product pages: only the cart button
+
+  var sb = null, ME = null, CARDS = [], SEL = null, touched = {};
+  function client() { return new Promise(function (ok) { if (window.supabase) { ok(); return; } var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); }); }
+
+  function paintCart() {
+    var L = $('cartl'); L.innerHTML = ''; var n = count();
+    if (!n) { L.appendChild(el('p', 'color:#6b6b6b;margin:0', 'कार्ट खाली है। ऊपर से कार्ड चुनें और "Add to cart" दबाएँ।')); $('checkout').classList.add('hide'); return; }
+    Object.keys(cart).forEach(function (k) {
+      if (!P[k] || !cart[k]) return; var r = el('div'); r.className = 'row';
+      r.appendChild(el('div', 'flex:1;font-weight:700', P[k].name + ' · ₹' + P[k].price));
+      var q = el('div'); q.className = 'q'; var m = el('button', '', '−'), v = el('b', 'min-width:20px;text-align:center', String(cart[k])), pl = el('button', '', '+'); m.type = pl.type = 'button';
+      m.onclick = function () { cart[k]--; if (cart[k] < 1) delete cart[k]; saveCart(); paintCart(); }; pl.onclick = function () { cart[k] = Math.min(cart[k] + 1, 20); saveCart(); paintCart(); };
+      q.appendChild(m); q.appendChild(v); q.appendChild(pl); r.appendChild(q); L.appendChild(r);
+    });
+    L.appendChild(el('div', 'text-align:right;font-size:20px;font-weight:900;color:#b8121a;margin-top:8px', 'कुल: ₹' + total()));
+    $('checkout').classList.remove('hide'); paintCheckout();
+  }
+
+  function fv(d, k) { var f = (d && d.content_json && d.content_json.fields) || {}; return String(f[k] || '').trim(); }
+  function paintCheckout() {
+    var C = $('ck'); if (C.getAttribute('data-ready') === '1' && ME) return; C.innerHTML = '';
+    if (!ME) {
+      C.appendChild(el('p', 'margin:0 0 10px', 'ऑर्डर करने के लिए लॉग इन करें, ताकि आपका कार्ड चुनकर प्रिंट हो सके।'));
+      var b = el('button', '', '🔐 लॉग इन करें / Login'); b.className = 'btn'; b.type = 'button';
+      b.onclick = function () { try { sessionStorage.setItem('lc_go', 'store'); localStorage.setItem('lc_go_store', String(Date.now())); } catch (e) { } location.href = '/studio/?go=store'; };
+      C.appendChild(b); return;
+    }
+    if (!CARDS.length) {
+      C.appendChild(el('p', 'margin:0 0 10px', 'आपका अभी कोई विज़िटिंग कार्ड नहीं है। पहले फ़्री कार्ड बनाएँ, फिर वही कार्ड प्रिंट होगा।'));
+      var a = el('a', '', '➕ फ़्री कार्ड बनाएँ'); a.className = 'btn'; a.href = '/studio/?go=visiting'; C.appendChild(a); return;
+    }
+    C.setAttribute('data-ready', '1');
+    var W = el('div'); W.className = 'cards'; C.appendChild(W);
+    CARDS.forEach(function (d) {
+      var t = el('div'); t.className = 'cd'; t.setAttribute('data-id', d.id);
+      var tx = el('div'); tx.appendChild(el('b', '', fv(d, 'name') || d.title || 'मेरा कार्ड'));
+      tx.appendChild(el('small', '', [fv(d, 'business'), fv(d, 'mobile'), d.status === 'published' ? '✅ लाइव' : '📝 ड्राफ़्ट'].filter(Boolean).join(' · ')));
+      t.appendChild(el('span', 'font-size:22px', '📇')); t.appendChild(tx);
+      if (d.slug) { var v = el('a', '', '👁 देखें'); v.href = '/v/' + encodeURIComponent(d.slug); v.target = '_blank'; v.rel = 'noopener'; v.onclick = function (e) { e.stopPropagation(); }; t.appendChild(v); }
+      t.onclick = function () { pick(d); }; W.appendChild(t);
+    });
+    var note = el('div', 'font-size:13px;color:#b8121a;margin-top:6px'); note.id = 'ck-note'; C.appendChild(note);
+    C.appendChild(el('h2', 'margin:18px 0 4px;font-size:19px', '🚚 डिलीवरी पता'));
+    C.appendChild(el('div', 'font-size:13px;color:#6b6b6b', 'चुने हुए कार्ड से अपने-आप भरा गया है। बदल भी सकते हैं।'));
+    function inp(id, lbl, area, mx, mode) { C.appendChild(el('label', '', lbl)); var i = document.createElement(area ? 'textarea' : 'input'); if (area) i.rows = 2; i.id = id; i.maxLength = mx; if (mode) i.setAttribute('inputmode', mode); i.oninput = function () { touched[id] = 1; }; C.appendChild(i); return i; }
+    inp('o-name', 'नाम', false, 60); inp('o-mob', 'मोबाइल नंबर', false, 10, 'numeric'); inp('o-mail', 'ईमेल (ऑर्डर की कॉपी इस पर आएगी)', false, 120, 'email');
+    inp('o-addr', 'पूरा पता (मकान नंबर, गली, एरिया)', true, 240);
+    var two = el('div'); two.className = 'two'; C.appendChild(two);
+    [['o-city', 'शहर', 40], ['o-pin', 'पिन कोड', 6, 'numeric']].forEach(function (x) { var w = el('div'); w.appendChild(el('label', '', x[1])); var i = el('input'); i.id = x[0]; i.maxLength = x[2]; if (x[3]) i.setAttribute('inputmode', x[3]); i.oninput = function () { touched[x[0]] = 1; }; w.appendChild(i); two.appendChild(w); });
+    inp('o-state', 'राज्य', false, 40); inp('o-note', 'कुछ कहना है? (खाली छोड़ सकते हैं)', false, 200);
+    var er = el('div'); er.className = 'err'; er.id = 'o-err'; C.appendChild(er);
+    var pay = el('button', '', '💳 ₹' + total() + ' का भुगतान करें (UPI / कार्ड / नेटबैंकिंग)'); pay.className = 'btn'; pay.type = 'button'; pay.id = 'o-pay'; C.appendChild(pay);
+    pay.onclick = placeOrder;
+    var def = CARDS.filter(function (d) { return d.status === 'published'; })[0] || CARDS[0]; pick(def);
+  }
+  function setv(id, v, force) { var i = $(id); if (!i) return; if (force || !touched[id] || !i.value.trim()) { i.value = v || ''; } }
+  function pick(d) {
+    SEL = d; touched = {};
+    Array.prototype.forEach.call(document.querySelectorAll('.cd'), function (t) { t.classList.toggle('on', t.getAttribute('data-id') === d.id); });
+    $('ck-note').textContent = d.status === 'published' ? '' : 'यह कार्ड अभी ड्राफ़्ट है। QR ठीक से खुले, इसके लिए इसे लाइव कर दें।';
+    var mob = (fv(d, 'mobile') || fv(d, 'whatsapp') || (ME.phone || '')).replace(/\D/g, '').slice(-10);
+    setv('o-name', fv(d, 'name') || (ME.user_metadata && ME.user_metadata.full_name) || '', 1); setv('o-mob', mob, 1); setv('o-mail', ME.email || fv(d, 'email'), 1);
+    setv('o-addr', fv(d, 'address'), 1); setv('o-city', fv(d, 'city'), 1); setv('o-state', fv(d, 'state'), 1); setv('o-pin', fv(d, 'pin').replace(/\D/g, ''), 1);
+    var pb = $('o-pay'); if (pb) pb.textContent = '💳 ₹' + total() + ' का भुगतान करें (UPI / कार्ड / नेटबैंकिंग)';
+  }
+  var ERR = { login: 'पहले लॉग इन करें।', design: 'कार्ड चुनें।', addr: 'पूरा पता लिखें।', pin: 'पिन कोड 6 अंकों का लिखें।', city: 'शहर लिखें।', mobile: 'सही 10 अंकों का मोबाइल नंबर लिखें।', name: 'नाम लिखें।', slow: 'बहुत सारे ऑर्डर एक साथ। थोड़ी देर बाद कोशिश करें।', items: 'कार्ट खाली है।', closed: 'स्टोर अभी बंद है।' };
+  function loadRzp() { return new Promise(function (ok, bad) { if (window.Razorpay) { ok(); return; } var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  async function fn(body) { var r = await fetch(SB_URL + '/functions/v1/lc-store-pay', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify(body) }); var j = {}; try { j = await r.json(); } catch (e) { } if (!r.ok) throw new Error(j.code || 'fail'); return j; }
+  async function placeOrder() {
+    var er = $('o-err'), pb = $('o-pay'); er.textContent = '';
+    if (!SEL) { er.textContent = ERR.design; return; }
+    var v = function (id) { return ($(id).value || '').trim(); };
+    var mob = v('o-mob').replace(/\D/g, '').slice(-10);
+    if (v('o-name').length < 2) { er.textContent = ERR.name; return; } if (!/^[6-9]\d{9}$/.test(mob)) { er.textContent = ERR.mobile; return; }
+    if (v('o-addr').length < 8) { er.textContent = ERR.addr; return; } if (v('o-city').length < 2) { er.textContent = ERR.city; return; } if (!/^[1-9]\d{5}$/.test(v('o-pin'))) { er.textContent = ERR.pin; return; }
+    var items = Object.keys(cart).filter(function (k) { return P[k] && cart[k] > 0; }).map(function (k) { return { id: P[k].id, q: cart[k] }; });
+    pb.disabled = true; var old = pb.textContent; pb.textContent = '⏳ ऑर्डर बन रहा है…';
+    try {
+      var r = await sb.rpc('lc_card_order', { p_items: items, p_design: SEL.id, p_name: v('o-name'), p_mobile: mob, p_email: v('o-mail'), p_addr: v('o-addr'), p_city: v('o-city'), p_state: v('o-state'), p_pin: v('o-pin'), p_note: v('o-note') });
+      if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
+      var oid = r.data.order; pb.textContent = '⏳ भुगतान खुल रहा है…';
+      var c = await fn({ action: 'create', slug: 'livecard', order: oid, mobile: mob }); await loadRzp();
+      var rz = new Razorpay({ key: c.key_id, amount: c.amount, currency: 'INR', name: 'LiveCard', description: 'Order #' + oid, order_id: c.order_id, prefill: { name: v('o-name'), contact: '+91' + mob, email: v('o-mail') }, theme: { color: '#ED1C24' },
+        handler: async function (res) { pb.textContent = '⏳ भुगतान जाँचा जा रहा है…'; try { await fn({ action: 'verify', order_id: res.razorpay_order_id, payment_id: res.razorpay_payment_id, signature: res.razorpay_signature }); done(oid); } catch (e) { er.textContent = 'भुगतान हो गया हो तो चिंता न करें, ऑर्डर #' + oid + ' हमें मिल गया है। हम जाँच कर लेंगे।'; pb.disabled = false; pb.textContent = old; loadOrders(); } },
+        modal: { ondismiss: function () { pb.disabled = false; pb.textContent = old; er.textContent = 'भुगतान पूरा नहीं हुआ। ऑर्डर #' + oid + ' सेव है, दोबारा "भुगतान करें" दबाएँ।'; loadOrders(); } } });
+      rz.open();
+    } catch (e) { er.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; }
+  }
+  function done(oid) {
+    cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = '';
+    C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', '✅ भुगतान मिल गया! ऑर्डर #' + oid));
+    C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर कूरियर से भेजा जाएगा। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
+    $('cartl').innerHTML = ''; $('cartl').appendChild(el('p', 'color:#6b6b6b;margin:0', 'धन्यवाद!')); loadOrders(); $('orders').scrollIntoView({ behavior: 'smooth' });
+  }
+  var SHIP = { new: ['🆕 ऑर्डर मिला', '#fff4e5', '#8a5300'], packed: ['📦 पैक हो गया', '#eef4ff', '#1d4ed8'], shipped: ['🚚 भेज दिया', '#eef4ff', '#1d4ed8'], delivered: ['✅ पहुँच गया', '#e9f8ef', '#0f7a37'] };
+  async function loadOrders() {
+    var L = $('ordl'); if (!ME) return; var r = await sb.rpc('lc_my_store_orders'); var A = (r && r.data) || []; L.innerHTML = '';
+    if (!A.length) { L.appendChild(el('p', 'color:#6b6b6b;margin:0', 'अभी कोई ऑर्डर नहीं है।')); return; }
+    A.forEach(function (o) {
+      var b = el('div'); b.className = 'oc'; var s = o.status === 'cancel' ? ['❌ रद्द', '#fdecec', '#b00020'] : SHIP[o.ship] || SHIP.new;
+      var h = el('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'); h.appendChild(el('b', '', '#' + o.id + ' · ₹' + o.total));
+      var tg = el('span', 'background:' + s[1] + ';color:' + s[2], s[0]); tg.className = 'tag'; h.appendChild(tg);
+      var pg = el('span', 'background:' + (o.paid ? '#e9f8ef;color:#0f7a37' : '#fff4e5;color:#8a5300'), o.paid ? '💳 भुगतान मिला' : '⏳ भुगतान बाकी'); pg.className = 'tag'; h.appendChild(pg);
+      h.appendChild(el('small', 'margin-left:auto;color:#6b6b6b', new Date(o.at).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }))); b.appendChild(h);
+      b.appendChild(el('div', 'margin-top:6px', (o.items || []).map(function (i) { return i.name + ' × ' + i.q; }).join(', ')));
+      if (o.card) b.appendChild(el('div', '', '🖨 प्रिंट: ' + (o.card.title || '') + (o.card.slug ? ' (livecard.in/v/' + o.card.slug + ')' : '')));
+      b.appendChild(el('div', 'color:#444', '🚚 ' + [o.name, o.mobile, o.addr].filter(Boolean).join(', ')));
+      if (o.courier || o.tracking) b.appendChild(el('div', 'font-weight:800;color:#1d4ed8', '📮 ' + [o.courier, o.tracking ? 'ट्रैकिंग: ' + o.tracking : ''].filter(Boolean).join(' · ')));
+      L.appendChild(b);
+    });
+  }
+  paintCart();
+  client().then(async function () {
+    if (!window.supabase) return;
+    sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'spywell-studio-auth' } });
+    var s = await sb.auth.getSession(); ME = s && s.data && s.data.session && s.data.session.user;
+    if (ME) {
+      var r = await sb.from('studio_designs').select('id,slug,title,status,content_json,updated_at').eq('user_id', ME.id).eq('product_type', 'visiting').order('updated_at', { ascending: false }).limit(30);
+      CARDS = (r && r.data) || []; loadOrders();
+    }
+    $('ck').removeAttribute('data-ready'); if (count()) paintCheckout();
+    if (location.hash === '#orders' || location.hash === '#cart' || location.hash === '#checkout') { var t = $(location.hash.slice(1)); if (t) setTimeout(function () { t.scrollIntoView(); }, 200); }
+  });
+})();

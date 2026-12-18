@@ -1,0 +1,5 @@
+-- Applied live 18 Dec 2026 via MCP (lc_card_order_full_store, lc_store_print_cards):
+-- studio_store_orders: print_design_id, cust_email/city/state/pin, courier, tracking_no, ship_status, shipped_at, delivered_at, mail_admin_at, mail_buyer_at
+-- RPCs: lc_card_order (login, own card, full address -> livecard store order, pay rzp), lc_my_store_orders (buyer), lc_store_ship (owner),
+--       lc_store_order_mail (service role, for order emails in lc-store-pay), lc_store_print_cards (owner sees chosen cards)
+-- studio_settings qr_store_url = '/store/'

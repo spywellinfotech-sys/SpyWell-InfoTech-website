@@ -39,6 +39,7 @@ function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
 var EN=(function(){try{return (localStorage.getItem('sp_lang')||localStorage.getItem('dy_lang')||'en')!=='hi'}catch(e){return true}})();
 function T(en,hi){return EN?en:hi}
 var slug=new URLSearchParams(location.search).get('s')||'';
+if(slug==='livecard'&&!/[?&]mini=1/.test(location.search)){location.replace('/store/');}
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});/* logged-in LiveCard user: order is linked to their account (card buyer = Premium/Verified) */
 var r=await sb.rpc('studio_store_public',{p_slug:slug});var S=r.data;
 if(!S){app.innerHTML='';app.appendChild(h('div',{class:'hd'},[h('h1',{text:T('Store not available','स्टोर उपलब्ध नहीं है')})]));return}

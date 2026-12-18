@@ -47,7 +47,9 @@ var ST=null,PR=[],OR=[],TAB=new URLSearchParams(location.search).get('t')||'prod
 var BU=[];try{var bl=await sb.from('studio_billing').select('d').eq('user_id',UID).maybeSingle();((bl.data&&bl.data.d&&bl.data.d.items)||[]).forEach(function(it){if(it&&it.upi&&BU.indexOf(it.upi)<0)BU.push(String(it.upi).trim())})}catch(e){}
 async function load(){var a=await sb.from('studio_store').select('*').eq('design_id',D.id).maybeSingle();ST=a.data;
   var b=await sb.from('studio_store_products').select('*').eq('design_id',D.id).order('sort').order('created_at');PR=b.data||[];
-  var c=await sb.from('studio_store_orders').select('*').eq('design_id',D.id).order('created_at',{ascending:false}).limit(100);OR=c.data||[]}
+  var c=await sb.from('studio_store_orders').select('*').eq('design_id',D.id).order('created_at',{ascending:false}).limit(100);OR=c.data||[];
+  try{var ids=OR.map(function(o){return o.print_design_id}).filter(Boolean);PD={};if(ids.length){var pd=await sb.rpc('lc_store_print_cards',{p_ids:ids});(pd.data||[]).forEach(function(x){PD[x.id]=x})}}catch(e){}}
+var PD={};
 var ADMOFF=false;try{var mb=await sb.rpc('studio_my_block',{p_design:D.id});ADMOFF=!!(mb.data&&mb.data.store_off)}catch(e){}
 function shopUrl(){return (/(^|\.)livecard\.in$/.test(location.hostname)?'https://livecard.in/shop/':location.origin+'/studio/store/view/?s=')+encodeURIComponent(D.slug||'')}
 async function setStyleFlag(on){try{var cj=D.content_json||{};cj.style=cj.style&&typeof cj.style==='object'?cj.style:{};if(!!cj.style.store===on)return;cj.style.store=on;D.content_json=cj;await sb.from('studio_designs').update({content_json:cj}).eq('id',D.id)}catch(e){}}
@@ -106,12 +108,21 @@ function ordView(){if(!OR.length){app.appendChild(h('div',{class:'c k',text:'अ
     if(o.paid_at)b.appendChild(h('div',{style:'margin:4px 0;padding:6px 10px;border-radius:10px;background:#e7f6ec;color:#0f7a37;font-weight:800;display:inline-block',text:'✅ ऑनलाइन भुगतान मिल गया'+(o.rzp_payment_id?' · '+o.rzp_payment_id:'')}));else if(o.pay==='rzp')b.appendChild(h('div',{style:'margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff7e6;color:#9a5b00;font-weight:700;display:inline-block',text:'⏳ Razorpay भुगतान अभी नहीं हुआ'}));
     (o.items||[]).forEach(function(i){b.appendChild(h('div',{text:'• '+i.name+' × '+i.q+' = '+rs(i.price*i.q)}))});
     b.appendChild(h('b',{style:'display:block;margin-top:4px',text:'कुल: '+rs(o.total)}));
+    if(o.print_design_id){var pc=PD[o.print_design_id];b.appendChild(h('div',{style:'margin:4px 0;font-weight:700'},['🖨 प्रिंट करने वाला कार्ड: ',pc&&pc.slug?h('a',{href:'/v/'+encodeURIComponent(pc.slug),target:'_blank',text:(pc.name||pc.slug)+' (livecard.in/v/'+pc.slug+')'}):h('span',{text:pc&&pc.name||'—'})]))}
+    if(o.cust_email)b.appendChild(h('div',{class:'k',text:'✉️ '+o.cust_email}));
     if(o.cust_addr)b.appendChild(h('div',{class:'k',text:'📍 '+o.cust_addr}));if(o.cust_note)b.appendChild(h('div',{class:'k',text:'📝 '+o.cust_note}));
     var ac=h('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'});
     ac.appendChild(h('a',{class:'sm',href:'tel:+91'+o.cust_mobile,style:'text-decoration:none;color:#1f2430',text:'📞 '+o.cust_mobile}));
     ac.appendChild(h('a',{class:'sm',href:'https://wa.me/91'+o.cust_mobile+'?text='+encodeURIComponent('नमस्ते '+o.cust_name+', आपका ऑर्डर #'+o.id+' ('+rs(o.total)+') मिल गया है।'),target:'_blank',style:'text-decoration:none;color:#0f7a37',text:'WhatsApp'}));
     var se=h('select',{style:'width:auto;padding:7px'});Object.keys(SN).forEach(function(k){var op=h('option',{value:k,text:SN[k][0]});if(k===o.status)op.selected=true;se.appendChild(op)});se.onchange=async function(){await sb.from('studio_store_orders').update({status:se.value}).eq('id',o.id);await load();draw()};ac.appendChild(se);
-    b.appendChild(ac);app.appendChild(b)})}
+    b.appendChild(ac);
+    var sh=h('div',{style:'margin-top:8px;padding:8px;border:1px dashed #cfd3dc;border-radius:10px'});sh.appendChild(h('div',{style:'font-weight:800;margin-bottom:4px',text:'🚚 शिपिंग (ग्राहक को उसके खाते में दिखेगा)'}));
+    var SS={new:'🆕 अभी नहीं भेजा',packed:'📦 पैक हो गया',shipped:'🚚 भेज दिया',delivered:'✅ पहुँच गया'},ss=h('select',{style:'width:auto;padding:7px'});Object.keys(SS).forEach(function(k){var op=h('option',{value:k,text:SS[k]});if(k===(o.ship_status||'new'))op.selected=true;ss.appendChild(op)});
+    var cu=h('input',{maxlength:'60',placeholder:'कूरियर (जैसे: India Post, DTDC)',style:'margin-top:6px'});cu.value=o.courier||'';var tr=h('input',{maxlength:'80',placeholder:'ट्रैकिंग नंबर',style:'margin-top:6px'});tr.value=o.tracking_no||'';
+    var sm=h('div',{class:'k'});sh.appendChild(ss);sh.appendChild(cu);sh.appendChild(tr);
+    sh.appendChild(h('button',{class:'sm',style:'margin-top:6px',text:'💾 शिपिंग सेव करें',onclick:async function(){this.disabled=true;var r=await sb.rpc('lc_store_ship',{p_order:o.id,p_courier:cu.value,p_tracking:tr.value,p_ship:ss.value});this.disabled=false;if(r.error||(r.data&&r.data.error)){sm.textContent='सेव नहीं हुआ';return}sm.textContent='✓ सेव हो गया';await load();draw()}}));
+    if(o.tracking_no)sh.appendChild(h('a',{class:'sm',style:'margin-top:6px;margin-left:6px;text-decoration:none;color:#0f7a37',href:'https://wa.me/91'+o.cust_mobile+'?text='+encodeURIComponent('नमस्ते '+o.cust_name+', आपका ऑर्डर #'+o.id+' भेज दिया गया है। '+(o.courier||'कूरियर')+' ट्रैकिंग नंबर: '+o.tracking_no),target:'_blank',text:'📲 ट्रैकिंग WhatsApp करें'}));
+    sh.appendChild(sm);b.appendChild(sh);app.appendChild(b)})}
 function upiBox(box,after){var row=h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'});
   BU.forEach(function(u){row.appendChild(h('button',{class:'sm',style:'border-color:#16a34a;color:#0f7a37',text:'✓ '+u,onclick:function(){inp.value=u}}))});if(BU.length)box.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'आपके बैंक/बिलिंग कार्ड में सेव UPI — दबाकर चुनें:'}));box.appendChild(row);
   var inp=h('input',{maxlength:'60',placeholder:'जैसे: 9876543210@ybl',style:'margin-top:8px'});inp.value=ST&&ST.upi||'';box.appendChild(inp);var m=h('div',{});

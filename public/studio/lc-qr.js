@@ -13,7 +13,7 @@ function tier(sb,id){if(!sb||!id)return Promise.resolve({paid:false});if(CACHE[i
   /* Dec 18 2026 (John): the card owner's own QR is only for physical PVC/NFC card buyers, admins, or users an admin turned on.
      lc_qr_own decides. paid=true -> show QR + download; paid=false -> no QR, show the order-card button. */
   CACHE[id]=sb.rpc('lc_qr_own',{p_id:id}).then(function(r){var d=r&&r.data;if(d&&d.store)STORE=d.store;return {paid:!!(d&&d.ok),why:d&&d.why,uno:d&&d.uno}},function(){delete CACHE[id];return {paid:false}});return CACHE[id]}
-var STORE='/studio/store/view/?s=livecard';
+var STORE='/store/';
 /* Button that opens the LiveCard online store (PVC / NFC card) */
 function orderBtn(dark){var w=document.createElement('div');w.style.cssText='max-width:380px;margin:8px auto 0;text-align:center;font:600 13.5px/1.45 system-ui,sans-serif;'+(dark?'color:#fff':'color:#5a3b00');
   var a=document.createElement('a');a.href=STORE;a.className='lc-order-card';a.textContent='💳 असली QR/NFC कार्ड मँगाएँ';

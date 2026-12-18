@@ -89,7 +89,7 @@ var P=['card','nfc','inv','site','domain'].map(function(k){var p=P0.filter(funct
 var CART=[];try{CART=JSON.parse(localStorage.getItem('lc_cart')||'[]')||[]}catch(e){}
 CART=CART.filter(function(c){return DS.some(function(d){return d.id===c.design_id})});
 var ADDQ=(new URLSearchParams(location.search).get('add')||'').split(',').filter(Boolean),AUTO=false;ADDQ.forEach(function(z){var a=z.split(':');if(a.length===2&&['card','site','domain','nfc','inv'].indexOf(a[0])>=0&&DS.some(function(d){return d.id===a[1]})){AUTO=true;if(!CART.some(function(c){return c.kind===a[0]&&c.design_id===a[1]}))CART.push({kind:a[0],design_id:a[1]})}});try{localStorage.setItem('lc_cart',JSON.stringify(CART))}catch(e){}
-function saveC(){try{localStorage.setItem('lc_cart',JSON.stringify(CART))}catch(e){}bar();try{tabs()}catch(e){}}
+function saveC(){if(CART.some(function(c){return c.kind==='nfc'})){CART=CART.filter(function(c){return c.kind!=='nfc'});try{localStorage.setItem('lc_cart',JSON.stringify(CART))}catch(e){}location.href='/store/?add=nfc';return}try{localStorage.setItem('lc_cart',JSON.stringify(CART))}catch(e){}bar();try{tabs()}catch(e){}}
 function inC(k,id){return CART.some(function(c){return c.kind===k&&c.design_id===id})}
 var VIEW=(new URLSearchParams(location.search).get('tab')||'shop');
 function tabs(){var T=[['all','▦ सभी प्रोडक्ट'],['card','🪪 डिजिटल कार्ड'],['nfc','📶 NFC कार्ड'],['web','🌐 वेबसाइट'],['inv','💌 निमंत्रण'],['addon','➕ ऐड-ऑन व फ़्री'],['orders','📦 मेरे ऑर्डर']];$('tabs').innerHTML=T.map(function(t){var on=t[0]==='orders'?VIEW==='orders':(VIEW!=='orders'&&CAT===t[0]);return '<button type="button" class="tb'+(on?' on':'')+'" data-v="'+t[0]+'">'+t[1]+'</button>'}).join('');
@@ -103,7 +103,7 @@ async function orders(){m.innerHTML='<p class="k">लोड हो रहा ह
   var h='';var NF=(r[2].data)||[];if(NF.length){h+='<b style="display:block;margin:4px 0 8px">📲 NFC कार्ड की स्थिति</b>';NF.forEach(function(n){h+='<div class="od"><b>'+(ON[n.status]||n.status)+'</b><div class="k">ऑर्डर: '+dn(n.created_at)+(n.courier?' · 🚚 '+esc(n.courier):'')+(n.tracking_no?' · ट्रैकिंग: '+esc(n.tracking_no):'')+'</div></div>'})}
   h+='<b style="display:block;margin:10px 0 8px">🧾 मेरे भुगतान</b>';
   h+=L.length?L.map(function(o){return '<div class="od"><div style="display:flex"><b style="flex:1">✅ '+dn(o.t)+'</b><b>₹'+o.amt+'</b></div><div class="k">'+o.it.map(esc).join('<br>')+'</div></div>'}).join(''):'<p class="k">अभी तक कोई ऑर्डर नहीं।</p>';
-  m.innerHTML=h}
+  m.innerHTML='<a href="/store/#orders" style="display:block;margin:0 0 10px;padding:12px;border-radius:12px;background:#fff4f4;border:1.5px solid #d4141c;color:#b8121a;font-weight:800;text-decoration:none">🪪 असली PVC / NFC कार्ड के ऑर्डर, कूरियर और ट्रैकिंग देखें →</a>'+h}
 function draw(){tabs();
   var h=LF?'<div style="margin:4px 0 12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;text-align:center"><b style="font-size:19px">🎉 लॉन्च ऑफ़र — सब कुछ फ़्री</b><div style="font-size:13.5px;opacity:.92;margin-top:3px">सीमित समय के लिए कोई पैसा नहीं। कार्ड, वेबसाइट, निमंत्रण सब बनाइए।</div></div>':'';
   P.forEach(function(p,i){if(CAT!=='all'&&p.e.c!==CAT)return;var L=p.t==='v'?VIS:INV,e=p.e;

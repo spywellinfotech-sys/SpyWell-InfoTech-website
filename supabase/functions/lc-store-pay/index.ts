@@ -4,6 +4,7 @@
 // Actions (no login, buyer is a guest): create {slug, order, mobile} -> Razorpay order; verify {order_id, payment_id, signature}.
 // Webhook: Razorpay POST with x-razorpay-signature (events payment.captured, order.paid), checked with the webhook secret.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { sendMail } from "./smtp.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -38,6 +39,44 @@ async function creds(): Promise<{ key_id: string; secret: string; webhook: strin
   };
 }
 
+// order emails (Zoho SMTP, same settings as reminder mails): full details + card copy + address to the admin, confirmation to the buyer. Each sent once.
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as any)[c]);
+async function mailOrder(id: number) {
+  try {
+    const { data: o } = await sb.rpc("lc_store_order_mail", { p_order: id });
+    if (!o || (o.mail_admin_at && (o.mail_buyer_at || !o.email))) return;
+    const { data: c } = await sb.rpc("lc_mail_smtp");
+    const pass = Deno.env.get("SMTP_PASS") || c?.pass || "";
+    if (!c || !pass) return;
+    const items = (o.items || []).map((i: any) => `${i.name} × ${i.q} = ₹${i.price * i.q}`);
+    const f = o.card?.fields || {}, link = o.card?.slug ? `https://livecard.in/v/${encodeURIComponent(o.card.slug)}` : "";
+    const cardRows: [string, string][] = [["Name", f.name], ["Business", f.business], ["Designation", f.designation], ["Mobile", f.mobile], ["WhatsApp", f.whatsapp], ["Email", f.email], ["Website", f.website], ["Address", [f.address, f.city, f.state, f.pin].filter(Boolean).join(", ")]].filter((r) => r[1]) as any;
+    const paidTxt = o.paid_at ? `Paid online (Razorpay ${o.payment || ""})` : o.pay === "upi" ? "UPI (check payment)" : o.pay === "rzp" ? "Razorpay — not paid yet" : "Cash on delivery";
+    const tbl = (rows: [string, string][]) => `<table style="border-collapse:collapse;font:14px Arial">${rows.map(([k, v]) => `<tr><td style="padding:4px 10px 4px 0;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
+    const send = (to: string, subject: string, html: string, text: string) => sendMail({ host: c.host, port: c.port, user: c.user, pass, fromName: c.from_name || "LiveCard", to, subject, html, text, domain: "spywell.in" });
+    if (!o.mail_admin_at) {
+      const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">New LiveCard order #${o.id}</h2>
+<p>${items.map(esc).join("<br>")}<br><b>Total: ₹${o.total}</b> · ${esc(paidTxt)}</p>
+<h3 style="margin:16px 0 6px">🚚 Delivery address</h3>${tbl([["Name", o.name], ["Mobile", o.mobile], ["Address", o.addr], ["Note", o.note]].filter((r) => r[1]) as any)}
+<h3 style="margin:16px 0 6px">🖨 Card to print (design copy)</h3>${link ? `<p><a href="${link}">${link}</a> (live card)</p>` : "<p>No card chosen</p>"}${tbl(cardRows)}
+<p style="color:#666;margin-top:16px">Print-ready: open LiveCard Admin → Print card. Add courier &amp; tracking in Store → Orders.</p></div>`;
+      const text = `New LiveCard order #${o.id}\n${items.join("\n")}\nTotal: Rs ${o.total} (${paidTxt})\n\nDelivery: ${o.name}, ${o.mobile}\n${o.addr}\n\nCard: ${link}\n${cardRows.map(([k, v]) => k + ": " + v).join("\n")}`;
+      await send(c.user, `New order #${o.id} · ₹${o.total} · ${o.name}`, html, text);
+      await sb.from("studio_store_orders").update({ mail_admin_at: new Date().toISOString() }).eq("id", o.id);
+    }
+    if (o.email && !o.mail_buyer_at) {
+      const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">✅ आपका LiveCard ऑर्डर मिल गया (#${o.id})</h2>
+<p>${items.map(esc).join("<br>")}<br><b>कुल: ₹${o.total}</b> · ${esc(o.paid_at ? "भुगतान मिल गया" : paidTxt)}</p>
+<h3 style="margin:16px 0 6px">🚚 डिलीवरी पता</h3>${tbl([["नाम", o.name], ["मोबाइल", o.mobile], ["पता", o.addr]])}
+${link ? `<p>🖨 प्रिंट होने वाला कार्ड: <a href="${link}">${link}</a></p>` : ""}
+<p>कूरियर और ट्रैकिंग नंबर आपके LiveCard खाते में "मेरे ऑर्डर" में दिखेगा: <a href="https://livecard.in/store/#orders">livecard.in/store</a></p>
+<p style="color:#666">Thank you · LiveCard.in</p></div>`;
+      const text = `Your LiveCard order #${o.id} is received.\n${items.join("\n")}\nTotal: Rs ${o.total}\nDelivery: ${o.name}, ${o.mobile}, ${o.addr}\nCard: ${link}\nTrack: https://livecard.in/store/#orders`;
+      try { await send(o.email, `आपका LiveCard ऑर्डर #${o.id} मिल गया`, html, text); await sb.from("studio_store_orders").update({ mail_buyer_at: new Date().toISOString() }).eq("id", o.id); } catch { /* bad buyer address */ }
+    }
+  } catch (e) { console.log("mail", String((e as Error)?.message || e)); }
+}
+
 // mark paid exactly once; amount (paise) must match the saved order total
 async function markPaid(rzpOrder: string, payId: string, paise: number | null): Promise<boolean> {
   const { data: o } = await sb.from("studio_store_orders").select("id,total,paid_at").eq("rzp_order_id", rzpOrder).maybeSingle();
@@ -46,6 +85,7 @@ async function markPaid(rzpOrder: string, payId: string, paise: number | null): 
   if (paise !== null && paise !== o.total * 100) return false;
   const u = await sb.from("studio_store_orders").update({ paid_at: new Date().toISOString(), rzp_payment_id: payId, pay: "rzp" })
     .eq("id", o.id).is("paid_at", null);
+  if (!u.error) await mailOrder(o.id);
   return !u.error;
 }
 
