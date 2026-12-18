@@ -46,7 +46,7 @@ var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}
 var TOK='',D=null,FL='due';
 async function fn(body){var r=await fetch(B+'/functions/v1/lc-remind',{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+TOK},body:JSON.stringify(body)});var j={};try{j=await r.json()}catch(e){}j._s=r.status;return j}
 function note(box,t,ok){var m=box.querySelector('.msg');if(m)m.remove();box.appendChild(h('div',{class:'msg '+(ok?'ok':'bad'),text:t}))}
-var ERR={no_smtp_pass:'पहले नीचे "ईमेल भेजने वाला खाता" में Zoho का पासवर्ड सेव करें।',smtp_failed:'Zoho से ईमेल नहीं गया। पासवर्ड या सेटिंग जाँचें।',nobody:'इस समय कोई ग्राहक नहीं मिला।',unauthorized:'लॉगिन दोबारा करें।'};
+var ERR={no_test:'पहले टेस्ट ईमेल सफल होना चाहिए।',no_smtp_pass:'पहले नीचे "ईमेल भेजने वाला खाता" में Zoho का पासवर्ड सेव करें।',smtp_failed:'Zoho से ईमेल नहीं गया। पासवर्ड या सेटिंग जाँचें।',nobody:'इस समय कोई ग्राहक नहीं मिला।',unauthorized:'लॉगिन दोबारा करें।'};
 function isDue(p,c){return !p.unsub&&!p.complete&&p.sent<c.max_per_user&&(!p.last_sent||Date.now()-new Date(p.last_sent).getTime()>c.gap_days*864e5)}
 async function load(){
   var r=await sb.rpc('lc_mail_admin_get');if(r.error){say('डेटा नहीं मिला: '+r.error.message,true);return}D=r.data;draw()}
@@ -54,11 +54,11 @@ function draw(){
   var c=D.cfg;app.textContent='';
   /* on/off */
   var st=h('div',{class:'c'});var sw=h('button',{class:'sw '+(c.enabled?'on':'off'),text:c.enabled?'✅ चालू':'⛔ बंद'});
-  st.appendChild(h('div',{class:'big'},[h('span',{class:'ic',text:c.enabled?'📬':'📪'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:c.enabled?'रिमाइंडर ईमेल चालू हैं':'रिमाइंडर ईमेल बंद हैं'}),h('span',{class:'mut',text:c.enabled?'रोज़ सुबह 11 बजे अधूरे कार्ड वालों को ईमेल जाता है।':'चालू करने पर रोज़ सुबह 11 बजे, नियमों के हिसाब से, अधूरे कार्ड वालों को ईमेल जाएगा।'})]),sw]));
-  if(c.last_run_at)st.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'पिछली बार: '+dt(c.last_run_at)+' · '+(c.last_run_res&&c.last_run_res.error?'रुका: पासवर्ड नहीं':('भेजे '+((c.last_run_res&&c.last_run_res.sent)||0)+', फेल '+((c.last_run_res&&c.last_run_res.failed)||0)))}));
+  st.appendChild(h('div',{class:'big'},[h('span',{class:'ic',text:c.enabled?'📬':'📪'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:c.enabled?'रिमाइंडर ईमेल चालू हैं':'रिमाइंडर ईमेल बंद हैं'}),h('span',{class:'mut',text:c.enabled?(c.smtp_ok?'रोज़ सुबह 11 बजे अधूरे कार्ड वालों को ईमेल जाता है।':'चालू है, पर नीचे Zoho पासवर्ड सेव करके टेस्ट ईमेल सफल होने तक किसी ग्राहक को ईमेल नहीं जाएगा।'):'चालू करने पर रोज़ सुबह 11 बजे, नियमों के हिसाब से, अधूरे कार्ड वालों को ईमेल जाएगा।'})]),sw]));
+  if(c.last_run_at)st.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'पिछली बार: '+dt(c.last_run_at)+' · '+(c.last_run_res&&c.last_run_res.error?(c.last_run_res.error==='no_test'?'रुका: टेस्ट ईमेल अभी सफल नहीं हुआ':'रुका: पासवर्ड नहीं'):('भेजे '+((c.last_run_res&&c.last_run_res.sent)||0)+', फेल '+((c.last_run_res&&c.last_run_res.failed)||0)))}));
   sw.onclick=async function(){var to=!c.enabled;
-    if(to){if(!c.smtp_pass_saved){note(st,ERR.no_smtp_pass,false);return}
-      if(!confirm('चालू करने पर रोज़ सुबह 11 बजे ग्राहकों को आपके नाम (info@spywell.in) से ईमेल जाएगा। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
+    if(to){
+      if(!confirm((c.smtp_ok?'':'टेस्ट ईमेल सफल होने तक कोई ईमेल नहीं जाएगा। ')+'चालू करने पर रोज़ सुबह 11 बजे ग्राहकों को आपके नाम (info@spywell.in) से ईमेल जाएगा। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
     sw.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{enabled:to}});sw.disabled=false;if(x.error){note(st,x.error.message,false);return}load()};
   app.appendChild(st);
   /* numbers */
@@ -75,7 +75,7 @@ function draw(){
   var sv=h('button',{class:'btn',text:'💾 नियम सेव करें'});sv.onclick=async function(){var p={};rb.querySelectorAll('input').forEach(function(i){p[i.dataset.k]=parseInt(i.value)});sv.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:p});sv.disabled=false;if(x.error){note(rb,'सेव नहीं हुआ: '+x.error.message,false);return}note(rb,'सेव हो गया ✅',true);setTimeout(load,800)};rb.appendChild(sv);app.appendChild(rb);
   /* sender */
   var sm=h('div',{class:'c'});sm.appendChild(h('h2',{text:'✉️ ईमेल भेजने वाला खाता'}));
-  sm.appendChild(h('div',{class:'mut',text:c.smtp_pass_saved?'✅ पासवर्ड सेव है। बदलना हो तो नया डालकर सेव करें।':'❌ पासवर्ड अभी सेव नहीं है, इसलिए ईमेल नहीं जा सकते।'}));
+  sm.appendChild(h('div',{class:'mut',text:c.smtp_pass_saved?(c.smtp_ok?'✅ पासवर्ड सेव है और टेस्ट ईमेल सफल रहा। बदलना हो तो नया डालकर सेव करें, फिर दोबारा टेस्ट भेजें।':'⚠️ पासवर्ड सेव है, पर टेस्ट ईमेल अभी सफल नहीं हुआ। नीचे "मुझे टेस्ट ईमेल भेजें" दबाएँ, तभी ग्राहकों को ईमेल जाएँगे।'):'❌ पासवर्ड अभी सेव नहीं है, इसलिए ईमेल नहीं जा सकते।'}));
   var hu=h('input',{value:c.smtp_user,autocomplete:'off'}),hh=h('input',{value:c.smtp_host}),hp=h('input',{type:'number',value:String(c.smtp_port)}),hn=h('input',{value:c.from_name});
   sm.appendChild(h('div',{class:'row2'},[h('div',{},[h('label',{text:'ईमेल (From)'}),hu]),h('div',{},[h('label',{text:'भेजने वाले का नाम'}),hn])]));
   sm.appendChild(h('div',{class:'row2'},[h('div',{},[h('label',{text:'SMTP सर्वर'}),hh]),h('div',{},[h('label',{text:'पोर्ट'}),hp])]));
@@ -83,7 +83,7 @@ function draw(){
   sm.appendChild(h('div',{class:'mut',text:'Zoho Mail में Two-Factor चालू है तो Zoho Mail → Settings → Security → App Passwords से नया पासवर्ड बनाकर यहाँ डालें। खाता zoho.com पर है तो सर्वर smtp.zoho.com रखें।'}));
   var ss=h('button',{class:'btn',text:'💾 सेव करें'});ss.onclick=async function(){ss.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{smtp_user:hu.value,smtp_host:hh.value,smtp_port:parseInt(hp.value),from_name:hn.value}});
     if(!x.error&&pw.value){var y=await sb.rpc('lc_mail_admin_set_pass',{p_pass:pw.value});pw.value='';if(y.error)x=y}ss.disabled=false;if(x.error){note(sm,'सेव नहीं हुआ: '+x.error.message,false);return}note(sm,'सेव हो गया ✅',true);setTimeout(load,800)};
-  var ts=h('button',{class:'btn g',text:'🧪 मुझे टेस्ट ईमेल भेजें'});ts.onclick=async function(){ts.disabled=true;var j=await fn({action:'test'});ts.disabled=false;if(j.ok)note(sm,'टेस्ट ईमेल '+j.to+' पर भेजा ✅ (एक ग्राहक का नमूना; उस ग्राहक को कुछ नहीं गया)',true);else note(sm,(ERR[j.code]||'नहीं गया')+(j.error?' ('+j.error+')':''),false)};
+  var ts=h('button',{class:'btn g',text:'🧪 मुझे टेस्ट ईमेल भेजें'});ts.onclick=async function(){ts.disabled=true;var j=await fn({action:'test'});ts.disabled=false;if(j.ok){note(sm,'टेस्ट ईमेल '+j.to+' पर भेजा ✅ (एक ग्राहक का नमूना; उस ग्राहक को कुछ नहीं गया)। अब रोज़ सुबह 11 बजे ग्राहकों को ईमेल जा सकेंगे।',true);setTimeout(load,2500)}else note(sm,(ERR[j.code]||'नहीं गया')+(j.error?' ('+j.error+')':''),false)};
   sm.appendChild(ss);sm.appendChild(ts);app.appendChild(sm);
   /* people */
   var pb=h('div',{class:'c'});pb.appendChild(h('h2',{text:'👥 ग्राहक'}));var fl=h('div',{class:'flt'});pb.appendChild(fl);var lst=h('div');pb.appendChild(lst);

@@ -102,7 +102,7 @@ async function smtpCfg() {
   const { data, error } = await sb.rpc("lc_mail_smtp");
   if (error || !data) throw new Error("cfg");
   const pass = Deno.env.get("SMTP_PASS") || data.pass || "";
-  return { ...data, pass } as { host: string; port: number; user: string; from_name: string; enabled: boolean; cron_key: string; pass: string };
+  return { ...data, pass } as { host: string; port: number; user: string; from_name: string; enabled: boolean; cron_key: string; ok: boolean; pass: string };
 }
 
 async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: ReturnType<typeof build>) {
@@ -150,6 +150,8 @@ Deno.serve(async (req) => {
     if ((req.headers.get("x-lc-key") || "") !== c.cron_key) return json({ code: "unauthorized" }, 401);
     if (!c.enabled) return json({ code: "off" });
     if (!c.pass) { await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: { error: "no_smtp_pass" } }).eq("id", 1); return json({ code: "no_smtp_pass" }, 503); }
+    // customers only get mail after a test mail to the admin worked with this password
+    if (!c.ok) { await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: { error: "no_test" } }).eq("id", 1); return json({ code: "no_test" }, 503); }
     const { data } = await sb.rpc("lc_remind_due", {});
     const due = (data || []) as Person[];
     let sent = 0, failed = 0;
@@ -161,7 +163,9 @@ Deno.serve(async (req) => {
       await new Promise((r) => setTimeout(r, 1500));
     }
     const res = { due: due.length, sent, failed };
-    await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: res }).eq("id", 1);
+    const upd: Record<string, unknown> = { last_run_at: new Date().toISOString(), last_run_res: res };
+    if (failed >= 3 && sent === 0) upd.smtp_ok_at = null; // password stopped working: wait for a new test
+    await sb.from("lc_mail_cfg").update(upd).eq("id", 1);
     return json(res);
   }
 
@@ -169,7 +173,7 @@ Deno.serve(async (req) => {
   if (!admin) return json({ code: "unauthorized" }, 401);
   if (b.action === "status") {
     const c = await smtpCfg();
-    return json({ smtp_ready: !!c.pass, enabled: c.enabled, host: c.host, user: c.user, admin_email: admin.email });
+    return json({ smtp_ready: !!c.pass, smtp_ok: c.ok, enabled: c.enabled, host: c.host, user: c.user, admin_email: admin.email });
   }
   if (b.action === "preview" || b.action === "test") {
     const p = await personFor(b.user_id);
@@ -183,6 +187,7 @@ Deno.serve(async (req) => {
     try { await send(c, to, { ...m, subject: "[टेस्ट] " + m.subject }); }
     catch (e) { await sb.from("lc_mail_log").insert({ email: to, pct: p.pct, status: "failed", kind: "test", error: String((e as Error)?.message || e).slice(0, 300) }); return json({ code: "smtp_failed", error: String((e as Error)?.message || e).slice(0, 200) }, 502); }
     await sb.from("lc_mail_log").insert({ email: to, pct: p.pct, status: "test", kind: "test" });
+    await sb.from("lc_mail_cfg").update({ smtp_ok_at: new Date().toISOString() }).eq("id", 1);
     return json({ ok: true, to, about: p.email });
   }
   return json({ code: "bad_request" }, 400);
