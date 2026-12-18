@@ -1108,13 +1108,16 @@ async function loadList(){
     var setL=async function(v){LAY=v;localStorage.setItem('lc_layout',v);paintL();var cur=await sb.from('studio_profiles').select('card_json').eq('id',ME.id).maybeSingle();var cj=Object.assign({},(cur.data&&cur.data.card_json)||{});cj.home_layout=v;await sb.from('studio_profiles').update({card_json:cj}).eq('id',ME.id);if(v==='tiles'){sessionStorage.setItem('lc_lay','1');location.href='/studio/apphome/'}};
     lc.onclick=function(){setL('classic')};lt.onclick=function(){setL('tiles')}}catch(e){}
   try{var gq=sessionStorage.getItem('lc_go')||new URLSearchParams(location.search).get('go');sessionStorage.removeItem('lc_go');
-    if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
-      setTimeout(function(){if(gq==='visiting'||gq==='invitation'){var gb=document.querySelector('[data-new='+gq+']');if(gb)gb.click()}
+    if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat|finish)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
+      setTimeout(function(){if(gq==='finish'){lcFinishCard()}else if(gq==='visiting'||gq==='invitation'){var gb=document.querySelector('[data-new='+gq+']');if(gb)gb.click()}
         else if(gq==='ref'){setTab('home');if(typeof openRef==='function')openRef()}
         else if(gq==='inbox'){if(typeof openInbox==='function')openInbox()}else if(gq==='chat'){if(typeof openChat==='function')openChat()}else if(gq==='greeting')openGr();else if(gq==='address')openAd('home');
         else if(gq==='car')location.href='/studio/carqr/';else if(gq==='leads')location.href='/studio/leads/';else if(gq==='places')location.href='/studio/places/';
         else if(typeof setTab==='function')setTab(gq)},500)}}catch(e){}
 }
+async function lcFinishCard(){try{var r=await sb.from('studio_designs').select('id,status,content_json,updated_at').eq('user_id',ME.id).eq('product_type','visiting').order('updated_at',{ascending:false}).limit(20);var L=(r.data||[]);if(!L.length||!window.LCQuickEdit){var gb=document.querySelector('[data-new=visiting]');if(gb)gb.click();return}
+  var sc=function(d){try{return LCQuickEdit.score(d.content_json||{})}catch(e){return 0}};L.sort(function(a,b){return ((b.status==='published')-(a.status==='published'))||(sc(b)-sc(a))});var d=L[0];
+  LCQuickEdit.open(sb,d.id,{done:async function(){if(d.status!=='published'&&window.LCQuickPub){try{var q=await LCQuickPub.publish(sb,d.id);if(q&&q.ok)LCQuickPub.sheet(q);else if(q&&q.pay){location.href='/studio/editor/?v=20261129&id='+d.id+'#pub';return}}catch(e){}}try{loadList()}catch(e){}}})}catch(e){}}
 var SUBI={},PLN2={card:'विज़िटिंग कार्ड',site:'मिनी वेबसाइट',domain:'वेबसाइट + अपना डोमेन'},STX={free:'🆓 फ्री',active:'✅ चालू',grace:'⚠️ ग्रेस पीरियड',expired:'⛔ खत्म',unpaid:'💳 भुगतान बाकी',upgrade:'⬆️ अपग्रेड चाहिए'};
 async function loadSubs(){
   var ids=LIST.filter(function(x){return x.product_type==='visiting'}).map(function(x){return x.id});

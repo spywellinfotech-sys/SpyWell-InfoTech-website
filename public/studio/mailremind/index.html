@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अधूरे कार्ड · रिमाइंडर ईमेल | LiveCard एडमिन</title><meta name="robots" content="noindex"><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#8b1a2b;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:680px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
+.big{display:flex;align-items:center;gap:12px}.big .ic{font-size:34px}.big b{display:block;font-size:18px}
+.sw{flex:none;border:0;border-radius:99px;padding:10px 16px;font:800 15px inherit;font-family:inherit;cursor:pointer}
+.on{background:var(--g);color:#fff}.off{background:#e5e7eb;color:#111}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.nums div{background:#fafafa;border:1px solid var(--line);border-radius:10px;text-align:center;padding:6px 2px}.nums b{display:block;font-size:18px;color:var(--w)}.nums span{font-size:11.5px;color:var(--mut)}
+label{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+input{width:100%;padding:10px;border:1px solid #d6d9e0;border-radius:10px;font:inherit}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:10px 14px;font:700 14.5px inherit;font-family:inherit;cursor:pointer;background:var(--r);color:#fff;margin:8px 6px 0 0}
+.btn.g{background:#fff;color:var(--r);border:1.5px solid var(--r)}.btn:disabled{opacity:.5}
+.p{border-top:1px solid var(--line);padding:10px 0}.p:first-child{border-top:0}
+.p .n{font-weight:800}.bar{height:7px;background:#f1e3e1;border-radius:9px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;border-radius:9px}
+.ch{display:inline-block;font-size:11.5px;background:#fff1f1;color:#991b1b;border-radius:99px;padding:1px 8px;margin:2px 3px 0 0}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;margin:2px 3px 0 0;background:#eef2ff;color:#3730a3}
+.tag.ok{background:#dcfce7;color:#166534}.tag.no{background:#f3f4f6;color:#374151}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.flt button{border:1px solid #d6d9e0;background:#fff;border-radius:99px;padding:5px 11px;font:13px inherit;font-family:inherit;cursor:pointer}.flt button.a{background:var(--w);color:#fff;border-color:var(--w)}
+.lg{font-size:13px;border-top:1px solid var(--line);padding:6px 0}
+.msg{padding:12px;border-radius:10px;margin-top:10px;font-size:14px}.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}
+#pv{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;flex-direction:column}#pv.s{display:flex}
+#pv .h{background:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center}#pv .h b{flex:1;font-size:14px}#pv iframe{flex:1;border:0;background:#fff;width:100%}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">‹ एडमिन</a><b>📧 अधूरे कार्ड · रिमाइंडर ईमेल</b></div>
+<div class="wrap" id="app"><div class="c mut">लोड हो रहा है…</div></div>
+<div id="pv"><div class="h"><b id="pvt"></b><button class="btn g" style="margin:0" id="pvx">बंद करें</button></div><iframe id="pvf" title="ईमेल प्रीव्यू" sandbox=""></iframe></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+var app=document.getElementById('app');
+var L={base:'नाम/मोबाइल',photo:'फ़ोटो',logo:'लोगो',business:'दुकान का नाम',skills:'स्किल्स',about:'बारे में',maplink:'लोकेशन',services:'सेवाएँ',email:'ईमेल',address:'पता',dealsin:'Deals in',experience:'अनुभव',gallery:'गैलरी',city:'शहर',designation:'पद',hours:'समय',education:'पढ़ाई',facebook:'Facebook',instagram:'Instagram',state:'राज्य',pin:'पिन',youtube:'YouTube',linkedin:'LinkedIn',gbiz:'Google रिव्यू',website:'वेबसाइट'};
+function h(t,p,k){var e=document.createElement(t);for(var a in p||{}){if(a==='class')e.className=p[a];else if(a==='text')e.textContent=p[a];else if(a.slice(0,2)==='on')e[a]=p[a];else if(p[a]!=null)e.setAttribute(a,p[a])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function dt(x){return x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):''}
+function say(t,bad){app.textContent='';app.appendChild(h('div',{class:'c'+(bad?' msg bad':''),text:t}))}
+if(!window.supabase){say('लोड नहीं हो पाया',true);return}
+var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
+var TOK='',D=null,FL='due';
+async function fn(body){var r=await fetch(B+'/functions/v1/lc-remind',{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+TOK},body:JSON.stringify(body)});var j={};try{j=await r.json()}catch(e){}j._s=r.status;return j}
+function note(box,t,ok){var m=box.querySelector('.msg');if(m)m.remove();box.appendChild(h('div',{class:'msg '+(ok?'ok':'bad'),text:t}))}
+var ERR={no_smtp_pass:'पहले नीचे "ईमेल भेजने वाला खाता" में Zoho का पासवर्ड सेव करें।',smtp_failed:'Zoho से ईमेल नहीं गया। पासवर्ड या सेटिंग जाँचें।',nobody:'इस समय कोई ग्राहक नहीं मिला।',unauthorized:'लॉगिन दोबारा करें।'};
+function isDue(p,c){return !p.unsub&&!p.complete&&p.sent<c.max_per_user&&(!p.last_sent||Date.now()-new Date(p.last_sent).getTime()>c.gap_days*864e5)}
+async function load(){
+  var r=await sb.rpc('lc_mail_admin_get');if(r.error){say('डेटा नहीं मिला: '+r.error.message,true);return}D=r.data;draw()}
+function draw(){
+  var c=D.cfg;app.textContent='';
+  /* on/off */
+  var st=h('div',{class:'c'});var sw=h('button',{class:'sw '+(c.enabled?'on':'off'),text:c.enabled?'✅ चालू':'⛔ बंद'});
+  st.appendChild(h('div',{class:'big'},[h('span',{class:'ic',text:c.enabled?'📬':'📪'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:c.enabled?'रिमाइंडर ईमेल चालू हैं':'रिमाइंडर ईमेल बंद हैं'}),h('span',{class:'mut',text:c.enabled?'रोज़ सुबह 11 बजे अधूरे कार्ड वालों को ईमेल जाता है।':'चालू करने पर रोज़ सुबह 11 बजे, नियमों के हिसाब से, अधूरे कार्ड वालों को ईमेल जाएगा।'})]),sw]));
+  if(c.last_run_at)st.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'पिछली बार: '+dt(c.last_run_at)+' · '+(c.last_run_res&&c.last_run_res.error?'रुका: पासवर्ड नहीं':('भेजे '+((c.last_run_res&&c.last_run_res.sent)||0)+', फेल '+((c.last_run_res&&c.last_run_res.failed)||0)))}));
+  sw.onclick=async function(){var to=!c.enabled;
+    if(to){if(!c.smtp_pass_saved){note(st,ERR.no_smtp_pass,false);return}
+      if(!confirm('चालू करने पर रोज़ सुबह 11 बजे ग्राहकों को आपके नाम (info@spywell.in) से ईमेल जाएगा। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
+    sw.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{enabled:to}});sw.disabled=false;if(x.error){note(st,x.error.message,false);return}load()};
+  app.appendChild(st);
+  /* numbers */
+  var ppl=D.people||[],inc=ppl.filter(function(p){return !p.complete}).length,noc=ppl.filter(function(p){return !p.has_card}).length;
+  var nb=h('div',{class:'c'});nb.appendChild(h('h2',{text:'📊 आँकड़े'}));var g=h('div',{class:'nums'});
+  [[ppl.length,'ईमेल वाले ग्राहक'],[inc,'अधूरे / बिना कार्ड'],[noc,'कार्ड नहीं बना'],[D.due,'अभी भेजने लायक'],[D.sent_total,'कुल भेजे'],[D.unsub_total,'ईमेल बंद करवाए']].forEach(function(x){g.appendChild(h('div',{},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});
+  nb.appendChild(g);app.appendChild(nb);
+  /* rules */
+  var rb=h('div',{class:'c'});rb.appendChild(h('h2',{text:'⚙️ नियम'}));
+  rb.appendChild(h('div',{class:'mut',text:'कार्ड पूरा होते ही या ग्राहक के "बंद करें" दबाते ही ईमेल रुक जाते हैं। नया खाता 1 दिन बाद गिना जाता है। सिर्फ़ इनविटेशन कार्ड वालों को नहीं भेजा जाता।'}));
+  function num(k,t,min,max){var i=h('input',{type:'number',min:String(min),max:String(max),value:String(c[k])});i.dataset.k=k;return h('div',{},[h('label',{text:t}),i])}
+  rb.appendChild(h('div',{class:'row2'},[num('gap_days','दो ईमेल के बीच कम से कम (दिन)',1,60),num('max_per_user','एक ग्राहक को कुल कितने ईमेल',1,20)]));
+  rb.appendChild(h('div',{class:'row2'},[num('daily_limit','एक दिन में ज़्यादा से ज़्यादा',1,300),num('threshold','इतने % से कम हो तो अधूरा',20,100)]));
+  var sv=h('button',{class:'btn',text:'💾 नियम सेव करें'});sv.onclick=async function(){var p={};rb.querySelectorAll('input').forEach(function(i){p[i.dataset.k]=parseInt(i.value)});sv.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:p});sv.disabled=false;if(x.error){note(rb,'सेव नहीं हुआ: '+x.error.message,false);return}note(rb,'सेव हो गया ✅',true);setTimeout(load,800)};rb.appendChild(sv);app.appendChild(rb);
+  /* sender */
+  var sm=h('div',{class:'c'});sm.appendChild(h('h2',{text:'✉️ ईमेल भेजने वाला खाता'}));
+  sm.appendChild(h('div',{class:'mut',text:c.smtp_pass_saved?'✅ पासवर्ड सेव है। बदलना हो तो नया डालकर सेव करें।':'❌ पासवर्ड अभी सेव नहीं है, इसलिए ईमेल नहीं जा सकते।'}));
+  var hu=h('input',{value:c.smtp_user,autocomplete:'off'}),hh=h('input',{value:c.smtp_host}),hp=h('input',{type:'number',value:String(c.smtp_port)}),hn=h('input',{value:c.from_name});
+  sm.appendChild(h('div',{class:'row2'},[h('div',{},[h('label',{text:'ईमेल (From)'}),hu]),h('div',{},[h('label',{text:'भेजने वाले का नाम'}),hn])]));
+  sm.appendChild(h('div',{class:'row2'},[h('div',{},[h('label',{text:'SMTP सर्वर'}),hh]),h('div',{},[h('label',{text:'पोर्ट'}),hp])]));
+  var pw=h('input',{type:'password',placeholder:'Zoho App Password',autocomplete:'new-password'});sm.appendChild(h('label',{text:'Zoho पासवर्ड (सिर्फ़ सेव होता है, दोबारा दिखता नहीं)'}));sm.appendChild(pw);
+  sm.appendChild(h('div',{class:'mut',text:'Zoho Mail में Two-Factor चालू है तो Zoho Mail → Settings → Security → App Passwords से नया पासवर्ड बनाकर यहाँ डालें। खाता zoho.com पर है तो सर्वर smtp.zoho.com रखें।'}));
+  var ss=h('button',{class:'btn',text:'💾 सेव करें'});ss.onclick=async function(){ss.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{smtp_user:hu.value,smtp_host:hh.value,smtp_port:parseInt(hp.value),from_name:hn.value}});
+    if(!x.error&&pw.value){var y=await sb.rpc('lc_mail_admin_set_pass',{p_pass:pw.value});pw.value='';if(y.error)x=y}ss.disabled=false;if(x.error){note(sm,'सेव नहीं हुआ: '+x.error.message,false);return}note(sm,'सेव हो गया ✅',true);setTimeout(load,800)};
+  var ts=h('button',{class:'btn g',text:'🧪 मुझे टेस्ट ईमेल भेजें'});ts.onclick=async function(){ts.disabled=true;var j=await fn({action:'test'});ts.disabled=false;if(j.ok)note(sm,'टेस्ट ईमेल '+j.to+' पर भेजा ✅ (एक ग्राहक का नमूना; उस ग्राहक को कुछ नहीं गया)',true);else note(sm,(ERR[j.code]||'नहीं गया')+(j.error?' ('+j.error+')':''),false)};
+  sm.appendChild(ss);sm.appendChild(ts);app.appendChild(sm);
+  /* people */
+  var pb=h('div',{class:'c'});pb.appendChild(h('h2',{text:'👥 ग्राहक'}));var fl=h('div',{class:'flt'});pb.appendChild(fl);var lst=h('div');pb.appendChild(lst);
+  [['due','अभी भेजने लायक'],['inc','सभी अधूरे'],['nocard','कार्ड नहीं'],['sent','जिन्हें भेजा'],['unsub','बंद करवाया'],['all','सभी']].forEach(function(f){var b=h('button',{class:FL===f[0]?'a':'',text:f[1]});b.onclick=function(){FL=f[0];draw()};fl.appendChild(b)});
+  var sel=ppl.filter(function(p){return FL==='all'||(FL==='due'&&isDue(p,c))||(FL==='inc'&&!p.complete)||(FL==='nocard'&&!p.has_card)||(FL==='sent'&&p.sent>0)||(FL==='unsub'&&p.unsub)});
+  if(!sel.length)lst.appendChild(h('div',{class:'mut',text:'कोई नहीं'}));
+  sel.forEach(function(p){var d=h('div',{class:'p'});d.appendChild(h('div',{class:'n',text:(p.name||'(नाम नहीं)')}));d.appendChild(h('div',{class:'mut',text:p.email}));
+    if(p.has_card){var col=p.pct>=80?'#16a34a':p.pct>=50?'#ea8a0a':'#d4141c';d.appendChild(h('div',{class:'bar'},[h('i',{style:'width:'+p.pct+'%;background:'+col})]));d.appendChild(h('span',{class:'tag',text:'📊 '+p.pct+'% पूरा'}))}
+    else d.appendChild(h('span',{class:'tag no',text:'🪪 कार्ड नहीं बना'}));
+    if(p.has_card&&!p.live)d.appendChild(h('span',{class:'tag no',text:'ड्राफ़्ट (लाइव नहीं)'}));
+    if(p.complete)d.appendChild(h('span',{class:'tag ok',text:'✅ पूरा'}));if(p.unsub)d.appendChild(h('span',{class:'tag no',text:'🔕 ईमेल बंद करवाया'}));
+    if(p.sent)d.appendChild(h('span',{class:'tag',text:'📧 '+p.sent+' बार भेजा · '+dt(p.last_sent)}));
+    var ms=h('div');(p.missing||[]).slice(0,6).forEach(function(k){ms.appendChild(h('span',{class:'ch',text:L[k]||k}))});if((p.missing||[]).length>6)ms.appendChild(h('span',{class:'ch',text:'+'+((p.missing.length)-6)}));d.appendChild(ms);
+    var pvb=h('button',{class:'btn g',style:'padding:6px 10px;font-size:13px',text:'👁️ ईमेल कैसा दिखेगा'});pvb.onclick=async function(){pvb.disabled=true;var j=await fn({action:'preview',user_id:p.user_id});pvb.disabled=false;if(!j.html){alert(ERR[j.code]||'प्रीव्यू नहीं बना');return}document.getElementById('pvt').textContent=j.subject;document.getElementById('pvf').srcdoc=j.html;document.getElementById('pv').classList.add('s')};d.appendChild(pvb);
+    lst.appendChild(d)});
+  app.appendChild(pb);
+  /* log */
+  var lb=h('div',{class:'c'});lb.appendChild(h('h2',{text:'🧾 हाल के ईमेल'}));var SN={sent:'✅ गया',failed:'❌ फेल',test:'🧪 टेस्ट',sending:'⏳ भेज रहे'};
+  if(!(D.log||[]).length)lb.appendChild(h('div',{class:'mut',text:'अभी तक कोई ईमेल नहीं गया।'}));
+  (D.log||[]).forEach(function(l){lb.appendChild(h('div',{class:'lg'},[h('b',{text:(SN[l.status]||l.status)+' '}),(l.email||'')+' · '+dt(l.created_at)+(l.pct!=null?' · '+l.pct+'%':''),l.error?h('div',{class:'mut',text:l.error}):null]))});
+  app.appendChild(lb);
+}
+document.getElementById('pvx').onclick=function(){document.getElementById('pv').classList.remove('s');document.getElementById('pvf').srcdoc=''};
+(async function(){var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}TOK=s.data.session.access_token;
+  var a=await sb.rpc('studio_is_admin');if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।',true);return}load()})();
+})();
+</script></body></html>

@@ -46,6 +46,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   function grpOpen(re){var q=[].filter.call(document.querySelectorAll('.gh'),function(x){return re.test(x.textContent)})[0];if(!q)return null;if(q.nextElementSibling&&q.nextElementSibling.hidden)q.click();return q}
   var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')app.insertBefore(aiTop,MW)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
   qt('💳','Smart Card ऑर्डर (QR / NFC)','#0f172a,#1d4ed8','/studio/smartorders/');
+  qt('📧','अधूरे कार्ड · रिमाइंडर ईमेल','#7a0a10,#d4141c','/studio/mailremind/');
   qt('💰','सर्विस चार्जेज़ और कीमतें','#0e5a6b,#1a8a9e',function(){window.__admMore(true);grpOpen(/पैसा, AI टोकन/);var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();setTimeout(function(){hd.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
   var KG=h('div',{class:'stats',style:'margin-top:0'}),XG=h('div',{class:'stats',style:'margin:0 0 10px'});app.appendChild(KG);MB.insertBefore(XG,QG.nextSibling);
   function sbx(g,v,t,fn){var d=h('div',{class:'stat'},[h('b',{text:String(v)}),h('span',{text:t})]);if(fn){d.style.cursor='pointer';d.onclick=fn}g.appendChild(d);return d}
