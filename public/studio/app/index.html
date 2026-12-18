@@ -84,7 +84,7 @@ label{font-size:14px;font-weight:600;color:var(--mut)}
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
 <script src="/studio/render.js?v=20261216pf"></script>
-<script src="/studio/lc-push.js?v=1"></script><script src="/studio/qr.js"></script><script src="/studio/lc-qr.js"></script>
+<script src="/studio/lc-push.js?v=1"></script><script src="/studio/qr.js"></script><script src="/studio/lc-qr.js?v=20261218own"></script>
 <script>
 (function(){
 var VER='2.0.0';
@@ -199,14 +199,14 @@ function clicks(){var c=(STATS&&STATS.card&&STATS.card.clicks)||{};return c}
 function sheet(html){$('shin').innerHTML=html+'<button class="btn alt" id="sh-x" style="margin-top:12px">बंद करें</button>';$('sh').classList.add('on');on('sh-x',function(){$('sh').classList.remove('on')})}
 $('sh').addEventListener('click',function(e){if(e.target.id==='sh')$('sh').classList.remove('on')});
 function shareSheet(d){var u=dUrl(d),nm=d.title||PF.name||'',tx=(d.product_type==='invitation'?nm+' — निमंत्रण:\n':nm+' का डिजिटल कार्ड:\n')+u;
-  sheet('<h3 style="font-size:22px">📤 शेयर करें</h3><p class="mut" style="word-break:break-all">'+esc(u)+'</p><div class="g2"><button class="btn teal" id="s-wa">💬 WhatsApp</button><button class="btn" id="s-cp">🔗 लिंक कॉपी</button><button class="btn alt" id="s-qr">▦ QR कोड</button><button class="btn alt" id="s-more">📲 और ऐप</button></div><a class="btn sun" style="margin-top:10px" href="'+esc(u)+'">👁️ कार्ड खोलें</a>');
+  sheet('<h3 style="font-size:22px">📤 शेयर करें</h3><p class="mut" style="word-break:break-all">'+esc(u)+'</p><div class="g2"><button class="btn teal" id="s-wa">💬 WhatsApp</button><button class="btn" id="s-cp">🔗 लिंक कॉपी</button><button class="btn alt" id="s-qr">'+(d.product_type==='invitation'?'▦ QR कोड':'💳 QR / NFC कार्ड')+'</button><button class="btn alt" id="s-more">📲 और ऐप</button></div><a class="btn sun" style="margin-top:10px" href="'+esc(u)+'">👁️ कार्ड खोलें</a>');
   on('s-wa',function(){wa('',tx)});on('s-cp',function(){copy(u)});on('s-qr',function(){qrSheet(d)});on('s-more',function(){shareText(tx)})}
 function qrSheet(d){var u=dUrl(d);sheet('<h3 style="font-size:22px">▦ मेरा QR</h3><div style="display:grid;place-items:center;margin:12px 0"><canvas id="qrc" style="width:min(72vw,300px);height:min(72vw,300px);background:#fff;border-radius:16px"></canvas></div><p class="mut" style="text-align:center">स्कैन करते ही कार्ड खुलेगा और सेव होगा<br><b>Created with LiveCard.in</b></p>');
   var cv=$('qrc');if(d.product_type==='invitation'||!window.LCQR){try{window.StudioQR.draw(cv,u,900)}catch(e){}return}
-  try{LCQR.draw(cv,u,900,'free');LCQR.guard(cv)}catch(e){try{window.StudioQR.draw(cv,u,900)}catch(e2){}}
+  cv.style.visibility='hidden';try{LCQR.guard(cv)}catch(e){}
   var box=document.createElement('div');cv.parentNode.parentNode.insertBefore(box,cv.parentNode.nextSibling);
-  LCQR.tier(sb,d.id).then(async function(t){if(!document.body.contains(cv))return;if(!t.paid){try{LCQR.draw(cv,u,900,'free',{uno:t.uno})}catch(e){}box.appendChild(LCQR.upsell(d.id));return}
-    try{await LCQR.draw(cv,u,900,'paid',{uno:t.uno})}catch(e){}
+  LCQR.tier(sb,d.id).then(async function(t){if(!document.body.contains(cv))return;if(!t.paid){cv.parentNode.remove();box.appendChild(LCQR.orderBtn());return}
+    cv.style.visibility='';try{await LCQR.draw(cv,u,900,'paid',{uno:t.uno})}catch(e){}
     box.innerHTML='<div class="g2" style="margin-top:6px"><button class="btn" id="q-dl">⬇️ QR डाउनलोड</button><button class="btn alt" id="q-pr">🖨️ प्रिंट फ़ाइल</button></div>';
     on('q-dl',function(){var r=LCQR.save(cv,'livecard-qr-'+(d.slug||'card'));toast(r==='saved'?'✅ QR सेव हुआ':'❌ सेव नहीं हुआ')});
     on('q-pr',async function(){try{var c=await LCQR.printPng(u,{uno:t.uno,name:d.title||PF.name||''});var r=LCQR.save(c,'livecard-qr-print-'+(d.slug||'card'));toast(r==='saved'?'✅ प्रिंट फ़ाइल सेव हुई':'❌ सेव नहीं हुई')}catch(e){toast('❌ नहीं बन पाई')}})})}

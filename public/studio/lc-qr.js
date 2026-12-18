@@ -10,7 +10,17 @@ function img(src){if(!src)return Promise.resolve(null);if(IMG[src])return IMG[sr
 function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()}
 /* Ask the server whether this card gets the paid QR. Any error = free (safe default). */
 function tier(sb,id){if(!sb||!id)return Promise.resolve({paid:false});if(CACHE[id])return CACHE[id];
-  CACHE[id]=sb.rpc('lc_qr_tier',{p_id:id}).then(function(r){var d=r&&r.data;return {paid:!!(d&&d.paid),why:d&&d.why}},function(){delete CACHE[id];return {paid:false}});return CACHE[id]}
+  /* Dec 18 2026 (John): the card owner's own QR is only for physical PVC/NFC card buyers, admins, or users an admin turned on.
+     lc_qr_own decides. paid=true -> show QR + download; paid=false -> no QR, show the order-card button. */
+  CACHE[id]=sb.rpc('lc_qr_own',{p_id:id}).then(function(r){var d=r&&r.data;if(d&&d.store)STORE=d.store;return {paid:!!(d&&d.ok),why:d&&d.why,uno:d&&d.uno}},function(){delete CACHE[id];return {paid:false}});return CACHE[id]}
+var STORE='/studio/store/view/?s=livecard';
+/* Button that opens the LiveCard online store (PVC / NFC card) */
+function orderBtn(dark){var w=document.createElement('div');w.style.cssText='max-width:380px;margin:8px auto 0;text-align:center;font:600 13.5px/1.45 system-ui,sans-serif;'+(dark?'color:#fff':'color:#5a3b00');
+  var a=document.createElement('a');a.href=STORE;a.className='lc-order-card';a.textContent='💳 असली QR/NFC कार्ड मँगाएँ';
+  a.style.cssText='display:block;padding:13px 10px;border-radius:14px;text-decoration:none;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#0f172a,#1d4ed8);box-shadow:0 6px 16px rgba(29,78,216,.3)';
+  var n=document.createElement('div');n.style.cssText='margin-top:7px';n.innerHTML='कार्ड लेने पर आपका <b>QR कोड</b> और <b>✔ Verified</b> टैग भी मिलेगा।';
+  w.appendChild(a);w.appendChild(n);return w}
+function storeUrl(){return STORE}
 /* Logo or photo of the card (content_json.images), fetched if the row we have doesn't carry it */
 function logo(sb,x){var im=(x&&x.content_json&&x.content_json.images)||null;
   function pick(i){i=i||{};return (i.logo&&i.logo.url)||(i.photo&&i.photo.url)||''}
@@ -50,10 +60,7 @@ function printPng(url,o){o=o||{};var W=2400,H=2900,c=document.createElement('can
 function save(c,name){var du=c.toDataURL('image/png');if(window.ViNative&&ViNative.save){var r='';try{r=ViNative.save(du.split(',')[1],name)}catch(e){}return r?'saved':'fail'}
   var a=document.createElement('a');a.href=du;a.download=name+'.png';document.body.appendChild(a);a.click();a.remove();return 'saved'}
 /* Small note under a free QR: what the paid QR gives and where to get it */
-function upsell(id,dark){var w=document.createElement('div');w.style.cssText='max-width:380px;margin:8px auto 0;padding:10px 12px;border-radius:14px;text-align:center;font:600 14px/1.45 system-ui,sans-serif;'+(dark?'background:rgba(255,255,255,.14);color:#fff':'background:#fff7e0;border:1.5px solid #f0c24b;color:#5a3b00');
-  w.innerHTML='🔒 यह फ़्री QR सिर्फ़ फ़ोन में दिखाने के लिए है।<br><b>QR डाउनलोड और प्रिंट फ़ाइल</b> प्लान या PVC/NFC कार्ड लेने पर मिलेगी।';
-  var r=document.createElement('div');r.style.cssText='display:flex;gap:8px;margin-top:8px';
-  function a(t,h,bg){var e=document.createElement('a');e.href=h;e.textContent=t;e.style.cssText='flex:1;display:block;padding:9px 6px;border-radius:10px;text-decoration:none;font-weight:800;font-size:13.5px;color:#fff;background:'+bg;return e}
-  if(id)r.appendChild(a('⭐ प्लान लें','/studio/editor/?v=20261129&id='+encodeURIComponent(id)+'&upg=1','#d4141c'));r.appendChild(a('💳 PVC/NFC कार्ड','/studio/smartcard/','#0a7a5a'));w.appendChild(r);return w}
-window.LCQR={tier:tier,logo:logo,initial:initial,draw:draw,guard:guard,printPng:printPng,save:save,upsell:upsell};
+/* Old upsell now shows the order-card button (kept so old callers still work) */
+function upsell(id,dark){return orderBtn(dark)}
+window.LCQR={tier:tier,logo:logo,initial:initial,draw:draw,guard:guard,printPng:printPng,save:save,upsell:upsell,orderBtn:orderBtn,storeUrl:storeUrl};
 })();

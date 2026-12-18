@@ -34,7 +34,7 @@ label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}input,tex
 </style><script src="/studio/lc-play.js?v=1"></script><script src="/studio/lc-theme.js?v=1"></script></head><body>
 <div class="top"><a href="/studio/">←</a><b>💳 Smart Visiting Card</b></div>
 <div class="wrap" id="app"><div class="c k" style="text-align:center;padding:30px">Loading…</div></div>
-<script src="/studio/qr.js"></script><script src="/studio/lc-qr.js"></script>
+<script src="/studio/qr.js"></script><script src="/studio/lc-qr.js?v=20261218own"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
 <script>
 (async function(){
@@ -63,8 +63,8 @@ async function qrPng(d,uno){var F=f(d),W=1200,H=1500,c=document.createElement('c
   LCQR.save(c,'LiveCard-QR-'+(d.slug||'card'))}
 /* free card: QR shown on screen only, with LiveCard mark */
 function qrView(d,uno){var ov=h('div',{style:'position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:8px'});
-  var cv=document.createElement('canvas');LCQR.draw(cv,cardUrl(d),900,'free',{uno:uno});LCQR.guard(cv);cv.style.cssText+=';width:min(80vw,340px);height:min(80vw,340px);background:#fff;border-radius:16px';ov.appendChild(cv);
-  ov.appendChild(LCQR.upsell(d.id,true));ov.appendChild(h('button',{class:'btn alt',style:'max-width:380px',text:T('Close','बंद करें'),onclick:function(){ov.remove()}}));ov.onclick=function(e){if(e.target===ov)ov.remove()};document.body.appendChild(ov)}
+  /* Dec 18 2026: no own QR for free users; send them to order the physical card */
+  ov.appendChild(LCQR.orderBtn(true));ov.appendChild(h('button',{class:'btn alt',style:'max-width:380px',text:T('Close','बंद करें'),onclick:function(){ov.remove()}}));ov.onclick=function(e){if(e.target===ov)ov.remove()};document.body.appendChild(ov)}
 function cardPick(onCh){if(!DS.length)return h('div',{class:'note',html:T('Publish your digital visiting card first. <a href="/studio/">Create card →</a>','पहले अपना डिजिटल विज़िटिंग कार्ड प्रकाशित करें। <a href="/studio/">कार्ड बनाएँ →</a>')});
   var s=h('select',{});DS.forEach(function(x){var o=h('option',{value:x.id,text:'📇 '+(f(x).business||f(x).name||x.title)});if(D&&x.id===D.id)o.selected=true;s.appendChild(o)});s.onchange=function(){D=DS.filter(function(x){return x.id===s.value})[0];onCh&&onCh()};return s}
 function draw(){app.textContent='';
@@ -72,8 +72,8 @@ function draw(){app.textContent='';
   if(TAB==='orders')return orders();if(SEL)return orderForm();
   var qr=P['qr-pvc']||{price:249},nf=P['nfc-qr-pvc']||{price:699};
   var A=h('div',{class:'pd'});A.appendChild(h('h3',{text:T('A · Digital QR Card','A · डिजिटल QR कार्ड')}));A.appendChild(h('div',{class:'pr',html:T('FREE','फ़्री')}));A.appendChild(h('div',{class:'tag',text:T('Show on your phone and share the link.','फ़ोन में दिखाएँ और लिंक शेयर करें।')}));
-  A.appendChild(h('ul',{html:T('<li>Your digital visiting card & unique link</li><li>QR code on your phone screen (LiveCard logo + your user number)</li><li>QR download and print file with a plan or PVC/NFC card</li><li>Call, WhatsApp, email, location, save contact</li>','<li>आपका डिजिटल विज़िटिंग कार्ड और लिंक</li><li>QR कोड फ़ोन स्क्रीन पर (LiveCard लोगो और आपके यूज़र नंबर के साथ)</li><li>QR डाउनलोड और प्रिंट फ़ाइल: प्लान या PVC/NFC कार्ड के साथ</li><li>कॉल, WhatsApp, ईमेल, लोकेशन, कॉन्टैक्ट सेव</li>')}));
-  if(USER&&DS.length){var cp=cardPick();A.appendChild(h('div',{style:'margin-top:8px'},[cp]));var qb=h('button',{class:'btn g',text:T('▦ Show my QR','▦ मेरा QR देखें'),onclick:async function(){qb.disabled=true;try{var t=await LCQR.tier(sb,D.id);if(t.paid)await qrPng(D,t.uno);else qrView(D,t.uno)}catch(e){}qb.disabled=false}});A.appendChild(qb);
+  A.appendChild(h('ul',{html:T('<li>Your digital visiting card & unique link</li><li>Your QR code, download and print file come with the PVC/NFC card</li><li>✔ Verified tag for card buyers</li><li>Call, WhatsApp, email, location, save contact</li>','<li>आपका डिजिटल विज़िटिंग कार्ड और लिंक</li><li>आपका QR कोड, डाउनलोड और प्रिंट फ़ाइल: PVC/NFC कार्ड के साथ</li><li>कार्ड लेने वालों को ✔ Verified टैग</li><li>कॉल, WhatsApp, ईमेल, लोकेशन, कॉन्टैक्ट सेव</li>')}));
+  if(USER&&DS.length){var cp=cardPick();A.appendChild(h('div',{style:'margin-top:8px'},[cp]));var qb=h('button',{class:'btn g',text:T('💳 Order real QR/NFC card','💳 असली QR/NFC कार्ड मँगाएँ'),onclick:async function(){qb.disabled=true;try{var t=await LCQR.tier(sb,D.id);if(t.paid)await qrPng(D,t.uno);else location.href=LCQR.storeUrl()}catch(e){}qb.disabled=false}});A.appendChild(qb);
     LCQR.tier(sb,D&&D.id).then(function(t){if(t.paid)qb.textContent=T('⬇️ Download QR (PNG)','⬇️ QR डाउनलोड करें (PNG)')})}
   else A.appendChild(h('a',{class:'btn g',href:'/studio/',text:T('Create free card','फ़्री कार्ड बनाएँ')}));app.appendChild(A);
   if(CAT.physical===false){var Z=h('div',{class:'pd'});Z.appendChild(h('span',{class:'badge',text:T('COMING SOON','जल्द आ रहा है')}));Z.appendChild(h('h3',{text:T('Printed PVC & NFC cards','छपे हुए PVC और NFC कार्ड')}));

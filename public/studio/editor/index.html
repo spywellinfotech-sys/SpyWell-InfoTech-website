@@ -73,7 +73,7 @@ input[type=checkbox]:not([data-ck]){-webkit-appearance:none!important;appearance
 <div id="full" hidden><button class="x" id="fullx">बंद करें ✕</button><div class="sheet" id="fullpv"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
 <script src="/studio/render.js?v=20261216pf"></script>
-<script src="/studio/qr.js"></script><script src="/studio/lc-qr.js"></script>
+<script src="/studio/qr.js"></script><script src="/studio/lc-qr.js?v=20261218own"></script>
 <script>
 (function(){
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
@@ -776,9 +776,9 @@ function pPub(p){
     var url=pubUrl(D.slug);
     p.appendChild(h('div',{class:'item'},[h('b',{text:'✅ आपका कार्ड लाइव है'}),h('div',{class:'k',text:url,style:'word-break:break-all;margin-top:6px'})]));
     var cv=h('canvas');cv.style.cssText='width:200px;height:200px;display:block;margin:12px auto;border:1px solid #e8d5ad';
-    p.appendChild(cv);if(D.product_type!=='visiting'||!window.LCQR){try{window.StudioQR.draw(cv,url,600)}catch(e){}}else{try{LCQR.draw(cv,url,600,'free');LCQR.guard(cv)}catch(e){try{window.StudioQR.draw(cv,url,600)}catch(e2){}}
-      var qbx=h('div',{});p.appendChild(qbx);(function(xd){LCQR.tier(sb,D.id).then(async function(t){if(!t.paid){try{LCQR.draw(cv,url,600,'free',{uno:t.uno})}catch(e){}qbx.appendChild(LCQR.upsell(D.id));return}
-        try{await LCQR.draw(cv,url,600,'paid',{uno:t.uno})}catch(e){}
+    p.appendChild(cv);if(D.product_type!=='visiting'||!window.LCQR){try{window.StudioQR.draw(cv,url,600)}catch(e){}}else{cv.style.display='none';try{LCQR.guard(cv)}catch(e){}
+      var qbx=h('div',{});p.appendChild(qbx);(function(xd){LCQR.tier(sb,D.id).then(async function(t){if(!t.paid){cv.remove();qbx.appendChild(LCQR.orderBtn());return}
+        cv.style.display='block';try{await LCQR.draw(cv,url,600,'paid',{uno:t.uno})}catch(e){}
         qbx.appendChild(h('button',{class:'btn alt',text:'⬇️ QR डाउनलोड',onclick:function(){var r=LCQR.save(cv,'livecard-qr-'+(D.slug||'card'));toast(r==='saved'?'✅ QR सेव हुआ':'❌ सेव नहीं हुआ')}}));
         qbx.appendChild(h('button',{class:'btn alt',text:'🖨️ प्रिंट फ़ाइल (बड़ा PNG)',onclick:async function(){try{var c=await LCQR.printPng(url,{uno:t.uno,name:(C.fields||{}).name||D.title||''});var r=LCQR.save(c,'livecard-qr-print-'+(D.slug||'card'));toast(r==='saved'?'✅ प्रिंट फ़ाइल सेव हुई':'❌ सेव नहीं हुई')}catch(e){toast('❌ नहीं बन पाई')}}}))})})({id:D.id,title:D.title,content_json:C})}
     var info=h('div',{class:'k',id:'pubmsg'});

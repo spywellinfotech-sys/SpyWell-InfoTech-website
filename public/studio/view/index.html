@@ -88,6 +88,13 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
     if(isSite)window.StudioRender.site(box,(tp.data&&tp.data.config)||{},c,{cardUrl:'/v/'+encodeURIComponent(s),onAct:track,onShagun:shagunSave,noShagun:sty.shagun_off===true,onThread:async function(){var x=await sb.rpc('studio_enquiry_thread',{p_slug:s,p_visitor:vid});return x.error?[]:(x.data||[])},onThreadReply:async function(id,txt){var x=await sb.rpc('studio_enquiry_visitor_reply',{p_slug:s,p_visitor:vid,p_enquiry:id,p_body:txt});return x.error?'err':x.data},onEnquiry:async function(n,m,msg,c2,l){var x=await sb.rpc('studio_enquiry_add',{p_slug:s,p_name:n,p_mobile:m,p_message:msg,p_visitor:vid,p_city:c2||null,p_loc:l||null});return x.error?'err':x.data}});
     else window.StudioRender.render(box,t,(tp.data&&tp.data.config)||{},c,{onAct:track,onEnquiry:async function(n,m,msg,c2,l){var x=await sb.rpc('studio_enquiry_add',{p_slug:s,p_name:n,p_mobile:m,p_message:msg,p_visitor:vid,p_city:c2||null,p_loc:l||null});return x.error?'err':x.data},onShagun:shagunSave,noShagun:sty.shagun_off===true})}
   paint(cj);
+  /* Dec 18 2026 (John): physical PVC/NFC card buyers are premium users with a Verified tag on their card and mini website */
+  if(t==='visiting'&&!cs){try{sb.rpc('lc_pub_verified',{p_slug:s}).then(function(r){if(!r||r.data!==true||document.getElementById('lc-vbadge'))return;
+    var hiV=(function(){try{return (localStorage.getItem('sp_lang')||'en')==='hi'}catch(e){return false}})();
+    var vb=document.createElement('div');vb.id='lc-vbadge';vb.setAttribute('title',hiV?'असली LiveCard PVC/NFC कार्ड वाले सदस्य':'Member with a real LiveCard PVC/NFC card');
+    vb.innerHTML='<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#0a7a5a;font-size:12px;font-weight:900;margin-right:6px">✔</span>'+(hiV?'वेरिफ़ाइड · LiveCard प्रीमियम':'Verified · LiveCard Premium');
+    vb.style.cssText='display:flex;align-items:center;justify-content:center;width:max-content;max-width:92%;margin:10px auto 0;padding:6px 14px;border-radius:99px;background:linear-gradient(135deg,#065f46,#0a7a5a);color:#fff;font:800 13.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(10,122,90,.3)';
+    if(box&&box.parentNode)box.parentNode.insertBefore(vb,box)},function(){})}catch(e){}}
   /* "Claim Your Card": admin-made card still waiting for its owner -> owner logs in and takes it */
   if(t==='visiting'&&!cs&&!isSite&&q.get('pv')!=='1'){try{var cpv=false;try{cpv=!!(window.frameElement&&window.frameElement.getAttribute('aria-hidden')==='true')}catch(e){}
     if(!cpv)sb.rpc('studio_claim_info',{p_slug:s}).then(function(x){var d=x&&x.data;if(!d||d.c!==true)return;window.__lcClaimable=true;
