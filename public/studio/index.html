@@ -183,7 +183,7 @@ body{padding:0 0 24px 220px}
 <form class="card" id="v-otp" hidden>
 <h1>✉️ ईमेल कोड (OTP) से लॉगिन</h1>
 <div class="k" style="margin-bottom:10px">अपना ईमेल लिखें। हम 6 अंकों का कोड भेजेंगे। पासवर्ड की ज़रूरत नहीं। नया हो तो खाता भी बन जाएगा।</div>
-<div id="ot-nmw" hidden><label>आपका नाम</label><input id="ot-n" maxlength="80" autocomplete="name"></div><label>ईमेल</label><input id="ot-e" type="email" autocomplete="email" required>
+<div id="ot-mbw" hidden><label>📱 मोबाइल नंबर (ज़रूरी)</label><input id="ot-m" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 अंकों का मोबाइल नंबर"></div><div id="ot-nmw" hidden><label>आपका नाम</label><input id="ot-n" maxlength="80" autocomplete="name"></div><label>ईमेल</label><input id="ot-e" type="email" autocomplete="email" required>
 <div id="ot-c" hidden><label>ईमेल में आया कोड</label><input id="ot-k" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="123456"></div>
 <div class="err" id="ot-err"></div><div class="ok" id="ot-ok"></div>
 <button type="submit" id="ot-go">कोड भेजें</button>
@@ -2252,14 +2252,14 @@ $('v-login').onsubmit=async function(e){e.preventDefault();$('li-err').textConte
   var r=await sb.auth.signInWithPassword({email:$('li-e').value.trim(),password:$('li-p').value});
   busy(this,false);if(r.error)$('li-err').textContent=msg(r.error)};
 var OTSENT=false,OTSUP=false;
-function otMode(sup){OTSUP=sup;otReset();$('ot-nmw').hidden=!sup;var h=$('v-otp').querySelector('h1');if(h)h.textContent=sup?'🆕 नया खाता बनाएँ':'✉️ ईमेल कोड (OTP) से लॉगिन';show('otp');if(sup)setTimeout(function(){try{$('ot-n').focus()}catch(e){}},50)}
+function otMode(sup){OTSUP=sup;otReset();$('ot-nmw').hidden=!sup;$('ot-mbw').hidden=!sup;var h=$('v-otp').querySelector('h1');if(h)h.textContent=sup?'🆕 नया खाता बनाएँ':'✉️ ईमेल कोड (OTP) से लॉगिन';show('otp');if(sup)setTimeout(function(){try{$('ot-m').focus()}catch(e){}},50)}
 window.otMode=otMode;$('li-sup').onclick=function(){otMode(true)};$('li-otpb').onclick=function(){otMode(false)};
 
 function otReset(){OTSENT=false;$('ot-c').hidden=true;$('ot-go').textContent='कोड भेजें';$('ot-re').hidden=true;$('ot-ok').textContent='';$('ot-err').textContent='';$('ot-e').readOnly=false}
 $('ot-re').onclick=otReset;
 $('v-otp').onsubmit=async function(e){e.preventDefault();var er=$('ot-err');er.textContent='';var em=$('ot-e').value.trim().toLowerCase();busy(this,true);
   try{
-    if(!OTSENT){if(OTSUP&&!window.LC_IA&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
+    if(!OTSENT){var otm=($('ot-m').value||'').replace(/\D/g,'').slice(-10);if(OTSUP&&(!/^[6-9][0-9]{9}$/.test(otm)||/^(\d)\1{9}$/.test(otm))){er.textContent='पहले सही 10 अंकों का मोबाइल नंबर लिखें';busy(this,false);try{$('ot-m').focus()}catch(e){}return}if(OTSUP&&!window.LC_IA&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP){otd.full_name=$('ot-n').value.trim().slice(0,80);otd.phone=otm;try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
       if(r.error){er.textContent=/rate|too many|seconds/i.test(r.error.message)?'बहुत जल्दी-जल्दी कोशिश हुई, थोड़ी देर बाद करें':msg(r.error)}
       else{try{lcHit(OTSUP?'/studio/#signup-code-sent':'/studio/#otp-code-sent')}catch(e){}OTSENT=true;$('ot-c').hidden=false;$('ot-go').textContent='कोड जाँचें और लॉगिन करें';$('ot-re').hidden=false;$('ot-e').readOnly=true;$('ot-ok').textContent='कोड भेज दिया। ईमेल (स्पैम भी) देखें। अगर कोड की जगह लिंक आए तो उस लिंक को खोलें।'}}
     else{var k=$('ot-k').value.replace(/\s/g,'');if(k.length<6){er.textContent='ईमेल में आया कोड लिखें';busy(this,false);return}
@@ -2704,7 +2704,7 @@ function drawAddr(edit,k){
   box.appendChild(f)}
 var PFP=null,PFD=null,PFV=null;
 async function pfComplete(user,prof){
-  try{if(document.getElementById('pc-ov')||document.querySelector('.wz')||localStorage.getItem('sw_wz')||/[?&#](wz|wizard|new)/.test(location.search+location.hash))return;var k='sp_pc_skip_'+user.id,sk=+localStorage.getItem(k)||0;if(Date.now()-sk<3*864e5)return}catch(e){}
+  try{if(document.getElementById('pc-ov')||document.getElementById('lc-mobgate')||document.querySelector('.wz')||localStorage.getItem('sw_wz')||/[?&#](wz|wizard|new)/.test(location.search+location.hash))return;var k='sp_pc_skip_'+user.id,sk=+localStorage.getItem(k)||0;if(Date.now()-sk<3*864e5)return}catch(e){}
   var p=await sb.from('studio_profiles').select('full_name,phone,card_json').eq('id',user.id).maybeSingle();var pd=p.data||{},cj=pd.card_json||{};
   var hasV=false;try{hasV=(LIST||[]).some(function(x){return x.product_type==='visiting'})}catch(e){}
   if((pd.phone&&pd.full_name)||hasV||document.querySelector('.wz'))return;
@@ -2898,4 +2898,4 @@ function apkSheet(){var o=document.createElement('div');o.style.cssText='positio
   var h=document.createElement('button');h.type='button';h.textContent='या सिर्फ़ होम स्क्रीन पर जोड़ें';h.style.cssText='width:100%;margin:10px 0 0;min-height:40px;background:#fff;color:#555;border:1px solid #ddd;border-radius:12px;font-size:14px';h.onclick=function(){o.remove();if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()};c.appendChild(h);
   o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 b.onclick=function(){if(AND){apkSheet();return}if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()}})();</script><script src="/studio/qr.js"></script><script src="/studio/lc-qr.js"></script><script src="/studio/promo-video.js?v=20261130b"></script>
-<script src="/studio/app-update.js?v=5"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=5" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=12"></script><script src="/studio/lc-share.js?v=5" defer></script></body></html>
+<script src="/studio/app-update.js?v=5"></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=5" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=12"></script><script src="/studio/lc-share.js?v=5" defer></script><script src="/studio/lc-mobgate.js?v=1" defer></script></body></html>
