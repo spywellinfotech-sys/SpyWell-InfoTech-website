@@ -9,7 +9,7 @@
 .hd h1{margin:8px 0 2px;font-size:21px}.hd .k{color:#ffe;opacity:.9}
 .wrap{max-width:900px;margin:auto;padding:10px 10px 110px}
 .cats{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px}.cats button{flex:none;border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:99px;padding:7px 14px;font-weight:700;font-size:14px}.cats button.on{background:var(--w);color:#fff}
-.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:640px){.g{grid-template-columns:repeat(3,1fr)}}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:640px){.g{grid-template-columns:repeat(3,1fr)}}.g.big{grid-template-columns:1fr;gap:16px}@media(min-width:640px){.g.big{grid-template-columns:repeat(2,1fr)}}.g.big .it b{font-size:19px}.g.big .im{aspect-ratio:3/2!important}.ds{white-space:pre-line;font-size:14.5px!important;line-height:1.7;color:#333!important;background:#fafafb;border:1px solid #eee;border-radius:10px;padding:8px 10px;margin:6px 0}
 .it{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .it .im{aspect-ratio:1/1;background:#f1f2f6 center/cover no-repeat}
 .it .b{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
@@ -58,11 +58,11 @@ function draw(){app.textContent='';
   if(S.note)w.appendChild(h('div',{style:'background:#fff7e6;border:1px solid #fde1a6;border-radius:12px;padding:10px;margin:8px 0;font-size:14px',text:'📝 '+S.note}));
   var cats=Array.from(new Set((S.products||[]).map(function(p){return p.cat}).filter(Boolean)));
   if(cats.length>1){var cb=h('div',{class:'cats'});[['all',T('All','सभी')]].concat(cats.map(function(c){return [c,c]})).forEach(function(c){cb.appendChild(h('button',{class:CAT===c[0]?'on':'',text:c[1],onclick:function(){CAT=c[0];draw()}}))});w.appendChild(cb)}
-  var g=h('div',{class:'g'});var L=(S.products||[]).filter(function(p){return CAT==='all'||p.cat===CAT});
+  var L=(S.products||[]).filter(function(p){return CAT==='all'||p.cat===CAT});var BIG=slug==='livecard'||L.some(function(p){return /\n/.test(p.descr||'')});var g=h('div',{class:BIG?'g big':'g'});
   if(!L.length)w.appendChild(h('div',{class:'k',style:'text-align:center;padding:30px',text:T('No products yet.','अभी कोई प्रोडक्ट नहीं है।')}));
   L.forEach(function(p){var it=h('div',{class:'it'});var im=h('div',{class:'im'});if(p.img)im.style.backgroundImage='url("'+p.img+'")';it.appendChild(im);
     var b=h('div',{class:'b'});b.appendChild(h('b',{text:p.name}));var pr=h('div',{},[h('span',{class:'pr',text:rs(p.price)})]);if(p.mrp>p.price)pr.appendChild(h('span',{class:'mrp',text:rs(p.mrp)}));b.appendChild(pr);
-    if(p.descr)b.appendChild(h('div',{class:'k',text:p.descr}));
+    if(p.descr)b.appendChild(h('div',{class:BIG?'k ds':'k',text:p.descr}));
     if(!p.in)b.appendChild(h('div',{class:'oos',text:T('Out of stock','स्टॉक में नहीं')}));
     else if(CART[p.id]){var q=h('div',{class:'qt'});q.appendChild(h('button',{text:'−',onclick:function(){CART[p.id]--;if(CART[p.id]<1)delete CART[p.id];save();draw()}}));q.appendChild(h('span',{text:String(CART[p.id])}));q.appendChild(h('button',{text:'+',onclick:function(){CART[p.id]=Math.min(99,CART[p.id]+1);save();draw()}}));b.appendChild(q)}
     else b.appendChild(h('button',{class:'add',text:T('Add to cart','कार्ट में डालें'),onclick:function(){CART[p.id]=1;save();draw()}}));

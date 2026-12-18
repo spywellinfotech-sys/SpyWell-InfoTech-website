@@ -77,7 +77,7 @@ function prodForm(p){var box=h('div',{class:'c'});p=p||{};
   var pr=h('input',{type:'number',min:'0',placeholder:'बेचने की कीमत ₹'});pr.value=p.price!=null?p.price:'';
   var mr=h('input',{type:'number',min:'0',placeholder:'MRP ₹ (अगर छूट है)'});mr.value=p.mrp!=null?p.mrp:'';
   var ct=h('input',{maxlength:'40',placeholder:'जैसे: कपड़े, मिठाई'});ct.value=p.cat||'';var cl=h('datalist',{id:'cats'});Array.from(new Set(PR.map(function(x){return x.cat}).filter(Boolean))).forEach(function(c){cl.appendChild(h('option',{value:c}))});ct.setAttribute('list','cats');
-  var de=h('textarea',{maxlength:'300',placeholder:'साइज़, रंग, वज़न… (ज़रूरी नहीं)'});de.value=p.descr||'';
+  var de=h('textarea',{maxlength:'700',placeholder:'साइज़, रंग, वज़न… (ज़रूरी नहीं)'});de.value=p.descr||'';
   var stk=h('input',{type:'checkbox',style:'width:auto;margin-right:8px'});stk.checked=p.in_stock!==false;
   var m=h('div',{});
   [h('label',{text:'📷 फ़ोटो'}),fi,im,h('label',{text:'नाम *'}),nm,h('div',{class:'row'},[h('div',{},[h('label',{text:'कीमत ₹ *'}),pr]),h('div',{},[h('label',{text:'MRP ₹'}),mr])]),h('label',{text:'कैटेगरी'}),ct,cl,h('label',{text:'जानकारी'}),de,h('label',{style:'display:flex;align-items:center'},[stk,'स्टॉक में है'])].forEach(function(e){box.appendChild(e)});
