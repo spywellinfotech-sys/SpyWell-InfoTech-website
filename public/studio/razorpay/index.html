@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Razorpay · स्टोर पेमेंट | LiveCard एडमिन</title><meta name="robots" content="noindex"><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0b2a6f,#2563eb);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:680px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 3px}
+input{width:100%;padding:11px;border:1px solid #d6d9e0;border-radius:10px;font:inherit}
+.btn{display:inline-block;border:0;border-radius:10px;padding:11px 16px;font:700 15px inherit;font-family:inherit;cursor:pointer;background:#2563eb;color:#fff;margin:10px 6px 0 0}
+.btn.g{background:#fff;color:#2563eb;border:1.5px solid #2563eb}.btn:disabled{opacity:.5}
+.st{padding:12px;border-radius:12px;font-weight:800}.st.ok{background:#dcfce7;color:#14532d}.st.no{background:#fff7e6;color:#8a4b00}
+.msg{padding:12px;border-radius:10px;margin-top:10px;font-size:14px}.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}
+.url{font:600 13px ui-monospace,monospace;background:#f3f4f6;border-radius:8px;padding:8px;word-break:break-all;margin:4px 0}
+ol{margin:6px 0 0 18px;padding:0}li{margin:4px 0}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">‹ एडमिन</a><b>💳 Razorpay · स्टोर पेमेंट</b></div>
+<div class="wrap" id="app"><div class="c mut">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+var app=document.getElementById('app');
+function h(t,p,k){var e=document.createElement(t);for(var a in p||{}){if(a==='class')e.className=p[a];else if(a==='text')e.textContent=p[a];else if(a.slice(0,2)==='on')e[a]=p[a];else if(p[a]!=null)e.setAttribute(a,p[a])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function say(t,bad){app.textContent='';app.appendChild(h('div',{class:'c'+(bad?' msg bad':''),text:t}))}
+function note(box,t,ok){var m=box.querySelector('.msg');if(m)m.remove();box.appendChild(h('div',{class:'msg '+(ok?'ok':'bad'),text:t}))}
+if(!window.supabase){say('लोड नहीं हो पाया',true);return}
+var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
+var ERR={bad_key_id:'Key ID सही नहीं लगता। यह rzp_live_ या rzp_test_ से शुरू होता है।',bad_secret:'Key Secret सही नहीं लगता, दोबारा कॉपी करके डालें।',bad_webhook:'Webhook secret कम से कम 6 अक्षर का हो।','not allowed':'अनुमति नहीं है।'};
+function em(e){var m=(e&&e.message)||'';for(var k in ERR)if(m.indexOf(k)>=0)return ERR[k];return 'सेव नहीं हुआ: '+m}
+async function load(){var r=await sb.rpc('lc_rzp_admin_get');if(r.error){say('डेटा नहीं मिला: '+r.error.message,true);return}draw(r.data)}
+function draw(D){app.textContent='';
+  var s=h('div',{class:'c'});
+  s.appendChild(h('div',{class:'st '+(D.ready?'ok':'no'),text:D.ready?'✅ Razorpay चालू है। LiveCard और SpyWell InfoTech दोनों स्टोर पर "कार्ड / UPI / नेटबैंकिंग" से पेमेंट का बटन दिख रहा है।':'⚠️ Razorpay अभी बंद है। चाबियाँ सेव होने तक स्टोर पर सिर्फ़ UPI / कैश चलता रहेगा।'}));
+  s.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'Razorpay से अब तक पेड स्टोर ऑर्डर: '+(D.paid||0)+(D.key_id?' · Key ID: '+D.key_id:'')}));
+  if(D.key_id&&D.secret_saved){var t=h('button',{class:'btn g',text:D.enabled?'⏸ Razorpay बंद करें':'▶ Razorpay चालू करें'});t.onclick=async function(){t.disabled=true;var x=await sb.rpc('lc_rzp_admin_set',{p_enabled:!D.enabled});t.disabled=false;if(x.error){note(s,em(x.error),false);return}load()};s.appendChild(t)}
+  app.appendChild(s);
+  var f=h('div',{class:'c'});f.appendChild(h('h2',{text:'🔑 Razorpay चाबियाँ'}));
+  f.appendChild(h('div',{class:'mut',text:'चाबियाँ सिर्फ़ यहाँ डालें, चैट या WhatsApp पर कभी न भेजें। Secret सेव होने के बाद दोबारा नहीं दिखता, सर्वर पर सुरक्षित रहता है। बदलना हो तो नया डालकर सेव करें; खाली छोड़ा तो पुराना ही रहेगा।'}));
+  var ki=h('input',{placeholder:'rzp_live_xxxxxxxxxxxx',autocomplete:'off',value:D.key_id||''});
+  var ks=h('input',{type:'password',placeholder:D.secret_saved?'••••••• (सेव है)':'Key Secret',autocomplete:'new-password'});
+  var kw=h('input',{type:'password',placeholder:D.webhook_saved?'••••••• (सेव है)':'Webhook secret (आप ख़ुद बनाते हैं)',autocomplete:'new-password'});
+  f.appendChild(h('label',{text:'Key ID'}));f.appendChild(ki);
+  f.appendChild(h('label',{text:'Key Secret '+(D.secret_saved?'✅':'')}));f.appendChild(ks);
+  f.appendChild(h('label',{text:'Webhook secret '+(D.webhook_saved?'✅':'(ज़रूरी नहीं, पर अच्छा है)')}));f.appendChild(kw);
+  var sv=h('button',{class:'btn',text:'💾 सेव करें'});sv.onclick=async function(){
+    if(!D.secret_saved&&!ks.value.trim()){note(f,'Key Secret भी डालें।',false);return}
+    sv.disabled=true;var x=await sb.rpc('lc_rzp_admin_set',{p_key_id:ki.value.trim(),p_secret:ks.value.trim(),p_webhook:kw.value.trim()});sv.disabled=false;ks.value='';kw.value='';
+    if(x.error){note(f,em(x.error),false);return}note(f,'सेव हो गया ✅',true);setTimeout(load,700)};
+  f.appendChild(sv);app.appendChild(f);
+  var g=h('div',{class:'c'});g.appendChild(h('h2',{text:'📘 चाबियाँ कहाँ से मिलेंगी'}));
+  g.appendChild(h('ol',{},[h('li',{text:'dashboard.razorpay.com खोलें → Account & Settings (या Settings) → API Keys → Generate Key. Key ID और Key Secret दोनों यहाँ डालें। (Live mode में बनाएँ, Test में नहीं।)'}),
+    h('li',{text:'Account & Settings → Webhooks → Add New Webhook. URL नीचे वाला डालें, Secret में कोई भी पासवर्ड जैसा शब्द बनाएँ और वही ऊपर "Webhook secret" में डालें।'}),
+    h('li',{text:'Events में payment.captured और order.paid चुनें, फिर Create Webhook दबाएँ।'})]));
+  g.appendChild(h('label',{text:'Webhook URL'}));g.appendChild(h('div',{class:'url',text:D.webhook_url}));
+  var cp=h('button',{class:'btn g',text:'📋 URL कॉपी करें'});cp.onclick=function(){try{navigator.clipboard.writeText(D.webhook_url);cp.textContent='✓ कॉपी हो गया'}catch(e){}};g.appendChild(cp);
+  app.appendChild(g)}
+(async function(){var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}
+  var a=await sb.rpc('studio_is_admin');if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।',true);return}load()})();
+})();
+</script></body></html>
