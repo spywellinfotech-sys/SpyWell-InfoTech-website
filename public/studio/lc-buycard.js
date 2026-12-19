@@ -8,6 +8,7 @@
      3. new users without a published card don't see it yet (they are still making their
         first card); they see it on the first app start after their card is live.
    Once per app start (sessionStorage). Close button, "बाद में" and tapping outside all close it.
+   No lifetime / free membership claims (John 19 Dec: "Membership fees lifetime nhi h", "Free nhi h").
    Buy button -> /store/ (PVC ₹499 / NFC ₹999, studio_store_products).
    Preview for checking: add ?lcbuy=1 to any page that loads this file (shows it at once). */
 (function () {
@@ -46,9 +47,9 @@
     im.src = '/studio/lc-buycard.jpg?v=1'; im.alt = 'LiveCard PVC और NFC कार्ड'; im.width = 900; im.height = 600; pic.appendChild(im);
     var b = el('div', 'padding:14px 18px 18px');
     b.appendChild(el('div', 'font-size:21px;font-weight:800;line-height:1.25;color:#b8121a', 'अपना LiveCard कार्ड मँगाएँ'));
-    b.appendChild(el('div', 'font-size:14px;color:#555;margin-top:4px', 'आपके नाम और QR कोड के साथ प्रिंट, घर पर डिलीवरी'));
+    b.appendChild(el('div', 'font-size:14px;color:#555;margin-top:4px', 'कार्ड आपके पते पर भेजा जाएगा'));
     var ul = el('div', 'margin:12px 0 4px;font-size:14.5px;line-height:1.55');
-    ['♾️ लाइफ़टाइम मेंबरशिप, कोई सालाना फ़ीस नहीं', '✔ Verified · Premium टैग', '🏷️ QR स्टिकर साथ में', '🔓 कार्ड लेने पर 5 शेयर की ज़रूरत नहीं'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
+    ['💳 मज़बूत PVC कार्ड, आपकी जानकारी के साथ प्रिंट', '🔳 आपका अपना QR कोड, स्कैन करते ही आपका कार्ड', '📶 NFC कार्ड: फ़ोन से छुआते ही कार्ड खुलेगा', '🏷️ QR स्टिकर साथ में'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
     b.appendChild(ul);
     var pr = el('div', 'display:flex;gap:10px;margin:12px 0 14px');
     [['PVC कार्ड', '₹499'], ['NFC कार्ड', '₹999']].forEach(function (p) {
