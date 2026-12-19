@@ -1,6 +1,7 @@
 /* LiveCard: free users share their card 5 times to keep using LiveCard free (Dec 17 2026).
    Rule (John): a real share counts (app left for 5s+), link opened or not; FB share = 5. Paid users are exempt.
    - Banner with progress on studio home and app home while shares are short.
+   - Dec 19 2026: new users get 3 days with no sheet (banner only after their card is live).
    - Dec 18 2026: new users get 48 hours; after that every free user (card published or not, app home too)
      sees the lock. Old note: after the grace time a free user with a
      published card who has not shared 5 times sees a lock sheet on studio pages: the card stays
@@ -133,7 +134,7 @@
   // ---- banner ----
   function banner() {
     var old = document.getElementById('lc-sharebar');
-    if (!(HOME || APPHOME) || !active() || ST.locked) { if (old) old.remove(); return }
+    if (!(HOME || APPHOME) || !active() || ST.locked || !ST.slug) { if (old) old.remove(); return }
     var c = old || el('div'); c.id = 'lc-sharebar'; c.className = HOME ? 'card' : '';
     c.style.cssText = 'margin:0 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#8b1a2b,#d4141c);color:#fff;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;box-shadow:0 6px 18px rgba(139,26,43,.25)';
     c.textContent = '';
@@ -192,10 +193,9 @@
     var ov = document.getElementById('lc-sharelock');
     if (active() && ST.locked && !PLANMODE) sheet(true)
     else if (ov && (ov.getAttribute('data-lock') === '1' || !active() || ST.done)) ov.remove();
-    if (active() && !ST.locked && HOME) {
-      var dk = 'lc_sgpop_' + UID, today = new Date().toISOString().slice(0, 10);
-      try { if (localStorage.getItem(dk) !== today && !document.getElementById('lc-sharelock')) { setTimeout(function () { if (active() && !ST.locked && !ST.done && !document.getElementById('lc-sharelock')) { try { localStorage.setItem(dk, today) } catch (x) { } sheet(false) } }, 800) } } catch (e) { }
-    }
+    // 19 Dec 2026 John: "Naye user ko bhi share karne ka gate aa rha hai ... isliye naye user nahi ban rahe".
+    // New users in their first days (grace) get no full-screen sheet at all, only the small home banner
+    // once their card is published, so sign-up -> make card -> publish -> use is never covered.
   }
   function set(st) { ST = st; save(st); apply() }
 
