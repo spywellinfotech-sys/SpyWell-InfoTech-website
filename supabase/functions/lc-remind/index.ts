@@ -2,7 +2,7 @@
 // SMTP (Zoho, info@spywell.in) with settings in table lc_mail_cfg and password in Supabase Vault (lc_smtp_pass),
 // or env SMTP_PASS. Sending to customers happens only from the daily cron tick, and only when lc_mail_cfg.enabled is true.
 // Actions:
-//   run      (cron, header x-lc-key)   send to everyone due now (lc_remind_due)
+//   run      (cron, header x-lc-key) {limit}  send a small batch (lc_mail_room decides how many may go now)
 //   status   (admin JWT)               is SMTP ready, is the system on
 //   preview  (admin JWT) {user_id?}    subject + html for one user, nothing sent
 //   test     (admin JWT) {user_id?}    send that user's email to the ADMIN'S OWN login email only
@@ -125,6 +125,15 @@ async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: { sub
   })]); } finally { clearTimeout(t); }
 }
 
+// Zoho blocks the account when it sees too many mails ("550 5.4.6 Unusual sending activity")
+const BLOCKED = /5\.4\.6|unusual sending|unblockme/i;
+// how many mails may go right now (shared limit for every mail from info@: batch, hour cap, day cap, 9 AM-9 PM IST)
+async function room(): Promise<number> { const { data } = await sb.rpc("lc_mail_room"); return Number(data) || 0; }
+const pause = () => new Promise((r) => setTimeout(r, 30000 + Math.floor(Math.random() * 20000)));
+async function stopBlocked(err: string) {
+  await sb.from("lc_mail_cfg").update({ enabled: false, last_run_at: new Date().toISOString(), last_run_res: { error: "zoho_blocked", detail: err.slice(0, 200) } }).eq("id", 1);
+}
+
 async function adminUser(req: Request) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
@@ -169,16 +178,24 @@ Deno.serve(async (req) => {
     if (!c.pass) { await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: { error: "no_smtp_pass" } }).eq("id", 1); return json({ code: "no_smtp_pass" }, 503); }
     // customers only get mail after a test mail to the admin worked with this password
     if (!c.ok) { await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: { error: "no_test" } }).eq("id", 1); return json({ code: "no_test" }, 503); }
-    const { data } = await sb.rpc("lc_remind_due", {});
+    const n = Math.min(await room(), Math.max(Number(b.limit) || 0, 0));
+    if (n <= 0) return json({ code: "wait" });
+    const { data } = await sb.rpc("lc_remind_due", { p_limit: n });
     const due = (data || []) as Person[];
-    let sent = 0, failed = 0;
-    for (const p of due) {
+    let sent = 0, failed = 0, blocked = false;
+    for (const [i, p] of due.entries()) {
+      if (i > 0) await pause();
       const m = build(p);
       const { data: lg } = await sb.from("lc_mail_log").insert({ user_id: p.user_id, email: p.email, pct: p.pct, missing: p.missing, status: "sending" }).select("id").single();
       try { await send(c, p.email, m); sent++; await sb.from("lc_mail_log").update({ status: "sent" }).eq("id", lg!.id); }
-      catch (e) { failed++; await sb.from("lc_mail_log").update({ status: "failed", error: String((e as Error)?.message || e).slice(0, 300) }).eq("id", lg!.id); if (failed >= 3 && sent === 0) break; }
-      await new Promise((r) => setTimeout(r, 1500));
+      catch (e) {
+        failed++; const err = String((e as Error)?.message || e).slice(0, 300);
+        await sb.from("lc_mail_log").update({ status: "failed", error: err }).eq("id", lg!.id);
+        if (BLOCKED.test(err)) { blocked = true; await stopBlocked(err); break; }
+        if (failed >= 3 && sent === 0) break;
+      }
     }
+    if (blocked) return json({ due: due.length, sent, failed, blocked: true });
     const res = { due: due.length, sent, failed };
     const upd: Record<string, unknown> = { last_run_at: new Date().toISOString(), last_run_res: res };
     if (failed >= 3 && sent === 0) upd.smtp_ok_at = null; // password stopped working: wait for a new test
@@ -204,10 +221,13 @@ Deno.serve(async (req) => {
       return json({ test: out });
     }
     if (b.mode === "send") {
-      const { data } = await sb.rpc("lc_tester_due", { p_limit: Math.min(Math.max(Number(b.limit) || 15, 1), 20) });
+      const n = Math.min(Math.max(Number(b.limit) || 2, 1), await room());
+      if (n <= 0) return json({ code: "wait" });
+      const { data } = await sb.rpc("lc_tester_due", { p_limit: n });
       const due = (data || []) as { email: string; user_id: string | null; token: string; name: string }[];
       let sent = 0, failed = 0;
-      for (const p of due) {
+      for (const [i, p] of due.entries()) {
+        if (i > 0) await pause();
         const m = buildTester(p.name, p.email, p.token);
         const { data: lg } = await sb.from("lc_mail_log").insert({ user_id: p.user_id, email: p.email, status: "sending", kind: "tester_invite" }).select("id").single();
         try {
@@ -218,9 +238,9 @@ Deno.serve(async (req) => {
           failed++; const err = String((e as Error)?.message || e).slice(0, 300);
           await sb.from("lc_mail_log").update({ status: "failed", error: err }).eq("id", lg!.id);
           await sb.from("lc_tester_invite").update({ status: "failed", error: err }).eq("email", p.email);
+          if (BLOCKED.test(err)) { await stopBlocked(err); break; }
           if (failed >= 3 && sent === 0) break;
         }
-        await new Promise((r) => setTimeout(r, 1500));
       }
       return json({ due: due.length, sent, failed });
     }
