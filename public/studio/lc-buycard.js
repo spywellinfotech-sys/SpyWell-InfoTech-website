@@ -5,7 +5,9 @@
    Order with the other screens (only one full screen at a time):
      1. app update screen (#lc-upd) and the mobile number step (#lc-mobgate) come first;
      2. if the 5-share lock page is showing (st.locked), no popup: the lock page wins;
-     3. new users without a published card don't see it yet (they are still making their
+     3. new users: no popup for their first 3 days after sign-up (lc_share_status grace_until,
+        John 19 Dec: "Naye user ke app me 3 din tak popup nhi");
+     4. users without a published card don't see it yet (they are still making their
         first card); they see it on the first app start after their card is live.
    Once per app start (sessionStorage). Close button, "बाद में" and tapping outside all close it.
    No lifetime / free membership claims (John 19 Dec: "Membership fees lifetime nhi h", "Free nhi h").
@@ -81,6 +83,7 @@
     if (!st) return 'nosess';
     if (st.exempt) { mark(); return 'paid' }          // plan or PVC/NFC card: never
     if (st.on && st.locked) { mark(); return 'locked' } // 5-share lock page is showing
+    if (st.grace_until && new Date(st.grace_until) > new Date()) return 'new'; // first 3 days after sign-up (John 19 Dec)
     if (!st.slug) return 'nocard';                      // still making the first card
     if (blocked() || shown()) return 'wait';
     show(); return 'shown';
