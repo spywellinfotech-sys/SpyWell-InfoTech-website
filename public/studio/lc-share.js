@@ -121,7 +121,7 @@
   function btns(dark) {
     var w = el('div', 'margin-top:10px');
     var x = el('button', 'display:block;width:100%;margin:0;min-height:0;border-radius:12px;cursor:pointer;padding:13px 8px;border:0;background:#25d366;color:#fff;font:800 17px system-ui,sans-serif', '📲 WhatsApp पर भेजें'); x.type = 'button'; x.onclick = shareWA; w.appendChild(x);
-    var f = el('button', 'display:block;width:100%;margin:8px 0 0;min-height:0;border-radius:12px;cursor:pointer;padding:12px 8px;border:0;background:#1877f2;color:#fff;font:800 16px system-ui,sans-serif', '📘 Facebook पर शेयर करें (1 = 5)'); f.type = 'button'; f.onclick = shareFB; w.appendChild(f);
+    var f = el('button', 'display:block;width:100%;margin:8px 0 0;min-height:0;border-radius:12px;cursor:pointer;padding:12px 8px;border:0;background:#1877f2;color:#fff;font:800 16px system-ui,sans-serif', '📘 Facebook पर 1 बार शेयर करें'); f.type = 'button'; f.onclick = shareFB; w.appendChild(f);
     return w;
   }
   function dt(s) { try { return new Date(s).toLocaleString('hi-IN', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) } catch (e) { return '' } }
@@ -155,16 +155,17 @@
     var s = el('div', 'box-sizing:border-box;min-height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;color:#2b1a14;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))');
     var n = Math.min((ST && ST.shares) || 0, need()), N = need();
     s.appendChild(el('div', 'font-size:40px;line-height:1.1', '🔒'));
-    s.appendChild(el('div', 'font-weight:800;font-size:23px;line-height:1.35;color:#8b1a2b;margin-top:8px', 'अपना कार्ड ' + N + ' लोगों को भेजें'));
-    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', 'भेजते ही LiveCard फ़्री में चालू रहेगा।'));
-    s.appendChild(el('div', 'font-weight:800;font-size:46px;line-height:1.1;color:#16a34a;margin-top:22px', n + '/' + N));
+    s.appendChild(el('div', 'font-weight:800;font-size:23px;line-height:1.35;color:#8b1a2b;margin-top:8px', 'अपना कार्ड शेयर करें'));
+    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', 'WhatsApp पर ' + N + ' लोगों को भेजें, या Facebook पर 1 बार शेयर करें। फिर LiveCard फ़्री में चालू रहेगा।'));
+    s.appendChild(el('div', 'font-weight:700;font-size:15px;color:#15803d;margin-top:20px', 'WhatsApp'));
+    s.appendChild(el('div', 'font-weight:800;font-size:46px;line-height:1.1;color:#16a34a;margin-top:2px', n + '/' + N));
     var tr = el('div', 'height:12px;border-radius:99px;overflow:hidden;background:#e7f6ec;margin:10px 0 0');
     tr.appendChild(el('div', 'height:100%;width:' + Math.round(n * 100 / N) + '%;border-radius:99px;background:#25d366;transition:width .4s'));
     s.appendChild(tr);
     var wa = el('button', 'display:block;width:100%;margin:24px 0 0;min-height:0;padding:18px 10px;border:0;border-radius:16px;background:#25d366;color:#fff;font:800 21px system-ui,"Noto Sans Devanagari",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(37,211,102,.35)', '📲 WhatsApp पर भेजें');
     wa.type = 'button'; wa.onclick = shareWA; s.appendChild(wa);
-    // 19 Dec 2026 John: "Fb ka button bhi". Facebook shares LiveCard's home page; 1 share = all 5.
-    var fb = el('button', 'display:block;width:100%;margin:12px 0 0;min-height:0;padding:15px 10px;border:0;border-radius:16px;background:#1877f2;color:#fff;font:800 19px system-ui,"Noto Sans Devanagari",sans-serif;cursor:pointer', '📘 Facebook पर शेयर करें (1 = 5)');
+    // 19 Dec 2026 John: "Fb ka button bhi", "5whatsapp/1fb": 5 WhatsApp people OR 1 Facebook share. Facebook shares LiveCard's home page; 1 share = all 5.
+    var fb = el('button', 'display:block;width:100%;margin:12px 0 0;min-height:0;padding:15px 10px;border:0;border-radius:16px;background:#1877f2;color:#fff;font:800 19px system-ui,"Noto Sans Devanagari",sans-serif;cursor:pointer', '📘 Facebook पर 1 बार शेयर करें');
     fb.type = 'button'; fb.onclick = shareFB; s.appendChild(fb);
     var ot = el('button', 'margin:14px auto 0;background:none;border:0;color:#8a7a74;font:600 14px system-ui,"Noto Sans Devanagari",sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer;text-decoration:underline', 'दूसरे ऐप से भेजें');
     ot.type = 'button'; ot.onclick = shareOther; s.appendChild(ot);
