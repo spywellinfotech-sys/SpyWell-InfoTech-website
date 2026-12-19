@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}td{border-bottom:1px 
 </style></head><body>
 <div class="top"><a href="/studio/#adm">←</a><b>💳 Smart Card Orders</b><a href="/studio/nfc/">NFC</a></div>
 <div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
-<script src="/studio/lc-play.js?v=1"></script><script src="/studio/qr.js"></script>
+<script src="/studio/lc-play.js?v=1"></script><script src="/studio/qr.js"></script><script src="/studio/lc-sticker.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
 <script>
 (async function(){
@@ -47,11 +47,15 @@ function gw(o){return o.pay_method==='upi'?0:Math.round((o.amount_inr||0)*(+SET.
 function net(o){var p=(o.product_inr!=null?o.product_inr:o.amount_inr)||0,shipIn=o.ship_inr||0,shipOut=o.ship_cost_inr!=null?o.ship_cost_inr:shipIn,pack=o.pack_cost_inr!=null?o.pack_cost_inr:(+SET.pack_cost_inr||0);return p+shipIn-(o.cost_inr||0)-shipOut-pack-gw(o)-(o.commission_inr||0)-(o.refund_inr||0)}
 function link(o,qr){var c=o.nfc_card_id&&CARDS[o.nfc_card_id];if(c)return 'https://livecard.in/n/'+c.token+(qr?'?q':'');var d=DES[o.design_id];return d?'https://livecard.in/v/'+d.slug:''}
 function qrDl(o){var u=link(o,true);if(!u)return;var c=document.createElement('canvas');StudioQR.draw(c,u,1200);var a=document.createElement('a');a.download='QR-'+String(o.id).slice(0,8)+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
+/* sticker = same link as this order's QR (permanent /n/ link if issued, else /v/slug) */
+function stkCard(o){var d=DES[o.design_id]||{};return {design_id:o.design_id,slug:d.slug,title:d.title,url:link(o,true)||undefined}}
 async function save(o,patch,msg){var r=await sb.from('nfc_orders').update(Object.assign({updated_at:new Date().toISOString()},patch)).eq('id',o.id);if(msg){msg.className=r.error?'e':'ok';msg.textContent=r.error?'सेव नहीं हुआ':'✓ सेव'}if(!r.error)Object.assign(o,patch)}
 function draw(){app.textContent='';var tb=h('div',{class:'tabs'});[['open','🟡 चालू ऑर्डर'],['all','📋 सभी'],['report','📊 रिपोर्ट'],['set','⚙️ कीमत/डिलीवरी']].forEach(function(t){tb.appendChild(h('button',{class:TAB===t[0]?'on':'',text:t[1],onclick:function(){TAB=t[0];draw()}}))});app.appendChild(tb);
   if(TAB==='report')return report();if(TAB==='set')return settings();
   var L=OR.filter(function(o){return TAB==='all'||['delivered','activated','cancelled','refunded'].indexOf(o.status)<0});
-  if(!L.length){app.appendChild(h('div',{class:'c k',text:'कोई ऑर्डर नहीं।'}));return}L.forEach(row)}
+  if(!L.length){app.appendChild(h('div',{class:'c k',text:'कोई ऑर्डर नहीं।'}));return}
+  if(TAB==='open'&&window.LCSticker){var SL=L.filter(function(o){return o.design_id&&['placed','cancelled','refunded'].indexOf(o.status)<0}),sk=h('div',{class:'c'}),skb=h('div',{});sk.appendChild(h('button',{class:'btn',style:'background:#a50d14;color:#fff',text:'🏷️ सभी चालू ऑर्डर के QR स्टिकर ('+SL.length+') · PDF',onclick:function(){if(!SL.length){skb.textContent='पेमेंट वाला कोई चालू ऑर्डर नहीं';return}LCSticker.init(sb).picker(skb,function(){return SL.map(stkCard)},'livecard-stickers-orders')}}));sk.appendChild(skb);app.appendChild(sk)}
+  L.forEach(row)}
 function row(o){var b=h('div',{class:'o'}),p=prod(o),cj=o.card_json||{},d=DES[o.design_id],cd=o.nfc_card_id&&CARDS[o.nfc_card_id];app.appendChild(b);
   b.appendChild(h('div',{style:'display:flex;justify-content:space-between;gap:8px'},[h('b',{text:'#'+String(o.id).slice(0,8)+' · '+(p?p.name:'Card')+' × '+((o.items[0]||{}).qty||1)}),h('span',{class:'st',text:SN[o.status]||o.status})]));
   b.appendChild(h('div',{class:'k',text:new Date(o.created_at).toLocaleString('en-IN')+' · '+rs(o.amount_inr)+' (कार्ड '+rs(o.product_inr)+' + डिलीवरी '+rs(o.ship_inr)+' '+(o.ship_method||'')+')'}));
@@ -68,6 +72,7 @@ function row(o){var b=h('div',{class:'o'}),p=prod(o),cj=o.card_json||{},d=DES[o.
   if(!cd&&o.design_id)r2.appendChild(h('button',{class:'btn b',text:'🔗 स्थायी लिंक बनाएँ (QR/NFC)',onclick:async function(){var r=await sb.rpc('nfc_admin_issue',{p_design:o.design_id,p_product:p?p.id:null,p_label:'Order '+String(o.id).slice(0,8)});if(r.error||!r.data){alert('नहीं बना');return}await save(o,{nfc_card_id:r.data.id});await load();draw()}}));
   if(cd)r2.appendChild(h('span',{class:'k',text:'🔗 livecard.in/n/'+cd.token}));
   r2.appendChild(h('button',{class:'btn alt',text:'⬇️ QR PNG',onclick:function(){qrDl(o)}}));
+  if(o.design_id&&window.LCSticker){var sbx=h('div',{});r2.appendChild(h('button',{class:'btn',style:'background:#a50d14;color:#fff',text:'🏷️ QR स्टिकर',onclick:function(){LCSticker.init(sb).picker(sbx,function(){return [stkCard(o)]},'livecard-sticker-order-'+String(o.id).slice(0,8))}}));b.appendChild(r2);b.appendChild(sbx);r2=h('div',{class:'row'})}
   if(cd&&p&&p.has_nfc){r2.appendChild(h('button',{class:'btn g',text:'📲 NFC टैग लिखें',onclick:function(){writeNfc(o,cd)}}))}
   b.appendChild(r2);
   if(p&&p.has_nfc&&cd){var r3=h('div',{class:'row'});var uid=h('input',{placeholder:'NFC टैग UID / ID',style:'flex:1;min-width:150px'});uid.value=cd.chip_uid||'';var um=h('span',{});
