@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiveCard – Google से लॉगिन</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ED1C24"><link rel="icon" href="/dyname/logo.png">
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans Devanagari',sans-serif;background:#faf5f4;color:#222;text-align:center}
+header{background:#ED1C24;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:19px}
+header img{width:34px;height:34px;border-radius:50%;background:#fff}
+main{max-width:420px;margin:0 auto;padding:28px 18px}
+h2{margin:6px 0 4px;color:#b8121a;font-size:21px}p{color:#666;margin:6px 0 18px;font-size:14px}
+#gb{display:flex;justify-content:center;min-height:46px;margin:14px 0}
+a.b{display:block;margin:16px auto;max-width:360px;padding:16px;border-radius:14px;font-weight:800;font-size:18px;text-decoration:none;background:#d4141c;color:#fff}
+#msg{color:#b8121a;font-size:14px;min-height:20px}#alt{display:inline-block;margin-top:22px;font-size:13px;color:#888}
+</style></head><body>
+<header><img src="/dyname/logo.png" alt="">LiveCard</header>
+<main id="m">
+<h2>Google से लॉगिन करें</h2><p>नीचे अपना Google खाता चुनें।</p>
+<div id="gb"></div><div id="msg"></div>
+<a id="alt" href="#">Google बटन नहीं दिख रहा? यहाँ दबाएँ</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* LiveCard app login fallback (opened in Chrome by the app when the phone's own Google sheet fails).
+   Google's own button on livecard.in, so Google's page says "continue to livecard.in" (not supabase.co).
+   After login the session goes back to the app through /studio/appauth/ (same as the old way). */
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',
+    GCID='84303646221-14c06g7bdgoh8mtlipfheoq4q1p74lc0.apps.googleusercontent.com';
+var $=function(i){return document.getElementById(i)};
+var pk=new URLSearchParams(location.search).get('pkg');
+var PKG=(pk==='com.spywell.livecard.admin')?pk:'com.spywell.vicard';
+var sb=window.supabase?window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):null;
+var RAW='',started=false;
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+/* old way: Supabase's Google page, comes back to the app by the app link */
+function oldWay(){if(!sb){location.replace('/studio/');return}
+  sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://livecard.in/studio/appauth/'}})}
+$('alt').onclick=function(e){e.preventDefault();oldWay()};
+function toApp(s){
+  var h='#access_token='+encodeURIComponent(s.access_token)+'&expires_at='+(s.expires_at||'')+'&expires_in='+(s.expires_in||3600)
+    +'&refresh_token='+encodeURIComponent(s.refresh_token)+'&token_type=bearer&type=signin';
+  var it='intent://livecard.in/studio/appauth/?q='+encodeURIComponent(h)+'#Intent;scheme=https;package='+PKG+';end';
+  $('m').innerHTML='<h2>लॉगिन हो गया ✅</h2><p>अब LiveCard ऐप में जाएँ।</p><a class="b" id="go" href="'+it.replace(/"/g,'%22')+'">📲 LiveCard ऐप में जारी रखें</a>';
+  try{location.href=it}catch(e){}
+}
+async function onCred(resp){
+  $('msg').textContent='लॉगिन हो रहा है…';
+  try{var r=await sb.auth.signInWithIdToken({provider:'google',token:resp.credential,nonce:RAW});
+    if(r.error||!r.data||!r.data.session)throw new Error(r.error?r.error.message:'no session');
+    toApp(r.data.session)}
+  catch(e){$('msg').textContent='यह तरीका अभी नहीं चला, दूसरे तरीके से लॉगिन हो रहा है…';setTimeout(oldWay,900)}
+}
+function start(){
+  if(started||!sb||!window.google||!google.accounts||!google.accounts.id)return;started=true;
+  RAW=hex(crypto.getRandomValues(new Uint8Array(16)));
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(RAW)).then(function(h){
+    google.accounts.id.initialize({client_id:GCID,nonce:hex(h),ux_mode:'popup',auto_select:false,itp_support:true,use_fedcm_for_prompt:true,cancel_on_tap_outside:false,callback:onCred});
+    google.accounts.id.renderButton($('gb'),{theme:'filled_blue',size:'large',shape:'pill',text:'continue_with',width:Math.min(360,($('m').clientWidth||320)-10),locale:'hi'});
+    try{google.accounts.id.prompt()}catch(e){}
+  })}
+if(!sb||!window.crypto||!crypto.subtle){oldWay();return}
+var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=start;
+sc.onerror=function(){oldWay()};document.head.appendChild(sc);
+setTimeout(function(){if(!started)oldWay()},9000);
+})();
+</script>
+</body></html>
