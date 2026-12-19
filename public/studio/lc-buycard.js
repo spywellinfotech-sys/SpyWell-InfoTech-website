@@ -9,7 +9,8 @@
         John 19 Dec: "Naye user ke app me 3 din tak popup nhi");
      4. users without a published card don't see it yet (they are still making their
         first card); they see it on the first app start after their card is live.
-   Once per app start (sessionStorage). Close button, "बाद में" and tapping outside all close it.
+   Every app open: each cold start, and each return from the background after 60 s or more
+   (sessionStorage flag cleared on that return). Close button, "बाद में" and tapping outside all close it.
    No lifetime / free membership claims (John 19 Dec: "Membership fees lifetime nhi h", "Free nhi h").
    Buy button -> /store/ (PVC ₹499 / NFC ₹999, studio_store_products).
    Preview for checking: add ?lcbuy=1 to any page that loads this file (shows it at once). */
@@ -88,12 +89,14 @@
     if (blocked() || shown()) return 'wait';
     show(); return 'shown';
   }
+  var RUN = false, HID = 0;
   function start() {
     if (PREVIEW) { show(); return }
-    if (!inApp() || shown()) return;
+    if (!inApp() || shown() || RUN) return;
+    RUN = true;
     var n = 0, calm = 0;
     (function tick() {
-      if (shown()) return;
+      if (shown()) { RUN = false; return }
       n++;
       if (blocked()) calm = 0; else calm++;
       // give the update check and the mobile step time to appear first (about 4 s)
@@ -101,12 +104,23 @@
         check().then(function (r) {
           if (r === 'wait' && n < 60) { calm = 0; setTimeout(tick, 1000) }
           else if ((r === 'nosess' || r === 'err') && n < 60) setTimeout(tick, 3000);
+          else RUN = false;
         });
         return;
       }
-      if (n < 90) setTimeout(tick, 1000);
+      if (n < 90) setTimeout(tick, 1000); else RUN = false;
     })();
   }
+  // John 19 Dec: "Har baar app kholne pe milna chahiye". Opening the app again from the
+  // background (away 60 s or more) counts as a new app open; a quick trip to WhatsApp does not.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { HID = Date.now(); return }
+    if (HID && Date.now() - HID >= 60000 && !document.getElementById('lc-buycard')) {
+      try { sessionStorage.removeItem(SK) } catch (e) { }
+      start();
+    }
+    HID = 0;
+  });
   window.LCBuyCard = { show: show };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
