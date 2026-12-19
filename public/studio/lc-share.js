@@ -1,6 +1,7 @@
 /* LiveCard: free users share their card 5 times to keep using LiveCard free (Dec 17 2026).
    Rule (John): a real share counts (app left for 5s+), link opened or not; FB share = 5. Paid users are exempt.
    - Banner with progress on studio home and app home while shares are short.
+   - Dec 19 2026 (later): lock page made simple: one line, big WhatsApp button, 2/5 count.
    - Dec 19 2026: new users get 3 days with no sheet (banner only after their card is live).
    - Dec 18 2026: new users get 48 hours; after that every free user (card published or not, app home too)
      sees the lock. Old note: after the grace time a free user with a
@@ -119,14 +120,7 @@
   }
   function btns(dark) {
     var w = el('div', 'margin-top:10px');
-    function mk(txt, css, fn) { var x = el('button', 'margin:0;min-height:0;border-radius:12px;cursor:pointer;' + css, txt); x.type = 'button'; x.onclick = fn; return x }
-    w.appendChild(mk('📲 WhatsApp पर भेजें', 'display:block;width:100%;padding:13px 8px;border:0;background:#25d366;color:#fff;font:800 16px system-ui,sans-serif', shareWA));
-    var r = el('div', 'display:flex;gap:8px;margin-top:8px');
-    r.appendChild(mk('✈️ Telegram', 'flex:1;padding:11px 4px;border:0;background:#229ed9;color:#fff;font:800 14px system-ui,sans-serif', shareTG));
-    r.appendChild(mk('📘 Facebook (1 = 5)', 'flex:1.3;padding:11px 4px;border:0;background:#1877f2;color:#fff;font:800 14px system-ui,sans-serif', shareFB));
-    w.appendChild(r);
-    w.appendChild(mk('📤 दूसरे ऐप से', 'display:block;width:100%;margin-top:8px;padding:10px 8px;font:700 14px system-ui,sans-serif;' + (dark ? 'border:1.5px solid rgba(255,255,255,.75);background:rgba(255,255,255,.12);color:#fff' : 'border:1.5px solid #25a35a;background:#fff;color:#15803d'), shareOther));
-    w.appendChild(el('div', 'font-size:12px;margin-top:6px;text-align:center;opacity:.85', 'Facebook पर 1 शेयर = पूरे 5। WhatsApp/Telegram पर जितने लोगों को भेजेंगे, उतने गिने जाएँगे।'));
+    var x = el('button', 'display:block;width:100%;margin:0;min-height:0;border-radius:12px;cursor:pointer;padding:13px 8px;border:0;background:#25d366;color:#fff;font:800 17px system-ui,sans-serif', '📲 WhatsApp पर भेजें'); x.type = 'button'; x.onclick = shareWA; w.appendChild(x);
     return w;
   }
   function dt(s) { try { return new Date(s).toLocaleString('hi-IN', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) } catch (e) { return '' } }
@@ -150,33 +144,27 @@
   function vis() { var tt = document.body.getAttribute('data-tab'); if (PLANMODE && HOME && tt && tt !== 'me') { PLANMODE = false; apply() } var c = document.getElementById('lc-sharebar'); if (!c || !HOME) return; var t = document.body.getAttribute('data-tab') || 'home'; c.style.display = (t === 'home' && !document.getElementById('v-dash').hidden) ? '' : 'none' }
 
   // ---- sheet (lock, or once-a-day reminder) ----
+  // 19 Dec 2026 John: "Ye bahut jyada complicated hai ise easy karo" -> one short line, a big
+  // WhatsApp button and a 2/5 count; everything else removed. Layout scrolls instead of clipping
+  // the top on short phones (his screen 1080x1582).
   function sheet(lock) {
     var ov = document.getElementById('lc-sharelock'); if (ov) ov.remove();
-    ov = el('div', 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;align-items:stretch;justify-content:center;overflow:auto;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif');
+    ov = el('div', 'position:fixed;inset:0;z-index:2147483000;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;font:16px/1.45 system-ui,"Noto Sans Devanagari",sans-serif');
     ov.id = 'lc-sharelock'; ov.setAttribute('role', 'dialog'); ov.setAttribute('data-lock', lock ? '1' : '0');
-    var s = el('div', 'width:100%;max-width:520px;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;background:#fff;color:#2b1a14;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))');
-    s.appendChild(el('div', 'font-size:42px;text-align:center;line-height:1', lock ? '🔒' : '📢'));
-    s.appendChild(el('div', 'font-weight:800;font-size:19px;color:#8b1a2b;text-align:center;margin-top:6px', 'LiveCard फ़्री में चालू रखने के लिए अपना कार्ड ' + need() + ' बार शेयर करें'));
-    s.appendChild(el('div', 'font-size:14px;color:#5b4a44;text-align:center;margin-top:6px', lock
-      ? (ST.slug ? 'आपका कार्ड सबके लिए खुला है। ' : '') + 'कार्ड बदलना, नया कार्ड, CRM और बाकी ऐप ' + need() + ' शेयर पूरे होते ही फिर खुल जाएँगे।'
-      : 'हर शेयर गिना जाता है।' + (ST.grace_until ? ' ' + dt(ST.grace_until) + ' तक ' + need() + ' शेयर पूरे करें, उसके बाद ऐप के बाकी काम शेयर के बाद ही खुलेंगे।' : '')));
-    s.appendChild(bar(false)); s.appendChild(btns(false));
-    var lk = el('a', 'display:block;text-align:center;margin-top:12px;padding:11px;border-radius:12px;border:1.5px solid #8b1a2b;color:#8b1a2b;text-decoration:none;font-weight:800', '👀 मेरा कार्ड देखें'); lk.href = link(ST).replace(/\?r=\d+$/, '');
-    if (ST.slug) s.appendChild(lk);
-    if (!window.LC_PLAY) { var pl = el('a', 'display:block;text-align:center;margin-top:8px;padding:10px;border-radius:12px;background:#fff7e6;color:#92400e;text-decoration:none;font-weight:700;font-size:14px', '💳 प्लान लेने पर यह शर्त नहीं रहती'); pl.href = '/dyname/plans/';
-      if (lock) pl.onclick = function (e) {
-        e.preventDefault();
-        if (HOME && typeof window.setTab === 'function') { PLANMODE = true; ov.remove(); try { setTab('me') } catch (x) { } setTimeout(function () { var p = document.getElementById('c-plans'); if (!p || p.offsetParent === null) p = document.getElementById('c-sub'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, 300) }
-        else { try { sessionStorage.setItem('lc_sgplan', '1') } catch (x) { } location.href = '/studio/#me' }
-      };
-      s.appendChild(pl) }
-    var lw = el('div', 'display:flex;justify-content:center;gap:18px;margin-top:10px');
-    if (lock) {
-      var rf = el('button', 'margin:0;background:none;border:0;color:#666;font:600 14px system-ui,sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer', '🔄 दोबारा जाँचें'); rf.type = 'button'; rf.onclick = function () { load(true) }; lw.appendChild(rf);
-      var lo = el('button', 'margin:0;background:none;border:0;color:#999;font:600 13px system-ui,sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer', 'लॉगआउट'); lo.type = 'button';
-      lo.onclick = async function () { try { if (window.sb && sb.auth) await sb.auth.signOut() } catch (e) { } try { localStorage.removeItem('spywell-studio-auth') } catch (e) { } location.href = '/studio/' }; lw.appendChild(lo);
-    }
-    s.appendChild(lw); ov.appendChild(s); document.body.appendChild(ov);
+    var s = el('div', 'box-sizing:border-box;min-height:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;color:#2b1a14;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))');
+    var n = Math.min((ST && ST.shares) || 0, need()), N = need();
+    s.appendChild(el('div', 'font-size:40px;line-height:1.1', '🔒'));
+    s.appendChild(el('div', 'font-weight:800;font-size:23px;line-height:1.35;color:#8b1a2b;margin-top:8px', 'अपना कार्ड ' + N + ' लोगों को भेजें'));
+    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', 'भेजते ही LiveCard फ़्री में चालू रहेगा।'));
+    s.appendChild(el('div', 'font-weight:800;font-size:46px;line-height:1.1;color:#16a34a;margin-top:22px', n + '/' + N));
+    var tr = el('div', 'height:12px;border-radius:99px;overflow:hidden;background:#e7f6ec;margin:10px 0 0');
+    tr.appendChild(el('div', 'height:100%;width:' + Math.round(n * 100 / N) + '%;border-radius:99px;background:#25d366;transition:width .4s'));
+    s.appendChild(tr);
+    var wa = el('button', 'display:block;width:100%;margin:24px 0 0;min-height:0;padding:18px 10px;border:0;border-radius:16px;background:#25d366;color:#fff;font:800 21px system-ui,"Noto Sans Devanagari",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(37,211,102,.35)', '📲 WhatsApp पर भेजें');
+    wa.type = 'button'; wa.onclick = shareWA; s.appendChild(wa);
+    var ot = el('button', 'margin:14px auto 0;background:none;border:0;color:#8a7a74;font:600 14px system-ui,"Noto Sans Devanagari",sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer;text-decoration:underline', 'दूसरे ऐप से भेजें');
+    ot.type = 'button'; ot.onclick = shareOther; s.appendChild(ot);
+    ov.appendChild(s); document.body.appendChild(ov);
     try { document.activeElement && document.activeElement.blur && document.activeElement.blur() } catch (e) { }
   }
   // While locked, taps anywhere outside the sheet only bring the sheet back.
