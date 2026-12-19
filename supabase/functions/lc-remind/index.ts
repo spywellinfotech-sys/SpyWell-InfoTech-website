@@ -6,14 +6,18 @@
 //   status   (admin JWT)               is SMTP ready, is the system on
 //   preview  (admin JWT) {user_id?}    subject + html for one user, nothing sent
 //   test     (admin JWT) {user_id?}    send that user's email to the ADMIN'S OWN login email only
+//   tester   (header x-lc-key) {mode:"test"|"send", limit}  Play tester invite (tester.ts); test goes only to admin emails
+// Plus RFC 8058 one-click unsubscribe: POST ?u=<token>
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { sendMail } from "./smtp.ts";
 import { featuresHtml, featuresText } from "./features.ts";
+import { buildTester } from "./tester.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-lc-key", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const SITE = "https://livecard.in";
+const ONE_CLICK = Deno.env.get("SUPABASE_URL")!.replace(/\/$/, "") + "/functions/v1/lc-remind";
 
 type Person = { user_id: string; email: string; name: string; design_id: string | null; slug: string | null; live: boolean; pct: number | null; missing: string[] | null; sent_count: number; token: string };
 
@@ -97,7 +101,7 @@ LiveCard · SpyWell InfoTech · <a href="${SITE}" style="color:#888">livecard.in
 <a href="${unsub}" style="color:#888">ये याद दिलाने वाले ईमेल बंद करें</a>
 </td></tr></table></td></tr></table></body></html>`;
   const text = `${first ? `नमस्ते ${first} जी,` : "नमस्ते,"}\n\n${lead}\n\n${noCard ? "" : (!p.live ? "- कार्ड लाइव (प्रकाशित) करें\n" : "") + miss.slice(0, 5).map((k) => "- " + LABEL[k][0]).join("\n") + "\n\n"}${btn}: ${finish}\n\n${featuresText()}—\nLiveCard · SpyWell InfoTech · livecard.in\nये ईमेल बंद करें: ${unsub}\n`;
-  return { subject, html, text, unsub };
+  return { subject, html, text, unsub, token: p.token };
 }
 
 async function smtpCfg() {
@@ -107,13 +111,17 @@ async function smtpCfg() {
   return { ...data, pass } as { host: string; port: number; user: string; from_name: string; enabled: boolean; cron_key: string; ok: boolean; pass: string };
 }
 
-async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: ReturnType<typeof build>) {
+async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: { subject: string; html: string; text: string; token: string }) {
   let t: number | undefined;
   const limit = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error("smtp timeout")), 40000); });
   try { await Promise.race([limit, sendMail({
     host: c.host, port: c.port, user: c.user, pass: c.pass, fromName: c.from_name || "LiveCard", to,
     subject: m.subject, text: m.text, html: m.html, domain: "spywell.in",
-    headers: { "List-Unsubscribe": `<${m.unsub}>, <mailto:${c.user}?subject=unsubscribe>` },
+    headers: {
+      "Reply-To": `<${c.user}>`,
+      "List-Unsubscribe": `<${ONE_CLICK}?u=${m.token}>, <mailto:${c.user}?subject=unsubscribe>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
   })]); } finally { clearTimeout(t); }
 }
 
@@ -143,6 +151,13 @@ async function personFor(uid?: string): Promise<Person | null> {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  // RFC 8058 one-click unsubscribe (Gmail/Yahoo "Unsubscribe" button): POST ?u=<token>
+  const u = new URL(req.url).searchParams.get("u");
+  if (u !== null) {
+    if (req.method !== "POST" || !/^[0-9a-f]{32}$/.test(u) || /^0+$/.test(u)) return new Response("bad request", { status: 400 });
+    await sb.rpc("lc_mail_unsub", { p_token: u, p_off: true });
+    return new Response("unsubscribed", { status: 200 });
+  }
   if (req.method !== "POST") return json({ code: "method" }, 405);
   let b: Record<string, any> = {};
   try { b = await req.json(); } catch { return json({ code: "bad_request" }, 400); }
@@ -169,6 +184,47 @@ Deno.serve(async (req) => {
     if (failed >= 3 && sent === 0) upd.smtp_ok_at = null; // password stopped working: wait for a new test
     await sb.from("lc_mail_cfg").update(upd).eq("id", 1);
     return json(res);
+  }
+
+  if (b.action === "tester") {
+    const c = await smtpCfg();
+    if ((req.headers.get("x-lc-key") || "") !== c.cron_key) return json({ code: "unauthorized" }, 401);
+    if (!c.pass || !c.ok) return json({ code: "smtp_not_ready" }, 503);
+    if (b.mode === "test") {
+      // only to the admins' own login emails, with a dummy unsubscribe token
+      const { data: rs } = await sb.from("studio_roles").select("user_id").eq("role", "admin");
+      const out: unknown[] = [];
+      for (const r of (rs || []) as { user_id: string }[]) {
+        const { data: ud } = await sb.auth.admin.getUserById(r.user_id);
+        const to = ud?.user?.email; if (!to) continue;
+        const m = buildTester("", to, "0".repeat(32));
+        try { await send(c, to, { ...m, subject: "[टेस्ट] " + m.subject }); await sb.from("lc_mail_log").insert({ email: to, status: "test", kind: "tester_test" }); out.push({ to, ok: true }); }
+        catch (e) { const err = String((e as Error)?.message || e).slice(0, 300); await sb.from("lc_mail_log").insert({ email: to, status: "failed", kind: "tester_test", error: err }); out.push({ to, ok: false, err }); }
+      }
+      return json({ test: out });
+    }
+    if (b.mode === "send") {
+      const { data } = await sb.rpc("lc_tester_due", { p_limit: Math.min(Math.max(Number(b.limit) || 15, 1), 20) });
+      const due = (data || []) as { email: string; user_id: string | null; token: string; name: string }[];
+      let sent = 0, failed = 0;
+      for (const p of due) {
+        const m = buildTester(p.name, p.email, p.token);
+        const { data: lg } = await sb.from("lc_mail_log").insert({ user_id: p.user_id, email: p.email, status: "sending", kind: "tester_invite" }).select("id").single();
+        try {
+          await send(c, p.email, m); sent++;
+          await sb.from("lc_mail_log").update({ status: "sent" }).eq("id", lg!.id);
+          await sb.from("lc_tester_invite").update({ status: "sent", sent_at: new Date().toISOString(), error: null }).eq("email", p.email);
+        } catch (e) {
+          failed++; const err = String((e as Error)?.message || e).slice(0, 300);
+          await sb.from("lc_mail_log").update({ status: "failed", error: err }).eq("id", lg!.id);
+          await sb.from("lc_tester_invite").update({ status: "failed", error: err }).eq("email", p.email);
+          if (failed >= 3 && sent === 0) break;
+        }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return json({ due: due.length, sent, failed });
+    }
+    return json({ code: "bad_request" }, 400);
   }
 
   const admin = await adminUser(req);
