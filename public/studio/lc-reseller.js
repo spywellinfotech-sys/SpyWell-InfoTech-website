@@ -19,7 +19,7 @@
     a.style.cssText = 'display:flex;align-items:center;gap:12px;text-decoration:none;border-radius:16px;padding:12px 14px;margin:0 0 12px;box-sizing:border-box;' +
       (isR ? 'background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff' : 'background:#f0fdfa;border:1.5px solid #5eead4;color:#134e4a');
     var t1 = isR ? '🤝 रीसेलर पैनल' : (req && req.status === 'new' ? '🤝 रीसेलर अनुरोध भेजा गया' : '🤝 रीसेलर बनें');
-    var t2 = isR ? ('आपका कोड ' + me.code + ' · बाकी कमीशन ₹' + (me.balance || 0)) : (req && req.status === 'new' ? 'एडमिन की मंज़ूरी का इंतज़ार' : 'LiveCard कार्ड बेचें, हर कार्ड पर कमीशन कमाएँ');
+    var t2 = isR ? ('आपका कोड ' + me.code + ' · बाकी कमीशन ₹' + (me.balance || 0)) : (req && req.status === 'new' ? 'एडमिन की मंज़ूरी का इंतज़ार' : 'LiveCard कार्ड बनाएँ, हर कार्ड पर कमीशन कमाएँ');
     a.innerHTML = '<span style="font-size:30px;line-height:1">🤝</span><span style="flex:1;min-width:0"><b style="display:block;font-size:16px"></b><small style="display:block;font-size:12.5px;opacity:.9"></small></span><span style="font-size:22px">›</span>';
     a.querySelector('b').textContent = t1.replace(/^🤝 /, ''); a.querySelector('small').textContent = t2;
     return a;

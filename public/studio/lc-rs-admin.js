@@ -48,10 +48,52 @@
       iv.appendChild(h('div', { class: 'k', text: 'नाम और मोबाइल भरें। उस व्यक्ति के लिए एक लिंक बनेगा, जिसे WhatsApp पर भेजें। वह लिंक खोलकर लॉग इन करेगा और एक टैप में रीसेलर बन जाएगा (मंज़ूरी पहले से)। लिंक 30 दिन चलेगा और एक ही बार काम करेगा।' }));
       var iN = inp('⭐ नाम'), iM = inp('⭐ मोबाइल नंबर', null, '100%', 'numeric'), iC = inp('शहर', null, '48%'), iK = inp('कोड (खाली = अपने-आप)', null, '48%'), iP = inp('डिफ़ॉल्ट ' + D.defaults.pvc, null, '100%', 'numeric'), iF = inp('डिफ़ॉल्ट ' + D.defaults.nfc, null, '100%', 'numeric'), im = h('div', { class: 'k' }), iOut = h('div');
       iM.maxLength = 10;
+      /* 20 Dec 2026 John: pick the number from the phone book or the call log (LiveCard app on Android) */
+      var pkm = h('div', { class: 'k' });
+      function fillPick(nm, tel) { var n = String(tel || '').replace(/\D/g, ''); if (n.length > 10) n = n.slice(-10); if (!/^[6-9]\d{9}$/.test(n)) { pkm.className = 'e'; pkm.textContent = 'इसमें 10 अंक का मोबाइल नंबर नहीं मिला।'; return; } iM.value = n; if (nm) iN.value = String(nm).replace(/\s+/g, ' ').trim().slice(0, 80); pkm.className = 'k'; pkm.textContent = '✓ भर दिया' + (nm ? ': ' + iN.value : '') + ' · ' + n; }
+      function NV() { return window.ViNative || null; }
+      var pkRow = h('div', { style: 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px' });
+      pkRow.appendChild(bt('📇 फ़ोन बुक से चुनें', '#eef2ff', '#3730a3', async function () {
+        pkm.className = 'k'; pkm.textContent = ''; var nv = NV();
+        if (nv && nv.pickContactFull) { window.__vcContactFull = function (js) { var o = {}; try { o = JSON.parse(js || '{}'); } catch (e) { } fillPick(o.name, o.tel || (o.tels || [])[0]); }; try { nv.pickContactFull(); return; } catch (e) { } }
+        if (nv && nv.pickContact) { window.__vcContact = function (nm, tel) { if (!nm && !tel) return; fillPick(nm, tel); }; try { nv.pickContact(); return; } catch (e) { } }
+        if (navigator.contacts && navigator.contacts.select) { try { var r = await navigator.contacts.select(['name', 'tel'], { multiple: false }); if (r && r[0]) fillPick((r[0].name || [])[0], (r[0].tel || [])[0]); } catch (e) { pkm.className = 'e'; pkm.textContent = 'कॉन्टैक्ट नहीं चुना जा सका।'; } return; }
+        pkm.className = 'e'; pkm.textContent = 'फ़ोन बुक सिर्फ़ LiveCard ऐप (Android) में खुलेगी।';
+      }));
+      pkRow.appendChild(bt('📞 कॉल लॉग से चुनें', '#ecfdf5', '#14532d', function (ev) {
+        pkm.className = 'k'; pkm.textContent = ''; var nv = NV(), b = ev && ev.target;
+        if (!(nv && nv.recentCalls)) { pkm.className = 'e'; pkm.textContent = 'कॉल लॉग सिर्फ़ LiveCard ऐप (Android) में खुलेगा।'; return; }
+        var old = window.__vcCalls; if (b) { b.disabled = true; b.textContent = '⏳ पढ़ रहे हैं…'; }
+        window.__vcCalls = function (js) {
+          window.__vcCalls = old; if (b) { b.disabled = false; b.textContent = '📞 कॉल लॉग से चुनें'; }
+          if (js === 'denied') { pkm.className = 'e'; pkm.textContent = 'कॉल लॉग की अनुमति नहीं मिली। फ़ोन Settings → Apps → LiveCard → Permissions में Call logs चालू करें।'; return; }
+          var L = []; try { L = JSON.parse(js) || []; } catch (e) { } callPick(L);
+        };
+        try { nv.recentCalls(); } catch (e) { window.__vcCalls = old; if (b) { b.disabled = false; b.textContent = '📞 कॉल लॉग से चुनें'; } }
+      }));
+      function callPick(L) {
+        var seen = {}, R = [];
+        L.forEach(function (c) { var n = String(c.n || '').replace(/\D/g, ''); if (n.length > 10) n = n.slice(-10); if (!/^[6-9]\d{9}$/.test(n) || seen[n]) return; seen[n] = 1; R.push({ n: n, name: String(c.name || '').trim(), d: c.d }); });
+        var ov = h('div', { style: 'position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center' });
+        var sh = h('div', { style: 'background:#fff;width:100%;max-width:560px;height:80vh;border-radius:18px 18px 0 0;padding:14px;box-sizing:border-box;display:flex;flex-direction:column' });
+        ov.appendChild(sh); ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+        sh.appendChild(h('div', { style: 'display:flex;align-items:center;margin-bottom:8px' }, [h('b', { text: '📞 कॉल लॉग से नंबर चुनें', style: 'flex:1;font-size:16px' }), bt('✕', '#f1f5f9', '#334155', function () { ov.remove(); })]));
+        if (!R.length) { sh.appendChild(h('div', { class: 'k', text: 'कॉल लॉग में कोई मोबाइल नंबर नहीं मिला।' })); document.body.appendChild(ov); return; }
+        var q = inp('🔍 नाम या नंबर खोजें'); sh.appendChild(q);
+        var ls = h('div', { style: 'flex:1;overflow:auto;border:1px solid #eee;border-radius:12px;margin-top:6px' }); sh.appendChild(ls);
+        var rows = R.slice(0, 400).map(function (r) {
+          var when = ''; try { if (r.d) when = new Date(+r.d || r.d).toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { }
+          var row = h('div', { style: 'padding:10px 12px;border-bottom:1px solid #f2f2f2;cursor:pointer' }, [h('b', { text: r.name || ('+91 ' + r.n), style: 'display:block;font-size:14px' }), h('span', { text: (r.name ? '+91 ' + r.n + ' · ' : '') + when, style: 'font-size:12px;color:#666' })]);
+          row.onclick = function () { fillPick(r.name, r.n); ov.remove(); }; row._t = (r.name + ' ' + r.n).toLowerCase(); ls.appendChild(row); return row;
+        });
+        q.oninput = function () { var t = q.value.trim().toLowerCase().replace(/\s+/g, ''); rows.forEach(function (x) { x.style.display = !t || x._t.replace(/\s+/g, '').indexOf(t) >= 0 ? '' : 'none'; }); };
+        document.body.appendChild(ov);
+      }
+      iv.appendChild(pkRow); iv.appendChild(pkm);
       iv.appendChild(h('div', { style: 'margin-top:8px' }, [iN, iM])); iv.appendChild(h('div', { style: 'display:flex;gap:8px;justify-content:space-between' }, [iC, iK]));
       iv.appendChild(h('div', { style: 'margin-top:4px;font-weight:800;font-size:13px', text: 'कमीशन (खाली = डिफ़ॉल्ट)' }));
       iv.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:4px' }, [h('label', { style: 'flex:1;font-size:12.5px;font-weight:700' }, ['PVC पर ₹', iP]), h('label', { style: 'flex:1;font-size:12.5px;font-weight:700' }, ['NFC पर ₹', iF])]));
-      function invMsg(nm, url) { return 'नमस्ते ' + nm + ' जी 🙏\nआपको LiveCard रीसेलर बनने का न्योता है। इस लिंक को खोलें, लॉग इन करें और "रीसेलर बनें" दबाएँ:\n' + url + '\n\nइसके बाद आप अपने शहर में डिजिटल विज़िटिंग कार्ड और PVC/NFC स्मार्ट कार्ड बेचकर हर कार्ड पर कमीशन कमा सकते हैं।'; }
+      function invMsg(nm, url) { return 'नमस्ते ' + nm + ' जी 🙏\nआपको LiveCard रीसेलर बनने का न्योता है। इस लिंक को खोलें, लॉग इन करें और "रीसेलर बनें" दबाएँ:\n' + url + '\n\nइसके बाद आप अपने शहर में डिजिटल विज़िटिंग कार्ड और PVC/NFC स्मार्ट कार्ड बनाकर हर कार्ड पर कमीशन कमा सकते हैं।'; }
       function waTo(mob, txt) { window.open('https://wa.me/91' + String(mob).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(txt), '_blank'); }
       iv.appendChild(bt('📨 इनवाइट लिंक बनाएँ', '#0f766e', '#fff', async function () {
         im.className = 'k'; im.textContent = ''; var mob = iM.value.replace(/\D/g, '').slice(-10);
@@ -106,7 +148,7 @@
       c.appendChild(h('div', { class: 'k', text: [x.city ? '📍 ' + x.city : '', x.mobile ? '📞 ' + x.mobile : '', x.email || '', 'जुड़े ' + dt(x.since)].filter(Boolean).join(' · ') }));
       if (x.note) c.appendChild(h('div', { class: 'k', text: '📝 ' + x.note }));
       c.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px' }, [
-        ['👥 ग्राहक', x.customers], ['🪪 कार्ड बनाए', x.cards_made], ['💳 बिके', 'PVC ' + x.pvc + ' · NFC ' + x.nfc], ['💰 कमाया', rs(x.earned)], ['💸 दिया', rs(x.paid)], ['🔴 बाकी', rs(x.balance)]
+        ['👥 ग्राहक', x.customers], ['🪪 कार्ड बनाए', x.cards_made], ['💳 ऑर्डर', 'PVC ' + x.pvc + ' · NFC ' + x.nfc], ['💰 कमाया', rs(x.earned)], ['💸 दिया', rs(x.paid)], ['🔴 बाकी', rs(x.balance)]
       ].map(function (s) { return h('div', { style: 'background:#f8fafc;border-radius:10px;padding:6px;text-align:center' }, [h('div', { text: s[0], style: 'font-size:11.5px;color:#64748b' }), h('b', { text: String(s[1]), style: 'font-size:14px' })]); })));
       if (x.pending) c.appendChild(h('div', { class: 'k', style: 'margin-top:4px', text: '⏳ भुगतान बाकी वाले ऑर्डर का कमीशन: ' + rs(x.pending) }));
       /* commission */

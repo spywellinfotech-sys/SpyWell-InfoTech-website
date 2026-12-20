@@ -219,4 +219,4 @@ function show(nm){if(document.getElementById('lc-joinb'))return;var b=document.c
 function run(nm){if(document.body)show(nm);else document.addEventListener('DOMContentLoaded',function(){show(nm)})}
 try{fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/studio_invite_open',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify({p_code:c})}).then(function(r){return r.json()}).then(function(d){run(d&&d.ok&&d.name?String(d.name).slice(0,30):'')}).catch(function(){run('')})}catch(e){run('')}})();</script>
 <script>/* LiveCard invite: ?r=<user no.> from a Facebook share; credited when the visitor signs up (lc-share.js) */try{var rq=new URLSearchParams(location.search).get('r');if(rq&&/^[0-9]{3,7}$/.test(rq))localStorage.setItem('lc_ref',JSON.stringify({r:rq,s:'',at:Date.now()}))}catch(e){}</script>
-<script src="/studio/lc-reseller.js?v=1" defer></script></body></html>
+<script src="/studio/lc-reseller.js?v=2" defer></script></body></html>
