@@ -1,5 +1,5 @@
 // LiveCard: reminder email for users whose visiting card is incomplete (18 Dec 2026).
-// SMTP (Zoho, info@spywell.in) with settings in table lc_mail_cfg and password in Supabase Vault (lc_smtp_pass),
+// SMTP (Zoho login info@spywell.in; replies go to admin@livecard.in) with settings in table lc_mail_cfg and password in Supabase Vault (lc_smtp_pass),
 // or env SMTP_PASS. Sending to customers happens only from the daily cron tick, and only when lc_mail_cfg.enabled is true.
 // Actions:
 //   run      (cron, header x-lc-key) {limit}  send a small batch (lc_mail_room decides how many may go now)
@@ -118,8 +118,8 @@ async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: { sub
     host: c.host, port: c.port, user: c.user, pass: c.pass, fromName: c.from_name || "LiveCard", to,
     subject: m.subject, text: m.text, html: m.html, domain: "spywell.in",
     headers: {
-      "Reply-To": `<${c.user}>`,
-      "List-Unsubscribe": `<${ONE_CLICK}?u=${m.token}>, <mailto:${c.user}?subject=unsubscribe>`,
+      "Reply-To": "<admin@livecard.in>",
+      "List-Unsubscribe": `<${ONE_CLICK}?u=${m.token}>, <mailto:admin@livecard.in?subject=unsubscribe>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
   })]); } finally { clearTimeout(t); }

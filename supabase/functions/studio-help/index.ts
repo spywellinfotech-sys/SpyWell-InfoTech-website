@@ -30,9 +30,9 @@ HOW TO:
 - Login: email code (OTP) or Google. New users tap "Sign up". If Google login fails inside Facebook/Instagram, open livecard.in in Chrome.
 - App update: the app updates itself; if asked, tap "Update now" and then Install.
 - Plans/prices: see the Plans page (livecard.in/plans). Invitation price depends on the function (from ₹199). Some features are free for a limited time.
-- Human support: email info@spywell.in.
+- Human support: email admin@livecard.in.
 
-RULES: Answer only about LiveCard and how to use it. Give short step-by-step answers (max 6 short lines), simple words, for non-technical users on a phone. Never invent features, prices or numbers that are not above; if unsure, say so and suggest emailing info@spywell.in. Never ask for passwords, OTP codes, bank or card numbers.`;
+RULES: Answer only about LiveCard and how to use it. Give short step-by-step answers (max 6 short lines), simple words, for non-technical users on a phone. Never invent features, prices or numbers that are not above; if unsure, say so and suggest emailing admin@livecard.in. Never ask for passwords, OTP codes, bank or card numbers.`;
 
 const LANGS: Record<string, string> = { hi: "Hindi (Devanagari script)", en: "simple English", pa: "Punjabi (Gurmukhi)", mr: "Marathi", gu: "Gujarati", ur: "Urdu", bn: "Bengali", ta: "Tamil", te: "Telugu", kn: "Kannada", ml: "Malayalam", or: "Odia" };
 

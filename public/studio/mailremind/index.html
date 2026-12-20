@@ -58,7 +58,7 @@ function draw(){
   if(c.last_run_at)st.appendChild(h('div',{class:'mut',style:'margin-top:8px',text:'पिछली बार: '+dt(c.last_run_at)+' · '+(c.last_run_res&&c.last_run_res.error?(c.last_run_res.error==='zoho_blocked'?'रुका: Zoho ने भेजना रोका, इसलिए अपने-आप बंद किया':c.last_run_res.error==='no_test'?'रुका: टेस्ट ईमेल अभी सफल नहीं हुआ':'रुका: पासवर्ड नहीं'):('भेजे '+((c.last_run_res&&c.last_run_res.sent)||0)+', फेल '+((c.last_run_res&&c.last_run_res.failed)||0)))}));
   sw.onclick=async function(){var to=!c.enabled;
     if(to){
-      if(!confirm((c.smtp_ok?'':'टेस्ट ईमेल सफल होने तक कोई ईमेल नहीं जाएगा। ')+'चालू करने पर सुबह 9 से रात 9 बजे तक, हर आधे घंटे 2-2 करके, ग्राहकों को आपके नाम (info@spywell.in) से ईमेल जाएगा। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
+      if(!confirm((c.smtp_ok?'':'टेस्ट ईमेल सफल होने तक कोई ईमेल नहीं जाएगा। ')+'चालू करने पर सुबह 9 से रात 9 बजे तक, हर आधे घंटे 2-2 करके, ग्राहकों को आपके नाम से ईमेल जाएगा (जवाब admin@livecard.in पर आएँगे)। अभी '+D.due+' ग्राहक भेजने लायक हैं (एक दिन में ज़्यादा से ज़्यादा '+c.daily_limit+')। चालू करें?'))return}
     sw.disabled=true;var x=await sb.rpc('lc_mail_admin_set',{p:{enabled:to}});sw.disabled=false;if(x.error){note(st,x.error.message,false);return}load()};
   app.appendChild(st);
   /* numbers */
