@@ -125,7 +125,7 @@
       }
       B.appendChild(iv);
       /* default commission */
-      var dc = h('div', { class: 'card' }); dc.appendChild(h('b', { text: '💰 डिफ़ॉल्ट कमीशन (हर बिके कार्ड पर)' }));
+      var dc = h('div', { class: 'card' }); dc.appendChild(h('b', { text: '💰 डिफ़ॉल्ट कमीशन (हर कार्ड पर)' }));
       dc.appendChild(h('div', { class: 'k', text: 'जिस रीसेलर का अलग कमीशन नहीं है, उसे यही मिलेगा। बदलाव सिर्फ़ नए ऑर्डर पर लागू होगा, पुराने हिसाब नहीं बदलेंगे।' }));
       var p1 = inp('PVC', D.defaults.pvc, '100%', 'numeric'), n1 = inp('NFC', D.defaults.nfc, '100%', 'numeric'), dm = h('div', { class: 'k' });
       dc.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['PVC कार्ड (₹699) पर ₹', p1]), h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['NFC कार्ड (₹1199) पर ₹', n1])]));
@@ -158,7 +158,7 @@
       function v(i) { var s = i.value.trim(); return s === '' ? -1 : parseInt(s, 10); }
       c.appendChild(bt('💾 कमीशन सेव करें', '#0f766e', '#fff', async function () { var e = await sb.rpc('lc_rs_admin_set', { p_user: x.user_id, p_code: null, p_name: null, p_city: null, p_pvc: v(p), p_nfc: v(n), p_active: null, p_note: null }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || ERR.amount; return; } m.className = 'k'; m.textContent = '✅ सेव हो गया (नए ऑर्डर पर लागू)'; setTimeout(draw, 800); }));
       c.appendChild(bt('💸 भुगतान दर्ज करें', '#16a34a', '#fff', async function () { var a = prompt(x.name + ' को कितने रुपये दिए? (सिर्फ़ हिसाब में दर्ज होगा, पैसा यहाँ से नहीं जाएगा)\nबाकी: ' + rs(x.balance), x.balance > 0 ? String(x.balance) : ''); if (!a) return; var amt = parseInt(String(a).replace(/\D/g, ''), 10); if (!amt) return; var nt = prompt('नोट (जैसे: UPI 20 Dec, नकद)', '') || ''; var e = await sb.rpc('lc_rs_admin_payout', { p_user: x.user_id, p_amount: amt, p_note: nt }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = 'दर्ज नहीं हुआ।'; return; } draw(); }));
-      c.appendChild(bt(DET[x.user_id] ? '▲ बिक्री छिपाएँ' : '📋 बिक्री, ग्राहक, भुगतान', '#eef2ff', '#3730a3', function () { DET[x.user_id] = !DET[x.user_id]; draw(); }));
+      c.appendChild(bt(DET[x.user_id] ? '▲ ऑर्डर छिपाएँ' : '📋 ऑर्डर, ग्राहक, भुगतान', '#eef2ff', '#3730a3', function () { DET[x.user_id] = !DET[x.user_id]; draw(); }));
       c.appendChild(bt('✏️ कोड / नाम / शहर', '#f1f5f9', '#334155', async function () { var cd = prompt('रीसेलर कोड', x.code); if (cd === null) return; var nm = prompt('नाम', x.name || ''); if (nm === null) return; var ct = prompt('शहर', x.city || ''); if (ct === null) return; var nt = prompt('नोट (सिर्फ़ आपके लिए)', x.note || ''); if (nt === null) return; var e = await sb.rpc('lc_rs_admin_set', { p_user: x.user_id, p_code: cd, p_name: nm, p_city: ct, p_pvc: null, p_nfc: null, p_active: null, p_note: nt }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || 'नहीं हुआ।'; return; } draw(); }));
       c.appendChild(bt('🔗 ग्राहक जोड़ें', '#f1f5f9', '#334155', async function () { var w = prompt('ग्राहक की Gmail / मोबाइल / यूज़र नंबर'); if (!w) return; var e = await sb.rpc('lc_rs_admin_link', { p_reseller: x.user_id, p_who: w.trim() }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || 'नहीं जुड़ा।'; return; } m.className = 'k'; m.textContent = '✅ ग्राहक जुड़ गया'; setTimeout(draw, 700); }));
       c.appendChild(bt(x.active ? '⏸ बंद करें' : '▶ चालू करें', '#fff7ed', '#9a3412', async function () { await sb.rpc('lc_rs_admin_set', { p_user: x.user_id, p_code: null, p_name: null, p_city: null, p_pvc: null, p_nfc: null, p_active: !x.active, p_note: null }); draw(); }));
@@ -172,8 +172,8 @@
       var r = await sb.rpc('lc_rs_admin_detail', { p_user: x.user_id }); var L = r && r.data; dd.textContent = '';
       if (!L) { dd.appendChild(h('div', { class: 'e', text: 'नहीं खुला।' })); return; }
       var S = { pending: '⏳ भुगतान बाकी', earned: '✅ कमाया', cancelled: '❌ रद्द' };
-      dd.appendChild(h('b', { text: '💳 बिक्री (' + L.sales.length + ')' }));
-      if (!L.sales.length) dd.appendChild(h('div', { class: 'k', text: 'अभी कोई बिक्री नहीं।' }));
+      dd.appendChild(h('b', { text: '💳 ऑर्डर (' + L.sales.length + ')' }));
+      if (!L.sales.length) dd.appendChild(h('div', { class: 'k', text: 'अभी कोई ऑर्डर नहीं।' }));
       L.sales.forEach(function (s) {
         var it = []; if (s.pvc) it.push('PVC × ' + s.pvc); if (s.nfc) it.push('NFC × ' + s.nfc);
         var row = h('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #eee;padding:6px 0;font-size:13px' }, [
