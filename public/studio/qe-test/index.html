@@ -1,0 +1,19 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>test</title>
+<script src="/studio/i18n-data.js"></script><script src="/studio/i18n-extra.js?v=20261220alt"></script><script src="/studio/i18n.js"></script>
+<script src="/studio/render-t.js?v=1"></script><script src="/studio/lc-quickedit-t.js?v=1"></script>
+</head><body style="font-family:sans-serif;margin:0;background:#7a0a10;color:#fff">
+<div id="cv"></div><button id="op" style="margin:10px;padding:10px">open editor</button>
+<script>
+var q=new URLSearchParams(location.search);
+try{I18N.setLang&&I18N.setLang(q.get('ui')||'hi')}catch(e){}
+var C={fields:{name:'राजेश शर्मा',business:'शर्मा इलेक्ट्रॉनिक्स',designation:'प्रोपराइटर',mobile:'9876543210',whatsapp:'9876543210',mobile2:q.get('m2')===null?'9123456780':q.get('m2'),landline:q.get('ll')===null?'0132-2712345':q.get('ll'),email:'rajesh@example.com',address:'मेन बाज़ार',city:'सहारनपुर',miniweb:'https://livecard.in/'},images:{},style:{}};
+function show(){var m=document.getElementById('cv');m.textContent='';var p=document.createElement('pre');p.style.cssText='font-size:11px;white-space:pre-wrap;margin:4px';p.id='dbg';p.textContent=JSON.stringify({m2:C.fields.mobile2,ll:C.fields.landline,bad:StudioRender.invalid('visiting',C)});m.appendChild(p);
+ var d=document.createElement('div');m.appendChild(d);
+ try{if(q.get('site'))StudioRender.site(d,{},C,{});else StudioRender.render(d,'visiting',{},C,{})}catch(e){p.textContent+=' render err '+e.message}}
+var sb={auth:{getUser:async function(){return{data:{user:{id:'u'}}}}},
+ from:function(){var o={_u:null,select:function(){return o},eq:function(){return o},update:function(u){o._u=u;return o},
+  single:async function(){if(o._u){C=o._u.content_json;show();return{data:{id:'d'}}}return{data:{id:'d',user_id:'u',product_type:'visiting',content_json:C}}}};return o}};
+show();document.getElementById('op').onclick=function(){LCQuickEdit.open(sb,'d',{})};
+if(q.get('open'))setTimeout(function(){LCQuickEdit.open(sb,'d',{})},300);
+</script></body></html>
