@@ -14,7 +14,7 @@ button{flex:1;padding:9px;border-radius:20px;border:1px solid var(--wine);backgr
 </style></head><body>
 <div class="top">🛡️ Super Admin पैनल (डेमो)</div>
 <div class="wrap"><div class="note">यह सिर्फ़ डेमो है, सैंपल डेटा के साथ। असली कंट्रोल एडमिन पैनल में "🤝 रीसेलर और कमीशन कंट्रोल" बॉक्स में है।</div><div id="box"></div></div>
-<script src="/studio/lc-rs-admin.js?v=3"></script>
+<script src="/studio/lc-rs-admin.js?v=3"></script><script src="/studio/lc-earn-admin.js?v=1"></script>
 <script>
 (function(){try{localStorage.setItem('lc_adm_rs','1')}catch(e){}
 var D={lc_rs_admin_list:{defaults:{pvc:100,nfc:200},resellers:[
@@ -24,5 +24,5 @@ var D={lc_rs_admin_list:{defaults:{pvc:100,nfc:200},resellers:[
  lc_rs_admin_invites:[{id:2,token:'demo',name:'Sunil Verma',mobile:'98XXXXXX44',city:'Muzaffarnagar',state:'open',at:'2026-12-20T07:50:00Z'},{id:1,token:'demo2',name:'Amit Mobile Shop',mobile:'98XXXXXX22',city:'Dehradun',state:'used',used_name:'Amit Kumar',at:'2026-12-19T09:00:00Z'}],
  lc_rs_admin_detail:{sales:[{id:2,order:28,at:'2026-12-19T12:00:00Z',pvc:2,nfc:1,sale:1997,commission:400,state:'earned',cust:'Sharma Electricals'},{id:3,order:31,at:'2026-12-20T07:00:00Z',pvc:1,nfc:0,sale:699,commission:100,state:'pending',cust:'Anil Kumar'}],payouts:[{id:1,amount:500,note:'UPI',at:'2026-12-19T15:00:00Z'}],customers:[{id:'c1',name:'Sharma Electricals',via:'card',at:'2026-12-20T06:30:00Z'}],cards:[]}};
 var sb={rpc:async function(n){if(!/^lc_rs_admin_(list|requests|detail|invites)$/.test(n)){alert('डेमो में कुछ सेव नहीं होता।');return {data:{ok:false}}}return {data:D[n]}}};
-LCRsAdmin.mount(sb,document.getElementById('box'));})();
+var EB=document.createElement('div');document.getElementById('box').parentNode.insertBefore(EB,document.getElementById('box'));LCEarnAdmin.mount({rpc:async function(){return {data:{paid_all:0,paid_n:0,due_all:3694,due_n:5,today_orders:999,today_n:1,paid_month:0,paid_today:0,other_all:0,other_month:0,rs_due:0,orders:[{id:6,items:'LiveCard NFC ×1',total:999,st:'due',pay:'rzp',name:'ग्राहक',city:'Kanpur',at:'2026-12-20T04:22:42Z'},{id:5,items:'LiveCard PVC ×1',total:499,st:'due',pay:'rzp',name:'ग्राहक',city:'',at:'2026-12-19T09:29:26Z'},{id:3,items:'LiveCard PVC ×1',total:499,st:'due',pay:'upi',name:'ग्राहक',city:'',at:'2026-12-18T09:36:40Z'}]}}}},EB);LCRsAdmin.mount(sb,document.getElementById('box'));})();
 </script></body></html>
