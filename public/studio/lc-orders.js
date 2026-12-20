@@ -33,8 +33,9 @@
   lib().then(async function () {
     if (!window.supabase) return;
     var sb = window.__lcRsSb || (window.__lcRsSb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'spywell-studio-auth', detectSessionInUrl: false } }));
-    var s = await sb.auth.getSession(); if (!(s && s.data && s.data.session)) return;
-    async function load() { last = Date.now(); try { var r = await sb.rpc('lc_store_orders_me'); if (!r.error) ME = r.data; } catch (e) { } place(); }
+    var demo = /[?&]lcord=1\b/.test(location.search);
+    var s = await sb.auth.getSession(); if (!demo && !(s && s.data && s.data.session)) return;
+    async function load() { if (demo) { ME = { store: true, n: 2, last: { id: 12, name: 'Ramesh Kumar', total: 1230 } }; place(); return; } last = Date.now(); try { var r = await sb.rpc('lc_store_orders_me'); if (!r.error) ME = r.data; } catch (e) { } place(); }
     await load();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - last > 60000) load(); });
     var busy = false, ob = new MutationObserver(function () {
