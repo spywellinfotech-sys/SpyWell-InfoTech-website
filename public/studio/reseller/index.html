@@ -61,6 +61,22 @@ if(DEMO){var D={lc_rs_me:{code:'LC1024',name:'Ravi Sharma',city:'Saharanpur',act
   sb={rpc:async function(n){return {data:D[n]||null}},auth:{getSession:async function(){return {data:{session:{user:{id:'demo',user_metadata:{}}}}}}}};
   document.title='डेमो · '+document.title;}
 var ses=await sb.auth.getSession();var USER=ses.data&&ses.data.session&&ses.data.session.user;
+/* invite link from the admin: ?inv=TOKEN -> log in -> one tap to become a reseller */
+var INV=(new URLSearchParams(location.search).get('inv')||'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+if(INV&&!DEMO){app.textContent='';var ic=h('div',{class:'c hero',style:'text-align:center'});app.appendChild(ic);ic.appendChild(h('div',{style:'font-size:44px',text:'🤝'}));
+  var ii=await sb.rpc('lc_rs_invite_info',{p_token:INV});var I=(ii&&ii.data)||{state:'bad'};
+  if(I.state==='mine'){try{history.replaceState(null,'',location.pathname)}catch(e){}INV=''}
+  else if(I.state!=='open'){ic.appendChild(h('b',{style:'display:block;font-size:18px',text:I.state==='used'?'यह इनवाइट लिंक पहले ही इस्तेमाल हो चुका है।':I.state==='expired'?'यह इनवाइट लिंक अब काम नहीं करता।':'यह इनवाइट लिंक सही नहीं है।'}));
+    ic.appendChild(h('div',{style:'margin-top:6px',text:'नया लिंक पाने के लिए LiveCard से बात करें।'}));ic.appendChild(h('a',{class:'btn',style:'background:#fff;color:#0f766e',href:'https://wa.me/919837900303?text='+encodeURIComponent('नमस्ते, मेरा LiveCard रीसेलर इनवाइट लिंक काम नहीं कर रहा।'),target:'_blank',text:'💬 WhatsApp करें'}));return}
+  else{ic.appendChild(h('b',{style:'display:block;font-size:19px',text:'नमस्ते '+(I.name||'')+' जी 🙏'}));ic.appendChild(h('div',{style:'margin-top:6px',text:'आपको LiveCard रीसेलर बनने का न्योता मिला है। रीसेलर बनकर आप अपने शहर में डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बेचकर हर कार्ड पर कमीशन कमा सकते हैं।'}));
+    var ier=h('div',{style:'margin-top:8px;font-weight:800'});
+    if(!USER){ic.appendChild(h('button',{class:'btn',type:'button',style:'background:#fff;color:#0f766e',text:'🔐 लॉग इन करें और रीसेलर बनें',onclick:function(){try{localStorage.setItem('lc_rs_inv',INV)}catch(e){}location.href='/studio/'}}));ic.appendChild(h('div',{style:'margin-top:6px;font-size:13px;opacity:.9',text:'लॉग इन के बाद आप इसी पेज पर वापस आएँगे।'}));return}
+    var ib=h('button',{class:'btn',type:'button',style:'background:#fff;color:#0f766e',text:'✅ रीसेलर बनें'});ic.appendChild(ib);ic.appendChild(ier);
+    await new Promise(function(done){ib.onclick=async function(){ib.disabled=true;var a=await sb.rpc('lc_rs_invite_accept',{p_token:INV});ib.disabled=false;
+      if(a.error||!a.data||!a.data.ok){ier.textContent={used:'यह लिंक पहले ही इस्तेमाल हो चुका है।',expired:'यह लिंक अब काम नहीं करता।',bad:'लिंक सही नहीं है।'}[a.data&&a.data.error]||'नहीं हो पाया। दोबारा कोशिश करें।';return}
+      try{localStorage.removeItem('lc_rs_inv');history.replaceState(null,'',location.pathname)}catch(e){}toast('🎉 आप LiveCard रीसेलर बन गए!');INV='';done()}});
+  }
+}
 if(!USER){app.textContent='';var c0=h('div',{class:'c',style:'text-align:center'});c0.appendChild(h('div',{style:'font-size:44px',text:'🤝'}));c0.appendChild(h('b',{text:'रीसेलर पैनल के लिए लॉगिन करें'}));c0.appendChild(h('a',{class:'btn',href:'/studio/',text:'लॉगिन करें'}));app.appendChild(c0);return}
 var ME=null,L=null,TAB='cards';try{TAB=sessionStorage.getItem('lc_rs_tab')||'cards'}catch(e){}
 

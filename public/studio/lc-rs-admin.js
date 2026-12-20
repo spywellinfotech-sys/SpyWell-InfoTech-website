@@ -22,7 +22,7 @@
     W.appendChild(hd); W.appendChild(B); box.appendChild(W); sync();
     var DET = {};
     async function draw() {
-      var r = await sb.rpc('lc_rs_admin_list'), q = await sb.rpc('lc_rs_admin_requests');
+      var r = await sb.rpc('lc_rs_admin_list'), q = await sb.rpc('lc_rs_admin_requests'), inv = await sb.rpc('lc_rs_admin_invites');
       B.textContent = '';
       if (r.error || !r.data) { B.appendChild(h('div', { class: 'e', text: 'रीसेलर लिस्ट नहीं खुली।' })); return; }
       var D = r.data, RS = D.resellers || [], RQ = (q && q.data) || [], NEW = RQ.filter(function (x) { return x.status === 'new'; });
@@ -43,6 +43,45 @@
         });
         B.appendChild(rc);
       }
+      /* invite a reseller: personal link sent on WhatsApp, the person becomes reseller with one tap */
+      var iv = h('div', { class: 'card', style: 'border:1.5px solid #14b8a6' }); iv.appendChild(h('b', { text: '📨 रीसेलर इनवाइट करें' }));
+      iv.appendChild(h('div', { class: 'k', text: 'नाम और मोबाइल भरें। उस व्यक्ति के लिए एक लिंक बनेगा, जिसे WhatsApp पर भेजें। वह लिंक खोलकर लॉग इन करेगा और एक टैप में रीसेलर बन जाएगा (मंज़ूरी पहले से)। लिंक 30 दिन चलेगा और एक ही बार काम करेगा।' }));
+      var iN = inp('⭐ नाम'), iM = inp('⭐ मोबाइल नंबर', null, '100%', 'numeric'), iC = inp('शहर', null, '48%'), iK = inp('कोड (खाली = अपने-आप)', null, '48%'), iP = inp('डिफ़ॉल्ट ' + D.defaults.pvc, null, '100%', 'numeric'), iF = inp('डिफ़ॉल्ट ' + D.defaults.nfc, null, '100%', 'numeric'), im = h('div', { class: 'k' }), iOut = h('div');
+      iM.maxLength = 10;
+      iv.appendChild(h('div', { style: 'margin-top:8px' }, [iN, iM])); iv.appendChild(h('div', { style: 'display:flex;gap:8px;justify-content:space-between' }, [iC, iK]));
+      iv.appendChild(h('div', { style: 'margin-top:4px;font-weight:800;font-size:13px', text: 'कमीशन (खाली = डिफ़ॉल्ट)' }));
+      iv.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:4px' }, [h('label', { style: 'flex:1;font-size:12.5px;font-weight:700' }, ['PVC पर ₹', iP]), h('label', { style: 'flex:1;font-size:12.5px;font-weight:700' }, ['NFC पर ₹', iF])]));
+      function invMsg(nm, url) { return 'नमस्ते ' + nm + ' जी 🙏\nआपको LiveCard रीसेलर बनने का न्योता है। इस लिंक को खोलें, लॉग इन करें और "रीसेलर बनें" दबाएँ:\n' + url + '\n\nइसके बाद आप अपने शहर में डिजिटल विज़िटिंग कार्ड और PVC/NFC स्मार्ट कार्ड बेचकर हर कार्ड पर कमीशन कमा सकते हैं।'; }
+      function waTo(mob, txt) { window.open('https://wa.me/91' + String(mob).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(txt), '_blank'); }
+      iv.appendChild(bt('📨 इनवाइट लिंक बनाएँ', '#0f766e', '#fff', async function () {
+        im.className = 'k'; im.textContent = ''; var mob = iM.value.replace(/\D/g, '').slice(-10);
+        if (iN.value.trim().length < 2) { im.className = 'e'; im.textContent = 'नाम लिखें।'; return; } if (!/^[6-9]\d{9}$/.test(mob)) { im.className = 'e'; im.textContent = 'सही 10 अंकों का मोबाइल नंबर लिखें।'; return; }
+        function nv(i) { var s = i.value.trim(); return s === '' ? null : parseInt(s, 10); }
+        var e = await sb.rpc('lc_rs_admin_invite_create', { p_name: iN.value.trim(), p_mobile: mob, p_city: iC.value.trim() || null, p_code: iK.value.trim() || null, p_pvc: nv(iP), p_nfc: nv(iF) });
+        if (e.error || !e.data || !e.data.ok) { im.className = 'e'; im.textContent = ({ name: 'नाम लिखें।', mobile: 'सही मोबाइल नंबर लिखें।' })[e.data && e.data.error] || ERR[e.data && e.data.error] || 'लिंक नहीं बना।'; return; }
+        var nm = iN.value.trim(), url = e.data.url; iOut.textContent = '';
+        iOut.appendChild(h('div', { style: 'margin-top:8px;background:#f0fdfa;border-radius:10px;padding:8px;font-size:13px;word-break:break-all', text: '✅ लिंक बन गया: ' + url }));
+        iOut.appendChild(bt('💬 ' + nm + ' को WhatsApp पर भेजें', '#16a34a', '#fff', function () { waTo(mob, invMsg(nm, url)); }));
+        iOut.appendChild(bt('📋 लिंक कॉपी', '#f1f5f9', '#334155', function () { try { navigator.clipboard.writeText(url); im.className = 'k'; im.textContent = '✅ कॉपी हो गया'; } catch (x) { prompt('लिंक कॉपी करें', url); } }));
+        [iN, iM, iC, iK, iP, iF].forEach(function (i) { i.value = ''; });
+      }));
+      iv.appendChild(im); iv.appendChild(iOut);
+      var IL = (inv && inv.data) || [];
+      if (IL.length) {
+        iv.appendChild(h('div', { style: 'margin-top:10px;font-weight:800;font-size:13.5px', text: 'भेजे गए इनवाइट (' + IL.length + ')' }));
+        var ST = { open: '⏳ खुला नहीं', used: '✅ रीसेलर बन गए', expired: '⌛ पुराना', cancelled: '✖ रद्द' };
+        IL.slice(0, 30).forEach(function (x) {
+          var url = 'https://livecard.in/studio/reseller/?inv=' + x.token;
+          var row = h('div', { style: 'border-top:1px solid #eee;padding:6px 0;font-size:13px' }, [h('b', { text: x.name }), h('span', { text: ' · ' + x.mobile + (x.city ? ' · ' + x.city : '') + ' · ' + (ST[x.state] || x.state) + (x.used_name ? ' (' + x.used_name + ')' : '') + ' · ' + dt(x.at), style: 'color:#64748b' })]);
+          if (x.state === 'open') {
+            row.appendChild(h('br'));
+            row.appendChild(bt('💬 फिर भेजें', '#ecfdf5', '#14532d', function () { waTo(x.mobile, invMsg(x.name, url)); }));
+            row.appendChild(bt('✖ रद्द करें', '#fff1f2', '#b00020', async function () { if (!confirm(x.name + ' का इनवाइट लिंक रद्द करें?')) return; await sb.rpc('lc_rs_admin_invite_cancel', { p_id: x.id }); draw(); }));
+          }
+          iv.appendChild(row);
+        });
+      }
+      B.appendChild(iv);
       /* default commission */
       var dc = h('div', { class: 'card' }); dc.appendChild(h('b', { text: '💰 डिफ़ॉल्ट कमीशन (हर बिके कार्ड पर)' }));
       dc.appendChild(h('div', { class: 'k', text: 'जिस रीसेलर का अलग कमीशन नहीं है, उसे यही मिलेगा। बदलाव सिर्फ़ नए ऑर्डर पर लागू होगा, पुराने हिसाब नहीं बदलेंगे।' }));

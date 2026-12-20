@@ -41,6 +41,7 @@
     if (!u) return;
     var code = null; try { code = localStorage.getItem(KEY); } catch (e) { }
     if (code) { try { var c = await sb.rpc('lc_rs_claim', { p_code: code }); if (c && c.data && c.data.state !== 'login') { localStorage.removeItem(KEY); localStorage.removeItem(TS); } } catch (e) { } }
+    try { var inv = localStorage.getItem('lc_rs_inv'); if (inv && !/\/studio\/reseller\//.test(location.pathname)) { localStorage.removeItem('lc_rs_inv'); location.href = '/studio/reseller/?inv=' + encodeURIComponent(inv); return; } } catch (e) { }
     if (/\/studio\/(reseller|admin)\//.test(location.pathname)) return;
     var me = null, req = null;
     try { var r = await sb.rpc('lc_rs_me'); me = r && r.data; } catch (e) { }
