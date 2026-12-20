@@ -51,6 +51,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')app.insertBefore(aiTop,MW)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
   qt('💳','Smart Card ऑर्डर (QR / NFC)','#0f172a,#1d4ed8','/studio/smartorders/');
   qt('📧','अधूरे कार्ड · रिमाइंडर ईमेल','#7a0a10,#d4141c','/studio/mailremind/');
+  qt('🔔','ऐप नोटिफ़िकेशन (Firebase)','#9a3412,#f97316','/studio/pushkey/');
   /* 18 Dec 2026: Play Store closed-testing tester list (LiveCard users' emails). Play has no API for email lists, so admin copies new ones into Play Console. */
   (function(){var tb=h('div',{hidden:true,style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #86efac'});MB.insertBefore(tb,QG.nextSibling);
     function cp(txt,msg){function ok(){msg.className='k';msg.textContent='✅ कॉपी हो गया। अब Play Console में पेस्ट करें।'}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb()});else fb();function fb(){var t=h('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){msg.className='e';msg.textContent='कॉपी नहीं हुआ।'}t.remove()}}

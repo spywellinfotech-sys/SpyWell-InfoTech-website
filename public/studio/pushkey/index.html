@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ऐप नोटिफ़िकेशन (Firebase) | LiveCard एडमिन</title><meta name="robots" content="noindex"><link rel="icon" href="/dyname/logo.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#1f2430;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:640px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid #eceef2;border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}.mut{color:#6b7280;font-size:13px}
+.st{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eceef2}.st:first-of-type{border-top:0}.st i{font-style:normal;font-size:22px}.st b{flex:1}
+ol{margin:6px 0 0;padding-left:22px}ol li{margin:6px 0}code{background:#f3f4f6;border-radius:6px;padding:1px 6px;font-size:13.5px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 16px;font:800 15px inherit;font-family:inherit;cursor:pointer;background:#d4141c;color:#fff;margin:8px 6px 0 0}
+.btn.g{background:#fff;color:#d4141c;border:1.5px solid #d4141c}.btn:disabled{opacity:.5}
+.msg{padding:12px;border-radius:10px;margin-top:10px;font-size:14px}.msg.ok{background:#dcfce7;color:#14532d}.msg.bad{background:#fee2e2;color:#7f1d1d}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">‹ एडमिन</a><b>🔔 ऐप नोटिफ़िकेशन (Firebase)</b></div>
+<div class="wrap" id="app"><div class="c mut">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
+var app=document.getElementById('app');
+function h(t,a,k){var e=document.createElement(t);a=a||{};for(var x in a){if(x==='text')e.textContent=a[x];else if(x==='html')e.innerHTML=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function say(t,bad){app.textContent='';app.appendChild(h('div',{class:'c msg '+(bad?'bad':'ok'),text:t}))}
+var MSG={sa:'✅ Firebase key सेव हो गई।',gs:'✅ google-services.json सेव हो गई।',bad_file:'❌ यह सही Firebase फ़ाइल नहीं है।',no_package:'❌ इस फ़ाइल में ऐप com.spywell.vicard नहीं है। Firebase में Android ऐप का package name com.spywell.vicard डालें।'};
+async function load(note){
+  var r=await sb.rpc('lc_fcm_admin_get');if(r.error){say('जानकारी नहीं खुली।',true);return}
+  var d=r.data||{},on=!!(d.gs_project&&d.sa_saved);app.textContent='';
+  var c1=h('div',{class:'c'},[h('h2',{text:on?'🟢 चालू है: ऐप बंद होने पर भी नोटिफ़िकेशन आएँगे':'⚪ अभी बंद है: दो फ़ाइलें डालनी हैं'}),
+    h('div',{class:'st'},[h('i',{text:d.gs_project?'✅':'⬜'}),h('b',{text:'1. google-services.json'}),h('span',{class:'mut',text:d.gs_project||''})]),
+    h('div',{class:'st'},[h('i',{text:d.sa_saved?'✅':'⬜'}),h('b',{text:'2. Firebase key (service account)'}),h('span',{class:'mut',text:d.sa_project||''})]),
+    h('div',{class:'st'},[h('i',{text:'📱'}),h('b',{text:'जुड़े हुए फ़ोन'}),h('span',{text:String(d.phones||0)+(d.my_phones?' (आपके '+d.my_phones+')':'')})])]);
+  app.appendChild(c1);
+  if(d.gs_project&&d.sa_project&&d.gs_project!==d.sa_project)c1.appendChild(h('div',{class:'msg bad',text:'दोनों फ़ाइलें अलग-अलग Firebase प्रोजेक्ट की हैं। दोनों एक ही प्रोजेक्ट से डालें।'}));
+  if(note)c1.appendChild(h('div',{class:'msg '+(/^❌/.test(note)?'bad':'ok'),text:note}));
+  var fi=h('input',{type:'file',accept:'.json,application/json,text/plain,*/*',multiple:'',style:'display:none'});
+  var pick=h('button',{class:'btn',text:'📂 फ़ाइल चुनें (एक या दोनों)'});pick.onclick=function(){fi.click()};
+  fi.onchange=async function(){var out=[];pick.disabled=true;for(var i=0;i<fi.files.length;i++){var f=fi.files[i];try{var t=await f.text();var x=await sb.rpc('lc_fcm_admin_set',{p_json:t});if(x.error){var m=(x.error.message||'');out.push(f.name+': '+(MSG[(m.match(/bad_file|no_package/)||[])[0]]||'❌ सेव नहीं हुई'))}else out.push(MSG[x.data]||'✅')}catch(e){out.push(f.name+': ❌ फ़ाइल नहीं पढ़ी गई')}}load(out.join('\n'))};
+  var c2=h('div',{class:'c'},[h('h2',{text:'फ़ाइलें डालें'}),h('div',{class:'mut',text:'Firebase से डाउनलोड हुई दोनों .json फ़ाइलें यहाँ चुनें। key कहीं दिखती नहीं, सीधे सुरक्षित तिजोरी (Vault) में जाती है।'}),pick,fi]);
+  if(on){var tb=h('button',{class:'btn g',text:'🔔 मेरे फ़ोन पर टेस्ट भेजें'});tb.onclick=async function(){tb.disabled=true;var x=await sb.rpc('lc_fcm_admin_test');tb.textContent=x.error?'❌ नहीं गया':'✅ भेजा, 1 मिनट में आएगा (ऐप बंद करके देखें)'};c2.appendChild(tb)}
+  app.appendChild(c2);
+  app.appendChild(h('div',{class:'c'},[h('h2',{text:'फ़ाइलें कहाँ से मिलेंगी'}),h('ol',{html:
+    '<li><b>console.firebase.google.com</b> खोलें → <b>Create a project</b> → नाम <code>LiveCard</code> → Google Analytics बंद → Create.</li>'+
+    '<li>प्रोजेक्ट में <b>Android</b> आइकन दबाएँ → package name <code>com.spywell.vicard</code> → <b>Register app</b> → <b>google-services.json</b> डाउनलोड करें (बाकी स्टेप Next/Skip).</li>'+
+    '<li>⚙️ <b>Project settings → Service accounts → Generate new private key</b> → फ़ाइल डाउनलोड होगी।</li>'+
+    '<li>दोनों फ़ाइलें ऊपर “फ़ाइल चुनें” से डालें। हो गया। ✅</li>'})]));
+}
+(async function(){var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}
+  var a=await sb.rpc('studio_is_admin');if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।',true);return}load()})();
+})();
+</script></body></html>
