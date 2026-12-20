@@ -5,8 +5,8 @@
   var N = window.ViNative;
   try { if (!N || (N.isPlay && N.isPlay()) || (N.isAdminApp && N.isAdminApp())) return; } catch (e) { return; }
   if (!/^\/studio\/?(index\.html)?$/.test(location.pathname)) return;
-  var K = 'lc_pinv_until';
-  try { if (+localStorage.getItem(K) > Date.now()) return; } catch (e) { }
+  var K = 'lc_pinv_until', KD = 'lc_pinv_done';
+  try { if (localStorage.getItem(KD) === '1' || +localStorage.getItem(K) > Date.now()) return; } catch (e) { }
   function open(u) { try { if (N.openAuth) { N.openAuth(u); return } } catch (e) { } try { if (N.openWeb) { N.openWeb(u); return } } catch (e) { } location.href = u; }
   function snooze(d) { try { localStorage.setItem(K, String(Date.now() + d * 864e5)); } catch (e) { } }
   function show(c) {
@@ -25,11 +25,22 @@
      'बस इतना ही। यह ऐप पहले की तरह चलता रहेगा, कुछ हटाना या दोबारा इंस्टॉल नहीं करना है।'].forEach(function (s) { var p = document.createElement('div'); p.textContent = s; p.style.margin = '3px 0'; st.appendChild(p); });
     function btn(t, bg, fg, f) { var x = el('button', 'display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15.5px;font-weight:800;margin-top:8px;background:' + bg + ';color:' + fg, t); x.type = 'button'; x.onclick = f; return x; }
     btn('✅ टेस्ट में जुड़ें', '#16a34a', '#fff', function () { open(c.optin); });
-    btn('मैंने कर लिया', '#ecfdf5', '#14532d', function () { snooze(c.done_days || 30); w.remove(); });
+    btn('✔️ मैं टेस्टर बन गया', '#ecfdf5', '#14532d', function () { try { localStorage.setItem(KD, '1'); } catch (e) { } try { var S = window.__sb; if (S) S.rpc('lc_play_tester_mark'); } catch (e) { } w.remove(); });
     btn('बाद में', '#f1f5f9', '#334155', function () { snooze(c.later_days || 2); w.remove(); });
     w.appendChild(b); w.onclick = function (e) { if (e.target === w) { snooze(c.later_days || 2); w.remove(); } };
     (document.body || document.documentElement).appendChild(w);
   }
-  function go() { setTimeout(function () { fetch('/studio/play-invite.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(show).catch(function () { }); }, 2500); }
+  function check(c) {
+    if (!c || !c.on) return;
+    var S = window.__sb; if (!S || !S.rpc) { show(c); return; }
+    S.auth.getSession().then(function (r) {
+      if (!r || !r.data || !r.data.session) { show(c); return; }
+      return S.rpc('lc_play_tester_state').then(function (x) {
+        if (x && x.data === true) { try { localStorage.setItem(KD, '1'); } catch (e) { } return; }
+        show(c);
+      });
+    }).catch(function () { show(c); });
+  }
+  function go() { setTimeout(function () { fetch('/studio/play-invite.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null }).then(check).catch(function () { }); }, 2500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
