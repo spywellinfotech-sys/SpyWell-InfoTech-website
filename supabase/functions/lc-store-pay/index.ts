@@ -78,14 +78,14 @@ ${link ? `<p>🖨 प्रिंट होने वाला कार्ड: 
 }
 
 // mark paid exactly once; amount (paise) must match the saved order total
-async function markPaid(rzpOrder: string, payId: string, paise: number | null): Promise<boolean> {
+async function markPaid(rzpOrder: string, payId: string, paise: number | null, mail = true): Promise<boolean> {
   const { data: o } = await sb.from("studio_store_orders").select("id,total,paid_at").eq("rzp_order_id", rzpOrder).maybeSingle();
   if (!o) return false;
   if (o.paid_at) return true;
   if (paise !== null && paise !== o.total * 100) return false;
   const u = await sb.from("studio_store_orders").update({ paid_at: new Date().toISOString(), rzp_payment_id: payId, pay: "rzp" })
     .eq("id", o.id).is("paid_at", null);
-  if (!u.error) await mailOrder(o.id);
+  if (!u.error && mail) await mailOrder(o.id);
   return !u.error;
 }
 
@@ -119,6 +119,35 @@ Deno.serve(async (req) => {
   }
   if (!c.enabled || !c.key_id || !c.secret) return json({ code: "not_configured" }, 503);
   const auth = "Basic " + btoa(`${c.key_id}:${c.secret}`);
+
+  // sync (admin only, John 20 Dec 2026 "हाँ, जोड़ दो"): ask Razorpay about unpaid online orders of admin-owned stores and mark
+  // the ones Razorpay shows as captured (amount = order total) paid. Read-only towards Razorpay (no capture, no refund), sends no mail.
+  if (b.action === "sync") {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+    const { data: au } = token ? await sb.auth.getUser(token) : { data: null } as any;
+    if (!au?.user) return json({ code: "unauthorized" }, 401);
+    const me = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: `Bearer ${token}` } } });
+    const ia = await me.rpc("studio_is_admin");
+    if (ia.error || ia.data !== true) return json({ code: "forbidden" }, 403);
+    const since = new Date(Date.now() - 30 * 86400000).toISOString();
+    const { data: list } = await sb.from("studio_store_orders").select("id,design_id,total,rzp_order_id")
+      .is("paid_at", null).not("rzp_order_id", "is", null).gte("created_at", since).order("id", { ascending: false }).limit(40);
+    const out: any[] = [];
+    for (const o of list || []) {
+      const { data: okd } = await sb.rpc("lc_rzp_store_ok", { p_design: o.design_id });
+      if (okd !== true) continue;
+      try {
+        const g = await fetch(`https://api.razorpay.com/v1/orders/${o.rzp_order_id}/payments`, { headers: { Authorization: auth } });
+        const gj = await g.json().catch(() => ({}));
+        const items: any[] = (gj && gj.items) || [];
+        const cap = items.find((x) => x.status === "captured" && Number(x.amount) === o.total * 100);
+        let st = !g.ok ? "rzp_error" : items.length ? items.map((x) => x.status).join(",") : "no_payment";
+        if (cap) st = (await markPaid(String(o.rzp_order_id), String(cap.id), Number(cap.amount), false)) ? "marked_paid" : "mismatch";
+        out.push({ id: o.id, total: o.total, state: st });
+      } catch { out.push({ id: o.id, total: o.total, state: "error" }); }
+    }
+    return json({ ok: true, orders: out });
+  }
 
   if (b.action === "create") {
     const slug = clip(b.slug, 80), oid = parseInt(clip(b.order, 12)) || 0, mob = clip(b.mobile, 20).replace(/\D/g, "").slice(-10);

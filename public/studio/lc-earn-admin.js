@@ -24,6 +24,8 @@
       h('div', { style: 'flex:1;min-width:0' }, [h('b', { text: 'कमाई', style: 'display:block;font-size:16px' }), h('span', { text: 'LiveCard स्टोर के PVC/NFC कार्ड ऑर्डर', style: 'font-size:12px;opacity:.9' })])]);
     var B = h('div', { style: 'padding:10px 10px 12px;background:#f8fafc' }, [h('div', { text: 'लोड हो रहा है…', style: 'color:#64748b;font-size:13px' })]);
     W.appendChild(hd); W.appendChild(B); box.appendChild(W);
+    // first ask Razorpay (via lc-store-pay "sync") which unpaid online orders are actually paid, then load the numbers
+    var SY = null; try { if (sb.functions) { var sr = await sb.functions.invoke('lc-store-pay', { body: { action: 'sync' } }); SY = sr && sr.data; } } catch (e) { }
     var r = await sb.rpc('lc_admin_earnings'); var d = r && r.data;
     B.textContent = '';
     if (r.error || !d || d.error) { B.appendChild(h('div', { text: 'कमाई अभी लोड नहीं हुई। पेज दोबारा खोलें।', style: 'color:#b91c1c;font-size:13px' })); return; }
@@ -31,6 +33,7 @@
       tile('मिल चुका', rs(d.paid_all), d.paid_n + ' ऑर्डर', '#dcfce7', '#14532d'),
       tile('बाकी', rs(d.due_all), d.due_n + ' ऑर्डर', '#fef3c7', '#78350f'),
       tile('आज के ऑर्डर', rs(d.today_orders), d.today_n + ' ऑर्डर', '#e0f2fe', '#0c4a6e')]));
+    if (SY && SY.ok) { var mk = (SY.orders || []).filter(function (x) { return x.state === 'marked_paid'; }); B.appendChild(h('div', { text: '🔄 Razorpay से अभी जाँचा' + (mk.length ? ': ' + mk.length + ' ऑर्डर का पैसा मिला (' + mk.map(function (x) { return '#' + x.id; }).join(', ') + ')' : ''), style: 'font-size:12px;color:#15803d;margin-top:7px;font-weight:700' })); }
     var lines = ['इस महीने मिला: ' + rs(d.paid_month) + ' · आज मिला: ' + rs(d.paid_today)];
     if (+d.other_all) lines.push('दूसरे ऑनलाइन भुगतान (प्लान, AI आदि): ' + rs(d.other_all) + ' · इस महीने ' + rs(d.other_month));
     if (+d.rs_due) lines.push('रीसेलर कमीशन देना बाकी: ' + rs(d.rs_due));
