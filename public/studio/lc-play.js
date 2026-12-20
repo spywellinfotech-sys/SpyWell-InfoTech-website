@@ -4,7 +4,7 @@
   var P = false;
   try { var N = window.ViNative; P = !!(N && N.isPlay && N.isPlay()); } catch (e) { }
   window.LC_PLAY = P;
-  if (!P) { try { var sc = document.createElement('script'); sc.src = '/studio/lc-playinvite.js?v=2'; sc.defer = true; (document.head || document.documentElement).appendChild(sc); } catch (e) { } return; }
+  if (!P) { try { var sc = document.createElement('script'); sc.src = '/studio/lc-playinvite.js?v=3'; sc.defer = true; (document.head || document.documentElement).appendChild(sc); } catch (e) { } return; }
   var de = document.documentElement;
   de.classList.add('lc-play');
   var st = document.createElement('style');
