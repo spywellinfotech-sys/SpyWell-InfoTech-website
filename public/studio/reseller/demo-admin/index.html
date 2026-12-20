@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>डेमो · रीसेलर कंट्रोल (एडमिन) | LiveCard</title><meta name="robots" content="noindex">
+<style>
+:root{--line:#e8e2e2;--mut:#6b6b6b;--wine:#8b1a2b}
+*{box-sizing:border-box}body{margin:0;background:#f6f3f2;color:#1f2430;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;font-weight:800;font-size:17px}
+.wrap{max-width:640px;margin:auto;padding:10px 12px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:6px}
+.k{font-size:13px;color:var(--mut);word-break:break-all}.e{color:#b00020;font-weight:700;font-size:13.5px}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font:inherit;margin-bottom:8px}
+button{flex:1;padding:9px;border-radius:20px;border:1px solid var(--wine);background:#fff;color:var(--wine);font:inherit;cursor:pointer}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13px;margin-bottom:8px}
+</style></head><body>
+<div class="top">🛡️ Super Admin पैनल (डेमो)</div>
+<div class="wrap"><div class="note">यह सिर्फ़ डेमो है, सैंपल डेटा के साथ। असली कंट्रोल एडमिन पैनल में "🤝 रीसेलर और कमीशन कंट्रोल" बॉक्स में है।</div><div id="box"></div></div>
+<script src="/studio/lc-rs-admin.js?v=1"></script>
+<script>
+(function(){try{localStorage.setItem('lc_adm_rs','1')}catch(e){}
+var D={lc_rs_admin_list:{defaults:{pvc:100,nfc:200},resellers:[
+  {user_id:'u1',code:'LC1024',name:'Ravi Sharma',email:'ravi@gmail.com',mobile:'98XXXXXX11',city:'Saharanpur',note:'Sharma Printers',active:true,comm_pvc:null,comm_nfc:null,since:'2026-12-18T10:00:00Z',customers:12,cards_made:9,orders:7,pvc:5,nfc:2,earned:900,pending:200,paid:500,balance:400},
+  {user_id:'u2',code:'DEHRA1',name:'Amit Mobile Shop',email:'amit@gmail.com',mobile:'98XXXXXX22',city:'Dehradun',note:null,active:true,comm_pvc:120,comm_nfc:250,since:'2026-12-19T10:00:00Z',customers:4,cards_made:3,orders:2,pvc:2,nfc:0,earned:240,pending:0,paid:0,balance:240}]},
+ lc_rs_admin_requests:[{id:5,user_id:'u3',name:'Neha Gupta',shop:'Gupta Xerox & Print',mobile:'98XXXXXX33',city:'Roorkee',status:'new',at:'2026-12-20T07:20:00Z',email:'neha@gmail.com',uno:1102}],
+ lc_rs_admin_detail:{sales:[{id:2,order:28,at:'2026-12-19T12:00:00Z',pvc:2,nfc:1,sale:1997,commission:400,state:'earned',cust:'Sharma Electricals'},{id:3,order:31,at:'2026-12-20T07:00:00Z',pvc:1,nfc:0,sale:499,commission:100,state:'pending',cust:'Anil Kumar'}],payouts:[{id:1,amount:500,note:'UPI',at:'2026-12-19T15:00:00Z'}],customers:[{id:'c1',name:'Sharma Electricals',via:'card',at:'2026-12-20T06:30:00Z'}],cards:[]}};
+var sb={rpc:async function(n){if(!/^lc_rs_admin_(list|requests|detail)$/.test(n)){alert('डेमो में कुछ सेव नहीं होता।');return {data:{ok:false}}}return {data:D[n]}}};
+LCRsAdmin.mount(sb,document.getElementById('box'));})();
+</script></body></html>
