@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>रीसेलर पैनल | LiveCard</title><link rel="icon" href="/dyname/logo.png"><meta name="robots" content="noindex">
+<style>
+:root{--t:#0f766e;--t2:#14b8a6;--r:#d4141c;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f4f7f7;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:640px;margin:auto;padding:12px 12px 90px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border:0}
+.hero .nm{font-size:19px;font-weight:900}.hero .cd{display:inline-block;margin-top:6px;background:rgba(255,255,255,.2);border-radius:10px;padding:4px 10px;font-weight:900;letter-spacing:.5px}
+.lnk{margin-top:10px;background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;font-size:13.5px;word-break:break-all}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}.st b{display:block;font-size:20px;color:var(--t)}.st span{font-size:12px;color:var(--mut)}
+.st.big b{color:var(--g)}.st.due b{color:var(--r)}
+h2{font-size:16px;margin:0 0 8px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-weight:800;font-size:15.5px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;margin-top:10px;text-align:center;text-decoration:none;cursor:pointer}
+.btn[disabled]{opacity:.5}.btn.wa{background:linear-gradient(135deg,#16a34a,#0f7a37)}.btn.alt{background:#fff;color:var(--t);border:1.5px solid var(--t)}.btn.red{background:linear-gradient(135deg,#d4141c,#8b1a2b)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.sb{display:inline-block;width:auto;margin:6px 6px 0 0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:800;border:1px solid #cdeee9;background:#f0fdfa;color:#134e4a;cursor:pointer;text-decoration:none}
+label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}
+input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:12px;font:16px system-ui,sans-serif;background:#fff}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13.5px;margin-top:6px}.ok{color:var(--g);font-weight:800;margin-top:6px}
+.it{padding:10px 0;border-top:1px solid var(--line)}.it:first-of-type{border-top:0}
+.it .t1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.it .t1 b{font-size:14.5px}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+.tg-ok{background:#e9f8ef;color:#0f7a37}.tg-wait{background:#fff4e5;color:#8a5300}.tg-no{background:#fdecec;color:#b00020}.tg-b{background:#eef4ff;color:#1d4ed8}
+.amt{margin-left:auto;font-weight:900;color:var(--t);white-space:nowrap}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13px}
+.tabs{display:flex;gap:6px;overflow:auto;margin:4px 0 0}.tabs button{flex:none;border:1.5px solid #cdeee9;background:#fff;color:#134e4a;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13.5px}.tabs button.on{background:var(--t);color:#fff;border-color:var(--t)}
+.ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.ov .in{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.ver{text-align:center;color:#9aa;font-size:11px;margin-top:18px}
+</style></head>
+<body>
+<div class="top"><a href="/studio/" id="back">←</a><b>🤝 रीसेलर पैनल</b></div>
+<div class="wrap" id="app"><div class="c k" style="text-align:center">खुल रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
+<script src="/studio/render.js?v=20261220alt"></script><script src="/studio/lc-quickedit.js?v=20261220alt"></script><script src="/studio/lc-quickpub.js"></script>
+<script>
+(async function(){
+var VER='rs-1.0.0';
+var $=function(i){return document.getElementById(i)},app=$('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
+function dt(s){try{return new Date(s).toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}}
+function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700;max-width:90vw'});document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function copy(t){function ok(){toast('✅ कॉपी हो गया')}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var x=h('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}x.remove()}}
+function wa(num,txt){window.open('https://wa.me/'+(num?'91'+num:'')+'?text='+encodeURIComponent(txt),'_blank')}
+if(!window.supabase){app.innerHTML='<div class="c e">लोड नहीं हो पाया। इंटरनेट जाँचकर दोबारा खोलें।</div>';return}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var ses=await sb.auth.getSession();var USER=ses.data&&ses.data.session&&ses.data.session.user;
+if(!USER){app.textContent='';var c0=h('div',{class:'c',style:'text-align:center'});c0.appendChild(h('div',{style:'font-size:44px',text:'🤝'}));c0.appendChild(h('b',{text:'रीसेलर पैनल के लिए लॉगिन करें'}));c0.appendChild(h('a',{class:'btn',href:'/studio/',text:'लॉगिन करें'}));app.appendChild(c0);return}
+var ME=null,L=null,TAB='cards';try{TAB=sessionStorage.getItem('lc_rs_tab')||'cards'}catch(e){}
+
+async function load(){
+  var r=await sb.rpc('lc_rs_me');ME=r&&r.data;
+  if(r.error){app.innerHTML='';app.appendChild(h('div',{class:'c e',text:'पैनल नहीं खुला। थोड़ी देर बाद फिर खोलें।'}));return}
+  if(!ME||!ME.active){applyPage(ME);return}
+  var l=await sb.rpc('lc_rs_my_list');L=(l&&l.data)||{customers:[],cards:[],sales:[],payouts:[]};draw();
+}
+
+/* ---------- not a reseller yet: "Become a reseller" form ---------- */
+async function applyPage(off){
+  app.textContent='';
+  var q=await sb.rpc('lc_rs_my_request');var R=q&&q.data;
+  var c=h('div',{class:'c hero'});c.appendChild(h('div',{class:'nm',text:'🤝 LiveCard रीसेलर बनें'}));
+  c.appendChild(h('div',{style:'margin-top:6px;font-size:14px',text:'अपने इलाके में दुकानदारों और बिज़नेस वालों के डिजिटल कार्ड बनाइए, PVC/NFC कार्ड बेचिए और हर बिके कार्ड पर कमीशन कमाइए।'}));app.appendChild(c);
+  var b=h('div',{class:'c'});
+  [['🪪','ग्राहकों के कार्ड बनाएँ','आपके पैनल से, उनके नाम और नंबर से'],['🔗','अपना कोड और लिंक','जो भी आपके लिंक से जुड़ेगा, आपका ग्राहक बनेगा'],['💳','PVC ₹499 · NFC ₹999','हर बिके कार्ड का कमीशन आपके पैनल में दिखेगा'],['💸','भुगतान','कमीशन LiveCard की तरफ़ से आपको दिया जाएगा']].forEach(function(x){
+    b.appendChild(h('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},[h('span',{text:x[0],style:'font-size:24px'}),h('div',{},[h('b',{text:x[1],style:'display:block'}),h('span',{class:'k',text:x[2]})])]))});
+  app.appendChild(b);
+  if(off){app.appendChild(h('div',{class:'c note',text:'आपका रीसेलर खाता अभी बंद है। जानकारी के लिए LiveCard से बात करें।'}));return}
+  if(R&&R.status==='new'){var w=h('div',{class:'c',style:'text-align:center'});w.appendChild(h('div',{style:'font-size:40px',text:'⏳'}));w.appendChild(h('b',{text:'आपका अनुरोध भेज दिया गया है'}));
+    w.appendChild(h('div',{class:'k',style:'margin-top:4px',text:'एडमिन की मंज़ूरी के बाद यहीं आपका रीसेलर पैनल खुल जाएगा। भेजा: '+dt(R.created_at)}));app.appendChild(w)}
+  else if(R&&R.status==='rejected'){app.appendChild(h('div',{class:'c note',text:'आपका पिछला अनुरोध ('+dt(R.created_at)+') अभी मंज़ूर नहीं हुआ। आप दोबारा भेज सकते हैं।'}))}
+  var f=h('div',{class:'c'});f.appendChild(h('h2',{text:R&&R.status==='new'?'✏️ जानकारी बदलें':'📝 रीसेलर फ़ॉर्म'}));
+  function inp(lbl,id,ph,mode,mx,val){f.appendChild(h('label',{text:lbl}));var i=h('input',{id:id,placeholder:ph,inputmode:mode,maxlength:mx});i.value=val||'';f.appendChild(i);return i}
+  var meta=USER.user_metadata||{};
+  var nm=inp('⭐ आपका नाम','ra-n','',null,80,(R&&R.name)||meta.full_name||''),mb=inp('⭐ मोबाइल नंबर','ra-m','98765 43210','numeric',10,(R&&R.mobile)||''),ct=inp('⭐ शहर','ra-c','जैसे: Saharanpur',null,40,(R&&R.city)||''),sh=inp('दुकान / बिज़नेस का नाम','ra-s','जैसे: Sharma Printers',null,80,(R&&R.shop)||'');
+  var er=h('div',{class:'e'});f.appendChild(er);
+  var go=h('button',{class:'btn',type:'button',text:R&&R.status==='new'?'💾 जानकारी अपडेट करें':'🚀 रीसेलर बनने का अनुरोध भेजें'});f.appendChild(go);
+  go.onclick=async function(){er.textContent='';var m=mb.value.replace(/\D/g,'').slice(-10);
+    if(nm.value.trim().length<2){er.textContent='नाम लिखें।';return}if(!/^[6-9]\d{9}$/.test(m)){er.textContent='सही 10 अंकों का मोबाइल नंबर लिखें।';return}if(ct.value.trim().length<2){er.textContent='शहर लिखें।';return}
+    go.disabled=true;var r=await sb.rpc('lc_rs_apply',{p_name:nm.value,p_mobile:m,p_city:ct.value,p_shop:sh.value,p_note:null});go.disabled=false;
+    if(r.error||!r.data||!r.data.ok){er.textContent={already:'आप पहले से रीसेलर हैं।',limit:'आज बहुत बार भेज चुके हैं, कल कोशिश करें।',login:'पहले लॉगिन करें।'}[r.data&&r.data.error]||'नहीं भेज पाए। दोबारा कोशिश करें।';return}
+    toast('✅ अनुरोध भेज दिया');load()};
+  app.appendChild(f);app.appendChild(h('div',{class:'ver',text:VER}));
+}
+
+/* ---------- reseller panel ---------- */
+function link(){return 'https://livecard.in/?rs='+ME.code}
+function storeLink(){return 'https://livecard.in/store/?rs='+ME.code}
+function draw(){
+  app.textContent='';
+  var c=h('div',{class:'c hero'});
+  c.appendChild(h('div',{class:'nm',text:'नमस्ते '+(ME.name||'')+' 🙏'}));
+  c.appendChild(h('div',{},[h('span',{class:'cd',text:'कोड: '+ME.code}),ME.city?h('span',{style:'margin-left:8px;font-size:13px;opacity:.9',text:'📍 '+ME.city}):null]));
+  c.appendChild(h('div',{class:'lnk',text:'🔗 आपका लिंक: '+link()}));
+  var r1=h('div',{class:'row'});
+  r1.appendChild(h('button',{class:'btn wa',type:'button',text:'💬 WhatsApp पर भेजें',onclick:function(){wa('','नमस्ते 🙏\nअपना डिजिटल विज़िटिंग कार्ड और मिनी वेबसाइट LiveCard पर बनाइए:\n'+link()+'\n\nPVC / NFC स्मार्ट कार्ड भी मँगा सकते हैं: '+storeLink())}}));
+  r1.appendChild(h('button',{class:'btn alt',type:'button',style:'background:#fff',text:'📋 लिंक कॉपी',onclick:function(){copy(link())}}));
+  c.appendChild(r1);app.appendChild(c);
+  var g=h('div',{class:'grid'});
+  [[ME.customers,'ग्राहक'],[ME.cards_made,'कार्ड बनाए'],[(ME.pvc||0)+(ME.nfc||0),'कार्ड बिके'],[rs(ME.earned),'कुल कमीशन','big'],[rs(ME.paid),'मिल चुका'],[rs(ME.balance),'बाकी','due']].forEach(function(x){g.appendChild(h('div',{class:'st '+(x[2]||'')},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});
+  app.appendChild(g);
+  var cm=h('div',{class:'c note'});cm.appendChild(h('b',{text:'💰 आपका कमीशन: हर PVC कार्ड पर '+rs(ME.comm_pvc)+' · हर NFC कार्ड पर '+rs(ME.comm_nfc)}));
+  cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा।'}));app.appendChild(cm);
+  var ac=h('div',{class:'c'});ac.appendChild(h('h2',{text:'⚡ काम शुरू करें'}));
+  ac.appendChild(h('button',{class:'btn',type:'button',text:'➕ ग्राहक का कार्ड बनाएँ',onclick:newCard}));
+  ac.appendChild(h('a',{class:'btn red',href:'/store/?rs='+ME.code+'#cart',text:'💳 PVC / NFC कार्ड ऑर्डर करें'}));
+  ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'ऑर्डर करते समय "कार्ड चुनें" में ग्राहक का कार्ड चुनें। आपके लिंक से जुड़े ग्राहक खुद ऑर्डर करें तो भी कमीशन आपको मिलेगा।'}));
+  ac.appendChild(h('button',{class:'btn alt',type:'button',text:'🛒 स्टोर लिंक ग्राहक को भेजें',onclick:function(){wa('','नमस्ते 🙏\nLiveCard PVC (₹499) और NFC (₹999) स्मार्ट कार्ड यहाँ से मँगाएँ:\n'+storeLink())}}));
+  app.appendChild(ac);
+  var tb=h('div',{class:'tabs'});var body=h('div',{class:'c'});
+  [['cards','🪪 बनाए कार्ड ('+L.cards.length+')'],['cust','👥 ग्राहक ('+L.customers.length+')'],['sales','💳 बिक्री ('+L.sales.length+')'],['pay','💸 भुगतान ('+L.payouts.length+')']].forEach(function(x){
+    tb.appendChild(h('button',{type:'button',class:TAB===x[0]?'on':'',text:x[1],onclick:function(){TAB=x[0];try{sessionStorage.setItem('lc_rs_tab',TAB)}catch(e){}draw()}}))});
+  app.appendChild(tb);app.appendChild(body);
+  ({cards:drawCards,cust:drawCust,sales:drawSales,pay:drawPay})[TAB](body);
+  app.appendChild(h('div',{class:'ver',text:VER}));
+}
+function empty(b,t){b.appendChild(h('div',{class:'k',style:'text-align:center;padding:12px',text:t}))}
+function cardUrl(slug){return 'https://livecard.in/v/'+slug}
+function custMsg(z,url){return 'नमस्ते '+(z.name||'')+' जी 🙏\nआपका डिजिटल विज़िटिंग कार्ड LiveCard पर तैयार है:\n'+url+'\n\n'+(z.email?'इसमें कुछ भी बदलना हो तो livecard.in खोलें और इसी Gmail से Google लॉगिन करें: '+z.email+'\nकार्ड अपने आप आपके खाते में आ जाएगा। 🎉':'इसमें कुछ भी बदलना हो तो मुझे बताइए। अपना Gmail भेज देंगे तो कार्ड आपके अपने खाते में आ जाएगा। 🎉')+'\n\nPVC / NFC स्मार्ट कार्ड चाहिए तो मुझसे संपर्क करें।'}
+function drawCards(b){
+  if(!L.cards.length){empty(b,'अभी कोई कार्ड नहीं बनाया। "➕ ग्राहक का कार्ड बनाएँ" दबाएँ।');return}
+  L.cards.forEach(function(z){var it=h('div',{class:'it'});var live=z.status==='published'&&z.slug;
+    it.appendChild(h('div',{class:'t1'},[h('b',{text:z.name||z.title||'-'}),h('span',{class:'tag '+(live?'tg-ok':'tg-wait'),text:live?'🟢 लाइव':'📝 ड्राफ़्ट'}),h('span',{class:'tag '+(z.claimed_at?'tg-b':'tg-wait'),text:z.claimed_at?'✅ ग्राहक के खाते में':'⏳ ग्राहक के लॉगिन का इंतज़ार'})]));
+    it.appendChild(h('div',{class:'k',text:(z.mobile?'📞 '+z.mobile:'')+(z.email?' · 📧 '+z.email:' · 📧 Gmail नहीं')+' · '+dt(z.at)}));
+    var row=h('div');
+    if(!z.claimed_at){row.appendChild(h('button',{class:'sb',type:'button',text:'✏️ एडिट',onclick:function(){LCQuickEdit.open(sb,z.design_id,{done:function(){goLive(z)}})}}));
+      if(!live)row.appendChild(h('button',{class:'sb',type:'button',text:'🟢 लाइव करें',onclick:function(){goLive(z)}}));
+      row.appendChild(h('button',{class:'sb',type:'button',text:z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें',onclick:async function(){var em=prompt('ग्राहक की Gmail लिखें',z.email||'');if(!em)return;var r=await sb.rpc('lc_rs_card_email',{p_design:z.design_id,p_email:em.trim()});
+        if(r.error||!r.data||!r.data.ok){alert(r.data&&r.data.error==='email'?'Gmail सही नहीं है।':'नहीं हो पाया।');return}toast(r.data.moved?'✅ कार्ड ग्राहक के खाते में चला गया':'✅ Gmail जुड़ गया');load()}}))}
+    if(live){row.appendChild(h('a',{class:'sb',href:cardUrl(z.slug),target:'_blank',text:'👁 देखें'}));
+      row.appendChild(h('button',{class:'sb',type:'button',text:'💬 ग्राहक को भेजें',onclick:function(){wa(z.mobile,custMsg(z,cardUrl(z.slug)))}}))}
+    it.appendChild(row);b.appendChild(it)})}
+async function goLive(z){var q=null;try{q=await LCQuickPub.publish(sb,z.design_id)}catch(e){}
+  if(q&&q.ok){toast('🟢 कार्ड लाइव हो गया');await load();doneSheet(Object.assign({},z,{slug:q.slug}));return}
+  alert(q&&q.pay?'यह डिज़ाइन पेमेंट वाला है। "✏️ एडिट" में साधारण डिज़ाइन चुनें, फिर लाइव करें।':'कार्ड लाइव नहीं हुआ। "✏️ एडिट" खोलकर नाम और 10 अंक का मोबाइल नंबर भरें, फिर दोबारा "🟢 लाइव करें" दबाएँ।')}
+function doneSheet(z){var url=cardUrl(z.slug);var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in',style:'text-align:center'});o.appendChild(b);
+  b.appendChild(h('div',{style:'font-size:40px',text:'🎉'}));b.appendChild(h('b',{style:'display:block;font-size:18px',text:'ग्राहक का कार्ड लाइव हो गया!'}));b.appendChild(h('div',{class:'k',style:'word-break:break-all',text:url}));
+  b.appendChild(h('div',{class:'k',style:'margin-top:6px',text:z.email?'ग्राहक जब '+z.email+' से Google लॉगिन करेगा, कार्ड उसके खाते में चला जाएगा और वह आपका ग्राहक बन जाएगा।':'Gmail नहीं दिया, कार्ड अभी आपके पास रहेगा। Gmail मिलने पर "📧 Gmail जोड़ें" दबाएँ।'}));
+  if(z.mobile)b.appendChild(h('button',{class:'btn wa',type:'button',text:'💬 ग्राहक को WhatsApp करें',onclick:function(){wa(z.mobile,custMsg(z,url))}}));
+  b.appendChild(h('a',{class:'btn red',href:'/store/?rs='+ME.code+'#cart',text:'💳 इस कार्ड का PVC / NFC ऑर्डर करें'}));
+  b.appendChild(h('button',{class:'btn alt',type:'button',text:'बंद करें',onclick:function(){o.remove()}}));document.body.appendChild(o)}
+function newCard(){var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in'});o.appendChild(b);
+  b.appendChild(h('b',{style:'display:block;font-size:18px',text:'➕ ग्राहक का कार्ड बनाएँ'}));b.appendChild(h('div',{class:'k',text:'ग्राहक की जानकारी भरें, फिर फ़ोटो और बाकी जानकारी।'}));
+  function f(l,ph,mode,mx){b.appendChild(h('label',{text:l}));var i=h('input',{placeholder:ph,inputmode:mode,maxlength:mx});b.appendChild(i);return i}
+  var nm=f('⭐ ग्राहक का नाम','',null,80),mb=f('⭐ ग्राहक का मोबाइल नंबर','98765 43210','numeric',10),em=f('ग्राहक की Gmail (हो तो)','name@gmail.com','email',120);
+  var er=h('div',{class:'e'});b.appendChild(er);
+  var go=h('button',{class:'btn',type:'button',text:'➡️ आगे: फ़ोटो और जानकारी भरें'});b.appendChild(go);
+  go.onclick=async function(){er.textContent='';var m=mb.value.replace(/\D/g,'').slice(-10),e=em.value.trim().toLowerCase(),n=nm.value.trim();
+    if(!n){er.textContent='नाम लिखें।';return}if(!/^[6-9]\d{9}$/.test(m)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें।';return}if(e&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Gmail सही नहीं है, ठीक करें या खाली छोड़ दें।';return}
+    go.disabled=true;go.textContent='⏳ बन रहा है…';var r=await sb.rpc('lc_rs_card_for',{p_email:e,p_mobile:m,p_name:n});go.disabled=false;go.textContent='➡️ आगे: फ़ोटो और जानकारी भरें';
+    if(r.error||!r.data||!r.data.ok){er.textContent={dup:'इस नंबर का कार्ड आप पहले बना चुके हैं। नीचे "बनाए कार्ड" में देखें।',limit:'आज के लिए सीमा पूरी हो गई (40 कार्ड)।',email:'सही Gmail डालें।',mobile:'सही मोबाइल नंबर डालें।',notrs:'आपका रीसेलर खाता चालू नहीं है।'}[r.data&&r.data.error]||'कार्ड नहीं बन पाया। दोबारा कोशिश करें।';return}
+    o.remove();var z={design_id:r.data.id,name:n,mobile:m,email:e||null};TAB='cards';
+    LCQuickEdit.open(sb,r.data.id,{isNew:true,done:function(){goLive(z)}});load()};
+  document.body.appendChild(o);setTimeout(function(){nm.focus()},50)}
+function drawCust(b){
+  if(!L.customers.length){empty(b,'अभी कोई ग्राहक नहीं। अपना लिंक भेजें या ग्राहक का कार्ड बनाकर उसे भेजें।');return}
+  var VIA={link:'🔗 आपके लिंक से',card:'🪪 आपके बनाए कार्ड से',admin:'👤 एडमिन ने जोड़ा'};
+  L.customers.forEach(function(z){var it=h('div',{class:'it'});it.appendChild(h('div',{class:'t1'},[h('b',{text:z.name||'ग्राहक'}),z.orders?h('span',{class:'tag tg-ok',text:'🛒 '+z.orders+' ऑर्डर'}):null]));
+    it.appendChild(h('div',{class:'k',text:(VIA[z.via]||'')+' · '+dt(z.at)+(z.mobile?' · 📞 '+z.mobile:'')}));
+    var row=h('div');if(z.slug)row.appendChild(h('a',{class:'sb',href:cardUrl(z.slug),target:'_blank',text:'👁 कार्ड'}));
+    if(z.mobile){row.appendChild(h('a',{class:'sb',href:'tel:+91'+String(z.mobile).replace(/\D/g,'').slice(-10),text:'📞 कॉल'}));row.appendChild(h('button',{class:'sb',type:'button',text:'💬 WhatsApp',onclick:function(){wa(String(z.mobile).replace(/\D/g,'').slice(-10),'नमस्ते '+(z.name||'')+' जी 🙏')}}))}
+    it.appendChild(row);b.appendChild(it)})}
+function drawSales(b){
+  if(!L.sales.length){empty(b,'अभी कोई बिक्री नहीं। PVC/NFC कार्ड ऑर्डर होते ही यहाँ दिखेगा।');return}
+  var S={pending:['⏳ भुगतान बाकी','tg-wait'],earned:['✅ कमीशन जुड़ा','tg-ok'],cancelled:['❌ रद्द','tg-no']};
+  L.sales.forEach(function(z){var it=h('div',{class:'it'}),s=S[z.state]||S.pending;
+    it.appendChild(h('div',{class:'t1'},[h('b',{text:'ऑर्डर #'+z.order}),h('span',{class:'tag '+s[1],text:s[0]}),h('span',{class:'amt',text:(z.state==='cancelled'?'':'+')+rs(z.commission)})]));
+    var items=[];if(z.pvc)items.push('PVC × '+z.pvc);if(z.nfc)items.push('NFC × '+z.nfc);
+    it.appendChild(h('div',{class:'k',text:(z.self?'आपने ऑर्डर किया':'👤 '+z.cust)+(z.city?' ('+z.city+')':'')+' · '+items.join(', ')+' · बिक्री '+rs(z.sale)+' · '+dt(z.at)}));b.appendChild(it)})}
+function drawPay(b){
+  b.appendChild(h('div',{class:'k',style:'margin-bottom:6px',text:'LiveCard ने आपको जो कमीशन दिया, वह यहाँ दर्ज होता है। कुल कमीशन '+rs(ME.earned)+' · मिल चुका '+rs(ME.paid)+' · बाकी '+rs(ME.balance)}));
+  if(!L.payouts.length){empty(b,'अभी कोई भुगतान दर्ज नहीं हुआ।');return}
+  L.payouts.forEach(function(z){b.appendChild(h('div',{class:'it'},[h('div',{class:'t1'},[h('b',{text:'💸 '+rs(z.amount)}),h('span',{class:'k',text:dt(z.at)})]),z.note?h('div',{class:'k',text:z.note}):null]))})}
+load();
+})();
+</script>
+<script src="/studio/lc-mobgate.js?v=3" defer></script></body></html>

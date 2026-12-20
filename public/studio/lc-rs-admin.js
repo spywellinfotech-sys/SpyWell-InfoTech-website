@@ -1,0 +1,116 @@
+/* LiveCard admin: resellers and their commission (20 Dec 2026).
+   LCRsAdmin.mount(sb, box) draws one collapsible box on the admin panel:
+   new requests (approve / reject), default commission per PVC / NFC card, add a reseller,
+   and per reseller: commission, on/off, remove, sales, customers, payouts (records only, no money moves). */
+(function () {
+  function h(t, a, ch) { var e = document.createElement(t); a = a || {}; for (var k in a) { if (a[k] == null) continue; if (k === 'text') e.textContent = a[k]; else if (k.slice(0, 2) === 'on') e[k] = a[k]; else e.setAttribute(k, a[k]); } (ch || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
+  function rs(n) { return '₹' + (+n || 0).toLocaleString('en-IN'); }
+  function dt(s) { try { return new Date(s).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } }
+  function bt(t, bg, fg, f) { return h('button', { type: 'button', text: t, style: 'flex:none;width:auto;margin:6px 6px 0 0;min-height:0;padding:8px 11px;border-radius:10px;font-size:13px;font-weight:800;border:0;background:' + bg + ';color:' + fg, onclick: f }); }
+  function inp(ph, v, w, mode) { var i = h('input', { placeholder: ph, inputmode: mode || null, style: 'width:' + (w || '100%') + ';padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;margin:0;box-sizing:border-box' }); if (v != null) i.value = v; return i; }
+  var ERR = { notfound: 'यह यूज़र नहीं मिला। पहले वह LiveCard पर लॉग इन करे, फिर उसकी Gmail / मोबाइल / यूज़र नंबर डालें।', many: 'इस नंबर के एक से ज़्यादा खाते हैं। Gmail से जोड़ें।', code: 'कोड 3 से 12 अक्षर/अंक का हो (A-Z, 0-9)।', code_taken: 'यह कोड पहले से किसी और का है।', amount: 'रकम सही लिखें (0 से 5000)।', nouser: 'ग्राहक नहीं मिला।', isrs: 'यह खुद रीसेलर है।' };
+
+  function mount(sb, box) {
+    var open = false; try { open = localStorage.getItem('lc_adm_rs') === '1' || location.hash === '#resellers'; } catch (e) { }
+    var W = h('div', { id: 'resellers', style: 'margin:12px 0 4px;border-radius:16px;overflow:hidden;border:1.5px solid #5eead4;background:#fff' });
+    var ar = h('span', { style: 'font-size:14px;flex:none' }), sub = h('span', { text: 'रीसेलर जोड़ें · कमीशन तय करें · बिक्री और भुगतान', style: 'display:block;font-size:11.5px;opacity:.92;line-height:1.3' });
+    var hd = h('div', { style: 'display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff' },
+      [h('span', { text: '🤝', style: 'font-size:22px' }), h('div', { style: 'flex:1;min-width:0' }, [h('b', { text: 'रीसेलर और कमीशन कंट्रोल', style: 'display:block;font-size:16px' }), sub]), ar]);
+    var B = h('div', { style: 'padding:10px 12px 14px;background:#f8fafc' });
+    function sync() { B.hidden = !open; ar.textContent = open ? '▲' : '▼'; }
+    hd.onclick = function () { open = !open; try { localStorage.setItem('lc_adm_rs', open ? '1' : '0'); } catch (e) { } sync(); if (open) draw(); };
+    W.appendChild(hd); W.appendChild(B); box.appendChild(W); sync();
+    var DET = {};
+    async function draw() {
+      var r = await sb.rpc('lc_rs_admin_list'), q = await sb.rpc('lc_rs_admin_requests');
+      B.textContent = '';
+      if (r.error || !r.data) { B.appendChild(h('div', { class: 'e', text: 'रीसेलर लिस्ट नहीं खुली।' })); return; }
+      var D = r.data, RS = D.resellers || [], RQ = (q && q.data) || [], NEW = RQ.filter(function (x) { return x.status === 'new'; });
+      var due = RS.reduce(function (a, x) { return a + (x.balance > 0 ? x.balance : 0); }, 0);
+      sub.textContent = RS.filter(function (x) { return x.active; }).length + ' रीसेलर · बाकी कमीशन ' + rs(due) + (NEW.length ? ' · 🆕 ' + NEW.length + ' अनुरोध' : '');
+      /* requests */
+      if (NEW.length) {
+        var rc = h('div', { class: 'card', style: 'border:1.5px solid #f59e0b' }); rc.appendChild(h('b', { text: '🆕 रीसेलर बनने के अनुरोध (' + NEW.length + ')' }));
+        NEW.forEach(function (x) {
+          var d = h('div', { style: 'border-top:1px solid #eee;margin-top:8px;padding-top:8px' });
+          d.appendChild(h('b', { text: x.name + (x.shop ? ' · ' + x.shop : '') }));
+          d.appendChild(h('div', { class: 'k', text: '📍 ' + x.city + ' · 📞 ' + x.mobile + (x.email ? ' · ' + x.email : '') + (x.uno ? ' · यूज़र ' + x.uno : '') + ' · ' + dt(x.at) }));
+          var m = h('div', { class: 'k' });
+          d.appendChild(bt('✅ मंज़ूर करें', '#16a34a', '#fff', async function () { var c = prompt('रीसेलर कोड (खाली छोड़ें तो अपने-आप बनेगा)', ''); if (c === null) return; var e = await sb.rpc('lc_rs_admin_request_set', { p_id: x.id, p_ok: true, p_code: c.trim() || null }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || 'नहीं हो पाया।'; return; } draw(); }));
+          d.appendChild(bt('✖ मना करें', '#fff1f2', '#7a0a10', async function () { if (!confirm(x.name + ' का अनुरोध मना करें?')) return; await sb.rpc('lc_rs_admin_request_set', { p_id: x.id, p_ok: false, p_code: null }); draw(); }));
+          d.appendChild(bt('💬 WhatsApp', '#ecfdf5', '#14532d', function () { window.open('https://wa.me/91' + x.mobile + '?text=' + encodeURIComponent('नमस्ते ' + x.name + ' जी 🙏 LiveCard रीसेलर अनुरोध के बारे में बात करनी है।'), '_blank'); }));
+          d.appendChild(m); rc.appendChild(d);
+        });
+        B.appendChild(rc);
+      }
+      /* default commission */
+      var dc = h('div', { class: 'card' }); dc.appendChild(h('b', { text: '💰 डिफ़ॉल्ट कमीशन (हर बिके कार्ड पर)' }));
+      dc.appendChild(h('div', { class: 'k', text: 'जिस रीसेलर का अलग कमीशन नहीं है, उसे यही मिलेगा। बदलाव सिर्फ़ नए ऑर्डर पर लागू होगा, पुराने हिसाब नहीं बदलेंगे।' }));
+      var p1 = inp('PVC', D.defaults.pvc, '100%', 'numeric'), n1 = inp('NFC', D.defaults.nfc, '100%', 'numeric'), dm = h('div', { class: 'k' });
+      dc.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['PVC कार्ड (₹499) पर ₹', p1]), h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['NFC कार्ड (₹999) पर ₹', n1])]));
+      dc.appendChild(bt('💾 डिफ़ॉल्ट कमीशन सेव करें', '#0f766e', '#fff', async function () { var e = await sb.rpc('lc_rs_admin_defaults', { p_pvc: parseInt(p1.value, 10), p_nfc: parseInt(n1.value, 10) }); if (e.error || !e.data || !e.data.ok) { dm.className = 'e'; dm.textContent = ERR.amount; return; } dm.className = 'k'; dm.textContent = '✅ सेव हो गया'; setTimeout(draw, 700); }));
+      dc.appendChild(dm); B.appendChild(dc);
+      /* add reseller */
+      var ad = h('div', { class: 'card' }); ad.appendChild(h('b', { text: '➕ नया रीसेलर जोड़ें' }));
+      ad.appendChild(h('div', { class: 'k', text: 'पहले वह LiveCard पर लॉग इन कर चुका हो। उसकी Gmail, मोबाइल नंबर या यूज़र नंबर लिखें।' }));
+      var w1 = inp('Gmail / मोबाइल / यूज़र नंबर'), c1 = inp('कोड (खाली = अपने-आप)', null, '48%'), ci = inp('शहर', null, '48%'), am = h('div', { class: 'k' });
+      ad.appendChild(h('div', { style: 'margin-top:8px' }, [w1])); ad.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px;justify-content:space-between' }, [c1, ci]));
+      ad.appendChild(bt('➕ रीसेलर बनाएँ', '#0f766e', '#fff', async function () { if (!w1.value.trim()) { am.className = 'e'; am.textContent = 'Gmail / मोबाइल / यूज़र नंबर लिखें।'; return; } var e = await sb.rpc('lc_rs_admin_add', { p_who: w1.value.trim(), p_code: c1.value.trim() || null, p_name: null, p_city: ci.value.trim() || null, p_pvc: null, p_nfc: null }); if (e.error || !e.data || !e.data.ok) { am.className = 'e'; am.textContent = ERR[e.data && e.data.error] || 'नहीं जुड़ पाया।'; return; } am.className = 'k'; am.textContent = '✅ जुड़ गया, कोड ' + e.data.code; setTimeout(draw, 700); }));
+      ad.appendChild(am); B.appendChild(ad);
+      /* list */
+      if (!RS.length) { B.appendChild(h('div', { class: 'k', style: 'text-align:center;padding:8px', text: 'अभी कोई रीसेलर नहीं।' })); return; }
+      RS.forEach(function (x) { B.appendChild(one(x, D.defaults)); });
+    }
+    function one(x, df) {
+      var c = h('div', { class: 'card', style: 'border-left:5px solid ' + (x.active ? '#14b8a6' : '#cbd5e1') });
+      c.appendChild(h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, [h('b', { text: x.name || '-', style: 'font-size:15.5px' }), h('span', { text: x.code, style: 'background:#f0fdfa;color:#134e4a;border-radius:8px;padding:2px 8px;font-weight:900;font-size:12.5px' }), h('span', { text: x.active ? '🟢 चालू' : '⏸ बंद', style: 'font-size:12.5px;font-weight:800;color:' + (x.active ? '#0f7a37' : '#64748b') })]));
+      c.appendChild(h('div', { class: 'k', text: [x.city ? '📍 ' + x.city : '', x.mobile ? '📞 ' + x.mobile : '', x.email || '', 'जुड़े ' + dt(x.since)].filter(Boolean).join(' · ') }));
+      if (x.note) c.appendChild(h('div', { class: 'k', text: '📝 ' + x.note }));
+      c.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px' }, [
+        ['👥 ग्राहक', x.customers], ['🪪 कार्ड बनाए', x.cards_made], ['💳 बिके', 'PVC ' + x.pvc + ' · NFC ' + x.nfc], ['💰 कमाया', rs(x.earned)], ['💸 दिया', rs(x.paid)], ['🔴 बाकी', rs(x.balance)]
+      ].map(function (s) { return h('div', { style: 'background:#f8fafc;border-radius:10px;padding:6px;text-align:center' }, [h('div', { text: s[0], style: 'font-size:11.5px;color:#64748b' }), h('b', { text: String(s[1]), style: 'font-size:14px' })]); })));
+      if (x.pending) c.appendChild(h('div', { class: 'k', style: 'margin-top:4px', text: '⏳ भुगतान बाकी वाले ऑर्डर का कमीशन: ' + rs(x.pending) }));
+      /* commission */
+      var p = inp('डिफ़ॉल्ट ' + df.pvc, x.comm_pvc, '100%', 'numeric'), n = inp('डिफ़ॉल्ट ' + df.nfc, x.comm_nfc, '100%', 'numeric'), m = h('div', { class: 'k' });
+      c.appendChild(h('div', { style: 'margin-top:10px;font-weight:800;font-size:13.5px', text: '💰 इस रीसेलर का कमीशन (खाली = डिफ़ॉल्ट)' }));
+      c.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:4px' }, [h('label', { style: 'flex:1;font-size:12.5px;font-weight:700' }, ['PVC पर ₹', p]), h('label', { style: 'flex:1;font-size:12.5px;font-weight:700' }, ['NFC पर ₹', n])]));
+      function v(i) { var s = i.value.trim(); return s === '' ? -1 : parseInt(s, 10); }
+      c.appendChild(bt('💾 कमीशन सेव करें', '#0f766e', '#fff', async function () { var e = await sb.rpc('lc_rs_admin_set', { p_user: x.user_id, p_code: null, p_name: null, p_city: null, p_pvc: v(p), p_nfc: v(n), p_active: null, p_note: null }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || ERR.amount; return; } m.className = 'k'; m.textContent = '✅ सेव हो गया (नए ऑर्डर पर लागू)'; setTimeout(draw, 800); }));
+      c.appendChild(bt('💸 भुगतान दर्ज करें', '#16a34a', '#fff', async function () { var a = prompt(x.name + ' को कितने रुपये दिए? (सिर्फ़ हिसाब में दर्ज होगा, पैसा यहाँ से नहीं जाएगा)\nबाकी: ' + rs(x.balance), x.balance > 0 ? String(x.balance) : ''); if (!a) return; var amt = parseInt(String(a).replace(/\D/g, ''), 10); if (!amt) return; var nt = prompt('नोट (जैसे: UPI 20 Dec, नकद)', '') || ''; var e = await sb.rpc('lc_rs_admin_payout', { p_user: x.user_id, p_amount: amt, p_note: nt }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = 'दर्ज नहीं हुआ।'; return; } draw(); }));
+      c.appendChild(bt(DET[x.user_id] ? '▲ बिक्री छिपाएँ' : '📋 बिक्री, ग्राहक, भुगतान', '#eef2ff', '#3730a3', function () { DET[x.user_id] = !DET[x.user_id]; draw(); }));
+      c.appendChild(bt('✏️ कोड / नाम / शहर', '#f1f5f9', '#334155', async function () { var cd = prompt('रीसेलर कोड', x.code); if (cd === null) return; var nm = prompt('नाम', x.name || ''); if (nm === null) return; var ct = prompt('शहर', x.city || ''); if (ct === null) return; var nt = prompt('नोट (सिर्फ़ आपके लिए)', x.note || ''); if (nt === null) return; var e = await sb.rpc('lc_rs_admin_set', { p_user: x.user_id, p_code: cd, p_name: nm, p_city: ct, p_pvc: null, p_nfc: null, p_active: null, p_note: nt }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || 'नहीं हुआ।'; return; } draw(); }));
+      c.appendChild(bt('🔗 ग्राहक जोड़ें', '#f1f5f9', '#334155', async function () { var w = prompt('ग्राहक की Gmail / मोबाइल / यूज़र नंबर'); if (!w) return; var e = await sb.rpc('lc_rs_admin_link', { p_reseller: x.user_id, p_who: w.trim() }); if (e.error || !e.data || !e.data.ok) { m.className = 'e'; m.textContent = ERR[e.data && e.data.error] || 'नहीं जुड़ा।'; return; } m.className = 'k'; m.textContent = '✅ ग्राहक जुड़ गया'; setTimeout(draw, 700); }));
+      c.appendChild(bt(x.active ? '⏸ बंद करें' : '▶ चालू करें', '#fff7ed', '#9a3412', async function () { await sb.rpc('lc_rs_admin_set', { p_user: x.user_id, p_code: null, p_name: null, p_city: null, p_pvc: null, p_nfc: null, p_active: !x.active, p_note: null }); draw(); }));
+      c.appendChild(bt('🗑 हटाएँ', '#fff1f2', '#b00020', async function () { if (!confirm(x.name + ' को रीसेलर से हटाएँ? जिसकी बिक्री का हिसाब है, उसका खाता सिर्फ़ बंद होगा ताकि हिसाब बचा रहे।')) return; var e = await sb.rpc('lc_rs_admin_remove', { p_user: x.user_id }); if (e.data && e.data.off) alert('इसकी बिक्री का हिसाब है, इसलिए रीसेलर खाता बंद कर दिया गया।'); draw(); }));
+      if (x.mobile) c.appendChild(bt('💬 WhatsApp', '#ecfdf5', '#14532d', function () { window.open('https://wa.me/91' + String(x.mobile).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent('नमस्ते ' + (x.name || '') + ' जी 🙏\nआपका LiveCard रीसेलर पैनल: https://livecard.in/studio/reseller/\nआपका कोड: ' + x.code + '\nआपका लिंक: https://livecard.in/?rs=' + x.code), '_blank'); }));
+      c.appendChild(m);
+      if (DET[x.user_id]) { var dd = h('div', { style: 'margin-top:10px;border-top:1px dashed #cbd5e1;padding-top:8px' }, [h('div', { class: 'k', text: 'लोड हो रहा है…' })]); c.appendChild(dd); detail(x, dd); }
+      return c;
+    }
+    async function detail(x, dd) {
+      var r = await sb.rpc('lc_rs_admin_detail', { p_user: x.user_id }); var L = r && r.data; dd.textContent = '';
+      if (!L) { dd.appendChild(h('div', { class: 'e', text: 'नहीं खुला।' })); return; }
+      var S = { pending: '⏳ भुगतान बाकी', earned: '✅ कमाया', cancelled: '❌ रद्द' };
+      dd.appendChild(h('b', { text: '💳 बिक्री (' + L.sales.length + ')' }));
+      if (!L.sales.length) dd.appendChild(h('div', { class: 'k', text: 'अभी कोई बिक्री नहीं।' }));
+      L.sales.forEach(function (s) {
+        var it = []; if (s.pvc) it.push('PVC × ' + s.pvc); if (s.nfc) it.push('NFC × ' + s.nfc);
+        var row = h('div', { style: 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #eee;padding:6px 0;font-size:13px' }, [
+          h('b', { text: '#' + s.order }), h('span', { text: S[s.state] || s.state }), h('span', { text: (s.self ? 'खुद' : s.cust) + ' · ' + it.join(', ') + ' · ' + rs(s.sale) + ' · ' + dt(s.at), style: 'color:#64748b;flex:1;min-width:140px' }),
+          h('b', { text: rs(s.commission) + (s.adjusted ? ' ✏️' : ''), style: 'color:#0f766e' })]);
+        row.appendChild(bt('बदलें', '#f1f5f9', '#334155', async function () { var a = prompt('ऑर्डर #' + s.order + ' का कमीशन (₹)', String(s.commission)); if (a === null) return; var e = await sb.rpc('lc_rs_admin_sale_set', { p_id: s.id, p_commission: parseInt(a, 10) }); if (e.error || !e.data || !e.data.ok) { alert(ERR.amount); return; } draw(); }));
+        dd.appendChild(row);
+      });
+      dd.appendChild(h('b', { text: '💸 दर्ज भुगतान (' + L.payouts.length + ')', style: 'display:block;margin-top:10px' }));
+      L.payouts.forEach(function (p) { var row = h('div', { style: 'display:flex;gap:6px;align-items:center;border-top:1px solid #eee;padding:6px 0;font-size:13px' }, [h('b', { text: rs(p.amount) }), h('span', { text: dt(p.at) + (p.note ? ' · ' + p.note : ''), style: 'flex:1;color:#64748b' })]); row.appendChild(bt('🗑', '#fff1f2', '#b00020', async function () { if (!confirm(rs(p.amount) + ' वाला भुगतान हिसाब से हटाएँ?')) return; await sb.rpc('lc_rs_admin_payout_del', { p_id: p.id }); draw(); })); dd.appendChild(row); });
+      dd.appendChild(h('b', { text: '👥 ग्राहक (' + L.customers.length + ')', style: 'display:block;margin-top:10px' }));
+      var VIA = { link: 'लिंक से', card: 'बनाए कार्ड से', admin: 'एडमिन ने जोड़ा' };
+      L.customers.forEach(function (u) { var row = h('div', { style: 'display:flex;gap:6px;align-items:center;border-top:1px solid #eee;padding:6px 0;font-size:13px' }, [h('span', { text: (u.name || '-') + (u.mobile ? ' · ' + u.mobile : '') + ' · ' + (VIA[u.via] || '') + ' · ' + dt(u.at), style: 'flex:1' })]); row.appendChild(bt('हटाएँ', '#fff1f2', '#b00020', async function () { if (!confirm((u.name || 'ग्राहक') + ' को इस रीसेलर से अलग करें?')) return; await sb.rpc('lc_rs_admin_unlink', { p_customer: u.id }); draw(); })); dd.appendChild(row); });
+      dd.appendChild(h('b', { text: '🪪 बनाए कार्ड (' + L.cards.length + ')', style: 'display:block;margin-top:10px' }));
+      L.cards.slice(0, 50).forEach(function (z) { dd.appendChild(h('div', { style: 'border-top:1px solid #eee;padding:6px 0;font-size:13px', text: (z.name || '-') + ' · ' + (z.status === 'published' ? '🟢 लाइव' : '📝 ड्राफ़्ट') + ' · ' + (z.claimed_at ? '✅ ग्राहक के पास' : '⏳ रीसेलर के पास') + (z.slug ? ' · livecard.in/v/' + z.slug : '') })); });
+    }
+    draw();
+    window.__lcRsAdmDraw = draw;
+  }
+  window.LCRsAdmin = { mount: mount };
+})();
