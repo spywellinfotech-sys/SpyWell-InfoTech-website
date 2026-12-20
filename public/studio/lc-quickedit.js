@@ -6,7 +6,7 @@
   var R = function () { return window.StudioRender || {}; };
   var SECT = {
     visiting: [
-      ['👤 ज़रूरी जानकारी', ['name', 'mobile', 'business', 'designation', 'whatsapp', 'email']],
+      ['👤 ज़रूरी जानकारी', ['name', 'mobile', 'business', 'designation', 'whatsapp', 'mobile2', 'landline', 'email']],
       ['📍 पता', ['address', 'city', 'state', 'pin', 'maplink']],
       ['🏪 कारोबार के बारे में', ['dealsin', 'about', 'hours']],
       ['🌐 सोशल मीडिया और लिंक', ['facebook', 'instagram', 'youtube', 'linkedin', 'website', 'gbiz', 'ytvideo']],
@@ -381,10 +381,12 @@
       if (req) lab.appendChild(el('span', 'color:#d4141c', '⭐ '));
       lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
       var inp = f[2] === 'area' ? el('textarea') : el('input');
-      if (f[2] !== 'area') inp.type = f[2] === 'tel' ? 'tel' : f[2] === 'email' ? 'email' : f[2] === 'url' ? 'url' : f[2] === 'date' ? 'date' : f[2] === 'time' ? 'time' : 'text'; else inp.rows = 3;
+      if (f[2] !== 'area') inp.type = (f[2] === 'tel' || f[2] === 'land') ? 'tel' : f[2] === 'email' ? 'email' : f[2] === 'url' ? 'url' : f[2] === 'date' ? 'date' : f[2] === 'time' ? 'time' : 'text'; else inp.rows = 3;
       if (f[3]) inp.maxLength = f[3];
       inp.value = C.fields[k] || ''; inp.setAttribute('data-k', k); inp.style.cssText = inpCss(req);
       if (f[2] === 'url') inp.placeholder = 'https://';
+      if (k === 'mobile2') inp.placeholder = T('चाहें तो, जैसे 98XXXXXXXX');
+      if (f[2] === 'land') inp.placeholder = T('चाहें तो, जैसे 0132-2712345');
       inp.oninput = function () { dirty = true; inp.style.borderColor = req ? '#e8a3a6' : '#d9d4d4'; };
       inputs[k] = inp; c.appendChild(lab); c.appendChild(inp);
     }
@@ -491,6 +493,7 @@
       Object.keys(inputs).forEach(function (k) {
         var v = inputs[k].value.trim(), f = FL[k];
         if (f[2] === 'tel' && v) { v = v.replace(/\D/g, ''); if (v.length > 10 && /^91/.test(v)) v = v.slice(-10); if (k !== 'pin' && v.length !== 10 && !bad) bad = [k, 'मोबाइल नंबर 10 अंकों का होना चाहिए।']; }
+        if (f[2] === 'land' && v) { v = v.replace(/[^\d+\-\s()]/g, '').replace(/\s+/g, ' ').trim(); if (!(R().V && R().V.land ? R().V.land(v) : /^\d{10,11}$/.test(v.replace(/\D/g, ''))) && !bad) bad = [k, 'ऑफ़िस नंबर STD कोड के साथ लिखें, जैसे 0132-2712345']; }
         if (REQ[type][k] && !v && !bad) bad = [k, 'यह जानकारी ज़रूरी है।'];
         if (k === 'upi' && v) { v = v.replace(/\s+/g, '').toLowerCase(); if (!/^[a-z0-9._-]{2,50}@[a-z][a-z0-9.-]{1,30}$/.test(v) && !bad) bad = [k, 'UPI ID सही नहीं है। ऐसे लिखें: naam@okicici']; }
         if (v) C.fields[k] = v; else delete C.fields[k];
