@@ -12,7 +12,7 @@
    Every app open: each cold start, and each return from the background after 60 s or more
    (sessionStorage flag cleared on that return). Close button, "बाद में" and tapping outside all close it.
    No lifetime / free membership claims (John 19 Dec: "Membership fees lifetime nhi h", "Free nhi h").
-   Buy button -> /store/ (PVC ₹499 / NFC ₹999, studio_store_products).
+   Buy button -> /store/ (PVC ₹699 / NFC ₹1199, studio_store_products).
    Preview for checking: add ?lcbuy=1 to any page that loads this file (shows it at once). */
 (function () {
   if (window.__lcBuy) return; window.__lcBuy = 1;
@@ -55,7 +55,7 @@
     ['💳 मज़बूत PVC कार्ड, आपकी जानकारी के साथ प्रिंट', '🔳 आपका अपना QR कोड, स्कैन करते ही आपका कार्ड', '📶 NFC कार्ड: फ़ोन से छुआते ही कार्ड खुलेगा', '🏷️ QR स्टिकर साथ में'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
     b.appendChild(ul);
     var pr = el('div', 'display:flex;gap:10px;margin:12px 0 14px');
-    [['PVC कार्ड', '₹499'], ['NFC कार्ड', '₹999']].forEach(function (p) {
+    [['PVC कार्ड', '₹699'], ['NFC कार्ड', '₹1199']].forEach(function (p) {
       var d = el('div', 'flex:1;border:1.5px solid #f0c4c6;background:#fff5f5;border-radius:14px;padding:8px 6px;text-align:center');
       d.appendChild(el('div', 'font-size:13px;font-weight:700;color:#6e0d12', p[0]));
       d.appendChild(el('div', 'font-size:22px;font-weight:800;color:#161616', p[1]));

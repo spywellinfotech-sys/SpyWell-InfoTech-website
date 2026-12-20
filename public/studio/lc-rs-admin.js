@@ -86,7 +86,7 @@
       var dc = h('div', { class: 'card' }); dc.appendChild(h('b', { text: '💰 डिफ़ॉल्ट कमीशन (हर बिके कार्ड पर)' }));
       dc.appendChild(h('div', { class: 'k', text: 'जिस रीसेलर का अलग कमीशन नहीं है, उसे यही मिलेगा। बदलाव सिर्फ़ नए ऑर्डर पर लागू होगा, पुराने हिसाब नहीं बदलेंगे।' }));
       var p1 = inp('PVC', D.defaults.pvc, '100%', 'numeric'), n1 = inp('NFC', D.defaults.nfc, '100%', 'numeric'), dm = h('div', { class: 'k' });
-      dc.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['PVC कार्ड (₹499) पर ₹', p1]), h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['NFC कार्ड (₹999) पर ₹', n1])]));
+      dc.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['PVC कार्ड (₹699) पर ₹', p1]), h('label', { style: 'flex:1;font-weight:700;font-size:13px' }, ['NFC कार्ड (₹1199) पर ₹', n1])]));
       dc.appendChild(bt('💾 डिफ़ॉल्ट कमीशन सेव करें', '#0f766e', '#fff', async function () { var e = await sb.rpc('lc_rs_admin_defaults', { p_pvc: parseInt(p1.value, 10), p_nfc: parseInt(n1.value, 10) }); if (e.error || !e.data || !e.data.ok) { dm.className = 'e'; dm.textContent = ERR.amount; return; } dm.className = 'k'; dm.textContent = '✅ सेव हो गया'; setTimeout(draw, 700); }));
       dc.appendChild(dm); B.appendChild(dc);
       /* add reseller */

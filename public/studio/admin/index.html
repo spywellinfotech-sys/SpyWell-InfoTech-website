@@ -653,9 +653,9 @@ async function cardsView(){
     var plRow=null;
     if(d.product_type==='visiting'){var sp=SB[d.id],PLN2={card:'विज़िटिंग कार्ड',site:'मिनी वेबसाइट',domain:'फ़ुल वेबसाइट+डोमेन'};
       plRow=h('div',{class:'k',style:'margin-top:8px;border-top:1px dashed #e8d5ad;padding-top:8px'});
-      plRow.appendChild(h('div',{style:'font-weight:700',text:'🗓️ प्लान: '+(sp?PLN2[sp.plan]+' · '+(new Date(sp.paid_until).getFullYear()>=2090?'लाइफ़टाइम फ़्री':dt(sp.paid_until)+' तक'):'कोई प्लान नहीं')}));
+      plRow.appendChild(h('div',{style:'font-weight:700',text:'🗓️ प्लान: '+(sp?PLN2[sp.plan]+' · '+(new Date(sp.paid_until).getFullYear()>=2090?'बिना समाप्ति तारीख़':dt(sp.paid_until)+' तक'):'कोई प्लान नहीं')}));
       var ps=h('select',{},[h('option',{value:'card',text:'विज़िटिंग कार्ड'}),h('option',{value:'site',text:'मिनी वेबसाइट'}),h('option',{value:'domain',text:'फ़ुल वेबसाइट+डोमेन'})]);if(sp)ps.value=sp.plan;
-      var pd=h('select',{},[h('option',{value:'0',text:'लाइफ़टाइम फ़्री'}),h('option',{value:'365',text:'1 साल'}),h('option',{value:'180',text:'6 महीने'}),h('option',{value:'30',text:'30 दिन'}),h('option',{value:'7',text:'7 दिन'})]);
+      var pd=h('select',{},[h('option',{value:'0',text:'बिना समाप्ति तारीख़'}),h('option',{value:'365',text:'1 साल'}),h('option',{value:'180',text:'6 महीने'}),h('option',{value:'30',text:'30 दिन'}),h('option',{value:'7',text:'7 दिन'})]);
       ps.style.cssText=pd.style.cssText='display:block;width:100%;margin-top:6px';plRow.appendChild(ps);plRow.appendChild(pd);
       var ap=h('button',{class:'btn',style:'margin:8px 6px 0 0',text:'✅ प्लान लागू करें'});
       ap.onclick=async function(){if(!ap.dataset.a){ap.dataset.a='1';ap.textContent='पक्का? प्लान लागू करें';return}ap.disabled=true;var e=await sb.rpc('studio_admin_set_plan',{p_design:d.id,p_plan:ps.value,p_days:parseInt(pd.value)});if(e.error){ap.textContent='नहीं हुआ';return}window.__draw()};
