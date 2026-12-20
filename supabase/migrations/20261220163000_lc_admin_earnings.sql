@@ -1,0 +1,5 @@
+-- Applied as migrations lc_admin_earnings + lc_admin_earnings_fix (20 Dec 2026).
+-- lc_admin_earnings(): admin-only, read-only summary for the admin panel's "💰 कमाई" box.
+-- Store orders of admin-owned stores: paid = Razorpay payment recorded (paid_at) or COD/UPI delivered/done; due = the rest (not cancelled).
+-- Also: other paid online orders (cart, pub, ai, carqr, card_orders, nfc_orders, approved manual pays) and reseller commission still due.
+-- See the live definition with: select pg_get_functiondef('public.lc_admin_earnings()'::regprocedure);
