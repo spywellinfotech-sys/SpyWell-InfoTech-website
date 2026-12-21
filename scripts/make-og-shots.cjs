@@ -32,7 +32,13 @@ const server = http.createServer((req, res) => {
     const t = await fetch(B + '/rest/v1/studio_templates?select=id,config&order=id.asc', { headers: { apikey: K, Authorization: 'Bearer ' + K } });
     if (t.ok) TPL = sha(await t.text());
   } catch (e) { console.warn('cache info unavailable, shooting all:', e.message); UPD = {}; }
-  try { const h = crypto.createHash('sha1'); h.update(fs.readFileSync(path.join(DIST, 'studio/view/index.html'))); for (const f of fs.readdirSync(path.join(DIST, 'studio')).filter((x) => x.endsWith('.js')).sort()) h.update(fs.readFileSync(path.join(DIST, 'studio', f))); CODE = h.digest('hex'); } catch (e) { CODE = String(Date.now()); }
+  // only the files that change how a card looks; any other code change must not throw away every picture (21 Dec 2026)
+  try { const h = crypto.createHash('sha1'); h.update(fs.readFileSync(path.join(DIST, 'studio/view/index.html'))); for (const f of ['render.js', 'i18n.js', 'i18n-data.js', 'i18n-extra.js', 'lc-theme.js']) { const fp = path.join(DIST, 'studio', f); if (fs.existsSync(fp)) h.update(fs.readFileSync(fp)); } CODE = h.digest('hex'); } catch (e) { CODE = String(Date.now()); }
+  // last good picture of every card, kept by slug: used when a card can't be shot in this run (time budget, error)
+  const BYSLUG = path.join(CACHE, 'byslug'), NEWBY = path.join(CACHE, 'byslug.new');
+  fs.rmSync(NEWBY, { recursive: true, force: true }); fs.mkdirSync(NEWBY, { recursive: true }); fs.mkdirSync(BYSLUG, { recursive: true });
+  const keepBy = (k, slug) => { for (const f of outs(k, slug)) { const src = path.join(DIST, 'og', f); if (fs.existsSync(src)) fs.copyFileSync(src, path.join(NEWBY, f)); } };
+  const oldBy = (k, slug) => { const f0 = outs(k, slug)[0]; if (!fs.existsSync(path.join(BYSLUG, f0))) return false; for (const f of outs(k, slug)) { const src = path.join(BYSLUG, f); if (fs.existsSync(src)) { fs.copyFileSync(src, path.join(DIST, 'og', f)); fs.copyFileSync(src, path.join(NEWBY, f)); } } return true; };
   fs.rmSync(NEWSHOTS, { recursive: true, force: true }); fs.mkdirSync(NEWSHOTS, { recursive: true });
   const sigOf = (k, slug) => UPD[slug] && TPL ? sha([CODE, TPL, k, slug, UPD[slug]].join('#')) : null;
   const outs = (k, slug) => k === 'inv' ? ['inv-' + slug + '.jpg'] : [k + '-' + slug + '.jpg', 't-' + k + '-' + slug + '.jpg'];
@@ -73,13 +79,13 @@ const server = http.createServer((req, res) => {
   const BUDGET = (+process.env.OG_SHOT_BUDGET || 100) * 1000, T0 = Date.now();
   const todo = [];
   for (const [k, slug] of jobs.slice(0, LIMIT)) {
-    if (fromCache(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); ok++; cached++; continue; }
+    if (fromCache(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); keepBy(k, slug); ok++; cached++; continue; }
     todo.push([k, slug]);
   }
   const updOf = (slug) => String(UPD[slug] || '').split('|')[0];
   todo.sort((a, b) => (updOf(b[1]) > updOf(a[1]) ? 1 : updOf(b[1]) < updOf(a[1]) ? -1 : 0));
   for (const [k, slug] of todo) {
-    if (Date.now() - T0 > BUDGET) { late++; continue; }
+    if (Date.now() - T0 > BUDGET) { late++; if (oldBy(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); } continue; }
     const page = await ctx.newPage();
     try {
       await page.goto('http://localhost:8799/studio/view/?t=' + (k === 'web' ? 'w' : k === 'inv' ? 'i' : 'v') + '&s=' + slug + '&nt=1', { waitUntil: 'load', timeout: 15000 });
@@ -91,7 +97,7 @@ const server = http.createServer((req, res) => {
         await page.waitForTimeout(1800);
         const sq = await page.screenshot({ clip: { x: 0, y: 0, width: 408, height: 408 } });
         await sharp(sq).resize(360, 360, { fit: 'cover' }).jpeg({ quality: 80 }).toFile(path.join(DIST, 'og', 'inv-' + slug + '.jpg'));
-        metaInv(slug); toCache(k, slug);
+        metaInv(slug); toCache(k, slug); keepBy(k, slug);
         ok++; await page.close(); continue;
       }
       try { const th = await page.screenshot({ clip: { x: 0, y: 0, width: 420, height: k === 'v' ? 600 : 672 } }); await sharp(th).resize({ width: 300 }).jpeg({ quality: 70, mozjpeg: true }).toFile(path.join(DIST, 'og', 't-' + k + '-' + slug + '.jpg')); } catch (e) { }
@@ -101,12 +107,13 @@ const server = http.createServer((req, res) => {
       const card = await sharp(buf).resize({ height: 600, fit: 'inside' }).png().toBuffer(); const m = await sharp(card).metadata();
       const bg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a0a10"/><stop offset="1" stop-color="#d4141c"/></linearGradient></defs><rect width="1200" height="630" fill="url(#g)"/></svg>');
       await sharp(bg).composite([{ input: card, left: Math.round((1200 - m.width) / 2), top: Math.round((630 - m.height) / 2) }]).jpeg({ quality: 82 }).toFile(path.join(DIST, 'og', k + '-' + slug + '.jpg'));
-      metaCard(k, slug); toCache(k, slug);
+      metaCard(k, slug); toCache(k, slug); keepBy(k, slug);
       ok++;
-    } catch (e) { console.warn('shot skipped', k, slug, String(e.message).split('\n')[0]); }
+    } catch (e) { console.warn('shot skipped', k, slug, String(e.message).split('\n')[0]); if (oldBy(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); } }
     await page.close();
   }
   await browser.close(); server.close();
   fs.rmSync(SHOTS, { recursive: true, force: true }); fs.renameSync(NEWSHOTS, SHOTS); // keep only what this run used
+  fs.rmSync(BYSLUG, { recursive: true, force: true }); fs.renameSync(NEWBY, BYSLUG);
   console.log('card shots:', ok, '/', jobs.length, '· from cache:', cached, '· new:', ok - cached, '· left for next deploy:', late);
 })().catch((e) => { console.warn('og shots failed:', e.message); try { server.close(); } catch (x) { } process.exit(0); });

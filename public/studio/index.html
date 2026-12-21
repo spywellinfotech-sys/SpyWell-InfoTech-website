@@ -1505,7 +1505,7 @@ function lcHandoverSheet(x){var url='https://livecard.in/'+(x.type==='invitation
     function okBtn(){PV=true;wb.disabled=false;wb.style.opacity='1';wb.style.background='#16a34a';wb.textContent='💬 ग्राहक को WhatsApp करें';nw.textContent='✅ कार्ड का प्रीव्यू तैयार है, WhatsApp में फ़ोटो वाला कार्ड दिखेगा।';now.style.display='none'}
     function chk(){if(!document.body.contains(o))return;tries++;fetch(url+'/?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){return /og:image/.test(t)}).catch(function(){return false}).then(function(ok){
       if(ok){if(tries>1)try{lcToast('प्रीव्यू तैयार, अब भेजें')}catch(e){}return okBtn()}
-      if(tries===1){wb.disabled=true;wb.style.opacity='.75';wb.style.background='#f59e0b';wb.textContent='⏳ कार्ड का प्रीव्यू बन रहा है…';nw.textContent='WhatsApp में फ़ोटो वाला कार्ड दिखे, इसके लिए 5 से 8 मिनट लगते हैं। तैयार होते ही यह बटन हरा हो जाएगा।';now.style.display='inline-block';
+      if(tries===1){wb.disabled=true;wb.style.opacity='.75';wb.style.background='#f59e0b';wb.textContent='⏳ कार्ड का प्रीव्यू बन रहा है…';nw.textContent='WhatsApp में फ़ोटो वाला कार्ड दिखे, इसके लिए 2 से 4 मिनट लगते हैं। तैयार होते ही यह बटन हरा हो जाएगा।';now.style.display='inline-block';
         try{fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/studio-rebuild',{method:'POST',headers:{'content-type':'text/plain'},body:'{}'})}catch(e){}}
       if(tries<60)setTimeout(chk,20000);else{wb.disabled=false;wb.style.opacity='1';wb.textContent='💬 फिर भी WhatsApp करें'}})}
     if(x.slug)chk();else okBtn()}
