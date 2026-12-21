@@ -54,7 +54,7 @@ function recent(p){return p.last_sent&&Date.now()-new Date(p.last_sent).getTime(
 function todayIST(x){if(!x)return false;var f=function(d){return new Date(d).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})};return f(x)===f(Date.now())}
 function miss(p){var m=(p.missing||[]).filter(function(k){return !!L[k]});m.sort(function(a,b){var x=ORD.indexOf(a),y=ORD.indexOf(b);return (x<0?99:x)-(y<0?99:y)});return m}
 function msg(p){
-  var first=(p.name||'').trim().split(/\s+/)[0]||'',hi='नमस्ते'+(first?' '+first+' जी':'')+' 🙏';
+  var nm=(p.name||'').trim(),w=nm.split(/\s+/).filter(function(x){return !/^(dr\.?|mr\.?|mrs\.?|ms\.?|m\/s\.?|shri|sri|smt\.?|er\.?|adv\.?)$/i.test(x)}),co=/\b(the|corporation|studio|pvt|ltd|limited|enterprises?|traders?|group|institutions?|industries|company|co\.|agency|solutions|services|store|shop|centre|center|hospital|clinic|school|academy)\b/i.test(nm),first=co?'':(w[0]||'').toLowerCase().replace(/^./,function(c){return c.toUpperCase()}),hi='नमस्ते'+(first?' '+first+' जी':'')+' 🙏';
   var go=SITE+'/studio/?go=finish&utm_source=whatsapp&utm_medium=remind&utm_campaign=card_finish';
   var card=p.live&&p.slug?SITE+'/v/'+encodeURI(p.slug):'';
   var m=miss(p).slice(0,4).map(function(k){return '• '+L[k]});
