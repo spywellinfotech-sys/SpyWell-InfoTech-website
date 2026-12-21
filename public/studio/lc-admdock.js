@@ -42,7 +42,8 @@
       ['📊', 'पूरी इनसाइट्स · लाइव विज़िटर', '#1a56db,#0b2f80', '/studio/siteins/']]],
     ['ऑर्डर और पैसा', [
       ['💳', 'Smart Card ऑर्डर (QR / NFC)', '#0f172a,#1d4ed8', '/studio/smartorders/'],
-      ['💰', 'कमाई · रीसेलर कमीशन', '#065f46,#059669', function () { goAdmin(''); }],
+      ['💰', 'कमाई', '#065f46,#059669', function () { goAdmin(''); }],
+      ['🤝', 'रीसेलर पैनल · खोज', '#134e4a,#0f766e', function () { goAdmin('#resellers'); }],
       ['💳', 'Razorpay · स्टोर पेमेंट', '#0b2a6f,#2563eb', '/studio/razorpay/'],
       ['🧾', 'सर्विस चार्ज और कीमतें', '#0e5a6b,#1a8a9e', function () { goAdmin('#more'); }]]],
     ['ऐप और प्रचार', [
