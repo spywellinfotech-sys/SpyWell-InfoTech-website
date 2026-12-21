@@ -43,7 +43,10 @@
   function need() { return (ST && ST.need) || 5 }
   // 21 Dec 2026 John: "5 logo ki jagah Group me share karne ki banao", "WhatsApp group me bheje ya facebook pe share kare". Group mode: the app opens again once
   // 2 different people have opened the shared link (counted on the server, the user's own phone/internet excluded).
-  function grp() { return !!(ST && ST.mode === 'group') }
+  function grp() { return !!(ST && (ST.mode === 'group' || ST.mode === 'daily_share')) }
+  // 21 Dec 2026 John: "Ye kholne wali shart nhi", "Khule na khule": one real share a day (WhatsApp group or
+  // Facebook, app left for 5s+) is enough; nobody has to open the link.
+  function d1() { return !!(ST && ST.mode === 'daily_share') }
   function oneed() { return (ST && ST.opens_need) || 2 }
   function vop() { return Math.min((ST && ST.vopens) || 0, oneed()) }
   function left() { return Math.max(0, need() - ((ST && ST.shares) || 0)) }
@@ -57,7 +60,7 @@
   var AWAY_MS = 5000, PEND = null, COOL = 0;
   function tap(via, n) {
     var was = ST && ST.done; COOL = Date.now();
-    rpc('lc_share_tap', { p_via: via, p_slug: (ST && ST.slug) || null, p_n: n || 1 }).then(function (st) { if (st) { set(st); if (st.done && !was) toast('🎉 धन्यवाद! आपके ' + st.need + ' शेयर पूरे हो गए। LiveCard फ़्री में चालू है।'); else if (!st.done) toast('✓ ' + Math.min(st.shares, st.need) + '/' + st.need + ' शेयर हो गए') } }).catch(function () { toast('शेयर गिना नहीं जा सका, इंटरनेट देखकर फिर कोशिश करें') });
+    rpc('lc_share_tap', { p_via: via, p_slug: (ST && ST.slug) || null, p_n: n || 1 }).then(function (st) { if (st) { set(st); if (st.done && !was) toast(st.mode === 'daily_share' ? '🎉 धन्यवाद! आज के लिए LiveCard चालू है।' : '🎉 धन्यवाद! आपके ' + st.need + ' शेयर पूरे हो गए। LiveCard फ़्री में चालू है।'); else if (!st.done && st.mode !== 'daily_share') toast('✓ ' + Math.min(st.shares, st.need) + '/' + st.need + ' शेयर हो गए') } }).catch(function () { toast('शेयर गिना नहीं जा सका, इंटरनेट देखकर फिर कोशिश करें') });
   }
   function watch(via) {
     if (PEND && PEND.iv) clearInterval(PEND.iv);
@@ -75,6 +78,7 @@
     if (away < AWAY_MS) { p.out = 0; toast('मैसेज भेजकर ही वापस आएँ, तभी शेयर गिना जाएगा'); return }
     p.done = true; clearInterval(p.iv); if (PEND === p) PEND = null;
     if (Date.now() - COOL < 10000) return;
+    if (d1()) { tap(p.via, 1); return }
     if (p.via === 'fb') { tap('fb', need()); return }
     howMany(p.via);
   }
@@ -99,13 +103,13 @@
   var SENT = 0;
   function sent() { SENT = Date.now() }
   function openUrl(u) { try { window.open(u, '_blank', 'noopener') || (location.href = u) } catch (e) { location.href = u } }
-  function shareWA() { if (grp()) { sent() } else watch('wa'); openUrl('https://wa.me/?text=' + encodeURIComponent(msg())) }
+  function shareWA() { if (grp() && !d1()) { sent() } else watch('wa'); openUrl('https://wa.me/?text=' + encodeURIComponent(msg())) }
   function shareTG() { watch('tg'); var m = msg().replace(link() + '\n', ''); openUrl('https://t.me/share/url?url=' + encodeURIComponent(link()) + '&text=' + encodeURIComponent(m)) }
   // Facebook gets LiveCard's own home page, not the user's card, so their phone number is not on a public post (John).
   function fbLink() { return 'https://livecard.in/' + (ST && ST.uno ? '?r=' + ST.uno : '') }
-  function shareFB() { if (grp()) { sent() } else watch('fb'); openUrl('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(fbLink())) }
+  function shareFB() { if (grp() && !d1()) { sent() } else watch('fb'); openUrl('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(fbLink())) }
   function shareOther() {
-    if (grp()) sent(); else watch('other'); var m = msg();
+    if (grp() && !d1()) sent(); else watch('other'); var m = msg();
     try { if (window.ViNative && ViNative.shareText) { ViNative.shareText(m); return } } catch (e) { }
     if (navigator.share) { navigator.share({ text: m }).catch(function () { }); return }
     try { navigator.clipboard.writeText(m); toast('✓ मैसेज कॉपी हो गया, किसी को भी पेस्ट करके भेजें') } catch (e) { window.prompt('यह मैसेज कॉपी करके भेजें', m) }
@@ -141,8 +145,8 @@
     c.style.cssText = 'margin:0 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#8b1a2b,#d4141c);color:#fff;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;box-shadow:0 6px 18px rgba(139,26,43,.25)';
     c.textContent = '';
     c.appendChild(el('div', 'font-weight:800;font-size:16px', grp() ? '📢 फ़्री इस्तेमाल के लिए कार्ड WhatsApp ग्रुप में भेजें या Facebook पर शेयर करें' : ST.locked ? '🔒 ऐप फिर चालू करने के लिए अपना कार्ड ' + need() + ' बार शेयर करें' : '📢 फ़्री इस्तेमाल के लिए अपना कार्ड ' + need() + ' बार शेयर करें'));
-    c.appendChild(el('div', 'font-size:13px;opacity:.92;margin-top:3px', (grp() ? oneed() + ' लोग कार्ड खोलेंगे, तब शर्त पूरी होगी।' : 'हर शेयर गिना जाता है। दोस्तों को आपका कार्ड मिलेगा और वे भी अपना फ़्री कार्ड बना सकेंगे।') + (ST.grace_until && !ST.locked ? ' ⏳ ' + dt(ST.grace_until) + ' तक पूरा करें।' : '')));
-    c.appendChild(bar(true)); c.appendChild(btns(true));
+    c.appendChild(el('div', 'font-size:13px;opacity:.92;margin-top:3px', (d1() ? 'रोज़ एक बार, कार्ड भेजकर वापस आएँ।' : grp() ? oneed() + ' लोग कार्ड खोलेंगे, तब शर्त पूरी होगी।' : 'हर शेयर गिना जाता है। दोस्तों को आपका कार्ड मिलेगा और वे भी अपना फ़्री कार्ड बना सकेंगे।') + (ST.grace_until && !ST.locked ? ' ⏳ ' + dt(ST.grace_until) + ' तक पूरा करें।' : '')));
+    if (!d1()) c.appendChild(bar(true)); c.appendChild(btns(true));
     if (!old) {
       if (HOME) { var d = document.getElementById('v-dash'); if (!d) return; var f = d.children[1] || null; d.insertBefore(c, f) }
       else { var w = document.querySelector('.w'); if (!w) return; w.insertBefore(c, w.firstChild) }
@@ -163,12 +167,14 @@
     var G = grp(), n = G ? vop() : Math.min((ST && ST.shares) || 0, need()), N = G ? oneed() : need();
     s.appendChild(el('div', 'font-size:40px;line-height:1.1', '🔒'));
     s.appendChild(el('div', 'font-weight:800;font-size:23px;line-height:1.35;color:#8b1a2b;margin-top:8px', G ? 'WhatsApp ग्रुप में भेजें या Facebook पर शेयर करें' : 'अपना कार्ड शेयर करें'));
-    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', G ? (ST.daily ? 'रोज़ एक बार। आज ' + N + ' लोग आपका कार्ड खोलेंगे, तो LiveCard आज के लिए अपने-आप चालू हो जाएगा।' : 'जब ' + N + ' लोग आपका कार्ड खोलेंगे, LiveCard अपने-आप चालू हो जाएगा।') : 'WhatsApp पर ' + N + ' लोगों को भेजें, या Facebook पर 1 बार शेयर करें। फिर LiveCard फ़्री में चालू रहेगा।'));
-    s.appendChild(el('div', 'font-weight:700;font-size:15px;color:#15803d;margin-top:20px', G ? (ST.daily ? 'आज कार्ड खोला गया' : 'कार्ड खोला गया') : 'WhatsApp'));
-    s.appendChild(el('div', 'font-weight:800;font-size:46px;line-height:1.1;color:#16a34a;margin-top:2px', n + '/' + N));
-    var tr = el('div', 'height:12px;border-radius:99px;overflow:hidden;background:#e7f6ec;margin:10px 0 0');
-    tr.appendChild(el('div', 'height:100%;width:' + Math.round(n * 100 / N) + '%;border-radius:99px;background:#25d366;transition:width .4s'));
-    s.appendChild(tr);
+    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', d1() ? 'रोज़ एक बार। कार्ड भेजकर वापस आएँ, LiveCard आज के लिए चालू हो जाएगा।' : G ? (ST.daily ? 'रोज़ एक बार। आज ' + N + ' लोग आपका कार्ड खोलेंगे, तो LiveCard आज के लिए अपने-आप चालू हो जाएगा।' : 'जब ' + N + ' लोग आपका कार्ड खोलेंगे, LiveCard अपने-आप चालू हो जाएगा।') : 'WhatsApp पर ' + N + ' लोगों को भेजें, या Facebook पर 1 बार शेयर करें। फिर LiveCard फ़्री में चालू रहेगा।'));
+    if (!d1()) {
+      s.appendChild(el('div', 'font-weight:700;font-size:15px;color:#15803d;margin-top:20px', G ? (ST.daily ? 'आज कार्ड खोला गया' : 'कार्ड खोला गया') : 'WhatsApp'));
+      s.appendChild(el('div', 'font-weight:800;font-size:46px;line-height:1.1;color:#16a34a;margin-top:2px', n + '/' + N));
+      var tr = el('div', 'height:12px;border-radius:99px;overflow:hidden;background:#e7f6ec;margin:10px 0 0');
+      tr.appendChild(el('div', 'height:100%;width:' + Math.round(n * 100 / N) + '%;border-radius:99px;background:#25d366;transition:width .4s'));
+      s.appendChild(tr);
+    }
     var wa = el('button', 'display:block;width:100%;margin:24px 0 0;min-height:0;padding:18px 10px;border:0;border-radius:16px;background:#25d366;color:#fff;font:800 21px system-ui,"Noto Sans Devanagari",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(37,211,102,.35)', G ? '📲 WhatsApp ग्रुप में भेजें' : '📲 WhatsApp पर भेजें');
     wa.type = 'button'; wa.onclick = shareWA; s.appendChild(wa);
     // 19 Dec 2026 John: "Fb ka button bhi", "5whatsapp/1fb": 5 WhatsApp people OR 1 Facebook share. Facebook shares LiveCard's home page; 1 share = all 5.
@@ -176,7 +182,7 @@
     fb.type = 'button'; fb.onclick = shareFB; s.appendChild(fb);
     var ot = el('button', 'margin:14px auto 0;background:none;border:0;color:#8a7a74;font:600 14px system-ui,"Noto Sans Devanagari",sans-serif;padding:8px;min-height:0;width:auto;cursor:pointer;text-decoration:underline', 'दूसरे ऐप से भेजें');
     ot.type = 'button'; ot.onclick = shareOther; s.appendChild(ot);
-    if (G && SENT) s.appendChild(el('div', 'font-size:14px;color:#15803d;margin-top:10px', '✓ भेज दिया। जैसे ही ' + N + ' लोग कार्ड खोलेंगे, ऐप खुल जाएगा। यह पेज अपने-आप जाँचता रहेगा।'));
+    if (G && !d1() && SENT) s.appendChild(el('div', 'font-size:14px;color:#15803d;margin-top:10px', '✓ भेज दिया। जैसे ही ' + N + ' लोग कार्ड खोलेंगे, ऐप खुल जाएगा। यह पेज अपने-आप जाँचता रहेगा।'));
     ov.appendChild(s); document.body.appendChild(ov);
     try { document.activeElement && document.activeElement.blur && document.activeElement.blur() } catch (e) { }
   }
