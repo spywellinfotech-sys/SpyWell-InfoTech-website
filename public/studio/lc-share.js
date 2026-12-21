@@ -163,8 +163,8 @@
     var G = grp(), n = G ? vop() : Math.min((ST && ST.shares) || 0, need()), N = G ? oneed() : need();
     s.appendChild(el('div', 'font-size:40px;line-height:1.1', '🔒'));
     s.appendChild(el('div', 'font-weight:800;font-size:23px;line-height:1.35;color:#8b1a2b;margin-top:8px', G ? 'WhatsApp ग्रुप में भेजें या Facebook पर शेयर करें' : 'अपना कार्ड शेयर करें'));
-    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', G ? 'जब ' + N + ' लोग आपका कार्ड खोलेंगे, LiveCard अपने-आप चालू हो जाएगा।' : 'WhatsApp पर ' + N + ' लोगों को भेजें, या Facebook पर 1 बार शेयर करें। फिर LiveCard फ़्री में चालू रहेगा।'));
-    s.appendChild(el('div', 'font-weight:700;font-size:15px;color:#15803d;margin-top:20px', G ? 'कार्ड खोला गया' : 'WhatsApp'));
+    s.appendChild(el('div', 'font-size:16px;color:#5b4a44;margin-top:6px', G ? (ST.daily ? 'रोज़ एक बार। आज ' + N + ' लोग आपका कार्ड खोलेंगे, तो LiveCard आज के लिए अपने-आप चालू हो जाएगा।' : 'जब ' + N + ' लोग आपका कार्ड खोलेंगे, LiveCard अपने-आप चालू हो जाएगा।') : 'WhatsApp पर ' + N + ' लोगों को भेजें, या Facebook पर 1 बार शेयर करें। फिर LiveCard फ़्री में चालू रहेगा।'));
+    s.appendChild(el('div', 'font-weight:700;font-size:15px;color:#15803d;margin-top:20px', G ? (ST.daily ? 'आज कार्ड खोला गया' : 'कार्ड खोला गया') : 'WhatsApp'));
     s.appendChild(el('div', 'font-weight:800;font-size:46px;line-height:1.1;color:#16a34a;margin-top:2px', n + '/' + N));
     var tr = el('div', 'height:12px;border-radius:99px;overflow:hidden;background:#e7f6ec;margin:10px 0 0');
     tr.appendChild(el('div', 'height:100%;width:' + Math.round(n * 100 / N) + '%;border-radius:99px;background:#25d366;transition:width .4s'));
@@ -198,7 +198,7 @@
     // New users in their first days (grace) get no full-screen sheet at all, only the small home banner
     // once their card is published, so sign-up -> make card -> publish -> use is never covered.
   }
-  function set(st) { ST = st; save(st); apply() }
+  function set(st) { var was = ST && ST.locked; ST = st; save(st); apply(); if (was && st && !st.locked && st.done && grp()) toast(st.daily ? '🎉 धन्यवाद! आज के लिए LiveCard चालू है।' : '🎉 धन्यवाद! LiveCard चालू है।') }
 
   async function owner() {
     try {
