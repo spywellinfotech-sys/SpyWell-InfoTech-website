@@ -40,7 +40,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   /* 17 Dec 2026 clean-up: daily numbers on top; rarely used tools folded into one "और टूल्स" box (closed by default). Nothing removed. */
   var MW=h('div',{id:'adm-more',style:'margin:12px 0 4px;border-radius:16px;overflow:hidden;border:1.5px solid #cbd5e1;background:#fff'}),MB=h('div',{style:'padding:10px 10px 12px;background:#f8fafc'}),mOpen=false;try{mOpen=localStorage.getItem('lc_adm_more')==='1'}catch(e){}
   var mAr=h('span',{style:'font-size:14px;flex:none'}),mHd=h('div',{style:'display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:linear-gradient(135deg,#334155,#64748b);color:#fff'},[h('span',{text:'🧰',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'और टूल्स',style:'display:block;font-size:16px'}),h('span',{text:'AI बैलेंस · Help चैट · स्टोर · प्रिंट · NFC · नोटिफिकेशन · टेम्पलेट · प्लान और सेटिंग',style:'display:block;font-size:11.5px;opacity:.9;line-height:1.3'})]),mAr]);
-  function mSync(){MB.hidden=!mOpen;mAr.textContent=mOpen?'▲':'▼'}window.__admMore=function(v){mOpen=!!v;mSync();try{localStorage.setItem('lc_adm_more',mOpen?'1':'0')}catch(e){}};mHd.onclick=function(){window.__admMore(!mOpen)};mSync();MW.appendChild(mHd);MW.appendChild(MB);app.appendChild(MW);
+  function mSync(){MB.hidden=!mOpen;mAr.textContent=mOpen?'▲':'▼'}window.__admMore=function(v){mOpen=!!v;mSync();try{localStorage.setItem('lc_adm_more',mOpen?'1':'0')}catch(e){}};mHd.onclick=function(){window.__admMore(!mOpen)};mSync();MW.appendChild(mHd);MW.appendChild(MB);app.appendChild(MW);if(/#more/.test(location.hash)){window.__admMore(true);setTimeout(function(){try{MW.scrollIntoView({block:'start'})}catch(e){}},600)}/* 21 Dec 2026: app admin side panel opens और टूल्स */
   /* 20 Dec 2026 John: reseller commission control on the admin panel itself (lc-rs-admin.js) */
   /* 20 Dec 2026 John: "Admin panel me kamai nhi dikh rha" -> earnings box on top (lc-earn-admin.js) */
   try{var ERB=h('div');app.insertBefore(ERB,MW);if(window.LCEarnAdmin)LCEarnAdmin.mount(sb,ERB)}catch(e){}
@@ -902,4 +902,4 @@ function lcPitch(c){
   return hi+'आपका LiveCard लाइव है 🎉 इसका पूरा फ़ायदा उठाइए:\n\n⭐ Google रिव्यू QR: काउंटर पर लगाइए, रिव्यू बढ़ाइए\n🎬 फ़्री प्रमोशन वीडियो: स्टेटस पर लगाइए\n📇 Mini CRM: ग्राहकों का फ़ॉलो-अप कभी न भूलें\n💌 शादी, जन्मदिन के डिजिटल निमंत्रण कार्ड\n\n👉 https://livecard.in/studio/'+free+end;
 }
 </script>
-<script src="/studio/app-update.js?v=5" defer></script></body></html>
+<script src="/studio/app-update.js?v=6" defer></script></body></html>
