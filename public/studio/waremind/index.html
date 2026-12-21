@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अधूरे कार्ड · WhatsApp रिमाइंडर | LiveCard एडमिन</title><meta name="robots" content="noindex"><link rel="icon" href="/studio/livecard-logo.png">
+<style>
+:root{--r:#d4141c;--w:#8b1a2b;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a;--wa:#1ea952}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0b6b32,#1ea952);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:16px}
+.wrap{max-width:680px;margin:auto;padding:12px 12px 80px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}.mut{color:var(--mut);font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.nums div{background:#fafafa;border:1px solid var(--line);border-radius:10px;text-align:center;padding:6px 2px}.nums b{display:block;font-size:18px;color:#0b6b32}.nums span{font-size:11px;color:var(--mut);line-height:1.2;display:block}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.flt button{border:1px solid #d6d9e0;background:#fff;border-radius:99px;padding:5px 11px;font:13px inherit;font-family:inherit;cursor:pointer}.flt button.a{background:#0b6b32;color:#fff;border-color:#0b6b32}
+input.s{width:100%;padding:10px;border:1px solid #d6d9e0;border-radius:10px;font:inherit;margin-bottom:6px}
+.p{border-top:1px solid var(--line);padding:11px 0}.p:first-child{border-top:0}
+.p .n{font-weight:800}.bar{height:7px;background:#f1e3e1;border-radius:9px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;border-radius:9px}
+.ch{display:inline-block;font-size:11.5px;background:#fff1f1;color:#991b1b;border-radius:99px;padding:1px 8px;margin:2px 3px 0 0}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 8px;margin:2px 3px 0 0;background:#eef2ff;color:#3730a3}
+.tag.no{background:#f3f4f6;color:#374151}.tag.ok{background:#dcfce7;color:#166534}
+.btn{display:inline-block;border:0;border-radius:10px;padding:9px 13px;font:800 14px inherit;font-family:inherit;cursor:pointer;background:var(--wa);color:#fff;margin:8px 6px 0 0;text-decoration:none}
+.btn.g{background:#fff;color:#0b6b32;border:1.5px solid #0b6b32}.btn.done{background:#e7f8ee;color:#0b6b32;border:1px solid #1ea952}.btn:disabled{opacity:.5}
+.btn.wb{background:#075e54}
+#sh{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}#sh.s{display:flex}
+#sh .bx{background:#fff;width:100%;max-width:680px;border-radius:18px 18px 0 0;padding:14px 14px 18px;max-height:92vh;overflow:auto}
+#sh textarea{width:100%;min-height:230px;padding:10px;border:1px solid #d6d9e0;border-radius:10px;font:14px/1.45 inherit;font-family:inherit}
+.warn{background:#fff7ed;color:#9a3412;border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">‹ एडमिन</a><b>💬 अधूरे कार्ड · WhatsApp रिमाइंडर</b></div>
+<div class="wrap" id="app"><div class="c mut">लोड हो रहा है…</div></div>
+<div id="sh"><div class="bx">
+  <b id="sht" style="display:block;font-size:16px"></b><div class="mut" id="shm"></div><div id="shw"></div>
+  <div class="mut" style="margin:8px 0 4px">मैसेज (चाहें तो बदल सकते हैं):</div>
+  <textarea id="shx"></textarea>
+  <div id="shb"></div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* 21 Dec 2026 John: "Card complete karne ka reminder Whatsapp pe" -> list of incomplete cards; each button opens WhatsApp with a ready
+   message, John sends it himself from his own WhatsApp. Nothing is sent automatically (no WhatsApp API, no bulk tool). */
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',SITE='https://livecard.in';
+var app=document.getElementById('app'),NV=window.ViNative;
+var L={base:'नाम और मोबाइल',photo:'आपकी फ़ोटो',logo:'लोगो',business:'दुकान / कंपनी का नाम',skills:'स्किल्स',about:'काम के बारे में दो लाइन',maplink:'Google Maps लोकेशन',services:'सेवाएँ / प्रोडक्ट',email:'ईमेल',address:'पता',dealsin:'किस चीज़ का काम (Deals in)',experience:'अनुभव',gallery:'काम की फ़ोटो',city:'शहर',designation:'पद',hours:'खुलने का समय',education:'पढ़ाई',facebook:'Facebook',instagram:'Instagram',state:'राज्य',pin:'पिन कोड',youtube:'YouTube',linkedin:'LinkedIn',gbiz:'Google रिव्यू लिंक',website:'वेबसाइट'};
+var ORD=['base','photo','business','skills','about','services','address','city','maplink','logo','dealsin','experience','hours','designation','gallery','email'];
+var INC=60;
+function h(t,p,k){var e=document.createElement(t);for(var a in p||{}){if(a==='class')e.className=p[a];else if(a==='text')e.textContent=p[a];else if(a.slice(0,2)==='on')e[a]=p[a];else if(p[a]!=null)e.setAttribute(a,p[a])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function dt(x){return x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):''}
+function say(t){app.textContent='';app.appendChild(h('div',{class:'c',text:t}))}
+if(!window.supabase){say('लोड नहीं हो पाया');return}
+var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
+var D=[],FL='inc',Q='';
+function isInc(p){return p.kind==='nocard'||!p.live||(p.pct||0)<INC}
+function recent(p){return p.last_sent&&Date.now()-new Date(p.last_sent).getTime()<20*36e5}
+function todayIST(x){if(!x)return false;var f=function(d){return new Date(d).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})};return f(x)===f(Date.now())}
+function miss(p){var m=(p.missing||[]).filter(function(k){return !!L[k]});m.sort(function(a,b){var x=ORD.indexOf(a),y=ORD.indexOf(b);return (x<0?99:x)-(y<0?99:y)});return m}
+function msg(p){
+  var first=(p.name||'').trim().split(/\s+/)[0]||'',hi='नमस्ते'+(first?' '+first+' जी':'')+' 🙏';
+  var go=SITE+'/studio/?go=finish&utm_source=whatsapp&utm_medium=remind&utm_campaign=card_finish';
+  var card=p.live&&p.slug?SITE+'/v/'+encodeURI(p.slug):'';
+  var m=miss(p).slice(0,4).map(function(k){return '• '+L[k]});
+  if(p.kind==='nocard')return hi+'\n\nआपने LiveCard पर खाता बनाया है, पर आपका डिजिटल विज़िटिंग कार्ड अभी नहीं बना। सिर्फ़ 2 मिनट लगते हैं: नाम, मोबाइल और अपना काम भरें, फिर कार्ड का लिंक WhatsApp पर किसी को भी भेजें।\n\nअभी बनाएँ: '+go+'\n\nधन्यवाद\nटीम LiveCard';
+  var t=hi+'\n\n';
+  if(p.admin_made)t+='हमने आपका LiveCard डिजिटल कार्ड बना दिया है'+(card?': '+card:'')+'\n\nइसे पूरा करने के लिए livecard.in पर अपने इसी मोबाइल नंबर ('+p.mobile+') से खाता बनाएँ या लॉगिन करें, कार्ड अपने-आप आपके खाते में आ जाएगा।';
+  else if(!p.live)t+='आपका LiveCard कार्ड '+(p.pct||0)+'% भरा है, पर अभी लाइव नहीं हुआ, इसलिए ग्राहक इसे देख नहीं पा रहे। एक बार खोलकर "लाइव करें" दबा दीजिए।';
+  else t+='आपका LiveCard कार्ड '+(p.pct||0)+'% पूरा है, बस थोड़ा बाकी है।'+(card?'\nआपका कार्ड: '+card:'');
+  if(m.length)t+='\n\nये जोड़ देंगे तो कार्ड और अच्छा दिखेगा:\n'+m.join('\n');
+  t+='\n\nकार्ड पूरा करें: '+go+'\n\nकोई दिक्कत हो तो इसी नंबर पर बता दीजिए।\nधन्यवाद\nटीम LiveCard';
+  return t}
+function openWa(mob,text,biz){var ok=false;try{if(NV&&NV.openWa)ok=NV.openWa('91'+mob,text,!!biz)}catch(e){}if(!ok){var w=window.open('https://wa.me/91'+mob+'?text='+encodeURIComponent(text),'_blank');if(!w)location.href='https://wa.me/91'+mob+'?text='+encodeURIComponent(text)}}
+var sh=document.getElementById('sh');
+function sheet(p){
+  document.getElementById('sht').textContent=(p.name||'(नाम नहीं)')+' · '+p.mobile;
+  document.getElementById('shm').textContent=p.kind==='nocard'?'कार्ड अभी नहीं बना':((p.pct||0)+'% पूरा'+(p.live?'':' · लाइव नहीं')+(p.admin_made?' · आपने बनाया, ग्राहक ने अभी लॉगिन नहीं किया':''));
+  var w=document.getElementById('shw');w.textContent='';
+  if(recent(p))w.appendChild(h('div',{class:'warn',text:'⚠️ इन्हें '+dt(p.last_sent)+' को रिमाइंडर भेजा था। एक दिन में दोबारा न भेजें, नहीं तो लोग नंबर ब्लॉक/रिपोर्ट कर सकते हैं।'}));
+  var tx=document.getElementById('shx');tx.value=msg(p);
+  var bb=document.getElementById('shb');bb.textContent='';
+  function send(biz){var t=tx.value.trim();if(!t)return;openWa(p.mobile,t,biz);sb.rpc('lc_wa_admin_mark',{p_key:p.key,p_mobile:p.mobile,p_pct:p.pct}).then(function(r){if(!r.error){p.sent=(p.sent||0)+1;p.last_sent=new Date().toISOString();draw()}});sh.classList.remove('s')}
+  bb.appendChild(h('button',{class:'btn',text:'💬 WhatsApp पर भेजें',onclick:function(){send(false)}}));
+  if(NV&&NV.openWa)bb.appendChild(h('button',{class:'btn wb',text:'🛍 WhatsApp Business',onclick:function(){send(true)}}));
+  bb.appendChild(h('button',{class:'btn g',text:'बंद करें',onclick:function(){sh.classList.remove('s')}}));
+  sh.classList.add('s')}
+sh.onclick=function(e){if(e.target===sh)sh.classList.remove('s')};
+async function load(){var r=await sb.rpc('lc_wa_admin_list');if(r.error){say('डेटा नहीं मिला: '+r.error.message);return}D=r.data||[];draw()}
+function draw(){
+  var y=window.scrollY;app.textContent='';
+  var inc=D.filter(isInc),noc=D.filter(function(p){return p.kind==='nocard'}),tdy=D.filter(function(p){return todayIST(p.last_sent)}),nom=inc.filter(function(p){return !p.mobile});
+  var top=h('div',{class:'c'});top.appendChild(h('div',{class:'mut',text:'हर बटन दबाने पर आपके WhatsApp में लिखा हुआ मैसेज खुलेगा, आप खुद Send दबाएँगे। अपने-आप कुछ नहीं जाता। एक दिन में 20-25 से ज़्यादा अनजान लोगों को न भेजें, ताकि आपका नंबर सुरक्षित रहे।'}));
+  var g=h('div',{class:'nums',style:'margin-top:10px'});[[inc.length,'अधूरे कार्ड'],[noc.length,'कार्ड नहीं बना'],[tdy.length,'आज भेजे'],[nom.length,'नंबर नहीं']].forEach(function(x){g.appendChild(h('div',{},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});top.appendChild(g);app.appendChild(top);
+  var pb=h('div',{class:'c'}),fl=h('div',{class:'flt'});pb.appendChild(fl);
+  [['inc','अधूरे'],['notsent','अभी तक नहीं भेजा'],['draft','लाइव नहीं'],['nocard','कार्ड नहीं बना'],['admin','आपने बनाए'],['today','आज भेजे'],['all','सभी']].forEach(function(f){fl.appendChild(h('button',{class:FL===f[0]?'a':'',text:f[1],onclick:function(){FL=f[0];draw()}}))});
+  var si=h('input',{class:'s',placeholder:'🔍 नाम या मोबाइल से खोजें',value:Q});si.oninput=function(){Q=si.value;var c=si.selectionStart;draw();var n=document.querySelector('input.s');if(n){n.focus();try{n.setSelectionRange(c,c)}catch(e){}}};pb.appendChild(si);
+  var q=Q.trim().toLowerCase();
+  var sel=D.filter(function(p){var ok=FL==='all'||(FL==='inc'&&isInc(p))||(FL==='notsent'&&isInc(p)&&!p.sent)||(FL==='draft'&&p.kind==='card'&&!p.live)||(FL==='nocard'&&p.kind==='nocard')||(FL==='admin'&&p.admin_made)||(FL==='today'&&todayIST(p.last_sent));
+    return ok&&(!q||(p.name||'').toLowerCase().indexOf(q)>=0||(p.mobile||'').indexOf(q)>=0)});
+  pb.appendChild(h('div',{class:'mut',text:sel.length+' लोग'}));
+  var lst=h('div');pb.appendChild(lst);if(!sel.length)lst.appendChild(h('div',{class:'mut',style:'padding:8px 0',text:'कोई नहीं'}));
+  sel.forEach(function(p){var d=h('div',{class:'p'});
+    d.appendChild(h('div',{class:'n',text:(p.name||'(नाम नहीं)')+(p.mobile?' · '+p.mobile:'')}));
+    if(p.kind==='card'){var pc=p.pct||0,col=pc>=80?'#16a34a':pc>=50?'#ea8a0a':'#d4141c';d.appendChild(h('div',{class:'bar'},[h('i',{style:'width:'+pc+'%;background:'+col})]));d.appendChild(h('span',{class:'tag',text:'📊 '+pc+'% पूरा'}));if(!p.live)d.appendChild(h('span',{class:'tag no',text:'ड्राफ़्ट (लाइव नहीं)'}))}
+    else d.appendChild(h('span',{class:'tag no',text:'🪪 कार्ड नहीं बना'}));
+    if(p.admin_made)d.appendChild(h('span',{class:'tag no',text:'🛠 आपने बनाया · ग्राहक ने लॉगिन नहीं किया'}));
+    if(p.sent)d.appendChild(h('span',{class:'tag ok',text:'💬 '+p.sent+' बार भेजा · '+dt(p.last_sent)}));
+    var ms=h('div'),mm=miss(p);mm.slice(0,5).forEach(function(k){ms.appendChild(h('span',{class:'ch',text:L[k]||k}))});if(mm.length>5)ms.appendChild(h('span',{class:'ch',text:'+'+(mm.length-5)}));d.appendChild(ms);
+    if(!p.mobile)d.appendChild(h('div',{class:'mut',style:'margin-top:6px',text:'❌ मोबाइल नंबर नहीं है, WhatsApp नहीं भेज सकते'}));
+    else{var b=h('button',{class:'btn'+(recent(p)?' done':''),text:recent(p)?'✓ भेजा गया · फिर से भेजें':'💬 WhatsApp रिमाइंडर'});b.onclick=function(){sheet(p)};d.appendChild(b)}
+    if(p.slug&&p.live)d.appendChild(h('a',{class:'btn g',href:SITE+'/v/'+encodeURI(p.slug),target:'_blank',text:'👁 कार्ड देखें'}));
+    lst.appendChild(d)});
+  app.appendChild(pb);window.scrollTo(0,y)}
+(async function(){var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}
+  var a=await sb.rpc('studio_is_admin');if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।');return}load()})();
+})();
+</script></body></html>
