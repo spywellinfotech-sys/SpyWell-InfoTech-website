@@ -66,13 +66,25 @@ const server = http.createServer((req, res) => {
   }
   const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 420, height: 900 }, deviceScaleFactor: 2, locale: 'hi-IN' });
   fs.mkdirSync(path.join(DIST, 'og'), { recursive: true });
-  let ok = 0, cached = 0;
+  let ok = 0, cached = 0, late = 0;
+  // 21 Dec 2026 (John: changes must show at once): the deploy must not wait minutes for screenshots.
+  // Cached pictures are copied first; then new or changed cards are shot newest first, inside a time budget.
+  // A card not shot in time keeps its photo preview (title, text and photo are already in its page) and is shot next deploy.
+  const BUDGET = (+process.env.OG_SHOT_BUDGET || 100) * 1000, T0 = Date.now();
+  const todo = [];
   for (const [k, slug] of jobs.slice(0, LIMIT)) {
     if (fromCache(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); ok++; cached++; continue; }
+    todo.push([k, slug]);
+  }
+  const updOf = (slug) => String(UPD[slug] || '').split('|')[0];
+  todo.sort((a, b) => (updOf(b[1]) > updOf(a[1]) ? 1 : updOf(b[1]) < updOf(a[1]) ? -1 : 0));
+  for (const [k, slug] of todo) {
+    if (Date.now() - T0 > BUDGET) { late++; continue; }
     const page = await ctx.newPage();
     try {
-      await page.goto('http://localhost:8799/studio/view/?t=' + (k === 'web' ? 'w' : k === 'inv' ? 'i' : 'v') + '&s=' + slug + '&nt=1', { waitUntil: 'networkidle', timeout: 25000 });
-      await page.waitForFunction(() => { const b = document.getElementById('sheet'); return b && b.children.length > 0 && !/उपलब्ध नहीं|नहीं खुल|चालू नहीं/.test(b.innerText); }, { timeout: 15000 });
+      await page.goto('http://localhost:8799/studio/view/?t=' + (k === 'web' ? 'w' : k === 'inv' ? 'i' : 'v') + '&s=' + slug + '&nt=1', { waitUntil: 'load', timeout: 15000 });
+      try { await page.waitForLoadState('networkidle', { timeout: 4000 }); } catch (e) { } // cards with maps / videos never go idle
+      await page.waitForFunction(() => { const b = document.getElementById('sheet'); return b && b.children.length > 0 && !/उपलब्ध नहीं|नहीं खुल|चालू नहीं/.test(b.innerText); }, { timeout: 10000 });
       await page.waitForTimeout(1200);
       await page.evaluate(() => { document.querySelectorAll('*').forEach((e) => { const s = getComputedStyle(e); if (s.position === 'fixed') e.style.display = 'none'; }); window.scrollTo(0, 0); });
       if (k === 'inv') { // invitations: a small square preview of the cover
@@ -96,5 +108,5 @@ const server = http.createServer((req, res) => {
   }
   await browser.close(); server.close();
   fs.rmSync(SHOTS, { recursive: true, force: true }); fs.renameSync(NEWSHOTS, SHOTS); // keep only what this run used
-  console.log('card shots:', ok, '/', jobs.length, '· from cache:', cached, '· new:', ok - cached);
+  console.log('card shots:', ok, '/', jobs.length, '· from cache:', cached, '· new:', ok - cached, '· left for next deploy:', late);
 })().catch((e) => { console.warn('og shots failed:', e.message); try { server.close(); } catch (x) { } process.exit(0); });

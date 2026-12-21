@@ -72,9 +72,13 @@
     }, 500);
   }
   function left2(p) { if (p && !p.done && !p.out && Date.now() - p.t0 < 15000) p.out = Date.now() }
-  function back(p, away) {
+  // 21 Dec 2026 (John: "Share hone pe bhi app me wapas nahi ho raha hai"): inside the Android app the page often gets no
+  // blur/hidden event and its timers keep running while WhatsApp is open, so the share was never counted and the lock stayed.
+  // Now any sign of coming back (focus, visible, resume, the app's own resume call, or the first tap after returning)
+  // counts when at least 5 seconds passed since the share button was pressed.
+  function back(p, away, ret) {
     if (!p || p.done) return;
-    if (away == null) { if (!p.out) return; away = Date.now() - p.out }
+    if (away == null) { if (p.out) away = Date.now() - p.out; else if (ret && Date.now() - p.t0 >= AWAY_MS + 1500) away = Date.now() - p.t0 - 1000; else return }
     if (away < AWAY_MS) { p.out = 0; toast('मैसेज भेजकर ही वापस आएँ, तभी शेयर गिना जाएगा'); return }
     p.done = true; clearInterval(p.iv); if (PEND === p) PEND = null;
     if (Date.now() - COOL < 10000) return;
@@ -82,11 +86,18 @@
     if (p.via === 'fb') { tap('fb', need()); return }
     howMany(p.via);
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) left2(PEND); else back(PEND) });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left2(PEND); else back(PEND, null, true) });
   window.addEventListener('blur', function () { left2(PEND) });
   window.addEventListener('pagehide', function () { left2(PEND) });
-  window.addEventListener('focus', function () { setTimeout(function () { back(PEND) }, 300) });
-  document.addEventListener('resume', function () { back(PEND) }, false);
+  window.addEventListener('focus', function () { setTimeout(function () { back(PEND, null, true) }, 300) });
+  window.addEventListener('pageshow', function () { setTimeout(function () { back(PEND, null, true) }, 300) });
+  document.addEventListener('resume', function () { back(PEND, null, true) }, false);
+  // LiveCard app (new APK): tells the page how long it was in the background
+  window.__lcResume = function (ms) { try { var p = PEND; if (!p || p.done) return; ms = +ms || 0; if (ms >= AWAY_MS) back(p, ms); else back(p, null, true) } catch (e) { } };
+  // last resort: the first tap after coming back
+  function tapBack() { var p = PEND; if (p && !p.done && Date.now() - p.t0 >= AWAY_MS + 3000) back(p, p.out ? Date.now() - p.out : Date.now() - p.t0 - 1000) }
+  document.addEventListener('touchstart', tapBack, true);
+  document.addEventListener('mousedown', tapBack, true);
   function howMany(via) {
     var o = document.getElementById('lc-sharehm'); if (o) o.remove();
     o = el('div', 'position:fixed;inset:0;z-index:2147483500;background:rgba(20,6,8,.75);display:flex;align-items:center;justify-content:center;padding:18px;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif'); o.id = 'lc-sharehm';

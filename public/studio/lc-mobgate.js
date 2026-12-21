@@ -51,11 +51,18 @@
     if (valid(pm)) {   // number typed on the login screen before login
       var r = null; try { r = await rpc('lc_set_phone', { p_phone: pm }) } catch (e) { }
       try { localStorage.removeItem('lc_pend_mob') } catch (e) { }
-      if (r && r.ok) { setOk(); DONE = true; try { if (window.PFP) window.PFP.phone = pm } catch (e) { } later(15000); return }
+      if (r && r.ok) { setOk(); DONE = true; try { if (window.PFP) window.PFP.phone = pm } catch (e) { } claimed(r); later(15000); return }
     }
     show(valid(pm) ? pm : (d.suggest || ''));
   }
 
+  // 21 Dec 2026 (John): a card the admin made for this mobile (no Gmail given) moves into the account when the number is saved.
+  // The page then reloads once so the user sees the card, not an empty profile.
+  function claimed(r) {
+    if (!r || !(r.claimed > 0)) return false;
+    var t = el('div', 'position:fixed;left:12px;right:12px;bottom:96px;z-index:2147483600;background:#14532d;color:#fff;padding:14px;border-radius:14px;font:700 15px/1.4 system-ui,sans-serif;text-align:center', '🎉 LiveCard टीम ने आपका कार्ड बनाया है, वह अब आपके खाते में है।');
+    document.body.appendChild(t); setTimeout(function () { try { location.reload() } catch (e) { } }, 1800); return true;
+  }
   function show(sug) {
     if (document.getElementById('lc-mobgate')) return;
     var o = el('div', 'position:fixed;inset:0;z-index:2147483640;background:linear-gradient(160deg,#fff5f5,#ffe3e3);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;color:#2b1a14');
@@ -89,6 +96,7 @@
       setOk(); DONE = true; o.remove(); later(15000);
       try { if (window.PFP) window.PFP.phone = m } catch (e) { }
       try { window.dispatchEvent(new CustomEvent('lc-mobile-saved', { detail: { phone: m } })) } catch (e) { }
+      if (claimed(r)) return;
       var t = el('div', 'position:fixed;left:12px;right:12px;bottom:96px;z-index:2147483600;background:#14532d;color:#fff;padding:14px;border-radius:14px;font:700 15px/1.4 system-ui,sans-serif;text-align:center', '✓ मोबाइल नंबर सेव हो गया');
       document.body.appendChild(t); setTimeout(function () { t.remove() }, 3000);
     };
