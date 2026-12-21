@@ -15,6 +15,10 @@
    Buy button -> /store/ (PVC ₹699 / NFC ₹1199, studio_store_products).
    Preview for checking: add ?lcbuy=1 to any page that loads this file (shows it at once). */
 (function () {
+  // 21 Dec 2026 John: "Jo card kharidne ka popup aata h vo band kar do" -> switched OFF.
+  // Script tags removed from studio/, apphome/, app/; this line also stops any old cached page.
+  // To turn it back on: set OFF = false and add the script tag back to those 3 pages.
+  var OFF = true; if (OFF) return;
   if (window.__lcBuy) return; window.__lcBuy = 1;
   try { if (window.top !== window) return; } catch (e) { return; }
   try { if (navigator.webdriver) return; } catch (e) { }
