@@ -62,12 +62,16 @@
       var sb = window.__sb;
       if (sb && sb.rpc) { sb.rpc('lc_app_ping', { p_dev: id, p_ver: cur }).then(function () { }, function () { }); return; }
       var K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
-      fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_app_ping', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_dev: id, p_ver: cur }) }).catch(function () { });
+      var T = K; try { var j = JSON.parse(localStorage.getItem('spywell-studio-auth') || 'null'); j = j && (j.access_token ? j : j.currentSession); if (j && j.access_token) T = j.access_token; } catch (e) { }
+      fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_app_ping', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + T, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_dev: id, p_ver: cur }) }).catch(function () { });
     } catch (e) { }
   }
   var lastPing = 0;
   function maybePing() { if (ADM) return; var lp = 0; try { lp = +localStorage.getItem('lc_dev_pt') || 0; } catch (e) { } lastPing = Math.max(lastPing, lp); if (Date.now() - lastPing > 30 * 60000) { lastPing = Date.now(); try { localStorage.setItem('lc_dev_pt', String(lastPing)); } catch (e) { } ping(); } }
   setTimeout(maybePing, 5000);
+  // 22 Dec 2026: link this phone to the user as soon as they log in (admin list "📱 ऐप वाले यूज़र")
+  function uidNow() { try { var j = JSON.parse(localStorage.getItem('spywell-studio-auth') || 'null'); j = j && (j.access_token ? j : j.currentSession); return (j && j.user && j.user.id) || ''; } catch (e) { return ''; } }
+  setInterval(function () { if (ADM) return; var u = uidNow(); if (!u) return; var k = ''; try { k = localStorage.getItem('lc_dev_uid') || ''; } catch (e) { } if (k === u) return; try { localStorage.setItem('lc_dev_uid', u); localStorage.setItem('lc_dev_pt', String(Date.now())); } catch (e) { } lastPing = Date.now(); ping(); }, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') maybePing(); });
   // check again whenever the app comes back to the front (it can stay open in the background for days)
   var last = Date.now();

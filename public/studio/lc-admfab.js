@@ -16,6 +16,7 @@
     ['खोजें और देखें', [
       ['🔍', 'यूज़र / कार्ड खोजें', null, 'search'],
       ['📊', 'आज का हिसाब', null, 'today'],
+      ['📱', 'ऐप वाले यूज़र · टेस्टर बनाएँ', null, 'appusers'],
       ['📥', 'लीड बॉक्स', '/studio/#lcadm=leads', 'leads'],
       ['💳', 'PVC / NFC ऑर्डर', '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf']]],
     ['भेजें और शेयर करें', [
@@ -192,7 +193,42 @@
       B.appendChild(go2);
     }
   }
-  var TOOLS = { search: toolSearch, today: toolToday, cardqr: toolCardQR, offline: toolOffline };
+  /* users who use the Android app (22 Dec 2026, John: "Kis kis user ne app Install kiya hai", "Isse Unko tester banana asan hoga") */
+  function openWa(num, text) {
+    var ok = false; try { var NV = window.ViNative; if (NV && NV.openWa) ok = NV.openWa('91' + num, text, false); } catch (e) { }
+    if (!ok) { var u = 'https://wa.me/91' + num + '?text=' + encodeURIComponent(text), w = window.open(u, '_blank'); if (!w) location.href = u; }
+  }
+  function toolAppUsers() {
+    var s = sheet('📱 ऐप वाले यूज़र'), B = s.box, m = note(B, 'लोड हो रहा है…'), CF = null;
+    fetch('/studio/play-invite.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (c) { CF = c; }).catch(function () { });
+    rpc('lc_admin_app_users').then(function (L) {
+      m.remove(); L = L || [];
+      var gm = L.map(function (x) { return x.email; }).filter(function (e) { return e && /@gmail\.com$/i.test(e); });
+      B.appendChild(el('div', 'font-weight:800;font-size:15px;margin-bottom:6px', L.length + ' यूज़र ऐप में दिखे · ' + gm.length + ' के पास Gmail'));
+      var cp = bigBtn('📋 सारे ऐप यूज़र्स के Gmail कॉपी करें (' + gm.length + ')', '#14532d', function () { copy(gm.join(', '), cp); }); B.appendChild(cp);
+      note(B, 'इन्हें Google ग्रुप या Play Console की टेस्टर लिस्ट में चिपका दें। "टेस्टर बनाएँ" से WhatsApp पर तैयार मैसेज खुलता है, भेजते आप खुद हैं।');
+      L.forEach(function (x) {
+        var c = el('div', 'border:1.5px solid #eee;border-radius:14px;padding:10px 12px;margin-top:8px');
+        c.appendChild(el('b', 'display:block;font-size:15px', x.full_name || '(नाम नहीं)'));
+        var d = x.last_seen ? new Date(x.last_seen).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }) : '';
+        c.appendChild(el('div', 'font-size:13px;color:#555', [x.user_no ? 'LC' + ('0000000' + x.user_no).slice(-7) : '', x.phone, x.email].filter(Boolean).join(' · ')));
+        c.appendChild(el('div', 'font-size:12.5px;color:#14532d;font-weight:700;margin-top:2px', '📱 ' + (x.ver ? 'ऐप 1.0.' + x.ver : 'ऐप') + (d ? ' · आख़िरी बार ' + d : '') + (x.opens ? ' · ' + x.opens + ' बार खोला' : '')));
+        var ph = String(x.phone || '').replace(/\D/g, '').slice(-10);
+        if (/^[6-9]\d{9}$/.test(ph)) {
+          var b = el('button', 'margin:8px 0 0;min-height:0;padding:10px 14px;border:0;border-radius:12px;background:#16a34a;color:#fff;font:800 14px system-ui,sans-serif;cursor:pointer', '🧪 टेस्टर बनाएँ (WhatsApp)'); b.type = 'button';
+          b.onclick = function () {
+            var g = (CF && CF.group) || 'https://groups.google.com/g/livecard-testers', o = (CF && CF.optin) || 'https://play.google.com/apps/testing/com.spywell.vicard', st = (CF && CF.store) || 'https://play.google.com/store/apps/details?id=com.spywell.vicard';
+            var t = 'नमस्ते ' + (x.full_name || '') + ' जी 🙏 LiveCard ऐप इस्तेमाल करने के लिए धन्यवाद। LiveCard को Google Play Store पर लाने में आपकी छोटी सी मदद चाहिए, 2 मिनट का काम है:\n\n1️⃣ इस Google ग्रुप से जुड़ें (उसी Gmail से जो आपके Play Store में है' + (x.email ? ': ' + x.email : '') + '):\n' + g + '\n\n2️⃣ फिर यह लिंक खोलकर "Become a tester" दबाएँ:\n' + o + '\n\n3️⃣ फिर Play Store से LiveCard इंस्टॉल करें:\n' + st + '\n\nधन्यवाद!';
+            openWa(ph, t);
+          };
+          c.appendChild(b);
+        } else c.appendChild(el('div', 'font-size:12.5px;color:#b45309;margin-top:6px', 'मोबाइल नंबर नहीं है, Gmail से जोड़ें।'));
+        B.appendChild(c);
+      });
+    }).catch(function (e) { m.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं खुला, फिर कोशिश करें।'; m.style.color = '#b00020'; });
+  }
+  window.lcAppUsers = toolAppUsers;
+  var TOOLS = { search: toolSearch, today: toolToday, cardqr: toolCardQR, offline: toolOffline, appusers: toolAppUsers };
 
   /* ---------- the + menu ---------- */
   var ov = null;
