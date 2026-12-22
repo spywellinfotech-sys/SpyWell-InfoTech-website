@@ -5,7 +5,7 @@
 // John: "Har mail me 3 design attach" / "Ya mail me download link" / "Design printer ke click karte hi bane":
 // the mail carries private links; each click builds the design fresh from the live card (nothing is stored).
 // Calls:
-//   GET ?d=<job token>&f=front|back|both   download one design (built now). First download marks the job "received".
+//   GET ?d=<job token>&f=front|back|stand|wall|address (|both)   download one file (built now). First download marks the job "received".
 //   {action:'send', job}   from the DB (x-lc-key) or the admin (JWT): mail the printer (address + order page + 3 links).
 //   {action:'test'}        admin (JWT): sample mail (sample card, no customer data) to the admin's own login email.
 //   {action:'selftest'}    x-lc-key: builds the 3 sample PDFs, sends nothing.
@@ -23,7 +23,7 @@ const cors = {
 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const SITE = "https://livecard.in", FN = "https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print";
+const SITE = "https://livecard.in";
 const ASSET_SRC = ["https://raw.githubusercontent.com/spywellinfotech-sys/SpyWell-InfoTech-website/main/public/studio/print/", SITE + "/studio/print/"];
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as any)[c]);
 
