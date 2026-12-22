@@ -78,7 +78,7 @@
     rpc('lc_admin_dock').then(function (d) {
       if (!d) throw 0; m.remove();
       var T = [['users_today', 'नए यूज़र', '/studio/admin/'], ['cards_today', 'नए कार्ड', '/studio/admin/'], ['leads_new', 'नई लीड', '/studio/#lcadm=leads'],
-        ['store_new', 'नए ऑर्डर', '/studio/smartorders/'], ['visitors_today', 'विज़िटर', '/studio/siteins/'], ['card_views_today', 'कार्ड व्यू', '/studio/siteins/'],
+        ['store_new', 'नए ऑर्डर', '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf'], ['visitors_today', 'विज़िटर', '/studio/siteins/'], ['card_views_today', 'कार्ड व्यू', '/studio/siteins/'],
         ['shares_today', 'शेयर', '/studio/siteins/'], ['app_today', 'ऐप खुला', '/studio/siteins/'], ['online', 'अभी ऑनलाइन', '/studio/siteins/'],
         ['users', 'कुल यूज़र', '/studio/admin/'], ['live_cards', 'लाइव कार्ड', '/studio/admin/'], ['drafts', 'अधूरे कार्ड', '/studio/waremind/']];
       T.forEach(function (t) {
