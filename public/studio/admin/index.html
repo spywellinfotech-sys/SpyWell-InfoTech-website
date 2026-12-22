@@ -905,4 +905,6 @@ function lcPitch(c){
   return hi+'आपका LiveCard लाइव है 🎉 इसका पूरा फ़ायदा उठाइए:\n\n⭐ Google रिव्यू QR: काउंटर पर लगाइए, रिव्यू बढ़ाइए\n🎬 फ़्री प्रमोशन वीडियो: स्टेटस पर लगाइए\n📇 Mini CRM: ग्राहकों का फ़ॉलो-अप कभी न भूलें\n💌 शादी, जन्मदिन के डिजिटल निमंत्रण कार्ड\n\n👉 https://livecard.in/studio/'+free+end;
 }
 </script>
+<button type="button" id="lc-fab-new" aria-label="यूज़र का नया कार्ड बनाएँ" title="यूज़र का नया कार्ड बनाएँ" style="position:fixed;right:18px;bottom:22px;z-index:250;width:62px;height:62px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#e11d27,#b5121b);color:#fff;font:400 38px/62px system-ui,sans-serif;box-shadow:0 6px 18px rgba(181,18,27,.45);cursor:pointer">+</button>
+<script>/* 22 Dec 2026, John: "Admin app me user ke Card banane ka option + button" */(function(){var b=document.getElementById('lc-fab-new');if(!b)return;b.onclick=function(){try{if(window.parent!==window){window.parent.postMessage({t:'adm-cardfor',email:'',mobile:'',name:''},location.origin);return}}catch(e){}location.href='/studio/#lcadm=cardfor'}})();</script>
 <script src="/studio/app-update.js?v=7" defer></script></body></html>

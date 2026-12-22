@@ -1380,7 +1380,7 @@ function lcCardFor(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed
       if(z.slug)bt('📤 ग्राहक को भेजें',function(){lcHandoverSheet({slug:z.slug,type:z.type,mobile:z.mobile,email:z.email,name:z.name,has:!!z.claimed_at})});
       d.appendChild(row);hl.appendChild(d)})}).catch(function(){});
   document.body.appendChild(o)}
-window.lcCardFor=lcCardFor;
+window.lcCardFor=lcCardFor;(function(){try{if(!/[#&]lcadm=cardfor/.test(location.hash))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}var n=0;(function t(){if(window.__lcAdm===true&&typeof window.lcCardFor==='function'){try{lcCardFor({})}catch(e){}return}if(++n<80)setTimeout(t,250)})()}catch(e){}})();
 /* Admin: invite anyone to LiveCard. Picks a number (contact / call log / WhatsApp / typed), keeps a list, sends a personal
    link livecard.in/?join=CODE by WhatsApp or SMS, and shows who opened it, joined and made their card live. */
 function lcInvite(P){P=P||{};var o=mk('div','');o.style.cssText='position:fixed;inset:0;z-index:330;background:#f6f3f2;overflow:auto';

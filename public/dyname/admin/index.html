@@ -6,7 +6,7 @@
 h1{font-size:22px;margin:16px 0 6px}p{color:#666;margin:0 0 20px;font-size:14px}a,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:14px;font:800 16px system-ui,sans-serif;margin:10px 0;cursor:pointer;text-decoration:none}
 .p{background:#d4141c;color:#fff}.s{background:#fff;color:#d4141c;border:2px solid #d4141c}</style></head><body><div class="b">
 <img src="/admin/icon-192.png" alt=""><h1>LiveCard Admin</h1><p>सिर्फ़ एडमिन के लिए। यूज़र वाला LiveCard अलग है।</p>
-<a class="p" id="go" href="/studio/admin/">🛡️ एडमिन पैनल खोलें</a><a class="s" href="/studio/printers/">🏭 प्रिंटर वेंडर · प्रिंट ऑर्डर</a><button class="s" id="ins" hidden>📲 होम स्क्रीन पर जोड़ें</button></div>
+<a class="p" id="go" href="/studio/admin/">🛡️ एडमिन पैनल खोलें</a><a class="s" href="/studio/#lcadm=cardfor">➕ यूज़र का नया कार्ड बनाएँ</a><a class="s" href="/studio/printers/">🏭 प्रिंटर वेंडर · प्रिंट ऑर्डर</a><button class="s" id="ins" hidden>📲 होम स्क्रीन पर जोड़ें</button></div>
 <script>
 /* LiveCard Admin web app (22 Dec 2026): separate from the user web app. Marks this tab as admin, so admin tools show here only. */
 try{sessionStorage.setItem('lc_ctx','admin')}catch(e){}
@@ -14,4 +14,5 @@ var st=false;try{st=matchMedia('(display-mode: standalone)').matches||navigator.
 if(st)location.replace('/studio/admin/');
 var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('ins').hidden=false});
 document.getElementById('ins').onclick=function(){if(dp){dp.prompt();dp=null;this.hidden=true}};
-</script></body></html>
+</script>
+<a href="/studio/#lcadm=cardfor" aria-label="यूज़र का नया कार्ड बनाएँ" style="position:fixed;right:18px;bottom:22px;width:62px;height:62px;margin:0;padding:0;border-radius:50%;background:linear-gradient(135deg,#e11d27,#b5121b);color:#fff;font:400 38px/62px system-ui,sans-serif;text-align:center;box-shadow:0 6px 18px rgba(181,18,27,.45)">+</a></body></html>
