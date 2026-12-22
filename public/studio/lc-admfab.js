@@ -6,11 +6,11 @@
   var A = [
     ['🪪', 'यूज़र का नया कार्ड बनाएँ', '/studio/#lcadm=cardfor', 'cardfor'],
     ['✉️', 'किसी को इनवाइट भेजें', '/studio/#lcadm=invite', 'invite'],
-    ['🙋', 'नई लीड जोड़ें', '/lead/?src=admin'],
+    ['🙋', 'नई लीड जोड़ें', '/studio/#lcadm=newlead', 'newlead'],
     ['📥', 'लीड बॉक्स', '/studio/#lcadm=leads', 'leads'],
-    ['🤝', 'रीसेलर जोड़ें', '/studio/admin/#resellers'],
+    ['🤝', 'रीसेलर जोड़ें', '/studio/admin/#resellers-add', 'rs'],
     ['🏭', 'प्रिंटर वेंडर जोड़ें', '/studio/printers/'],
-    ['🔔', 'ऐप नोटिफ़िकेशन भेजें', '/studio/pushkey/'],
+    ['🔔', 'सबको ऐप नोटिफ़िकेशन भेजें', '/studio/admin/#push', 'push'],
     ['💬', 'अधूरे कार्ड · WhatsApp रिमाइंडर', '/studio/waremind/'],
     ['🖨️', 'Print Card (QR PDF)', '/studio/printcard/']
   ];
@@ -19,6 +19,11 @@
     var inFrame = false; try { inFrame = window.parent !== window; } catch (e) { }
     if (inFrame && a[3] === 'cardfor') { window.parent.postMessage({ t: 'adm-cardfor', email: '', mobile: '', name: '' }, location.origin); return; }
     var w = window; try { if (inFrame) w = window.top; } catch (e) { }
+    // Admin app: the studio home normally jumps back to the admin panel; stay there for this tool (the pill goes back)
+    if (/^\/studio\/#/.test(a[2])) { try { w.sessionStorage.setItem('lc_adm_stay', '1'); } catch (e) { } }
+    var onAdm = /^\/studio\/admin\/?$/.test(w.location.pathname);
+    if (onAdm && a[3] === 'push' && typeof w.lcPushSend === 'function') { w.lcPushSend(); return; }
+    if (onAdm && a[2].indexOf('/studio/admin/#') === 0) { var hs = a[2].slice(14); if (w.location.hash === hs) w.location.hash = ''; w.location.hash = hs; return; }
     w.location.href = a[2];
   }
   var ov = null;

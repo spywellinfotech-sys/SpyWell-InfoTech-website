@@ -152,7 +152,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
         if(!confirm('यह नोटिफिकेशन सभी यूज़र को जाएगा। भेजें?'))return;q('ps').disabled=true;q('ps').textContent='भेज रहे हैं…';
         var r=await sb.rpc('lc_push_broadcast',{p_title:t,p_body:b,p_url:u||null});if(r.error){q('ps').disabled=false;q('ps').textContent='भेजें';alert('नहीं गया: '+r.error.message);return}
         q('ps').textContent='✓ भेज दिया ('+r.data+' यूज़र)';setTimeout(function(){ov.remove()},1800)}};
-    qt('🔔','सबको नोटिफिकेशन भेजें','#065f46,#16a34a',pb.onclick)})();
+    window.lcPushSend=pb.onclick;qt('🔔','सबको नोटिफिकेशन भेजें','#065f46,#16a34a',pb.onclick)})();
   qt('🎨','टेम्पलेट (चालू/बंद · कीमत)','#be185d,#f472b6',function(){tab='tpl';sel=null;window.__draw();setTimeout(function(){tabs.scrollIntoView({behavior:'smooth',block:'start'})},80)});
   qt('📣','प्रमोशन (पेज · फ़ोटो · वीडियो)','#c2410c,#fb923c',function(){tab='promo';sel=null;window.__draw();setTimeout(function(){tabs.scrollIntoView({behavior:'smooth',block:'start'})},80)});
   app.appendChild(MW);if(FOCUS)app.textContent='';tabs=h('div');app.appendChild(tabs);body=h('div');app.appendChild(body);tab=(['cust','tpl','promo'].indexOf(ST.tab)>=0?ST.tab:'cust');SVF=ST.f||'all';sel=tab==='cust'?(ST.s||null):null;if(FOCUS){tab='cust';sel=null;SVF='all'}
@@ -906,4 +906,5 @@ function lcPitch(c){
 }
 </script>
 <script src="/studio/lc-admfab.js" defer></script>
+<script>(function(){function g(){if(location.hash!=='#push')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}var n=0;(function t(){if(typeof window.lcPushSend==='function'){window.lcPushSend();return}if(++n<80)setTimeout(t,250)})()}g();addEventListener('hashchange',g)})();</script>
 <script src="/studio/app-update.js?v=7" defer></script></body></html>

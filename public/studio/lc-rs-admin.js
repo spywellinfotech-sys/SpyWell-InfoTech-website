@@ -33,8 +33,9 @@
     hd.onclick = function () { setOpen(!open); };
     W.appendChild(hd); W.appendChild(B); box.appendChild(W); B.hidden = !open; ar.textContent = open ? '▲' : '▼';
     function goHere() { setOpen(true); setTimeout(function () { try { W.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 350); }
-    if (location.hash === '#resellers') goHere();
-    window.addEventListener('hashchange', function () { if (location.hash === '#resellers') goHere(); });
+    function hashGo() { if (location.hash === '#resellers') goHere(); else if (location.hash === '#resellers-add') { S.tool = 'add'; try { openTool('add', true); } catch (e) { } goHere(); } }
+    setTimeout(hashGo, 0);
+    window.addEventListener('hashchange', hashGo);
 
     /* state that survives a redraw */
     var S = { q: '', tool: '', filter: 'all', openRow: {}, tab: {}, more: {}, allInv: false };
