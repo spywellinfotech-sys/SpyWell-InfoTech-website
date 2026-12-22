@@ -1,9 +1,9 @@
 // @ts-nocheck
 // LiveCard print card PDF (server side), same layout as public/studio/printcard.js:
-// debit-card size 53.98 x 85.6 mm portrait + 2 mm bleed, front (name, QR, link, NFC mark) + back.
+// debit-card size 53.98 x 85.6 mm portrait + 2 mm bleed, front (name, LiveCard ID, QR, link, NFC mark) + back.
 // Coordinates below are printcard.js canvas units (638 x 1011 at 300 dpi), bleed = 24 units.
 export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
-  // lib: { PDFDocument, rgb, qrcode, hb (harfbuzzjs) }; a: { front, back, fontXB, fontB (Uint8Array), cards: [{title, url, link, nfc}] }
+  // lib: { PDFDocument, rgb, qrcode, hb (harfbuzzjs) }; a: { front, back, fontXB, fontB (Uint8Array), cards: [{title, url, link, nfc}], lcid }
   const { PDFDocument, rgb, qrcode, hb } = lib;
   const W = 638, H = 1011, BL = 24, U = (53.98 / W) * 72 / 25.4; // pt per unit
   const PW = (W + 2 * BL) * U, PH = (H + 2 * BL) * U;
@@ -49,6 +49,8 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
         if (!dark && cs >= 0) { p.drawRectangle({ x: X(x0 + cs * cell), y: Y(y0 + (r + 1) * cell), width: (cc - cs) * cell * U + 0.02, height: cell * U + 0.02, color: rgb(0, 0, 0) }); cs = -1; }
       }
     }
+    // John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" -> ID in the gap above the QR
+    if (a.lcid && /^LC\d{7}$/.test(a.lcid)) center(p, 'xb', 'LiveCard ID: ' + a.lcid, 374, 380, 26, hex('#b30e15'));
     const ln = String(c.link || c.url).replace(/^https?:\/\//, '');
     center(p, 'b', ln, 757, 370, 31, hex('#333333'));
     if (c.nfc) {

@@ -1,5 +1,5 @@
 // LiveCard printer vendors: print-ready PDF + mail to the printer (22 Dec 2026).
-// PDF = same layout as Admin -> Print card (printcard.js): front (name, QR to the card, link, NFC mark) + back, 2 mm bleed.
+// PDF = same layout as Admin -> Print card (printcard.js): front (name, LiveCard ID, QR to the card, link, NFC mark) + back, 2 mm bleed.
 // Text is shaped with HarfBuzz (Hindi names join correctly) and drawn as outlines, so the print shop needs no font.
 // Mail goes through Brevo (API key pasted by the admin, kept in Vault). Zoho info@ is not used (it got blocked for volume).
 // John: "Har mail me 3 design attach" / "Ya mail me download link" / "Design printer ke click karte hi bane":
@@ -39,9 +39,9 @@ async function asset(name: string): Promise<Uint8Array> {
 type Card = { title: string; url: string; link: string; nfc: boolean };
 // 3 files per order (John: "Har mail me 3 design attach"): front only, back only, and both sides in one file
 const PARTS = [{ k: "front", noBack: true, label: "front" }, { k: "back", noFront: true, label: "back" }, { k: "both", label: "front-back" }] as const;
-async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolean } = {}): Promise<Uint8Array> {
+async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolean } = {}, lcid = ""): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
-  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, ...part });
+  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, lcid, ...part });
 }
 function cardsOf(p: any): Card[] | null {
   const c = p.card; if (!c || !c.slug) return null;
@@ -134,7 +134,7 @@ async function download(u: URL): Promise<Response> {
     cards = cardsOf(p); id = p.lcid; order = p.order; job = p.job;
     if (!cards && f !== "address") return page("इस ऑर्डर का कार्ड अभी चुना नहीं गया है। LiveCard से संपर्क करें: admin@livecard.in", 409);
   }
-  const bytes = f === "address" ? await makeLabel(id, order, job) : await makePdf(cards!, part as any), name = fname(id, f);
+  const bytes = f === "address" ? await makeLabel(id, order, job) : await makePdf(cards!, part as any, id), name = fname(id, f);
   return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" } });
 }
 
@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
       if (b.action === "send" && job) return json(await send(job));
       if (b.action === "selftest") { // health check: builds the 3 sample PDFs, sends nothing
         const t0 = Date.now(), tc = [{ title: "सुरेश कुमार प्रधान", url: SITE + "/v/livecard", link: SITE + "/v/livecard", nfc: true }], sizes: number[] = [];
-        for (const x of PARTS) sizes.push((await makePdf(tc, x as any)).length);
+        for (const x of PARTS) sizes.push((await makePdf(tc, x as any, "LC0000000")).length);
         sizes.push((await makeLabel("LC0000000", { id: 1, name: "सुरेश कुमार", mobile: "9000000000", addr: "मकान 12, नई बस्ती", city: "Saharanpur", state: "UP", pin: "247001" }, { pvc: 1, nfc: 0 })).length);
         return json({ ok: true, sizes, ms: Date.now() - t0 });
       }

@@ -21,6 +21,9 @@ async function draw(c,opt){opt=opt||{};var cv=document.createElement('canvas'),S
   for(var yy=0;yy<q.height&&!fx;yy++){for(var xx=0;xx<q.width;xx++){if(qd[(yy*q.width+xx)*4]<128){fx=xx;mid=yy;break}}}
   var qz=fx||Math.round(q.width*4/41),inner=q.width-2*qz;
   x.imageSmoothingEnabled=false;var qs=292;x.drawImage(q,qz,qz,inner,inner,(W-qs)/2,541-qs/2,qs,qs);x.imageSmoothingEnabled=true;
+  /* John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" -> owner's LiveCard ID above the QR */
+  var lid=c.lcid;if(!lid&&c.slug){try{var rr0=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_pub_lcid',{method:'POST',headers:{apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d','content-type':'application/json'},body:JSON.stringify({p_slug:String(c.slug)})});lid=await rr0.json()}catch(e){}}
+  if(typeof lid==='string'&&/^LC\d{7}$/.test(lid)){var lt='LiveCard ID: '+lid;fit(x,lt,380,26,'800');x.fillStyle='#b30e15';x.fillText(lt,W/2,374)}
   var ln=lnk.replace(/^https?:\/\//,'');fit(x,ln,370,31,'700');x.fillStyle='#333';x.fillText(ln,W/2,757);
   if(c.nfc){var cx=556,cy=500,r=28;x.fillStyle='#e8141c';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
     x.strokeStyle='#fff';x.lineCap='round';x.lineWidth=5;x.beginPath();x.arc(cx+9,cy,22,Math.PI*0.68,Math.PI*1.32);x.stroke();x.beginPath();x.arc(cx+9,cy,12,Math.PI*0.66,Math.PI*1.34);x.stroke();

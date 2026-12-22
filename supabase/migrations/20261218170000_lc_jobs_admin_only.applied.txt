@@ -1,0 +1,1 @@
+Applied to the LiveCard database on 22 Dec 2026 (it had never run: lc_jobs_ok / lc_admin_jobs_map gave 404 on every app open).
