@@ -145,11 +145,11 @@ export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
   let as = 13.5, lines = null; while (as >= 9 && !(lines = T.wrap('b', o.addr || '', as, W, 3))) as -= 0.5;
   if (!lines) lines = (T.wrap('b', o.addr || '', 9, W, 99) || []).slice(0, 3);
   for (const ln of lines) { y += as * 1.2; T.text('b', ln, M, y, as, ink, 'l', W); }
-  const cs = [o.city, o.state].filter(Boolean).join(', ');
-  if (cs) { y += 16; T.text('xb', cs, M, y, T.fit('xb', cs, 13, W), ink, 'l', W); }
+  // John: "PINcode State ke baad, Or mobile no. niche Bade font me"
+  const cs = [o.city, o.state].filter(Boolean).join(', ') + (o.pin ? ' - ' + o.pin : '');
+  if (cs.trim()) { y += 16; T.text('xb', cs, M, y, T.fit('xb', cs, 13, W), ink, 'l', W); }
   const by = PH - 60;
-  if (o.pin) T.text('xb', 'PIN ' + o.pin, M, by, 18, ink, 'l', W);
-  if (o.mobile) T.text('xb', 'Mob ' + o.mobile, M, by, T.fit('xb', 'Mob ' + o.mobile, 14, 150), ink, 'r', W);
+  if (o.mobile) T.text('xb', 'Mob: ' + o.mobile, M, by, T.fit('xb', 'Mob: ' + o.mobile, 20, W), ink, 'l', W);
   // return block (John: "दो लाइन में करो"): "If undelivered, please return to: <name>, <address>" in up to 2 lines, bigger; then contact, email, website
   const dy = PH - 52;
   p.drawLine({ start: { x: M, y: PH - dy }, end: { x: PW - M, y: PH - dy }, thickness: 0.9, color: ink }); // solid line (John: "Ek horizontal line ke niche 2 line me")
