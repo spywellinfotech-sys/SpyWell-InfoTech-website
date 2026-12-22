@@ -1,0 +1,35 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>LiveCard प्रिंट फ़ाइल</title><link rel="icon" href="/admin/icon-192.png">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff5f5;font:16px system-ui,sans-serif;color:#222}
+.b{max-width:380px;width:100%;padding:28px 20px;text-align:center}h1{font-size:20px;margin:10px 0 6px;color:#b5121b}p{color:#555;margin:6px 0}
+.sp{width:42px;height:42px;border:5px solid #f3c4c6;border-top-color:#d4141c;border-radius:50%;margin:16px auto;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:14px;font:800 16px system-ui,sans-serif;margin:12px 0 0;cursor:pointer;text-decoration:none;background:#d4141c;color:#fff}
+.e{color:#b91c1c;font-weight:700}.k{font-size:13px;color:#777}</style></head><body><div class="b">
+<div style="font:900 24px system-ui;color:#d4141c">LiveCard</div><h1 id="t">फ़ाइल बन रही है…</h1><div class="sp" id="sp"></div><p id="m">कुछ सेकंड रुकें, डाउनलोड अपने-आप शुरू होगा।</p><div id="x"></div>
+<p class="k">LiveCard.in · admin@livecard.in</p></div>
+<script>
+/* 22 Dec 2026 John: "Link hide kar do", "Supabase ke link dikhte hai direct link lagao":
+   printers get livecard.in/p/?d=<token>&f=front|back|both|address; this page fetches the file (built on click) and saves it with its LC-ID name. */
+(function(){
+  var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',q=new URLSearchParams(location.search);
+  var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1';
+  var LB={front:'कार्ड आगे (Front)',back:'कार्ड पीछे (Back)',both:'दोनों तरफ़ (Front-Back)',address:'पते का स्टिकर'};
+  var t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
+  if(!LB[f]||(!s&&d.length<32)){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
+  document.title=LB[f]+' · LiveCard';t.textContent=LB[f]+' बन रहा है…';
+  var src=FN+'?'+(s?'sample=1':'d='+d)+'&f='+f,url=null,name='LiveCard-'+f+'.pdf';
+  function save(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  function fail(msg){sp.hidden=true;t.textContent='फ़ाइल नहीं बन पाई';m.className='e';m.textContent=msg;x.textContent='';var b=document.createElement('button');b.textContent='🔄 दोबारा कोशिश करें';b.onclick=function(){location.reload()};x.appendChild(b)}
+  fetch(src).then(function(r){
+    if(!r.ok)return r.text().then(function(tx){throw new Error(tx||('HTTP '+r.status))});
+    var cd=r.headers.get('Content-Disposition')||'',mm=cd.match(/filename="?([^";]+)"?/);if(mm)name=mm[1];
+    return r.blob();
+  }).then(function(b){
+    url=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));sp.hidden=true;t.textContent='✓ '+name+' तैयार है';
+    m.textContent='डाउनलोड शुरू हो गया। न दिखे तो नीचे बटन दबाएँ।';
+    var a=document.createElement('a');a.className='btn';a.href=url;a.download=name;a.textContent='⬇️ '+name+' डाउनलोड करें';x.appendChild(a);
+    var o=document.createElement('a');o.className='btn';o.style.background='#fff';o.style.color='#d4141c';o.style.border='2px solid #d4141c';o.href=url;o.target='_blank';o.textContent='👁️ खोलकर देखें';x.appendChild(o);
+    save();
+  }).catch(function(e){fail(String(e&&e.message||e).slice(0,200)||'थोड़ी देर बाद दोबारा खोलें।')});
+})();
+</script></body></html>

@@ -19,6 +19,7 @@ const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-lc-key",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Expose-Headers": "Content-Disposition",
 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -54,7 +55,10 @@ function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < 
 
 // John: "Pdf File Name User ID ke name se print honi chahiye" ("LC9999999 wali") -> LC1234567-front.pdf, -back.pdf, -front-back.pdf, -address.pdf
 const fname = (id: unknown, k: string) => `${String(id || "LiveCard").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40) || "LiveCard"}-${k === "address" ? "address" : PARTS.find((x) => x.k === k)!.label}.pdf`;
-const dlLinks = (tok: string, id: unknown) => [...PARTS.map((x) => ({ name: fname(id, x.k), url: `${FN}?d=${tok}&f=${x.k}` })), { name: fname(id, "address"), url: `${FN}?d=${tok}&f=address` }];
+// John: "Link hide kar do" / "Supabase ke link dikhte hai direct link lagao": printers only see livecard.in links (livecard.in/p/ fetches the file)
+const DL = SITE + "/p/";
+const LBL: Record<string, string> = { front: "🪪 कार्ड आगे (Front) PDF", back: "🔄 कार्ड पीछे (Back) PDF", both: "📄 दोनों तरफ़ (Front-Back) PDF", address: "📦 पते का स्टिकर PDF" };
+const dlLinks = (tok: string, id: unknown) => [...PARTS.map((x) => x.k as string), "address"].map((k) => ({ k, label: LBL[k], name: fname(id, k), url: `${DL}?d=${tok}&f=${k}` }));
 async function makeLabel(lcid: string, order: any, job: any): Promise<Uint8Array> {
   const [fontXB, fontB] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
   const what = [job.pvc ? `PVC × ${job.pvc}` : "", job.nfc ? `NFC × ${job.nfc}` : ""].filter(Boolean).join(" + ");
@@ -71,7 +75,7 @@ async function brevo(key: string, m: { fromEmail: string; fromName: string; to: 
   return t;
 }
 
-function mailBody(p: any, hasPdf: boolean, links: { name: string; url: string }[] = [], page = "") {
+function mailBody(p: any, hasPdf: boolean, links: { k?: string; label?: string; name: string; url: string }[] = [], page = "") {
   const o = p.order, j = p.job, c = p.card;
   const what = [j.pvc ? `PVC कार्ड × ${j.pvc}` : "", j.nfc ? `NFC कार्ड × ${j.nfc}` : ""].filter(Boolean).join(" + ") || "कार्ड";
   const addr = [o.addr, o.city, o.state, o.pin ? "PIN " + o.pin : ""].filter(Boolean).join(", ");
@@ -83,14 +87,14 @@ function mailBody(p: any, hasPdf: boolean, links: { name: string; url: string }[
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:560px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${o.id}${p.lcid ? " · " + esc(p.lcid) : ""}</h2>
 <p style="margin:0 0 10px"><b>${esc(what)}</b></p>
-<p style="margin:0 0 10px">${hasPdf ? "नीचे डाउनलोड लिंक हैं: 1) कार्ड आगे (Front), 2) कार्ड पीछे (Back), 3) दोनों तरफ़ एक फ़ाइल में (Front-Back), 4) पते का स्टिकर (4 × 6 इंच)। दबाते ही ताज़ा फ़ाइल बनकर डाउनलोड होगी। साइज़ 53.98 × 85.6 mm, चारों तरफ़ 2 mm bleed।" : "इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में ऑर्डर पेज पर मिलेगा।"}</p>
+<p style="margin:0 0 10px">${hasPdf ? "नीचे बटन हैं: 1) कार्ड आगे (Front), 2) कार्ड पीछे (Back), 3) दोनों तरफ़ एक फ़ाइल में (Front-Back), 4) पते का स्टिकर (4 × 6 इंच)। दबाते ही ताज़ा फ़ाइल बनकर डाउनलोड होगी। साइज़ 53.98 × 85.6 mm, चारों तरफ़ 2 mm bleed।" : "इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में ऑर्डर पेज पर मिलेगा।"}</p>
 <h3 style="margin:14px 0 6px">🚚 डिलीवरी पता</h3><table style="border-collapse:collapse;font:15px Arial">${tbl}</table>
-${links.length ? `<p style="margin:12px 0 4px"><b>⬇️ डाउनलोड लिंक</b> (सिर्फ़ इस ऑर्डर के लिए, 60 दिन चलेंगे):</p>${links.map((l, i) => `<p style="margin:2px 0">${i + 1}) <a href="${l.url}">${esc(l.name)}</a></p>`).join("")}` : ""}
-${link ? `<p style="margin:12px 0 0">QR इस कार्ड पर खुलता है: <a href="${link}">${esc(link)}</a> (छापने के बाद एक बार स्कैन करके जाँच लें)</p>` : ""}
+${links.length ? `<p style="margin:14px 0 6px"><b>⬇️ डाउनलोड</b> <span style="color:#666;font-size:13px">(सिर्फ़ इस ऑर्डर के लिए, 60 दिन चलेंगे)</span></p>${links.map((l) => `<p style="margin:0 0 8px"><a href="${l.url}" style="display:block;background:${l.k === "address" ? "#0f172a" : "#fff5f5"};color:${l.k === "address" ? "#fff" : "#b5121b"};border:2px solid ${l.k === "address" ? "#0f172a" : "#d4141c"};text-decoration:none;font-weight:700;padding:11px 14px;border-radius:10px">${esc(l.label || l.name)} <span style="font-weight:400;font-size:12px;opacity:.8">· ${esc(l.name)}</span></a></p>`).join("")}` : ""}
+${link ? `<p style="margin:12px 0 0">QR इस कार्ड पर खुलता है: <a href="${link}">${esc(link.replace(/^https?:\/\//, ""))}</a> (छापने के बाद एक बार स्कैन करके जाँच लें)</p>` : ""}
 <p style="margin:16px 0 0"><a href="${page || panel}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">ऑर्डर खोलें${j.nfc ? " · NFC लिखें" : ""} · स्टेटस बदलें</a></p>
 <p style="color:#666;font-size:13px;margin-top:12px">${j.nfc ? "NFC कार्ड है: ऑर्डर पेज फ़ोन (Android, Chrome या LiveCard ऐप) में खोलें, NFC लिखें दबाएँ और कार्ड फ़ोन के पीछे लगाएँ। " : ""}छपने और भेजने के बाद ऑर्डर पेज पर स्टेटस बदलें और कूरियर/ट्रैकिंग नंबर डालें। ग्राहक की जानकारी सिर्फ़ इस ऑर्डर की छपाई और डिलीवरी के लिए है।</p>
 <p style="color:#999;font-size:12px">LiveCard.in · admin@livecard.in</p></div>`;
-  const text = `LiveCard print order #${o.id}\n${what}\n\nDelivery:\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\n${link ? "Card: " + link + "\n" : ""}${page ? "Order page: " + page + "\n" : ""}${links.map((l) => l.name + ": " + l.url).join("\n")}${links.length ? "\n" : ""}Panel: ${panel}`;
+  const text = `LiveCard print order #${o.id}\n${what}\n\nDelivery:\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\n${link ? "Card: " + link + "\n" : ""}${page ? "Order page: " + page + "\n" : ""}${links.map((l) => (l.label || l.name) + ": " + l.url).join("\n")}${links.length ? "\n" : ""}Panel: ${panel}`;
   return { subject, html, text };
 }
 
@@ -181,7 +185,7 @@ Deno.serve(async (req) => {
       if (!k) return json({ error: "nokey" });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email)) return json({ error: "noemail" });
       const p = { lcid: "LC0000000", order: { id: "TEST", name: "Sample Customer", mobile: "9000000000", addr: "Sample address", city: "Saharanpur", state: "Uttar Pradesh", pin: "247001", note: "यह टेस्ट मेल है" }, job: { pvc: 0, nfc: 1 }, card: { slug: "livecard" } };
-      const m = mailBody(p, true, [...PARTS.map((x) => x.k), "address"].map((k) => ({ name: fname("LC0000000", k), url: `${FN}?sample=1&f=${k}` })), `${SITE}/studio/printer/`);
+      const m = mailBody(p, true, [...PARTS.map((x) => x.k as string), "address"].map((k) => ({ k, label: LBL[k], name: fname("LC0000000", k), url: `${DL}?sample=1&f=${k}` })), `${SITE}/studio/printer/`);
       try {
         await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to: me.email, toName: "LiveCard Admin", ...m, subject: "[TEST] " + m.subject });
         return json({ ok: true, to: me.email });

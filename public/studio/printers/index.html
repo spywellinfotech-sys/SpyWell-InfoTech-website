@@ -72,8 +72,8 @@ function vJobs(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ 
     if(j.courier||j.tracking)it.appendChild(h('div',{class:'k',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')}));
     var r=h('div',{class:'row'}),m=h('span',{});
     r.appendChild(h('a',{class:'btn alt sm',href:'/studio/printer/?d='+j.dl,target:'_blank',style:'text-decoration:none',text:'📄 ऑर्डर पेज'}));
-    r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:FN+'?d='+j.dl+'&f=address',target:'_blank',text:'📦 पता स्टिकर'}));
-    if(j.card&&j.card.slug)[['front','आगे'],['back','पीछे'],['both','दोनों']].forEach(function(x){r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:FN+'?d='+j.dl+'&f='+x[0],target:'_blank',text:'⬇️ '+x[1]}))});
+    r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:'/p/?d='+j.dl+'&f=address',target:'_blank',text:'📦 पता स्टिकर'}));
+    if(j.card&&j.card.slug)[['front','आगे'],['back','पीछे'],['both','दोनों']].forEach(function(x){r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:'/p/?d='+j.dl+'&f='+x[0],target:'_blank',text:'⬇️ '+x[1]}))});
     if(j.status!=='cancelled'&&j.status!=='delivered'){
       r.appendChild(h('button',{class:'btn b sm',text:'✉️ मेल फिर भेजें',onclick:async function(){this.disabled=true;var x=await fn({action:'send',job:j.id,force:true});toast(MS[x.mail]||x.error||'?');await load()}}));
       var se=psel(j.printer);r.appendChild(se);r.appendChild(h('button',{class:'btn alt sm',text:'प्रिंटर बदलें',onclick:function(){if(+se.value===j.printer){toast('यही प्रिंटर पहले से है');return}assign(j.order,se.value,m)}}));
