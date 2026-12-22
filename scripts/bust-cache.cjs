@@ -43,7 +43,12 @@ for (let pass = 0; pass < 3; pass++) {
   if (!any) break;
 }
 
-const CHECK = '<script>(function(){var V=' + JSON.stringify(BUILD) + ',K="lc_bv_";window.__LCV=V;' +
+// LiveCard user app (Android, not the Admin app): no admin tools at all (22 Dec 2026, John: user and admin features made the app complicated).
+// The page is told "not admin" so every admin button, menu and panel stays hidden; all admin work is in the LiveCard Admin app and on the web.
+// Runs first on every page (before the page's own scripts), so even the first admin check gets the answer.
+const USERAPP = '(function(){try{var N=window.ViNative;if(!N||(N.isAdminApp&&N.isAdminApp()))return;window.__LCUSERAPP=1;try{localStorage.removeItem("lc_dock_adm")}catch(e){}var F=window.fetch;if(!F)return;' +
+  'window.fetch=function(u){try{var s=typeof u==="string"?u:(u&&u.url)||"";if(/\\/rest\\/v1\\/rpc\\/(studio_is_admin|lc_admin_dock)(\\?|$)/.test(s))return Promise.resolve(new Response("false",{status:200,headers:{"Content-Type":"application/json"}}))}catch(e){}return F.apply(this,arguments)}}catch(e){}})();';
+const CHECK = '<script>'+USERAPP+'(function(){var V=' + JSON.stringify(BUILD) + ',K="lc_bv_";window.__LCV=V;' +
   'try{if(location.search.indexOf("_lcv=")>=0){var c=new URL(location.href);c.searchParams.delete("_lcv");history.replaceState(history.state,"",c.toString())}}catch(e){}' +
   'var t0=Date.now(),tp=0;try{addEventListener("pointerdown",function(){tp=1},true);addEventListener("keydown",function(){tp=1},true)}catch(e){}function bar(){if(document.getElementById("lc-newver")||!document.body)return;var b=document.createElement("div");b.id="lc-newver";' +
   'b.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483647;background:#111;color:#fff;border-radius:14px;padding:11px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)";' +
