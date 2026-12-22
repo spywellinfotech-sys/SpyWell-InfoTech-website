@@ -1,0 +1,37 @@
+/* LiveCard adaptive layout (22 Dec 2026, John: "Har resolution pe", "Adaptive system banao").
+   Loaded on every livecard.in page by scripts/lc-layout-inject.cjs at deploy, so new pages get it too.
+   Part 1: safe guards for every page (nothing wider than the screen, long words wrap, media fit).
+   Part 2: building blocks for new pages: .lc-wrap, .lc-grid, .lc-row, .lc-stack.
+   Daily check: livecard repo, .github/workflows/layout.yml (320px phone to 1920px monitor). */
+
+/* ---------- Part 1: guards ---------- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip;overflow-wrap:break-word}
+img,video,iframe,canvas,svg,embed,object{max-width:100%}
+input,select,textarea,button{max-width:100%}
+input:not([type=checkbox]):not([type=radio]),select,textarea{box-sizing:border-box}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+table{max-width:100%}
+a[href^="mailto:"],a[href^="http"]{overflow-wrap:anywhere}
+/* wide tables: put them in <div class="lc-scroll"> so they scroll inside their own box, never the page */
+.lc-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* pop-ups and sheets never wider or taller than the screen */
+dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+
+/* ---------- Part 2: building blocks ---------- */
+:root{--lc-gap:clamp(10px,1.6vw,18px);--lc-pad:clamp(12px,2.4vw,28px);--lc-max:1100px}
+/* page column: full width on phones, centred with balanced space on big screens */
+.lc-wrap{width:100%;max-width:var(--lc-max);margin-inline:auto;padding-inline:var(--lc-pad);box-sizing:border-box}
+.lc-wrap.lc-narrow{--lc-max:560px}
+.lc-wrap.lc-mid{--lc-max:820px}
+/* tiles/products/cards: as many columns as fit, always centred, last row centred too */
+.lc-grid{display:grid;gap:var(--lc-gap);grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--lc-min,220px)),1fr))}
+.lc-grid.lc-fit{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--lc-min,220px)),var(--lc-maxcol,300px)));justify-content:center}
+/* buttons in one line, same height, wrap to the next line on small screens */
+.lc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center}
+.lc-row>*{flex:1 1 var(--lc-bw,150px);min-width:0;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.lc-row.lc-left{justify-content:flex-start}.lc-row.lc-auto>*{flex:0 1 auto}
+.lc-stack{display:flex;flex-direction:column;gap:var(--lc-gap);align-items:stretch}
+.lc-center{margin-inline:auto;text-align:center}
+@media (min-width:1000px){.lc-hide-desk{display:none!important}}
+@media (max-width:999px){.lc-hide-mob{display:none!important}}
