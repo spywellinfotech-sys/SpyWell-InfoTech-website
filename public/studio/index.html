@@ -2702,6 +2702,7 @@ function drawAddr(edit,k){
   var tt=mk('div','');tt.appendChild(mk('b','',OF?((h.co&&XT)?h.co:'Office Address Card'):'Address Card'));tt.firstChild.style.display='block';tt.appendChild(mk('span','k',OF?'कंपनी / ऑफ़िस का पता — कार्ड की तरह भेजें':'घर का पता — सामान मँगवाने के लिए कार्ड की तरह भेजें'));top.appendChild(tt);box.appendChild(top);
   if(h.addr&&!edit){
     var big=mk('div','',IC+(OF?' OFFICE ADDRESS':' HOME ADDRESS'));big.style.cssText='background:#f59a1a;color:#1a1212;font-weight:800;font-size:20px;text-align:center;border-radius:12px;padding:10px;margin-top:12px';box.appendChild(big);
+    if(h.name){var nv=mk('div','','👤 '+h.name);nv.style.cssText='margin-top:10px;font-size:17px;font-weight:700';nv.onclick=function(){openAd(k)};nv.style.cursor='pointer';box.appendChild(nv)}
     var ad=mk('div','',[OF&&h.co?h.co:'',h.addr,h.land?'('+h.land+')':'',[h.city,h.state].filter(Boolean).join(', '),h.pin].filter(Boolean).join(', '));ad.style.cssText='margin-top:10px;font-size:17px';box.appendChild(ad);
     big.onclick=ad.onclick=function(){openAd(k)};big.style.cursor=ad.style.cursor='pointer';
     var rw=mk('div','');rw.style.cssText='display:flex;gap:8px;margin-top:12px';
@@ -2712,6 +2713,7 @@ function drawAddr(edit,k){
   var f=mk('div','');f.style.marginTop='10px';var P=k+'-';
   function fld(lbl,id,ph,area,mx,val){f.appendChild(mk('label','',lbl));var i=document.createElement(area?'textarea':'input');if(area)i.rows=2;i.id=id;i.placeholder=ph||'';i.maxLength=mx;i.value=val||'';f.appendChild(i);return i}
   if(OF)fld('कंपनी / ऑफ़िस का नाम',P+'ad-co','जैसे: LiveCard',false,80,h.co);
+  fld(OF?'संपर्क व्यक्ति का नाम':'नाम',P+'ad-n',OF?'जैसे: राहुल कुमार':'जिसे सामान पहुँचाना है',false,60,h.name!=null?h.name:ADH.name);
   fld(OF?'ऑफ़िस का पूरा पता':'घर का पूरा पता',P+'ad-a',OF?'बिल्डिंग / प्लॉट नंबर, गली, एरिया':'मकान नंबर, गली, मोहल्ला, गाँव / कॉलोनी',true,200,h.addr);
   fld('लैंडमार्क (खाली छोड़ सकते हैं)',P+'ad-l','जैसे: शिव मंदिर के सामने',false,80,h.land);
   fld('शहर',P+'ad-c','',false,40,h.city);fld('राज्य',P+'ad-s','',false,40,h.state);
@@ -2725,7 +2727,7 @@ function drawAddr(edit,k){
   var sv=mk('button','','💾 '+NM+' सेव करें');sv.type='button';
   sv.onclick=async function(){er.textContent='';var a=$(P+'ad-a').value.trim(),pin=$(P+'ad-p').value.trim();
     if(OF&&!$(P+'ad-co').value.trim()){er.textContent='कंपनी का नाम लिखें';return}if(!a){er.textContent=NM+' लिखें';return}if(pin&&!/^[0-9]{6}$/.test(pin)){er.textContent='पिन कोड 6 अंकों का होना चाहिए';return}
-    sv.disabled=true;var home={co:OF?$(P+'ad-co').value.trim():undefined,name:h.name||ADH.name,mob:h.mob||ADH.mob,addr:a,land:$(P+'ad-l').value.trim(),city:$(P+'ad-c').value.trim(),state:$(P+'ad-s').value.trim(),pin:pin,map:mapOk($(P+'ad-m').value)};
+    sv.disabled=true;var home={co:OF?$(P+'ad-co').value.trim():undefined,name:$(P+'ad-n').value.trim(),mob:h.mob||ADH.mob,addr:a,land:$(P+'ad-l').value.trim(),city:$(P+'ad-c').value.trim(),state:$(P+'ad-s').value.trim(),pin:pin,map:mapOk($(P+'ad-m').value)};
     var cur=await sb.from('studio_profiles').select('card_json').eq('id',ME.id).maybeSingle();var cj=Object.assign({},(cur.data&&cur.data.card_json)||{},(function(){var o={};o[k]=home;return o})());
     var r=await sb.from('studio_profiles').update({card_json:cj}).eq('id',ME.id);sv.disabled=false;
     if(r.error){er.textContent='सेव नहीं हो पाया। दोबारा कोशिश करें।';return}
