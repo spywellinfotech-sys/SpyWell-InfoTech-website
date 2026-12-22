@@ -1,6 +1,6 @@
 // @ts-nocheck
 // LiveCard print card PDF (server side), same layout as public/studio/printcard.js:
-// debit-card size 53.98 x 85.6 mm portrait + 2 mm bleed, front (name, LiveCard ID, QR, link, NFC mark) + back.
+// debit-card size 53.98 x 85.6 mm portrait + 2 mm bleed, front (name, QR, link, NFC mark) + back (LiveCard ID).
 // Coordinates below are printcard.js canvas units (638 x 1011 at 300 dpi), bleed = 24 units.
 export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
   // lib: { PDFDocument, rgb, qrcode, hb (harfbuzzjs) }; a: { front, back, fontXB, fontB (Uint8Array), cards: [{title, url, link, nfc}], lcid }
@@ -33,6 +33,19 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
     }
     if (d) page.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
   }
+  // text on the back: (lx, ly) = left end / middle line in landscape back units (1011 x 638); landscape -> portrait: u = 638 - y, v = x
+  function backText(page, k, txt, lx, ly, size, color) {
+    const sh = shape(k, txt), sc = size / sh.upem, base = ly + 0.277 * size;
+    let d = '';
+    for (const g of sh.gl) {
+      if (!g.d) continue;
+      d += g.d.replace(/(-?[\d.]+(?:e-?\d+)?)[ ,](-?[\d.]+(?:e-?\d+)?)/g, (_, px, py) => {
+        const xl = lx + (g.x + +px) * sc, yl = base - (g.y + +py) * sc;
+        return ((638 - yl + BL) * U).toFixed(3) + ' ' + ((xl + BL) * U).toFixed(3);
+      }) + ' ';
+    }
+    if (d) page.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
+  }
   const nameOf = (t) => { t = String(t || '').trim(); return (!t || /^(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i.test(t)) ? 'LiveCard' : t; };
   for (const c of (a.noFront ? [] : a.cards)) {
     const p = doc.addPage([PW, PH]);
@@ -49,8 +62,6 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
         if (!dark && cs >= 0) { p.drawRectangle({ x: X(x0 + cs * cell), y: Y(y0 + (r + 1) * cell), width: (cc - cs) * cell * U + 0.02, height: cell * U + 0.02, color: rgb(0, 0, 0) }); cs = -1; }
       }
     }
-    // John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" -> ID in the gap above the QR
-    if (a.lcid && /^LC\d{7}$/.test(a.lcid)) center(p, 'xb', 'LiveCard ID: ' + a.lcid, 374, 380, 26, hex('#b30e15'));
     const ln = String(c.link || c.url).replace(/^https?:\/\//, '');
     center(p, 'b', ln, 757, 370, 31, hex('#333333'));
     if (c.nfc) {
@@ -67,7 +78,12 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
       center(p, 'b', 'Tap', cy + 72, 200, 13, hex('#555555'), cx);
     }
   }
-  if (back && !a.noBack) { const p = doc.addPage([PW, PH]); p.drawImage(back, { x: 0, y: 0, width: PW, height: PH }); }
+  if (back && !a.noBack) {
+    const p = doc.addPage([PW, PH]); p.drawImage(back, { x: 0, y: 0, width: PW, height: PH });
+    // John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" (his sample: ID bottom-left on the back,
+    // under the feature tiles). The back art is the landscape back turned 90 deg clockwise, so the text is turned with it.
+    if (a.lcid && /^LC\d{7}$/.test(a.lcid)) backText(p, 'xb', a.lcid, 222, 549, 24, hex('#222222'));
+  }
   return await doc.save();
 }
 

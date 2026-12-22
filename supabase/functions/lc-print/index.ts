@@ -1,5 +1,5 @@
 // LiveCard printer vendors: print-ready PDF + mail to the printer (22 Dec 2026).
-// PDF = same layout as Admin -> Print card (printcard.js): front (name, LiveCard ID, QR to the card, link, NFC mark) + back, 2 mm bleed.
+// PDF = same layout as Admin -> Print card (printcard.js): front (name, QR to the card, link, NFC mark) + back with the LiveCard ID, 2 mm bleed.
 // Text is shaped with HarfBuzz (Hindi names join correctly) and drawn as outlines, so the print shop needs no font.
 // Mail goes through Brevo (API key pasted by the admin, kept in Vault). Zoho info@ is not used (it got blocked for volume).
 // John: "Har mail me 3 design attach" / "Ya mail me download link" / "Design printer ke click karte hi bane":

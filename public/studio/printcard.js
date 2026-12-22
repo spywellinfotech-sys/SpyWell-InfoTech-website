@@ -21,9 +21,6 @@ async function draw(c,opt){opt=opt||{};var cv=document.createElement('canvas'),S
   for(var yy=0;yy<q.height&&!fx;yy++){for(var xx=0;xx<q.width;xx++){if(qd[(yy*q.width+xx)*4]<128){fx=xx;mid=yy;break}}}
   var qz=fx||Math.round(q.width*4/41),inner=q.width-2*qz;
   x.imageSmoothingEnabled=false;var qs=292;x.drawImage(q,qz,qz,inner,inner,(W-qs)/2,541-qs/2,qs,qs);x.imageSmoothingEnabled=true;
-  /* John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" -> owner's LiveCard ID above the QR */
-  var lid=c.lcid;if(!lid&&c.slug){try{var rr0=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_pub_lcid',{method:'POST',headers:{apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d','content-type':'application/json'},body:JSON.stringify({p_slug:String(c.slug)})});lid=await rr0.json()}catch(e){}}
-  if(typeof lid==='string'&&/^LC\d{7}$/.test(lid)){var lt='LiveCard ID: '+lid;fit(x,lt,380,26,'800');x.fillStyle='#b30e15';x.fillText(lt,W/2,374)}
   var ln=lnk.replace(/^https?:\/\//,'');fit(x,ln,370,31,'700');x.fillStyle='#333';x.fillText(ln,W/2,757);
   if(c.nfc){var cx=556,cy=500,r=28;x.fillStyle='#e8141c';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
     x.strokeStyle='#fff';x.lineCap='round';x.lineWidth=5;x.beginPath();x.arc(cx+9,cy,22,Math.PI*0.68,Math.PI*1.32);x.stroke();x.beginPath();x.arc(cx+9,cy,12,Math.PI*0.66,Math.PI*1.34);x.stroke();
@@ -35,6 +32,10 @@ var _bk={};async function back(bleed){var k=bleed?'b':'n';if(_bk[k])return _bk[k
 function loadPdf(){return new Promise(function(res,rej){if(window.jspdf)return res(window.jspdf);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=function(){res(window.jspdf)};s.onerror=rej;document.head.appendChild(s)})}
 async function pdf(cards,name,opt){var J=await loadPdf();var bl=!(opt&&opt.noBleed),PW=53.98+(bl?4:0),PH=85.6+(bl?4:0);var doc=new J.jsPDF({unit:'mm',format:[PW,PH],orientation:'portrait',compress:true});
   var bk=await back(bl);
+  /* John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" (his sample: owner's ID bottom-left on the back) */
+  try{var c0=cards[0]||{},lid=c0.lcid;if(!lid&&c0.slug){var rr0=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_pub_lcid',{method:'POST',headers:{apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d','content-type':'application/json'},body:JSON.stringify({p_slug:String(c0.slug)})});lid=await rr0.json()}
+    if(bk&&typeof lid==='string'&&/^LC\d{7}$/.test(lid)){var bi=await img(bk),bc=document.createElement('canvas');bc.width=bi.width;bc.height=bi.height;var bx=bc.getContext('2d');bx.drawImage(bi,0,0);
+      var k2=bi.width/(W+(bl?2*BL:0)),o2=bl?BL:0;bx.save();bx.scale(k2,k2);bx.translate(638-549+o2,222+o2);bx.rotate(Math.PI/2);bx.textAlign='left';bx.textBaseline='middle';bx.font='800 24px "Baloo 2",system-ui,sans-serif';bx.fillStyle='#222';bx.fillText(lid,0,0);bx.restore();bk=bc.toDataURL('image/jpeg',0.95)}}catch(e){}
   for(var i=0;i<cards.length;i++){if(i)doc.addPage([PW,PH],'portrait');var cv=await draw(cards[i],{bleed:bl});doc.addImage(cv.toDataURL('image/jpeg',0.97),'JPEG',0,0,PW,PH,undefined,'NONE');
   }
   if(bk){doc.addPage([PW,PH],'portrait');doc.addImage(bk,'JPEG',0,0,PW,PH,undefined,'NONE')}
