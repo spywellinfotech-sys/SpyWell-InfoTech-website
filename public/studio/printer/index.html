@@ -32,7 +32,7 @@ input{width:100%;padding:10px;border:1.5px solid #d6d9e0;border-radius:10px;font
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-nfcw.js?v=2"></script>
 <script>
 (async function(){
-var VER='pr-1.0.2',FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print';
+var VER='pr-1.0.3',FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -55,11 +55,11 @@ function jobBox(j,open,onChange){
   body.appendChild(h('div',{class:'addr'},[h('b',{text:'🚚 डिलीवरी पता'}),h('div',{text:j.name||''}),h('div',{text:addr}),j.mobile?h('a',{href:'tel:+91'+j.mobile,text:'📞 '+j.mobile,style:'color:#1d4ed8;font-weight:700;text-decoration:none'}):null,j.note?h('div',{class:'k',text:'📝 '+j.note}):null]));
   var card=j.card&&j.card.slug?j.card:null;
   if(card&&j.dl&&j.status!=='cancelled'){
-    body.appendChild(h('div',{style:'font-weight:800;margin:6px 0 6px',text:'⬇️ डिज़ाइन और पते का स्टिकर (दबाते ही ताज़ा बनेगा)'}));
-    var dl=h('div',{class:'dl'}),ID=j.lcid||'LiveCard';[['front','कार्ड आगे','front'],['back','कार्ड पीछे','back'],['both','दोनों तरफ़','front-back'],['address','📦 पते का स्टिकर','address']].forEach(function(x){dl.appendChild(h('a',{href:'/p/?d='+j.dl+'&f='+x[0],target:'_blank',rel:'noopener'},[x[1],h('small',{text:ID+'-'+x[2]+'.pdf'})]))});
+    body.appendChild(h('div',{style:'font-weight:800;margin:6px 0 6px',text:'⬇️ 5 प्रिंट फ़ाइलें, साइज़ के साथ (दबाते ही ताज़ा बनेगी)'}));
+    var dl=h('div',{class:'dl'}),ID=j.lcid||'LiveCard';/* John: "Pdf ke sath size bhi tag karo" (5 files) */[['front','1. PVC कार्ड Front · 85×54 mm','pvc-front-85x54mm'],['back','2. PVC कार्ड Back · 85×54 mm','pvc-back-85x54mm'],['stand','3. QR टेबल स्टैंड · 3×4 इंच','qr-table-stand-3x4in'],['wall','4. QR दीवार स्टिकर · 4×6 इंच','qr-wall-sticker-4x6in'],['address','5. यूज़र का पता · 3×2 इंच','address-3x2in']].forEach(function(x){dl.appendChild(h('a',{href:'/p/?d='+j.dl+'&f='+x[0],target:'_blank',rel:'noopener'},[x[1],h('small',{text:ID+'-'+x[2]+'.pdf'})]))});
     body.appendChild(dl);
     body.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'53.98 × 85.6 mm, चारों तरफ़ 2 mm bleed. QR खुलेगा: livecard.in/v/'+card.slug}));
-  } else if(!card){body.appendChild(h('div',{class:'e',text:'इस ऑर्डर का कार्ड अभी चुना नहीं गया है। LiveCard से संपर्क करें।'}));if(j.dl&&j.status!=='cancelled')body.appendChild(h('div',{class:'dl',style:'margin-top:6px'},[h('a',{href:'/p/?d='+j.dl+'&f=address',target:'_blank',rel:'noopener'},['📦 पते का स्टिकर',h('small',{text:(j.lcid||'LiveCard')+'-address.pdf'})])]))}
+  } else if(!card){body.appendChild(h('div',{class:'e',text:'इस ऑर्डर का कार्ड अभी चुना नहीं गया है। LiveCard से संपर्क करें।'}));if(j.dl&&j.status!=='cancelled')body.appendChild(h('div',{class:'dl',style:'margin-top:6px'},[h('a',{href:'/p/?d='+j.dl+'&f=address',target:'_blank',rel:'noopener'},['5. यूज़र का पता · 3×2 इंच',h('small',{text:(j.lcid||'LiveCard')+'-address-3x2in.pdf'})])]))}
   if(j.nfc>0&&card&&j.status!=='cancelled'){
     var nb=h('div',{class:'nfc'}),fb=h('div',{});
     nb.appendChild(h('b',{text:'📶 NFC कार्ड पर लिंक लिखें'}));

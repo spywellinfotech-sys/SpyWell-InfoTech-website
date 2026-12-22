@@ -87,14 +87,8 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
   return await doc.save();
 }
 
-// Delivery address sticker (22 Dec 2026, John: "Usi ke sath Address ka sticker hi print hona chahiye"): 4 x 6 inch label.
-// a: { fontXB, fontB, lcid, order: {id,name,mobile,addr,city,state,pin}, what }
-export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
-  const { PDFDocument, rgb, hb } = lib;
-  const PW = 288, PH = 432, M = 16;
-  const doc = await PDFDocument.create();
-  doc.setTitle('LiveCard address label ' + (a.lcid || '')); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
-  const p = doc.addPage([PW, PH]);
+// Shared text helper for the stickers: HarfBuzz-shaped text drawn as outlines, top-down coordinates in pt.
+function textKit(hb, a, page, PH) {
   const hbf = {}; for (const k of ['xb', 'b']) { const face = new hb.Face(new hb.Blob(k === 'xb' ? a.fontXB : a.fontB)); hbf[k] = { font: new hb.Font(face), upem: face.upem || 1000 }; }
   function shape(k, txt) {
     const f = hbf[k], buf = new hb.Buffer(); buf.addText(txt); buf.guessSegmentProperties(); hb.shape(f.font, buf);
@@ -103,45 +97,104 @@ export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
     if (buf.destroy) buf.destroy();
     return { adv: adv / f.upem, gl, upem: f.upem };
   }
-  const width = (k, t, s) => shape(k, t).adv * s;
-  // draw text with its baseline at yb (from page top); align l/r/c within [x, x+w]
+  const width = (k, t, s) => shape(k, String(t || '')).adv * s;
+  // baseline at yb (from page top); align l/r/c inside [x, x+w]
   function text(k, t, x, yb, s, color, align, w) {
     t = String(t || ''); if (!t) return;
     const sh = shape(k, t), tw = sh.adv * s, sc = s / sh.upem;
     const ox = align === 'r' ? x + w - tw : align === 'c' ? x + (w - tw) / 2 : x;
     let d = '';
     for (const g of sh.gl) { if (!g.d) continue; d += g.d.replace(/(-?[\d.]+(?:e-?\d+)?)[ ,](-?[\d.]+(?:e-?\d+)?)/g, (_, px, py) => (ox + (g.x + +px) * sc).toFixed(2) + ' ' + (yb - (g.y + +py) * sc).toFixed(2)) + ' '; }
-    if (d) p.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
+    if (d) page.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
   }
-  function fit(k, t, s, w) { while (s > 8 && width(k, t, s) > w) s -= 0.5; return s; }
+  const fit = (k, t, s, w, min = 6) => { while (s > min && width(k, t, s) > w) s -= 0.25; return s; };
   function wrap(k, t, s, w, max) {
-    const words = String(t || '').replace(/\s+/g, ' ').trim().split(' '), lines = []; let cur = '';
+    const words = String(t || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean), lines = []; let cur = '';
     for (const wd of words) { const nx = cur ? cur + ' ' + wd : wd; if (width(k, nx, s) <= w || !cur) cur = nx; else { lines.push(cur); cur = wd; } }
     if (cur) lines.push(cur);
-    if (lines.length > max) { const keep = lines.slice(0, max); keep[max - 1] = keep[max - 1] + ' …'; return keep; }
-    return lines;
+    return lines.length > max ? null : lines;
   }
+  return { text, width, fit, wrap };
+}
+const nameOfCard = (t) => { t = String(t || '').trim(); return (!t || /^(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i.test(t)) ? 'LiveCard' : t; };
+
+// User address sticker, 3 x 2 inch (John 22 Dec 2026: "User Address.3*2"; earlier "Address ka sticker").
+// a: { fontXB, fontB, lcid, order: {id,name,mobile,addr,city,state,pin}, what }
+export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
+  const { PDFDocument, rgb, hb } = lib;
+  const PW = 216, PH = 144, M = 9, W = PW - 2 * M;
+  const doc = await PDFDocument.create();
+  doc.setTitle('LiveCard address sticker 3x2 in ' + (a.lcid || '')); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
+  const p = doc.addPage([PW, PH]);
+  const T = textKit(hb, a, p, PH);
   const red = rgb(0.83, 0.08, 0.11), ink = rgb(0.1, 0.1, 0.12), mut = rgb(0.42, 0.45, 0.5), white = rgb(1, 1, 1);
-  const o = a.order || {}, W = PW - 2 * M;
-  p.drawRectangle({ x: 6, y: 6, width: PW - 12, height: PH - 12, borderColor: ink, borderWidth: 1.4 });
-  p.drawRectangle({ x: 6, y: PH - 58, width: PW - 12, height: 52, color: red });
-  text('xb', 'LiveCard', M, 38, 22, white, 'l', W);
-  text('b', 'livecard.in', M, 52, 10, white, 'l', W);
-  text('xb', a.lcid || '', M, 34, fit('xb', a.lcid || '', 17, 150), white, 'r', W);
-  text('b', 'Order #' + (o.id ?? ''), M, 51, 10, white, 'r', W);
-  let y = 82;
-  text('b', 'TO / प्राप्तकर्ता', M, y, 10.5, mut, 'l', W); y += 22;
-  text('xb', o.name || '', M, y, fit('xb', o.name || '', 20, W), ink, 'l', W); y += 22;
-  for (const ln of wrap('b', o.addr || '', 14, W, 6)) { text('b', ln, M, y, 14, ink, 'l', W); y += 18; }
+  const o = a.order || {};
+  p.drawRectangle({ x: 3, y: 3, width: PW - 6, height: PH - 6, borderColor: ink, borderWidth: 0.9 });
+  p.drawRectangle({ x: 3, y: PH - 22, width: PW - 6, height: 19, color: red });
+  T.text('xb', 'LiveCard', M, 16.5, 11.5, white, 'l', W);
+  const tr = [a.lcid, o.id != null ? '#' + o.id : ''].filter(Boolean).join(' · ');
+  T.text('xb', tr, M, 16, T.fit('xb', tr, 9.5, 120), white, 'r', W);
+  let y = 33;
+  T.text('b', 'TO / प्राप्तकर्ता', M, y, 6.5, mut, 'l', W); y += 11.5;
+  T.text('xb', o.name || '', M, y, T.fit('xb', o.name || '', 11.5, W), ink, 'l', W); y += 2;
+  // address: largest size that fits in 3 lines (min 6.5 pt)
+  let as = 9, lines = null; while (as >= 6.5 && !(lines = T.wrap('b', o.addr || '', as, W, 3))) as -= 0.25;
+  if (!lines) lines = (T.wrap('b', o.addr || '', 6.5, W, 99) || []).slice(0, 3);
+  for (const ln of lines) { y += as * 1.2; T.text('b', ln, M, y, as, ink, 'l', W); }
   const cs = [o.city, o.state].filter(Boolean).join(', ');
-  if (cs) { text('xb', cs, M, y, fit('xb', cs, 15, W), ink, 'l', W); y += 22; }
-  if (o.pin) { y += 6; text('xb', 'PIN ' + o.pin, M, y, 26, ink, 'l', W); y += 26; }
-  if (o.mobile) { text('xb', 'Mob: ' + o.mobile, M, y, 16, ink, 'l', W); y += 14; }
-  const fy = PH - 92;
-  p.drawLine({ start: { x: M, y: PH - fy + 10 }, end: { x: PW - M, y: PH - fy + 10 }, thickness: 0.8, color: mut, dashArray: [4, 3] });
-  text('b', [a.lcid, a.what].filter(Boolean).join(' · '), M, fy + 6, fit('b', [a.lcid, a.what].filter(Boolean).join(' · '), 11, W), mut, 'l', W);
-  text('b', 'FROM / भेजने वाला', M, fy + 26, 10.5, mut, 'l', W);
-  text('xb', 'LiveCard · livecard.in', M, fy + 44, 14, ink, 'l', W);
-  text('b', 'admin@livecard.in', M, fy + 60, 12, ink, 'l', W);
+  if (cs) { y += 11; T.text('xb', cs, M, y, T.fit('xb', cs, 9, W), ink, 'l', W); }
+  const by = PH - 17;
+  if (o.pin) T.text('xb', 'PIN ' + o.pin, M, by, 12.5, ink, 'l', W);
+  if (o.mobile) T.text('xb', 'Mob ' + o.mobile, M, by, T.fit('xb', 'Mob ' + o.mobile, 10.5, 100), ink, 'r', W);
+  const ft = ['From: LiveCard · livecard.in', a.what].filter(Boolean).join(' · ');
+  T.text('b', ft, M, PH - 6.5, T.fit('b', ft, 6, W, 4.5), mut, 'l', W);
+  return await doc.save();
+}
+
+// QR table stand (3 x 4 inch) and QR wall sticker (4 x 6 inch). John 22 Dec 2026: "qr table stand 3*4", "QR wall sticker.4*6".
+// a: { fontXB, fontB, logo (png bytes, round LiveCard logo), wIn, hIn, title, url, lcid }
+export async function buildQrPdf(lib: any, a: any): Promise<Uint8Array> {
+  const { PDFDocument, rgb, qrcode, hb } = lib;
+  const PW = a.wIn * 72, PH = a.hIn * 72, s = PW / 216;
+  const doc = await PDFDocument.create();
+  doc.setTitle('LiveCard QR ' + a.wIn + 'x' + a.hIn + ' in ' + (a.lcid || '')); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
+  const p = doc.addPage([PW, PH]);
+  const T = textKit(hb, a, p, PH);
+  const red = rgb(0.83, 0.08, 0.11), wine = rgb(0.48, 0.04, 0.06), ink = rgb(0.1, 0.1, 0.12), mut = rgb(0.38, 0.4, 0.45), white = rgb(1, 1, 1), soft = rgb(1, 0.96, 0.96);
+  const M = 12 * s, IW = PW - 2 * M;
+  // frame
+  p.drawRectangle({ x: 0, y: 0, width: PW, height: PH, color: white });
+  p.drawRectangle({ x: 5 * s, y: 5 * s, width: PW - 10 * s, height: PH - 10 * s, borderColor: red, borderWidth: 2.4 * s });
+  // sizes of the blocks, top to bottom
+  const logo = Math.round(PW * 0.24), title = nameOfCard(a.title), ts = T.fit('xb', title, 17 * s, IW, 9 * s);
+  const pillH = 17 * s, linkS = 8.5 * s, idS = 8 * s;
+  const fixed = 9 * s + logo + 6 * s + ts * 1.15 + 6 * s + pillH + 9 * s /*qr*/ + 9 * s + linkS * 1.3 + idS * 1.4 + 10 * s;
+  const qbox = Math.min(IW - 6 * s, PH - fixed);
+  const extra = Math.max(0, PH - fixed - qbox), gap = extra / 6;
+  let y = 9 * s + gap;
+  if (a.logo) { const im = await doc.embedPng(a.logo); p.drawImage(im, { x: (PW - logo) / 2, y: PH - y - logo, width: logo, height: logo }); }
+  y += logo + 6 * s + gap;
+  y += ts * 0.85; T.text('xb', title, M, y, ts, wine, 'c', IW); y += ts * 0.3 + 6 * s + gap;
+  const pill = 'स्कैन करें · Scan Me', ps = 9.5 * s, pw = T.width('xb', pill, ps) + 20 * s;
+  p.drawRectangle({ x: (PW - pw) / 2, y: PH - y - pillH, width: pw, height: pillH, color: red });
+  T.text('xb', pill, 0, y + pillH * 0.5 + ps * 0.3, ps, white, 'c', PW); y += pillH + 9 * s;
+  // QR in a soft red box with a white quiet zone
+  const bx = (PW - qbox) / 2;
+  p.drawRectangle({ x: bx, y: PH - y - qbox, width: qbox, height: qbox, color: soft, borderColor: red, borderWidth: 1.2 * s });
+  const pad = 7 * s, q = qrcode(0, 'M'); q.addData(String(a.url)); q.make();
+  const n = q.getModuleCount(), qs = qbox - 2 * pad, cell = qs / n, qx = bx + pad, qy = y + pad;
+  p.drawRectangle({ x: qx - 2 * s, y: PH - qy - qs - 2 * s, width: qs + 4 * s, height: qs + 4 * s, color: white });
+  for (let r = 0; r < n; r++) {
+    let c0 = -1;
+    for (let c = 0; c <= n; c++) {
+      const dark = c < n && q.isDark(r, c);
+      if (dark && c0 < 0) c0 = c;
+      if (!dark && c0 >= 0) { p.drawRectangle({ x: qx + c0 * cell, y: PH - qy - (r + 1) * cell, width: (c - c0) * cell + 0.02, height: cell + 0.02, color: rgb(0, 0, 0) }); c0 = -1; }
+    }
+  }
+  y += qbox + 9 * s + gap;
+  const ln = String(a.url).replace(/^https?:\/\//, '');
+  y += linkS; T.text('b', ln, M, y, T.fit('b', ln, linkS, IW, 5 * s), ink, 'c', IW); y += linkS * 0.3 + 3 * s;
+  if (a.lcid) { y += idS; T.text('xb', 'LiveCard ID: ' + a.lcid, M, y, idS, mut, 'c', IW); }
   return await doc.save();
 }
