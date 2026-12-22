@@ -43,10 +43,13 @@ for (let pass = 0; pass < 3; pass++) {
   if (!any) break;
 }
 
-// LiveCard user app (Android, not the Admin app): no admin tools at all (22 Dec 2026, John: user and admin features made the app complicated).
-// The page is told "not admin" so every admin button, menu and panel stays hidden; all admin work is in the LiveCard Admin app and on the web.
+// User and admin are separate (22 Dec 2026, John: "User and admin features ki vajah se app complicated ho gaya hai", "Web app bhi alag alag kar do").
+// The user app (Android) and the user web app never show admin tools: the page is told "not admin", so every admin button, menu and panel stays hidden.
+// Admin tools show only in the LiveCard Admin app (Android) and in the admin web app: livecard.in/admin/ and the admin pages, which mark the browser tab as admin
+// (sessionStorage, so a normal livecard.in tab stays the user app). Admin data stays protected on the server either way.
 // Runs first on every page (before the page's own scripts), so even the first admin check gets the answer.
-const USERAPP = '(function(){try{var N=window.ViNative;if(!N||(N.isAdminApp&&N.isAdminApp()))return;window.__LCUSERAPP=1;try{localStorage.removeItem("lc_dock_adm")}catch(e){}var F=window.fetch;if(!F)return;' +
+const USERAPP = '(function(){try{var N=window.ViNative,A=false;if(N){A=!!(N.isAdminApp&&N.isAdminApp())}else{var AP=/^\\/(admin|studio\\/(admin|mailremind|printers|pushkey|razorpay|siteins|smartorders|waremind))(\\/|$)/.test(location.pathname);' +
+  'try{if(AP)sessionStorage.setItem("lc_ctx","admin");A=sessionStorage.getItem("lc_ctx")==="admin"}catch(e){A=AP}}if(A)return;window.__LCUSERAPP=1;try{localStorage.removeItem("lc_dock_adm")}catch(e){}var F=window.fetch;if(!F)return;' +
   'window.fetch=function(u){try{var s=typeof u==="string"?u:(u&&u.url)||"";if(/\\/rest\\/v1\\/rpc\\/(studio_is_admin|lc_admin_dock)(\\?|$)/.test(s))return Promise.resolve(new Response("false",{status:200,headers:{"Content-Type":"application/json"}}))}catch(e){}return F.apply(this,arguments)}}catch(e){}})();';
 const CHECK = '<script>'+USERAPP+'(function(){var V=' + JSON.stringify(BUILD) + ',K="lc_bv_";window.__LCV=V;' +
   'try{if(location.search.indexOf("_lcv=")>=0){var c=new URL(location.href);c.searchParams.delete("_lcv");history.replaceState(history.state,"",c.toString())}}catch(e){}' +
