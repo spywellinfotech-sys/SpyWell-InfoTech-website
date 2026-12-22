@@ -92,6 +92,32 @@ async function brevo(key: string, m: { fromEmail: string; fromName: string; to: 
   return t;
 }
 
+// Gmail shows "Unsubscribe" on Brevo mails; if a printer presses it, Brevo blocklists the address and later order mails are dropped
+// silently. So: check the blocklist before every printer mail and every hour (action health), alert the admin, admin can unblock.
+async function brevoBlocked(key: string): Promise<Set<string> | null> {
+  try {
+    const r = await fetch("https://api.brevo.com/v3/smtp/blockedContacts?limit=100&sort=desc", { headers: { "api-key": key, accept: "application/json" } });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return new Set(((j && j.contacts) || []).map((c: any) => String(c.email || "").toLowerCase()));
+  } catch { return null; }
+}
+async function brevoState(key: string) {
+  const { data: c } = await sb.from("lc_print_cfg").select("from_email").eq("id", 1).maybeSingle();
+  const fe = String(c?.from_email || "admin@livecard.in").toLowerCase(), dom = fe.split("@")[1] || "livecard.in";
+  const g = async (p: string) => { try { const r = await fetch("https://api.brevo.com/v3" + p, { headers: { "api-key": key, accept: "application/json" } }); return { st: r.status, j: r.ok ? await r.json() : null }; } catch { return { st: 0, j: null }; } };
+  const acc = await g("/account");
+  if (acc.st === 401 || acc.st === 403) return { key: true, valid: false };
+  const snd = await g("/senders"), dm = await g("/senders/domains");
+  const se = ((snd.j?.senders) || []).find((x: any) => String(x.email || "").toLowerCase() === fe);
+  const dd = ((dm.j?.domains) || []).find((x: any) => String(x.domain_name || "").toLowerCase() === dom);
+  const bl = await brevoBlocked(key);
+  const { data: ps } = await sb.from("lc_printers").select("id,name,shop,email,active,is_test").eq("active", true);
+  const blocked = (ps || []).filter((p: any) => bl && bl.has(String(p.email || "").trim().toLowerCase())).map((p: any) => ({ id: p.id, name: p.shop || p.name, email: String(p.email).trim(), test: !!p.is_test }));
+  return { key: true, valid: acc.st === 200, from: fe, sender: se ? { found: true, active: !!se.active } : { found: false },
+    domain: dd ? { found: true, verified: !!dd.verified, authenticated: !!dd.authenticated } : { found: false }, blocked, blcheck: !!bl };
+}
+
 // John: "Printer ko mail me printer Dashboard ka link mile vo vahi se sab manage kar sake" / "Ye sab task usko Uske dashboard me milna chahiye":
 // the mail only announces the order and opens the printer's private dashboard (address, 5 files, NFC, status, shipping, weekly account are all there).
 function mailBody(p: any, hasPdf: boolean, _links: unknown[] = [], page = "") {
@@ -119,6 +145,11 @@ async function send(jobId: number, force = false) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { await upd({ mail_state: "noemail" }); return { ok: true, mail: "noemail" }; }
   if (!p.key) { await upd({ mail_state: "nokey" }); return { ok: true, mail: "nokey" }; }
   if (p.job.mail_state === "sent" && !force) return { ok: true, mail: "sent" };
+  const bl = await brevoBlocked(p.key);
+  if (bl && bl.has(em.toLowerCase())) {
+    await upd({ mail_state: "blocked", mail_err: "Brevo blocklist: printer email blocked (Unsubscribe pressed?)", mail_tries: (p.job.mail_tries || 0) + 1 });
+    return { ok: false, mail: "blocked" };
+  }
   const tok = p.job.dl_token, has = !!(p.card && p.card.slug);
   const m = mailBody(p, has, has ? dlLinks(tok, p.lcid) : dlLinks(tok, p.lcid).filter((l) => l.k === "address"), `${SITE}/studio/printer/?d=${tok}`);
   try {
@@ -176,6 +207,14 @@ Deno.serve(async (req) => {
       const { data: c } = await sb.from("lc_print_cfg").select("fn_key").eq("id", 1).maybeSingle();
       if (!c || c.fn_key !== key) return json({ error: "denied" }, 403);
       if (b.action === "send" && job) return json(await send(job));
+      if (b.action === "health") { // hourly from the database: key valid, sender active, no printer on Brevo's blocklist
+        const { data: k } = await sb.rpc("lc_pr_test_key");
+        if (!k) { await sb.rpc("lc_health_set", { p_k: "brevo", p_ok: false, p_detail: { key: false } }); return json({ ok: true, key: false }); }
+        const st: any = await brevoState(String(k));
+        const ok = st.valid === true && !!(st.sender && st.sender.active) && !(st.blocked || []).some((x: any) => !x.test);
+        await sb.rpc("lc_health_set", { p_k: "brevo", p_ok: ok, p_detail: st });
+        return json({ ok: true, healthy: ok });
+      }
       if (b.action === "selftest") { // health check: builds the 3 sample PDFs, sends nothing
         const t0 = Date.now(), tc = [{ title: "सुरेश कुमार प्रधान", url: SITE + "/v/livecard", link: SITE + "/v/livecard", nfc: true }], sizes: number[] = [];
         for (const x of PARTS) sizes.push((await makePdf(tc, x as any, "LC0000000")).length);
@@ -191,20 +230,25 @@ Deno.serve(async (req) => {
       if (!me.admin || !job) return json({ error: "denied" }, 403);
       return json(await send(job, !!b.force));
     }
-    if (b.action === "brevo") { // admin setup page: is the Brevo key valid, sender verified, livecard.in authenticated? (the key itself never leaves)
+    if (b.action === "brevo") { // admin setup page: is the Brevo key valid, sender verified, livecard.in authenticated, any printer blocklisted? (the key itself never leaves)
       if (!me.admin) return json({ error: "denied" }, 403);
       const { data: k } = await sb.rpc("lc_pr_test_key");
       if (!k) return json({ ok: true, key: false });
-      const { data: c } = await sb.from("lc_print_cfg").select("from_email").eq("id", 1).maybeSingle();
-      const fe = String(c?.from_email || "admin@livecard.in").toLowerCase(), dom = fe.split("@")[1] || "livecard.in";
-      const g = async (p: string) => { try { const r = await fetch("https://api.brevo.com/v3" + p, { headers: { "api-key": String(k), accept: "application/json" } }); return { st: r.status, j: r.ok ? await r.json() : null }; } catch { return { st: 0, j: null }; } };
-      const acc = await g("/account");
-      if (acc.st === 401 || acc.st === 403) return json({ ok: true, key: true, valid: false });
-      const snd = await g("/senders"), dm = await g("/senders/domains");
-      const se = ((snd.j?.senders) || []).find((x: any) => String(x.email || "").toLowerCase() === fe);
-      const dd = ((dm.j?.domains) || []).find((x: any) => String(x.domain_name || "").toLowerCase() === dom);
-      return json({ ok: true, key: true, valid: acc.st === 200, from: fe, sender: se ? { found: true, active: !!se.active } : { found: false },
-        domain: dd ? { found: true, verified: !!dd.verified, authenticated: !!dd.authenticated } : { found: false } });
+      const st: any = await brevoState(String(k));
+      try { await sb.rpc("lc_health_set", { p_k: "brevo", p_ok: st.valid === true && !!(st.sender && st.sender.active) && !(st.blocked || []).some((x: any) => !x.test), p_detail: st }); } catch { /* ignore */ }
+      return json({ ok: true, ...st });
+    }
+    if (b.action === "unblock") { // admin: take a printer's email off Brevo's blocklist (only emails of our own printers)
+      if (!me.admin) return json({ error: "denied" }, 403);
+      const em = String(b.email || "").trim().toLowerCase();
+      const { data: pr } = await sb.from("lc_printers").select("id,email");
+      if (!em || !(pr || []).some((p: any) => String(p.email || "").trim().toLowerCase() === em)) return json({ error: "not_printer" }, 400);
+      const { data: k } = await sb.rpc("lc_pr_test_key");
+      if (!k) return json({ error: "nokey" });
+      const r = await fetch("https://api.brevo.com/v3/smtp/blockedContacts/" + encodeURIComponent(em), { method: "DELETE", headers: { "api-key": String(k), accept: "application/json" } });
+      if (!r.ok && r.status !== 404) return json({ error: "failed", status: r.status });
+      await sb.from("lc_print_jobs").update({ mail_state: "wait", updated_at: new Date(Date.now() - 3600000).toISOString() }).eq("mail_state", "blocked");
+      return json({ ok: true });
     }
     if (b.action === "test") {
       if (!me.admin) return json({ error: "denied" }, 403);

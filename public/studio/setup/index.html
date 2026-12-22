@@ -47,6 +47,7 @@ var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('
 var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
 async function fn(body){var t=(await sb.auth.getSession()).data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify(body)});try{return await r.json()}catch(e){return {error:'net'}}}
 var D=null,BV=null;
+function ubBtn(em){var m=h('span',{});var w=h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'🔓 अनब्लॉक करें',onclick:async function(){m.className='k';m.textContent='⏳…';var r=await fn({action:'unblock',email:em});if(r&&r.ok){m.className='ok';m.textContent='✓ अनब्लॉक, रुके मेल अपने-आप दोबारा जाएँगे';setTimeout(load,1500)}else{m.className='e';m.textContent='नहीं हुआ: '+((r&&r.error)||'?')}}}),m]);return w}
 async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
 function st(ok,txt){return h('span',{class:'st '+(ok===true?'y':ok===false?'n':'i'),text:txt||(ok?'✓ हो गया':'बाकी')})}
 function item(c,ok,title,stTxt,how,body){var b=h('div',{class:'it'});b.appendChild(h('div',{class:'it2'},[h('div',{style:'flex:1'},[h('b',{text:title})]),st(ok,stTxt)]));if(how)b.appendChild(h('div',{class:'how',html:how}));if(body)b.appendChild(body);c.appendChild(b)}
@@ -74,7 +75,7 @@ function draw(){app.textContent='';
   ac.appendChild(h('h2',{text:AL.length?'⚠️ अटके ऑर्डर · '+AL.length:'✅ कोई ऑर्डर अटका नहीं'}));
   if(!AL.length)ac.appendChild(h('div',{class:'k',text:'हर ऑर्डर पेमेंट से पहुँचने तक अपने-आप देखा जाता है। कहीं रुका तो यहाँ लाल दिखेगा और फ़ोन पर सूचना आएगी।'}));
   AL.forEach(function(x){ac.appendChild(h('div',{class:'it'},[h('div',{class:'it2'},[h('b',{style:'flex:1',text:x.msg}),h('span',{class:'st '+(x.lvl==='red'?'n':'i'),text:x.lvl==='red'?'ज़रूरी':'देखें'})]),
-    x.fix?h('div',{class:'how',text:'👉 '+x.fix}):null,x.since?h('div',{class:'k',text:'कब से: '+dt(x.since)}):null].filter(Boolean)))});
+    x.fix?h('div',{class:'how',text:'👉 '+x.fix}):null,x.email?ubBtn(x.email):null,x.since?h('div',{class:'k',text:'कब से: '+dt(x.since)}):null].filter(Boolean)))});
   app.appendChild(ac);
 
   /* 1. mail: Brevo */
@@ -89,7 +90,11 @@ function draw(){app.textContent='';
     'कहाँ से: <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a> → livecard.in → <b>DNS</b> → <b>Add record</b> → नीचे के 3 रिकॉर्ड एक-एक करके डालें (CNAME में Proxy बंद, बादल ग्रे) → फिर Brevo → <b>Domains</b> → livecard.in → <b>Authenticate</b> दबाएँ।',dnsBox());
   var tb=h('div',{class:'row'}),tm=h('span',{});tb.appendChild(h('button',{class:'btn b sm',type:'button',text:'🔄 दोबारा जाँचें',onclick:async function(){tm.className='k';tm.textContent='⏳…';BV=await fn({action:'brevo'});draw()}}));
   tb.appendChild(h('button',{class:'btn alt sm',type:'button',text:'🧪 अपने ईमेल पर टेस्ट मेल',disabled:keyOk&&sndOk?null:'disabled',onclick:async function(){tm.className='k';tm.textContent='⏳ भेज रहा हूँ…';var r=await fn({action:'test'});if(r&&r.ok){tm.className='ok';tm.textContent='✓ टेस्ट मेल भेजा: '+r.to}else{tm.className='e';tm.textContent='नहीं गया'+(r&&r.detail?': '+String(r.detail).slice(0,120):'')}}}));tb.appendChild(tm);
-  if(D.key)c.appendChild(tb);app.appendChild(c);
+  if(D.key)c.appendChild(tb);
+  /* Gmail shows "Unsubscribe" on these mails; a printer who presses it gets blocklisted by Brevo -> shown here with an unblock button */
+  if(bv.blocked&&bv.blocked.length)bv.blocked.forEach(function(b){c.appendChild(h('div',{class:'it'},[h('b',{text:'⛔ '+b.name+' ('+b.email+') Brevo में ब्लॉक है, इसे मेल नहीं जाएँगे'}),h('div',{class:'how',text:'👉 शायद मेल में Unsubscribe दबाया। अनब्लॉक करें और प्रिंटर से कहें कि LiveCard मेल में Unsubscribe न दबाएँ।'}),ubBtn(b.email)]))});
+  else if(bv.blcheck)c.appendChild(h('div',{class:'k',text:'✓ कोई प्रिंटर ईमेल Brevo में ब्लॉक नहीं (हर घंटे और हर मेल से पहले जाँच)'}));
+  app.appendChild(c);
 
   /* 2. printer */
   c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ प्रिंटर (आप चुनेंगे)'}));
