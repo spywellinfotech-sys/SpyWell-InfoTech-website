@@ -31,7 +31,7 @@ body{font-size:14px}.top{padding:8px 12px}.top b{font-size:15px}.top a{padding:4
 .more{margin:8px 0}.more>summary{padding:9px 12px;font-size:14px;border-radius:12px}.more>summary span{font-size:11px}
 .seg{margin:0 0 8px}.seg button{padding:5px 2px;font-size:12.5px}}
 </style><script src="/studio/lc-play.js?v=2"></script><script src="/studio/lc-theme.js?v=1"></script></head><body>
-<div class="top"><a href="/studio/#adm">←</a><b>📈 livecard.in इनसाइट्स</b></div>
+<div class="top"><a href="/studio/admin/">←</a><b>📈 livecard.in इनसाइट्स</b></div>
 <div class="wrap"><div class="seg" id="seg"></div><div id="live"></div><div id="out"><div class="muted" style="padding:30px;text-align:center">लोड हो रहा है…</div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
 <script>
@@ -128,4 +128,4 @@ async function load(){$('out').innerHTML='<div class="muted" style="padding:30px
 function seg(){$('seg').innerHTML='';[[1,'आज'],[7,'7 दिन'],[30,'30 दिन'],[90,'90 दिन'],[365,'1 साल']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];if(x[0]===D)b.className='on';b.onclick=function(){D=x[0];seg();load()};$('seg').appendChild(b)})}
 (async function(){try{sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}seg();load();live();setInterval(function(){if(!document.hidden)live()},20000)}catch(e){$('out').innerHTML='<div class="err">लोड नहीं हो पाया।</div>'}})();
 })();
-</script><script src="/studio/app-update.js?v=7" defer></script></body></html>
+</script><script src="/studio/app-update.js?v=7" defer></script><script src="/studio/lc-admfab.js" defer></script></body></html>

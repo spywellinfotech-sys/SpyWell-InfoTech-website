@@ -1,20 +1,41 @@
 // LiveCard Admin: floating "+" button (22 Dec 2026, John: "Admin app me user ke Card banane ka option + button",
-// "Invite etc jo bhi functions ho"). Opens a small menu of the admin's create/invite actions.
-// Used on the admin panel (/studio/admin/) and the admin web app (/admin/). Every action is protected on the server.
+// "Invite etc jo bhi functions ho", "Kuch kaam jo aapko sahi lagte ho, vo bana do", "Better experience ho jisse").
+// Grouped quick menu of admin actions + small tools (search, today's numbers, a card's QR / share link),
+// and a "back to admin panel" pill on admin sub-pages of the web app. Used on /studio/admin/, /admin/ and admin sub-pages.
+// Every admin action is protected on the server (admin check in each RPC).
 (function () {
   if (window.__lcAdmFab) return; window.__lcAdmFab = 1;
-  var A = [
-    ['🪪', 'यूज़र का नया कार्ड बनाएँ', '/studio/#lcadm=cardfor', 'cardfor'],
-    ['✉️', 'किसी को इनवाइट भेजें', '/studio/#lcadm=invite', 'invite'],
-    ['🙋', 'नई लीड जोड़ें', '/studio/#lcadm=newlead', 'newlead'],
-    ['📥', 'लीड बॉक्स', '/studio/#lcadm=leads', 'leads'],
-    ['🤝', 'रीसेलर जोड़ें', '/studio/admin/#resellers-add', 'rs'],
-    ['🏭', 'प्रिंटर वेंडर जोड़ें', '/studio/printers/'],
-    ['🔔', 'सबको ऐप नोटिफ़िकेशन भेजें', '/studio/admin/#push', 'push'],
-    ['💬', 'अधूरे कार्ड · WhatsApp रिमाइंडर', '/studio/waremind/'],
-    ['🖨️', 'Print Card (QR PDF)', '/studio/printcard/']
+  var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
+  var G = [
+    ['बनाएँ और जोड़ें', [
+      ['🪪', 'यूज़र का नया कार्ड बनाएँ', '/studio/#lcadm=cardfor', 'cardfor'],
+      ['🙋', 'नई लीड जोड़ें', '/studio/#lcadm=newlead', 'newlead'],
+      ['🤝', 'रीसेलर जोड़ें', '/studio/admin/#resellers-add', 'rs'],
+      ['🏭', 'प्रिंटर वेंडर जोड़ें', '/studio/printers/']]],
+    ['खोजें और देखें', [
+      ['🔍', 'यूज़र / कार्ड खोजें', null, 'search'],
+      ['📊', 'आज का हिसाब', null, 'today'],
+      ['📥', 'लीड बॉक्स', '/studio/#lcadm=leads', 'leads'],
+      ['💳', 'PVC / NFC ऑर्डर', '/studio/smartorders/']]],
+    ['भेजें और शेयर करें', [
+      ['✉️', 'किसी को इनवाइट भेजें', '/studio/#lcadm=invite', 'invite'],
+      ['📱', 'किसी कार्ड का QR और शेयर लिंक', null, 'cardqr'],
+      ['💬', 'अधूरे कार्ड · WhatsApp रिमाइंडर', '/studio/waremind/'],
+      ['🔔', 'सबको ऐप नोटिफ़िकेशन भेजें', '/studio/admin/#push', 'push']]],
+    ['प्रिंट', [
+      ['🖨️', 'Print Card (QR PDF)', '/studio/printcard/']]]
   ];
+  var P = location.pathname, ON_PANEL = /^\/studio\/admin\/?$/.test(P), ON_LAND = /^\/admin\/?$/.test(P);
+  var NATIVE_ADM = false; try { NATIVE_ADM = !!(window.ViNative && window.ViNative.isAdminApp && window.ViNative.isAdminApp()); } catch (e) { }
+  try { sessionStorage.setItem('lc_ctx', 'admin'); } catch (e) { }
+
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
+  function tok() { try { var j = JSON.parse(localStorage.getItem(SK) || 'null'); return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || ''; } catch (e) { return ''; } }
+  function rpc(n, a) {
+    var t = tok(); if (!t) return Promise.reject('login');
+    return fetch(SB + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(a || {}) })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
   function go(a) {
     var inFrame = false; try { inFrame = window.parent !== window; } catch (e) { }
     if (inFrame && a[3] === 'cardfor') { window.parent.postMessage({ t: 'adm-cardfor', email: '', mobile: '', name: '' }, location.origin); return; }
@@ -26,26 +47,119 @@
     if (onAdm && a[2].indexOf('/studio/admin/#') === 0) { var hs = a[2].slice(14); if (w.location.hash === hs) w.location.hash = ''; w.location.hash = hs; return; }
     w.location.href = a[2];
   }
+
+  /* ---------- sheet (bottom panel) used by the small tools ---------- */
+  function sheet(title) {
+    var o = el('div', 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center');
+    var b = el('div', 'width:100%;max-width:520px;max-height:90vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 22px;box-sizing:border-box;font:15px/1.45 system-ui,sans-serif;color:#1f2430');
+    var hd = el('div', 'display:flex;align-items:center;gap:10px;margin-bottom:10px');
+    hd.appendChild(el('b', 'flex:1;font-size:18px', title));
+    var x = el('button', 'width:40px;height:40px;margin:0;min-height:0;padding:0;border:0;border-radius:50%;background:#f3f4f6;font-size:20px;cursor:pointer', '×'); x.type = 'button';
+    x.onclick = function () { o.remove(); }; o.onclick = function (e) { if (e.target === o) o.remove(); };
+    hd.appendChild(x); b.appendChild(hd); o.appendChild(b); document.body.appendChild(o);
+    return { box: b, close: function () { o.remove(); } };
+  }
+  function input(ph) { var i = el('input', 'display:block;width:100%;box-sizing:border-box;margin:0;padding:13px 12px;border:1.5px solid #e8a3a6;border-radius:12px;font-size:16px'); i.type = 'search'; i.placeholder = ph; return i; }
+  function bigBtn(t, bg, fn) { var b = el('button', 'display:block;width:100%;margin:10px 0 0;min-height:0;padding:14px;border:0;border-radius:14px;background:' + bg + ';color:#fff;font:800 16px system-ui,sans-serif;cursor:pointer', t); b.type = 'button'; b.onclick = fn; return b; }
+  function note(box, t, bad) { var d = el('div', 'margin-top:10px;font-size:14px;color:' + (bad ? '#b00020' : '#555'), t); box.appendChild(d); return d; }
+
+  function toolSearch() {
+    var s = sheet('🔍 यूज़र / कार्ड खोजें'), i = input('नाम, मोबाइल, ईमेल या LC9999999');
+    s.box.appendChild(i);
+    var f = function () { var v = i.value.trim(); if (!v) { i.focus(); return; } location.href = '/studio/admin/?q=' + encodeURIComponent(v); };
+    i.onkeydown = function (e) { if (e.key === 'Enter') f(); };
+    s.box.appendChild(bigBtn('खोजें', '#d4141c', f)); setTimeout(function () { i.focus(); }, 150);
+  }
+
+  function toolToday() {
+    var s = sheet('📊 आज का हिसाब'), g = el('div', 'display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px');
+    s.box.appendChild(g); var m = note(s.box, 'लोड हो रहा है…');
+    rpc('lc_admin_dock').then(function (d) {
+      if (!d) throw 0; m.remove();
+      var T = [['users_today', 'नए यूज़र', '/studio/admin/'], ['cards_today', 'नए कार्ड', '/studio/admin/'], ['leads_new', 'नई लीड', '/studio/#lcadm=leads'],
+        ['store_new', 'नए ऑर्डर', '/studio/smartorders/'], ['visitors_today', 'विज़िटर', '/studio/siteins/'], ['card_views_today', 'कार्ड व्यू', '/studio/siteins/'],
+        ['shares_today', 'शेयर', '/studio/siteins/'], ['app_today', 'ऐप खुला', '/studio/siteins/'], ['online', 'अभी ऑनलाइन', '/studio/siteins/'],
+        ['users', 'कुल यूज़र', '/studio/admin/'], ['live_cards', 'लाइव कार्ड', '/studio/admin/'], ['drafts', 'अधूरे कार्ड', '/studio/waremind/']];
+      T.forEach(function (t) {
+        var v = d[t[0]], hot = (t[0] === 'leads_new' || t[0] === 'store_new') && +v > 0;
+        var c = el('button', 'margin:0;min-height:0;padding:12px 4px;border-radius:14px;border:1.5px solid ' + (hot ? '#f59e0b' : '#eee') + ';background:' + (hot ? '#fffbeb' : '#fafafa') + ';text-align:center;cursor:pointer');
+        c.type = 'button'; c.appendChild(el('b', 'display:block;font-size:22px;color:#7a0a10', v == null ? '–' : String(v))); c.appendChild(el('span', 'display:block;font-size:12.5px;color:#555;font-weight:700', t[1]));
+        c.onclick = function () { s.close(); go(['', '', t[2], t[2].indexOf('#lcadm=') > 0 ? 'x' : '']); };
+        g.appendChild(c);
+      });
+      note(s.box, 'किसी डिब्बे पर दबाएँ, उसकी पूरी लिस्ट खुलेगी।');
+    }).catch(function (e) { m.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं खुला, फिर कोशिश करें।'; m.style.color = '#b00020'; });
+  }
+
+  function loadQR(cb) { if (window.StudioQR) return cb(); var sc = document.createElement('script'); sc.src = '/studio/qr.js'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+  function copy(t, b) { var ok = function () { var o = b.textContent; b.textContent = '✓ कॉपी हो गया'; setTimeout(function () { b.textContent = o; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(ok, function () { prompt('लिंक कॉपी करें', t); }); } catch (e) { prompt('लिंक कॉपी करें', t); } }
+  function toolCardQR() {
+    var s = sheet('📱 किसी कार्ड का QR और शेयर लिंक'), i = input('नाम, मोबाइल, LC ID या कार्ड लिंक'), res = el('div');
+    s.box.appendChild(i);
+    var f = function () {
+      var v = i.value.trim(); if (!v) { i.focus(); return; } res.textContent = ''; var m = note(res, 'खोज रहे हैं…');
+      rpc('lc_admin_card_find', { p_q: v }).then(function (L) {
+        m.remove(); if (!L || !L.length) { note(res, 'कोई लाइव कार्ड नहीं मिला।', true); return; }
+        if (L.length === 1) return show(L[0]);
+        L.forEach(function (c) {
+          var b = el('button', 'display:block;width:100%;margin:8px 0 0;min-height:0;padding:12px;border:1.5px solid #eee;border-radius:12px;background:#fff;text-align:left;cursor:pointer');
+          b.type = 'button'; b.appendChild(el('b', 'display:block;font-size:15px', (c.kind === 'invitation' ? '💌 ' : '🪪 ') + (c.title || c.slug)));
+          b.appendChild(el('span', 'display:block;font-size:13px;color:#666', [c.owner, c.phone, c.user_no ? 'LC' + ('0000000' + c.user_no).slice(-7) : ''].filter(Boolean).join(' · ')));
+          b.onclick = function () { show(c); }; res.appendChild(b);
+        });
+      }).catch(function (e) { m.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं खुला, फिर कोशिश करें।'; m.style.color = '#b00020'; });
+    };
+    function show(c) {
+      res.textContent = ''; var url = 'https://livecard.in/v/' + c.slug;
+      res.appendChild(el('b', 'display:block;margin-top:12px;font-size:16px', c.title || c.slug));
+      res.appendChild(el('div', 'font-size:13.5px;color:#1d4ed8;word-break:break-all;margin:2px 0 8px', url));
+      var cv = document.createElement('canvas'); cv.style.cssText = 'display:block;width:220px;height:220px;margin:6px auto;background:#fff;padding:8px;border:1px solid #eee;border-radius:12px';
+      res.appendChild(cv);
+      loadQR(function () { try { window.StudioQR.draw(cv, unescape(encodeURIComponent(url)), 440); } catch (e) { cv.remove(); } });
+      var row = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px');
+      var cb = bigBtn('📋 लिंक कॉपी', '#334155', function () { copy(url, cb); }); cb.style.margin = '0';
+      var wa = bigBtn('💬 WhatsApp पर भेजें', '#16a34a', function () { var t = (c.title ? c.title + ' का ' : '') + 'डिजिटल विज़िटिंग कार्ड 👇\n' + url; var w = window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); if (!w) location.href = 'https://wa.me/?text=' + encodeURIComponent(t); }); wa.style.margin = '0';
+      row.appendChild(cb); row.appendChild(wa); res.appendChild(row);
+      var dl = bigBtn('⬇️ QR फ़ोटो डाउनलोड', '#d4141c', function () { try { var a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'LiveCard-QR-' + c.slug + '.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { } });
+      res.appendChild(dl); res.appendChild(bigBtn('🔗 कार्ड खोलें', '#1d4ed8', function () { window.open(url, '_blank'); }));
+      note(res, 'WhatsApp में आप खुद नंबर चुनकर भेजेंगे, अपने-आप कुछ नहीं जाता।');
+    }
+    i.onkeydown = function (e) { if (e.key === 'Enter') f(); };
+    s.box.appendChild(bigBtn('कार्ड ढूँढें', '#d4141c', f)); s.box.appendChild(res); setTimeout(function () { i.focus(); }, 150);
+  }
+  var TOOLS = { search: toolSearch, today: toolToday, cardqr: toolCardQR };
+
+  /* ---------- the + menu ---------- */
   var ov = null;
   function close() { if (ov) { ov.remove(); ov = null; } fab.textContent = '+'; }
   function openMenu() {
     if (ov) { close(); return; }
     ov = el('div', 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45)');
     ov.onclick = function (e) { if (e.target === ov) close(); };
-    var p = el('div', 'position:absolute;right:14px;bottom:96px;width:min(320px,calc(100vw - 28px));max-height:calc(100vh - 120px);overflow:auto;background:#fff;border-radius:18px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:15px system-ui,sans-serif');
-    p.appendChild(el('div', 'padding:8px 10px 6px;font-weight:800;color:#7a0a10', 'जल्दी काम'));
-    A.forEach(function (a) {
-      var b = el('button', 'display:flex;align-items:center;gap:12px;width:100%;margin:0;min-height:0;padding:11px 10px;border:0;border-radius:12px;background:#fff;color:#222;text-align:left;font:700 15px system-ui,sans-serif;cursor:pointer');
-      b.type = 'button';
-      b.appendChild(el('span', 'width:36px;height:36px;flex:none;border-radius:10px;background:#fdecec;display:flex;align-items:center;justify-content:center;font-size:19px', a[0]));
-      b.appendChild(el('span', '', a[1]));
-      b.onclick = function () { close(); go(a); };
-      p.appendChild(b);
+    var p = el('div', 'position:absolute;right:12px;bottom:94px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 116px);overflow:auto;background:#fff;border-radius:20px;padding:6px 8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:15px system-ui,sans-serif');
+    G.forEach(function (g) {
+      p.appendChild(el('div', 'padding:10px 8px 4px;font-weight:800;font-size:12.5px;letter-spacing:.3px;color:#b5121b', g[0]));
+      g[1].forEach(function (a) {
+        var b = el('button', 'display:flex;align-items:center;gap:12px;width:100%;margin:0;min-height:52px;padding:8px 8px;border:0;border-radius:12px;background:#fff;color:#222;text-align:left;font:700 15.5px system-ui,sans-serif;cursor:pointer');
+        b.type = 'button';
+        b.appendChild(el('span', 'width:38px;height:38px;flex:none;border-radius:11px;background:#fdecec;display:flex;align-items:center;justify-content:center;font-size:20px', a[0]));
+        b.appendChild(el('span', '', a[1]));
+        b.onclick = function () { close(); if (TOOLS[a[3]]) TOOLS[a[3]](); else go(a); };
+        p.appendChild(b);
+      });
     });
     ov.appendChild(p); document.body.appendChild(ov); fab.textContent = '×';
   }
-  var fab = el('button', 'position:fixed;right:18px;bottom:22px;z-index:9999;width:62px;height:62px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#e11d27,#b5121b);color:#fff;font:400 38px/62px system-ui,sans-serif;box-shadow:0 6px 18px rgba(181,18,27,.45);cursor:pointer', '+');
-  fab.type = 'button'; fab.setAttribute('aria-label', 'नया बनाएँ / इनवाइट'); fab.onclick = openMenu;
-  function add() { document.body.appendChild(fab); }
+  var fab = el('button', 'position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:9999;width:62px;height:62px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#e11d27,#b5121b);color:#fff;font:400 38px/62px system-ui,sans-serif;box-shadow:0 6px 18px rgba(181,18,27,.45);cursor:pointer', '+');
+  fab.type = 'button'; fab.setAttribute('aria-label', 'एडमिन के जल्दी काम'); fab.onclick = openMenu;
+
+  // back to the admin panel from an admin sub-page (the Admin app has its own pill for this)
+  var back = null;
+  if (!ON_PANEL && !ON_LAND && !NATIVE_ADM) {
+    back = el('a', 'position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:9997;padding:11px 15px;border-radius:999px;background:#111827;color:#fde047;font:800 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.35)', '‹ एडमिन पैनल');
+    back.href = '/studio/admin/';
+  }
+  function add() { document.body.appendChild(fab); if (back) document.body.appendChild(back); }
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
