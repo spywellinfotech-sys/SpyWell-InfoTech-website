@@ -68,3 +68,62 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
   if (back && !a.noBack) { const p = doc.addPage([PW, PH]); p.drawImage(back, { x: 0, y: 0, width: PW, height: PH }); }
   return await doc.save();
 }
+
+// Delivery address sticker (22 Dec 2026, John: "Usi ke sath Address ka sticker hi print hona chahiye"): 4 x 6 inch label.
+// a: { fontXB, fontB, lcid, order: {id,name,mobile,addr,city,state,pin}, what }
+export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
+  const { PDFDocument, rgb, hb } = lib;
+  const PW = 288, PH = 432, M = 16;
+  const doc = await PDFDocument.create();
+  doc.setTitle('LiveCard address label ' + (a.lcid || '')); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
+  const p = doc.addPage([PW, PH]);
+  const hbf = {}; for (const k of ['xb', 'b']) { const face = new hb.Face(new hb.Blob(k === 'xb' ? a.fontXB : a.fontB)); hbf[k] = { font: new hb.Font(face), upem: face.upem || 1000 }; }
+  function shape(k, txt) {
+    const f = hbf[k], buf = new hb.Buffer(); buf.addText(txt); buf.guessSegmentProperties(); hb.shape(f.font, buf);
+    const inf = buf.getGlyphInfos(), pos = buf.getGlyphPositions(); let adv = 0; const gl = [];
+    inf.forEach((g, i) => { gl.push({ d: f.font.glyphToPath(g.codepoint), x: adv + pos[i].xOffset, y: pos[i].yOffset }); adv += pos[i].xAdvance; });
+    if (buf.destroy) buf.destroy();
+    return { adv: adv / f.upem, gl, upem: f.upem };
+  }
+  const width = (k, t, s) => shape(k, t).adv * s;
+  // draw text with its baseline at yb (from page top); align l/r/c within [x, x+w]
+  function text(k, t, x, yb, s, color, align, w) {
+    t = String(t || ''); if (!t) return;
+    const sh = shape(k, t), tw = sh.adv * s, sc = s / sh.upem;
+    const ox = align === 'r' ? x + w - tw : align === 'c' ? x + (w - tw) / 2 : x;
+    let d = '';
+    for (const g of sh.gl) { if (!g.d) continue; d += g.d.replace(/(-?[\d.]+(?:e-?\d+)?)[ ,](-?[\d.]+(?:e-?\d+)?)/g, (_, px, py) => (ox + (g.x + +px) * sc).toFixed(2) + ' ' + (yb - (g.y + +py) * sc).toFixed(2)) + ' '; }
+    if (d) p.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
+  }
+  function fit(k, t, s, w) { while (s > 8 && width(k, t, s) > w) s -= 0.5; return s; }
+  function wrap(k, t, s, w, max) {
+    const words = String(t || '').replace(/\s+/g, ' ').trim().split(' '), lines = []; let cur = '';
+    for (const wd of words) { const nx = cur ? cur + ' ' + wd : wd; if (width(k, nx, s) <= w || !cur) cur = nx; else { lines.push(cur); cur = wd; } }
+    if (cur) lines.push(cur);
+    if (lines.length > max) { const keep = lines.slice(0, max); keep[max - 1] = keep[max - 1] + ' …'; return keep; }
+    return lines;
+  }
+  const red = rgb(0.83, 0.08, 0.11), ink = rgb(0.1, 0.1, 0.12), mut = rgb(0.42, 0.45, 0.5), white = rgb(1, 1, 1);
+  const o = a.order || {}, W = PW - 2 * M;
+  p.drawRectangle({ x: 6, y: 6, width: PW - 12, height: PH - 12, borderColor: ink, borderWidth: 1.4 });
+  p.drawRectangle({ x: 6, y: PH - 58, width: PW - 12, height: 52, color: red });
+  text('xb', 'LiveCard', M, 38, 22, white, 'l', W);
+  text('b', 'livecard.in', M, 52, 10, white, 'l', W);
+  text('xb', a.lcid || '', M, 34, fit('xb', a.lcid || '', 17, 150), white, 'r', W);
+  text('b', 'Order #' + (o.id ?? ''), M, 51, 10, white, 'r', W);
+  let y = 82;
+  text('b', 'TO / प्राप्तकर्ता', M, y, 10.5, mut, 'l', W); y += 22;
+  text('xb', o.name || '', M, y, fit('xb', o.name || '', 20, W), ink, 'l', W); y += 22;
+  for (const ln of wrap('b', o.addr || '', 14, W, 6)) { text('b', ln, M, y, 14, ink, 'l', W); y += 18; }
+  const cs = [o.city, o.state].filter(Boolean).join(', ');
+  if (cs) { text('xb', cs, M, y, fit('xb', cs, 15, W), ink, 'l', W); y += 22; }
+  if (o.pin) { y += 6; text('xb', 'PIN ' + o.pin, M, y, 26, ink, 'l', W); y += 26; }
+  if (o.mobile) { text('xb', 'Mob: ' + o.mobile, M, y, 16, ink, 'l', W); y += 14; }
+  const fy = PH - 92;
+  p.drawLine({ start: { x: M, y: PH - fy + 10 }, end: { x: PW - M, y: PH - fy + 10 }, thickness: 0.8, color: mut, dashArray: [4, 3] });
+  text('b', [a.lcid, a.what].filter(Boolean).join(' · '), M, fy + 6, fit('b', [a.lcid, a.what].filter(Boolean).join(' · '), 11, W), mut, 'l', W);
+  text('b', 'FROM / भेजने वाला', M, fy + 26, 10.5, mut, 'l', W);
+  text('xb', 'LiveCard · livecard.in', M, fy + 44, 14, ink, 'l', W);
+  text('b', 'admin@livecard.in', M, fy + 60, 12, ink, 'l', W);
+  return await doc.save();
+}

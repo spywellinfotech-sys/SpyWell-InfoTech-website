@@ -66,12 +66,13 @@ function vOrders(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🧾 P
   app.appendChild(c)}
 function vJobs(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ प्रिंट जॉब'}));var J=D.jobs||[];if(!J.length)c.appendChild(h('div',{class:'k',text:'अभी कोई जॉब नहीं।'}));
   J.forEach(function(j){var it=h('div',{class:'it'});
-    it.appendChild(h('div',{},[h('b',{text:'#'+j.order+' · '+(j.name||'')+' · '+[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status})]));
+    it.appendChild(h('div',{},[h('b',{text:(j.lcid||'')+' · #'+j.order+' · '+(j.name||'')+' · '+[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status})]));
     it.appendChild(h('div',{class:'k',html:'🖨️ '+pname(j.printer).replace(/</g,'&lt;')+' · '+dt(j.at)+(j.auto?' · अपने-आप':'')+' · <span class="m-'+j.mail+'">'+(MS[j.mail]||j.mail)+'</span>'+(j.dl_count?' · ⬇️ '+j.dl_count+' बार डाउनलोड':'')+(j.nfc?(j.nfc_at?' · 📶 NFC लिखा'+(j.nfc_locked?' 🔒':''):' · 📶 NFC बाकी'):'')+' · कमाई '+rs(j.rate)}));
     if(j.mail_err&&j.mail!=='sent')it.appendChild(h('div',{class:'e',text:j.mail_err.slice(0,160)}));
     if(j.courier||j.tracking)it.appendChild(h('div',{class:'k',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')}));
     var r=h('div',{class:'row'}),m=h('span',{});
     r.appendChild(h('a',{class:'btn alt sm',href:'/studio/printer/?d='+j.dl,target:'_blank',style:'text-decoration:none',text:'📄 ऑर्डर पेज'}));
+    r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:FN+'?d='+j.dl+'&f=address',target:'_blank',text:'📦 पता स्टिकर'}));
     if(j.card&&j.card.slug)[['front','आगे'],['back','पीछे'],['both','दोनों']].forEach(function(x){r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:FN+'?d='+j.dl+'&f='+x[0],target:'_blank',text:'⬇️ '+x[1]}))});
     if(j.status!=='cancelled'&&j.status!=='delivered'){
       r.appendChild(h('button',{class:'btn b sm',text:'✉️ मेल फिर भेजें',onclick:async function(){this.disabled=true;var x=await fn({action:'send',job:j.id,force:true});toast(MS[x.mail]||x.error||'?');await load()}}));
