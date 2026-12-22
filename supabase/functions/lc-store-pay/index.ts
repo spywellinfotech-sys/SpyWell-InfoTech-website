@@ -8,7 +8,7 @@ import { sendMail } from "./smtp.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-razorpay-signature",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-razorpay-signature, x-lc-key",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -123,12 +123,20 @@ Deno.serve(async (req) => {
   // sync (admin only, John 20 Dec 2026 "हाँ, जोड़ दो"): ask Razorpay about unpaid online orders of admin-owned stores and mark
   // the ones Razorpay shows as captured (amount = order total) paid. Read-only towards Razorpay (no capture, no refund), sends no mail.
   if (b.action === "sync") {
-    const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    const { data: au } = token ? await sb.auth.getUser(token) : { data: null } as any;
-    if (!au?.user) return json({ code: "unauthorized" }, 401);
-    const me = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: `Bearer ${token}` } } });
-    const ia = await me.rpc("studio_is_admin");
-    if (ia.error || ia.data !== true) return json({ code: "forbidden" }, 403);
+    // John 22 Dec 2026 "Automatically sab hona chahiye": the database also runs this every 10 minutes (x-lc-key), so a payment whose
+    // browser closed before "verify" still reaches the printer even though the Razorpay webhook is not set up.
+    const lk = req.headers.get("x-lc-key");
+    if (lk) {
+      const { data: pc } = await sb.from("lc_print_cfg").select("fn_key").eq("id", 1).maybeSingle();
+      if (!pc?.fn_key || !same(String(pc.fn_key), lk)) return json({ code: "forbidden" }, 403);
+    } else {
+      const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: au } = token ? await sb.auth.getUser(token) : { data: null } as any;
+      if (!au?.user) return json({ code: "unauthorized" }, 401);
+      const me = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: `Bearer ${token}` } } });
+      const ia = await me.rpc("studio_is_admin");
+      if (ia.error || ia.data !== true) return json({ code: "forbidden" }, 403);
+    }
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
     const { data: list } = await sb.from("studio_store_orders").select("id,design_id,total,rzp_order_id")
       .is("paid_at", null).not("rzp_order_id", "is", null).gte("created_at", since).order("id", { ascending: false }).limit(40);
@@ -146,6 +154,8 @@ Deno.serve(async (req) => {
         out.push({ id: o.id, total: o.total, state: st });
       } catch { out.push({ id: o.id, total: o.total, state: "error" }); }
     }
+    const bad = out.filter((x) => x.state === "rzp_error" || x.state === "error").length;
+    try { await sb.rpc("lc_health_set", { p_k: "rzp_sync", p_ok: bad === 0 || bad < out.length, p_detail: { webhook: !!c.webhook, checked: out.length, paid: out.filter((x) => x.state === "marked_paid").length, errors: bad } }); } catch { /* ignore */ }
     return json({ ok: true, orders: out });
   }
 

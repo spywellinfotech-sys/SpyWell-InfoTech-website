@@ -68,9 +68,14 @@ function draw(){app.textContent='';
   var list=[keyOk,sndOk===true,domOk===true,prOk,retOk,rateOk],done=list.filter(Boolean).length;
   var top=h('div',{class:'c'});top.appendChild(h('div',{class:'sum',text:done===list.length?'✅ सब पूरा है, ऑर्डर पूरी तरह अपने-आप चलेंगे':('⚙️ '+list.length+' में से '+done+' पूरे · '+(list.length-done)+' बाकी')}));
   top.appendChild(h('div',{class:'bar'},[h('i',{style:'width:'+Math.round(done/list.length*100)+'%'})]));
-  if(D.queue)top.appendChild(h('div',{class:'e',style:'margin-top:8px',text:'⏳ '+D.queue+' पेड ऑर्डर प्रिंटर का इंतज़ार कर रहे हैं (डिफ़ॉल्ट प्रिंटर चुनते ही चले जाएँगे)।'}));
-  if(D.mail_wait)top.appendChild(h('div',{class:'e',style:'margin-top:4px',text:'✉️ '+D.mail_wait+' प्रिंटर मेल रुके हैं (Brevo पूरा होते ही अपने-आप जाएँगे)।'}));
   app.appendChild(top);
+  /* John: "Flow kahi chhootna nahi chahiye" -> every order stuck at a step, from lc_pr_alerts() (also pushed to the admin's phone once) */
+  var AL=D.alerts||[],ac=h('div',{class:'c',style:AL.some(function(x){return x.lvl==='red'})?'border:2px solid #d4141c':''});
+  ac.appendChild(h('h2',{text:AL.length?'⚠️ अटके ऑर्डर · '+AL.length:'✅ कोई ऑर्डर अटका नहीं'}));
+  if(!AL.length)ac.appendChild(h('div',{class:'k',text:'हर ऑर्डर पेमेंट से पहुँचने तक अपने-आप देखा जाता है। कहीं रुका तो यहाँ लाल दिखेगा और फ़ोन पर सूचना आएगी।'}));
+  AL.forEach(function(x){ac.appendChild(h('div',{class:'it'},[h('div',{class:'it2'},[h('b',{style:'flex:1',text:x.msg}),h('span',{class:'st '+(x.lvl==='red'?'n':'i'),text:x.lvl==='red'?'ज़रूरी':'देखें'})]),
+    x.fix?h('div',{class:'how',text:'👉 '+x.fix}):null,x.since?h('div',{class:'k',text:'कब से: '+dt(x.since)}):null].filter(Boolean)))});
+  app.appendChild(ac);
 
   /* 1. mail: Brevo */
   var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'✉️ प्रिंटर को ऑर्डर मेल (Brevo)'}));
@@ -116,6 +121,16 @@ function draw(){app.textContent='';
   /* 5. payments (info) */
   c=h('div',{class:'c'});c.appendChild(h('h2',{text:'💳 ग्राहक का पेमेंट'}));
   item(c,D.paid_n>0?true:null,'Razorpay पेमेंट',D.paid_n>0?'✓ चालू':'अभी कोई पेमेंट नहीं',D.paid_n>0?('अब तक '+D.paid_n+' पेड ऑर्डर, आख़िरी '+dt(D.last_paid)+'। आपसे कुछ नहीं चाहिए।'):'पहला पेमेंट आते ही यहाँ दिखेगा।',null);app.appendChild(c);
+  /* automatic checks (lc_health) */
+  var CK=D.checks||{};c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🧪 अपने-आप होने वाली जाँच'}));
+  function ck(k,title,how,every){var x=CK[k];var bad=x&&!x.ok,fail=bad&&x.steps?x.steps.filter(function(s){return !s.ok}).map(function(s){return s.s}):[];
+    item(c,x?!!x.ok:null,title,x?(x.ok?'✓ ठीक':'फ़ेल'):'अभी नहीं चली',how+(x?' आख़िरी बार: '+dt(x.at)+(x.steps?' · '+x.steps.filter(function(s){return s.ok}).length+'/'+x.steps.length+' कदम ठीक':''):' ('+every+')')+(fail.length?'<br><b style="color:#b00020">रुका: '+fail.map(function(t){return String(t).replace(/[<>&]/g,'')}).join(', ')+'</b>':''),null)}
+  ck('flow','पूरा ऑर्डर रास्ता (टेस्ट ऑर्डर)','हर घंटे एक टेस्ट ऑर्डर ग्राहक से प्रिंटर, भेजा, पहुँचा और हिसाब तक चलता है, फिर पूरा मिट जाता है। कोई मेल या पैसा नहीं।','हर घंटे');
+  ck('rzp_sync','Razorpay पेमेंट मिलान','हर 10 मिनट Razorpay से पूछा जाता है, ताकि पेमेंट के बाद ऐप बंद करने वाले ग्राहक का ऑर्डर भी प्रिंटर तक जाए।','हर 10 मिनट');
+  ck('smoke','वेबसाइट और ऐप (ब्राउज़र जाँच)','मोबाइल, कंप्यूटर और ऐप जैसे ब्राउज़र में स्टोर, कार्ड और पेज खुलते हैं या नहीं।','हर 6 घंटे');
+  ck('sweep','ऑर्डर अपने-आप भेजने वाला सिस्टम','हर 5 मिनट नए पेड ऑर्डर प्रिंटर को और रुके मेल दोबारा भेजता है।','हर 5 मिनट');
+  var rm=h('span',{class:'k'});c.appendChild(h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'▶ अभी पूरी जाँच चलाएँ',onclick:async function(){this.disabled=true;rm.textContent='चल रही है…';var r=await sb.rpc('lc_pr_admin_selftest');this.disabled=false;rm.textContent=r.data&&r.data.ok?'✅ सब ठीक':'⚠️ कुछ रुका, नीचे देखें';var r2=await sb.rpc('lc_admin_setup');D=r2.data||D;draw()}}),rm]));
+  app.appendChild(c);
   app.appendChild(h('div',{class:'k',style:'text-align:center',text:'आगे जब भी सिस्टम को आपसे कुछ चाहिए होगा, वो इसी पेज पर जुड़ेगा।'}));
 }
 await load();
