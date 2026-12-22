@@ -13,7 +13,7 @@ function bleedify(src,b){var cw=src.width,ch=src.height,cv=document.createElemen
   x.drawImage(src,0,0,1,1,0,0,b,b);x.drawImage(src,cw-1,0,1,1,cw+b,0,b,b);x.drawImage(src,0,ch-1,1,1,0,ch+b,b,b);x.drawImage(src,cw-1,ch-1,1,1,cw+b,ch+b,b,b);return cv}
 async function draw(c,opt){opt=opt||{};var cv=document.createElement('canvas'),SC=2;cv.width=W*SC;cv.height=H*SC;var x=cv.getContext('2d');x.scale(SC,SC);
   var url=c.url||('https://livecard.in/v/'+c.slug),lnk=c.link||('https://livecard.in/v/'+c.slug);
-  var bg=await img('/studio/livecard-card-front-2x.jpg?v=1');
+  var bg=await img('/studio/livecard-card-front-2x.jpg?v=3');
   if(bg)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#fff';x.fillRect(0,0,W,H)}
   x.textAlign='center';x.textBaseline='middle';
   var nm=nameOf(c);fit(x,nm,440,50,'800');x.fillStyle='#7a0a10';x.fillText(nm,W/2,224);
@@ -28,7 +28,7 @@ async function draw(c,opt){opt=opt||{};var cv=document.createElement('canvas'),S
     x.fillStyle='#0b2a4a';x.font='900 24px system-ui,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('NFC',cx,cy+50);
     x.font='600 13px system-ui,Arial,sans-serif';x.fillStyle='#555';x.fillText('Tap',cx,cy+72)}
   return opt.bleed?bleedify(cv,BL*SC):cv}
-var _bk={};async function back(bleed){var k=bleed?'b':'n';if(_bk[k])return _bk[k];var b=await img('/studio/livecard-card-back-v-2x.jpg?v=2');if(!b)return null;var cv=document.createElement('canvas');cv.width=b.width;cv.height=b.height;cv.getContext('2d').drawImage(b,0,0);if(bleed)cv=bleedify(cv,Math.round(BL*b.width/W));_bk[k]=cv.toDataURL('image/jpeg',0.95);return _bk[k]}
+var _bk={};async function back(bleed){var k=bleed?'b':'n';if(_bk[k])return _bk[k];var b=await img('/studio/livecard-card-back-v-2x.jpg?v=3');if(!b)return null;var cv=document.createElement('canvas');cv.width=b.width;cv.height=b.height;cv.getContext('2d').drawImage(b,0,0);if(bleed)cv=bleedify(cv,Math.round(BL*b.width/W));_bk[k]=cv.toDataURL('image/jpeg',0.95);return _bk[k]}
 function loadPdf(){return new Promise(function(res,rej){if(window.jspdf)return res(window.jspdf);var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=function(){res(window.jspdf)};s.onerror=rej;document.head.appendChild(s)})}
 async function pdf(cards,name,opt){var J=await loadPdf();var bl=!(opt&&opt.noBleed),PW=53.98+(bl?4:0),PH=85.6+(bl?4:0);var doc=new J.jsPDF({unit:'mm',format:[PW,PH],orientation:'portrait',compress:true});
   var bk=await back(bl);

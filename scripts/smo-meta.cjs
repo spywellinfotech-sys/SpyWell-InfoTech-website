@@ -45,6 +45,7 @@ for (const rel of list) {
   let img = meta(h, 'property', 'og:image') || '';
   if (!img || /\/og\.jpg$/.test(img)) img = ORIGIN + (CARDPIC(rel) ? '/og-card.jpg' : '/og.jpg');
   img = img.replace(/^https:\/\/livecard\.in\/dyname\//, ORIGIN + '/');
+  const bigImg = BIG.has(img.split('/').pop()); if (bigImg) img += '?v=2'; // new logo (22 Dec 2026): new URL so WhatsApp/Facebook fetch the new picture
   h = addMeta(h, 'property', 'og:type', /^blog\/./.test(rel) ? 'article' : 'website');
   h = addMeta(h, 'property', 'og:site_name', 'LiveCard.in');
   h = addMeta(h, 'property', 'og:locale', lang === 'hi' ? 'hi_IN' : 'en_IN');
@@ -52,7 +53,7 @@ for (const rel of list) {
   h = addMeta(h, 'property', 'og:description', desc);
   h = addMeta(h, 'property', 'og:url', url);
   h = setMeta(h, 'property', 'og:image', img);
-  if (BIG.has(img.split('/').pop())) {
+  if (bigImg) {
     h = setMeta(h, 'property', 'og:image:width', '1200'); h = setMeta(h, 'property', 'og:image:height', '630');
     h = setMeta(h, 'property', 'og:image:type', 'image/jpeg');
     h = addMeta(h, 'property', 'og:image:alt', 'LiveCard digital visiting card');

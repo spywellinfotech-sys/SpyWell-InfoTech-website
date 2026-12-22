@@ -113,7 +113,7 @@ function page(kind, slug, d) {
       const st = pr.ok ? await pr.json() : null; if (!st || !st.title) continue;
       const prods = Array.isArray(st.products) ? st.products : [];
       const pimg = (prods.find((x) => x && x.in !== false && okImg(x.img)) || prods.find((x) => x && okImg(x.img)) || {}).img;
-      const img = okImg(pimg) || THUMB[slug] || okImg(st.logo) || okImg(st.photo) || ORIGIN + '/studio/store/og.jpg';
+      const img = okImg(pimg) || THUMB[slug] || okImg(st.logo) || okImg(st.photo) || ORIGIN + '/studio/store/og.jpg?v=2';
       const pay = [st.upi ? 'UPI' : '', st.cod ? 'कैश ऑन डिलीवरी' : ''].filter(Boolean).join(' / ');
       const title = clip(st.title + ' · ऑनलाइन स्टोर', 90);
       const desc = clip([prods.length + ' प्रोडक्ट', st.city, 'देखें और WhatsApp पर ऑर्डर करें', pay].filter(Boolean).join(' · '), 160);
