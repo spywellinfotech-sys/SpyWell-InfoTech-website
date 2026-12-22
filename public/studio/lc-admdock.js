@@ -153,5 +153,16 @@
   }
   // hide the tab if the person logs out on this page
   setInterval(function () { if (tab && !sess()) teardown(); }, 5000);
+  // 22 Dec 2026 (John's screenshot): the tab sat over the new-card form. It now hides while a full-screen form or sheet is open.
+  function covered() {
+    var W = innerWidth, H = innerHeight, c = document.body ? document.body.children : [];
+    for (var i = 0; i < c.length; i++) {
+      var e = c[i]; if (/^lc-(adm|dock|upd)/.test(e.id || '')) continue;
+      var s = getComputedStyle(e); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) continue;
+      var r = e.getBoundingClientRect(); if (r.width >= W * 0.9 && r.height >= H * 0.75) return true;
+    }
+    return false;
+  }
+  setInterval(function () { if (!tab || open) return; tab.style.display = covered() ? 'none' : 'flex'; }, 600);
   if (document.body) setTimeout(start, 400); else document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 400); });
 })();

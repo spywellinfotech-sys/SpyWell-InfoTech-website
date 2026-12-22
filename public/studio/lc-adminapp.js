@@ -68,12 +68,25 @@
     if (isHome && !stay()) return; // about to move to the admin panel
     var b = document.createElement('button'); b.id = 'lc-adm-pill'; b.type = 'button';
     b.textContent = isAdminPage ? '🏠 LiveCard' : '🛡️ एडमिन पैनल';
-    b.style.cssText = 'position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:2147483000;padding:8px 13px;border:0;border-radius:999px;background:#111827;color:#fde047;font:700 13px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35);opacity:.92';
+    b.style.cssText = 'position:fixed;left:10px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:2147483000;width:auto;max-width:max-content;min-height:0;height:auto;margin:0;padding:8px 13px;border:0;border-radius:999px;background:#111827;color:#fde047;font:700 13px system-ui,sans-serif;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.35);opacity:.92';
     b.onclick = function () { if (isAdminPage) { setStay(true); location.href = '/studio/'; } else { setStay(false); location.href = ADMIN; } };
     document.body.appendChild(b);
   }
 
-  function tick() { loginUi(); check(); pill(); }
+  // 22 Dec 2026 (John's screenshot): the pill took the page's full-width button style and sat over the form and its Save
+  // button. Now it keeps its own small size and hides while a full-screen form or sheet is open.
+  function covered() {
+    var W = innerWidth, H = innerHeight, c = document.body ? document.body.children : [];
+    for (var i = 0; i < c.length; i++) {
+      var e = c[i]; if (/^lc-(adm|dock|upd)/.test(e.id || '')) continue;
+      var s = getComputedStyle(e); if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.1) continue;
+      var r = e.getBoundingClientRect(); if (r.width >= W * 0.9 && r.height >= H * 0.75) return true;
+    }
+    return false;
+  }
+  function fit() { var b = document.getElementById('lc-adm-pill'); if (b) b.style.display = covered() ? 'none' : ''; }
+  setInterval(fit, 600);
+  function tick() { loginUi(); check(); pill(); fit(); }
   if (document.body) tick(); else document.addEventListener('DOMContentLoaded', tick);
   setInterval(tick, 1500);
   window.addEventListener('storage', function (e) { if (e.key === SK) tick(); });
