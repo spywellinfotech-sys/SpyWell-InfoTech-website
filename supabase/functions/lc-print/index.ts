@@ -60,7 +60,7 @@ const KIND: Record<string, { file: string; label: string }> = {
   back: { file: "pvc-back-85x54mm", label: "2. PVC कार्ड Back · 85×54 mm" },
   stand: { file: "qr-table-stand-3x4in", label: "3. QR टेबल स्टैंड · 3×4 इंच" },
   wall: { file: "qr-wall-sticker-4x6in", label: "4. QR दीवार स्टिकर · 4×6 इंच" },
-  address: { file: "address-3x2in", label: "5. यूज़र का पता · 3×2 इंच" },
+  address: { file: "address-4x6in", label: "5. यूज़र का पता · 4×6 इंच" },
   both: { file: "pvc-front-back-85x54mm", label: "PVC कार्ड Front + Back · 85×54 mm" }, // older links only
 };
 const KINDS = ["front", "back", "stand", "wall", "address"];
@@ -75,7 +75,10 @@ async function makeQr(card: Card, lcid: string, wIn: number, hIn: number): Promi
 async function makeLabel(lcid: string, order: any, job: any): Promise<Uint8Array> {
   const [fontXB, fontB] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
   const what = [job.pvc ? `PVC × ${job.pvc}` : "", job.nfc ? `NFC × ${job.nfc}` : ""].filter(Boolean).join(" + ");
-  return await buildLabelPdf({ PDFDocument, rgb, hb }, { fontXB, fontB, lcid, order, what });
+  // return address block (SpyWell InfoTech, editable on the printers page)
+  const { data: c } = await sb.from("lc_print_cfg").select("ret_name,ret_addr,ret_phone,ret_email,ret_web").eq("id", 1).maybeSingle();
+  const ret = c ? { name: c.ret_name, addr: c.ret_addr, phone: c.ret_phone, email: c.ret_email, web: c.ret_web } : {};
+  return await buildLabelPdf({ PDFDocument, rgb, hb }, { fontXB, fontB, lcid, order, what, ret });
 }
 
 async function brevo(key: string, m: { fromEmail: string; fromName: string; to: string; toName: string; subject: string; html: string; text: string; files?: { name: string; bytes: Uint8Array }[] }) {

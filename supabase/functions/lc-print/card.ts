@@ -121,36 +121,46 @@ function textKit(hb, a, page, PH) {
 }
 const nameOfCard = (t) => { t = String(t || '').trim(); return (!t || /^(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i.test(t)) ? 'LiveCard' : t; };
 
-// User address sticker, 3 x 2 inch (John 22 Dec 2026: "User Address.3*2"; earlier "Address ka sticker").
-// a: { fontXB, fontB, lcid, order: {id,name,mobile,addr,city,state,pin}, what }
+// User address sticker, 4 x 6 inch shipping label, used landscape (6 in wide) so the return line fits on one line.
+// John 22 Dec 2026: "Address wale sticker ko bada kar do", "If undelivered, please return to" + SpyWell InfoTech address, contact no., email, website.
+// a: { fontXB, fontB, lcid, what, order: {id,name,mobile,addr,city,state,pin}, ret: {name,addr,phone,email,web} }
 export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
   const { PDFDocument, rgb, hb } = lib;
-  const PW = 216, PH = 144, M = 9, W = PW - 2 * M;
+  const PW = 432, PH = 288, M = 16, W = PW - 2 * M;
   const doc = await PDFDocument.create();
-  doc.setTitle('LiveCard address sticker 3x2 in ' + (a.lcid || '')); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
+  doc.setTitle('LiveCard address sticker 4x6 in ' + (a.lcid || '')); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
   const p = doc.addPage([PW, PH]);
   const T = textKit(hb, a, p, PH);
   const red = rgb(0.83, 0.08, 0.11), ink = rgb(0.1, 0.1, 0.12), mut = rgb(0.42, 0.45, 0.5), white = rgb(1, 1, 1);
-  const o = a.order || {};
-  p.drawRectangle({ x: 3, y: 3, width: PW - 6, height: PH - 6, borderColor: ink, borderWidth: 0.9 });
-  p.drawRectangle({ x: 3, y: PH - 22, width: PW - 6, height: 19, color: red });
-  T.text('xb', 'LiveCard', M, 16.5, 11.5, white, 'l', W);
-  const tr = [a.lcid, o.id != null ? '#' + o.id : ''].filter(Boolean).join(' · ');
-  T.text('xb', tr, M, 16, T.fit('xb', tr, 9.5, 120), white, 'r', W);
-  let y = 33;
-  T.text('b', 'TO / प्राप्तकर्ता', M, y, 6.5, mut, 'l', W); y += 11.5;
-  T.text('xb', o.name || '', M, y, T.fit('xb', o.name || '', 11.5, W), ink, 'l', W); y += 2;
-  // address: largest size that fits in 3 lines (min 6.5 pt)
-  let as = 9, lines = null; while (as >= 6.5 && !(lines = T.wrap('b', o.addr || '', as, W, 3))) as -= 0.25;
-  if (!lines) lines = (T.wrap('b', o.addr || '', 6.5, W, 99) || []).slice(0, 3);
-  for (const ln of lines) { y += as * 1.2; T.text('b', ln, M, y, as, ink, 'l', W); }
+  const o = a.order || {}, rt = a.ret || {};
+  p.drawRectangle({ x: 5, y: 5, width: PW - 10, height: PH - 10, borderColor: ink, borderWidth: 1.2 });
+  p.drawRectangle({ x: 5, y: PH - 40, width: PW - 10, height: 35, color: red });
+  T.text('xb', 'LiveCard', M, 29, 20, white, 'l', W);
+  const tr = [a.lcid, o.id != null ? '#' + o.id : '', a.what].filter(Boolean).join(' · ');
+  T.text('xb', tr, M, 28, T.fit('xb', tr, 14, 260), white, 'r', W);
+  let y = 56;
+  T.text('b', 'TO / प्राप्तकर्ता', M, y, 9, mut, 'l', W); y += 21;
+  T.text('xb', o.name || '', M, y, T.fit('xb', o.name || '', 20, W), ink, 'l', W);
+  let as = 15, lines = null; while (as >= 10 && !(lines = T.wrap('b', o.addr || '', as, W, 3))) as -= 0.5;
+  if (!lines) lines = (T.wrap('b', o.addr || '', 10, W, 99) || []).slice(0, 3);
+  for (const ln of lines) { y += as * 1.22; T.text('b', ln, M, y, as, ink, 'l', W); }
   const cs = [o.city, o.state].filter(Boolean).join(', ');
-  if (cs) { y += 11; T.text('xb', cs, M, y, T.fit('xb', cs, 9, W), ink, 'l', W); }
-  const by = PH - 17;
-  if (o.pin) T.text('xb', 'PIN ' + o.pin, M, by, 12.5, ink, 'l', W);
-  if (o.mobile) T.text('xb', 'Mob ' + o.mobile, M, by, T.fit('xb', 'Mob ' + o.mobile, 10.5, 100), ink, 'r', W);
-  const ft = ['From: LiveCard · livecard.in', a.what].filter(Boolean).join(' · ');
-  T.text('b', ft, M, PH - 6.5, T.fit('b', ft, 6, W, 4.5), mut, 'l', W);
+  if (cs) { y += 19; T.text('xb', cs, M, y, T.fit('xb', cs, 15, W), ink, 'l', W); }
+  const by = PH - 58;
+  if (o.pin) T.text('xb', 'PIN ' + o.pin, M, by, 22, ink, 'l', W);
+  if (o.mobile) T.text('xb', 'Mob ' + o.mobile, M, by, T.fit('xb', 'Mob ' + o.mobile, 18, 200), ink, 'r', W);
+  // return block: line 1 = "If undelivered, please return to: <name>, <address>" on ONE line; line 2 = contact, email, website
+  const dy = PH - 44;
+  p.drawLine({ start: { x: M, y: PH - dy }, end: { x: PW - M, y: PH - dy }, thickness: 0.7, color: mut, dashArray: [4, 3] });
+  const radd = [rt.name, rt.addr].filter((v) => v && String(v).trim()).join(', ');
+  if (radd) {
+    const l1 = 'If undelivered, please return to: ' + radd;
+    T.text('xb', l1, M, PH - 27, T.fit('xb', l1, 9, W, 3.5), ink, 'l', W);
+    const l2 = [rt.phone ? 'Contact: ' + rt.phone : '', rt.email ? 'Email: ' + rt.email : '', rt.web ? 'Web: ' + rt.web : ''].filter(Boolean).join('  ·  ');
+    if (l2) T.text('b', l2, M, PH - 13, T.fit('b', l2, 9, W, 5), ink, 'l', W);
+  } else {
+    T.text('b', 'From: LiveCard · livecard.in', M, PH - 18, 9, mut, 'l', W);
+  }
   return await doc.save();
 }
 

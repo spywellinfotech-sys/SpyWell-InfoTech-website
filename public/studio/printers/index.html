@@ -77,7 +77,7 @@ function vJobs(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ 
     var r=h('div',{class:'row'}),m=h('span',{});
     r.appendChild(h('a',{class:'btn alt sm',href:'/studio/printer/?d='+j.dl,target:'_blank',style:'text-decoration:none',text:'📄 ऑर्डर पेज'}));
     
-    r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:'/p/?d='+j.dl+'&f=address',target:'_blank',text:'📦 पता 3×2'}));
+    r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:'/p/?d='+j.dl+'&f=address',target:'_blank',text:'📦 पता 4×6'}));
     if(j.card&&j.card.slug)[['front','PVC Front'],['back','PVC Back'],['stand','स्टैंड 3×4'],['wall','दीवार 4×6']].forEach(function(x){r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:'/p/?d='+j.dl+'&f='+x[0],target:'_blank',text:'⬇️ '+x[1]}))});
     if(j.status!=='cancelled'&&j.status!=='delivered'){
       r.appendChild(h('button',{class:'btn b sm',text:'✉️ मेल फिर भेजें',onclick:async function(){this.disabled=true;var x=await fn({action:'send',job:j.id,force:true});toast(MS[x.mail]||x.error||'?');await load()}}));
@@ -117,8 +117,12 @@ function vSet(){var C=D.cfg||{},c=h('div',{class:'c'});c.appendChild(h('h2',{tex
   c.appendChild(h('label',{},[au,' पेमेंट मिलते ही (या ऑर्डर "पक्का" करते ही) PVC/NFC ऑर्डर डिफ़ॉल्ट प्रिंटर को अपने-आप जाए']));
   c.appendChild(h('div',{class:'row'},['डिफ़ॉल्ट रेट: PVC ₹',rp,' NFC ₹',rn]));
   var nw=h('input',{type:'checkbox'});nw.checked=C.nfc_write!==false;
+  /* John 22 Dec 2026: return block on the address sticker ("If undelivered, please return to" + SpyWell InfoTech address, contact, email, website) */
+  var RF=[['ret_name','नाम'],['ret_addr','पता'],['ret_phone','फ़ोन'],['ret_email','ईमेल'],['ret_web','वेबसाइट']],RI={};
+  c.appendChild(h('div',{style:'font-weight:800;margin-top:12px',text:'📦 पते के स्टिकर पर "वापसी का पता" (If undelivered, please return to)'}));
+  RF.forEach(function(f){var i=h('input',{type:'text',style:'width:100%;box-sizing:border-box'});i.value=C[f[0]]||'';RI[f[0]]=i;c.appendChild(h('div',{class:'row'},[h('span',{style:'min-width:70px',text:f[1]}),i]))});
   c.appendChild(h('label',{},[nw,' NFC कार्ड खरीदने वाले ग्राहक अपने ऐप में "NFC कार्ड पर लिखें" देख सकें (हर ऑर्डर पर अलग से भी चालू/बंद)']));
-  c.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{auto:au.checked,rate_pvc:rp.value,rate_nfc:rn.value,nfc_write:nw.checked}});m.className=r.data&&r.data.ok?'ok':'e';m.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),m]));
+  c.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{auto:au.checked,rate_pvc:rp.value,rate_nfc:rn.value,nfc_write:nw.checked,ret_name:RI.ret_name.value,ret_addr:RI.ret_addr.value,ret_phone:RI.ret_phone.value,ret_email:RI.ret_email.value,ret_web:RI.ret_web.value}});m.className=r.data&&r.data.ok?'ok':'e';m.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),m]));
   c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'रेट बदलने से पुराने जॉब की कमाई नहीं बदलती, नए जॉब पर लगती है।'}));app.appendChild(c);
   var c2=h('div',{class:'c'});c2.appendChild(h('h2',{text:'✉️ प्रिंटर को मेल (Brevo)'}));
   c2.appendChild(h('div',{class:C.key?'ok':'e',text:C.key?'✅ Brevo key डला है'+(C.key_at?' ('+dt(C.key_at)+')':''):'⚠️ Brevo key नहीं डला, इसलिए मेल नहीं जाएँगे। ऑर्डर पेज और प्रिंटर पैनल फिर भी चलते हैं।'}));

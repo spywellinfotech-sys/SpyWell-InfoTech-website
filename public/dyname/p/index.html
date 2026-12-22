@@ -13,7 +13,7 @@ a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radi
 (function(){
   var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',q=new URLSearchParams(location.search);
   var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1';
-  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (3×2 इंच)'};
+  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×6 इंच)'};
   var t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
   if(!LB[f]||(!s&&d.length<32)){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
   document.title=LB[f]+' · LiveCard';t.textContent=LB[f]+' बन रहा है…';
