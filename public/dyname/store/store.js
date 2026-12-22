@@ -112,8 +112,9 @@
       throw e;
     }
     await loadRzp();
+    try { window.lcPx && window.lcPx('InitiateCheckout', { value: Math.round(c.amount) / 100, currency: 'INR' }); } catch (x) { }
     var rz = new Razorpay({ key: c.key_id, amount: c.amount, currency: 'INR', name: 'LiveCard', description: 'Order #' + oid, order_id: c.order_id, prefill: { name: name, contact: '+91' + mob, email: mail || '' }, theme: { color: '#ED1C24' },
-      handler: async function (res) { pb.textContent = '⏳ भुगतान जाँचा जा रहा है…'; try { sessionStorage.removeItem('lc_store_pend'); } catch (x) { } try { await fn({ action: 'verify', order_id: res.razorpay_order_id, payment_id: res.razorpay_payment_id, signature: res.razorpay_signature }); done(oid); } catch (e) { er.textContent = 'भुगतान हो गया हो तो चिंता न करें, ऑर्डर #' + oid + ' हमें मिल गया है। हम जाँच कर लेंगे।'; pb.disabled = false; pb.textContent = old; loadOrders(); } },
+      handler: async function (res) { pb.textContent = '⏳ भुगतान जाँचा जा रहा है…'; try { sessionStorage.removeItem('lc_store_pend'); } catch (x) { } try { await fn({ action: 'verify', order_id: res.razorpay_order_id, payment_id: res.razorpay_payment_id, signature: res.razorpay_signature }); try { window.lcPx && window.lcPx('Purchase', { value: Math.round(c.amount) / 100, currency: 'INR' }); } catch (x) { } done(oid); } catch (e) { er.textContent = 'भुगतान हो गया हो तो चिंता न करें, ऑर्डर #' + oid + ' हमें मिल गया है। हम जाँच कर लेंगे।'; pb.disabled = false; pb.textContent = old; loadOrders(); } },
       modal: { ondismiss: function () { pb.disabled = false; pb.textContent = old; er.textContent = 'भुगतान पूरा नहीं हुआ। ऑर्डर #' + oid + ' सेव है, दोबारा "भुगतान करें" दबाएँ। नया ऑर्डर नहीं बनेगा।'; loadOrders(); } } });
     rz.open();
   }

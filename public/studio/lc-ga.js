@@ -60,9 +60,13 @@
   function track(name, params, dedupeKey, ms) {
     if (off) return;
     if (!once(dedupeKey || name + JSON.stringify(params || {}), ms)) return;
+    try { if (W.lcPxGa) W.lcPxGa(name, params); } catch (e) {}   // Meta Pixel (lc-px.js) gets sign_up / card events too
     try { W.gtag('event', name, Object.assign({ lc_area: area() }, params || {})); } catch (e) {}
   }
   W.lcTrack = track;                   // manual hook for page code
+
+  /* Meta Pixel layer (ID comes from the admin setup page; empty ID = off) */
+  try { if (!W.__lcpx) { var px = document.createElement('script'); px.src = '/studio/lc-px.js?v=1'; px.async = true; (document.head || document.documentElement).appendChild(px); } } catch (e) {}
 
   if (off) { if (!W.gtag) W.gtag = function () {}; return; }
 

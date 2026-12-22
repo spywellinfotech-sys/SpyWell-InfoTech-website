@@ -48,7 +48,7 @@ var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div clas
 async function fn(body){var t=(await sb.auth.getSession()).data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify(body)});try{return await r.json()}catch(e){return {error:'net'}}}
 var D=null,BV=null;
 function ubBtn(em){var m=h('span',{});var w=h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'🔓 अनब्लॉक करें',onclick:async function(){m.className='k';m.textContent='⏳…';var r=await fn({action:'unblock',email:em});if(r&&r.ok){m.className='ok';m.textContent='✓ अनब्लॉक, रुके मेल अपने-आप दोबारा जाएँगे';setTimeout(load,1500)}else{m.className='e';m.textContent='नहीं हुआ: '+((r&&r.error)||'?')}}}),m]);return w}
-async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
+async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};try{var px=await sb.from('studio_settings').select('v').eq('k','meta_pixel_id').maybeSingle();D.px=px.data&&px.data.v||''}catch(e){D.px=''}BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
 function st(ok,txt){return h('span',{class:'st '+(ok===true?'y':ok===false?'n':'i'),text:txt||(ok?'✓ हो गया':'बाकी')})}
 function item(c,ok,title,stTxt,how,body){var b=h('div',{class:'it'});b.appendChild(h('div',{class:'it2'},[h('div',{style:'flex:1'},[h('b',{text:title})]),st(ok,stTxt)]));if(how)b.appendChild(h('div',{class:'how',html:how}));if(body)b.appendChild(body);c.appendChild(b)}
 /* Brevo DNS records for livecard.in (from Brevo's domain page). Public values, checked here through Google's public DNS. */
@@ -122,6 +122,14 @@ function draw(){app.textContent='';
   tb2.appendChild(document.createTextNode('PVC ₹'));tb2.appendChild(rp);tb2.appendChild(document.createTextNode(' NFC ₹'));tb2.appendChild(rn);
   tb2.appendChild(h('button',{class:'btn g sm',type:'button',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{rate_pvc:rp.value,rate_nfc:rn.value}});rtm.className=r.data&&r.data.ok?'ok':'e';rtm.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}));tb2.appendChild(rtm);
   item(c,rateOk,'6. प्रिंटर को देने वाला रेट',rateOk?'✓ PVC ₹'+D.rate_pvc+' · NFC ₹'+D.rate_nfc:'बाकी','प्रेस से तय रेट। किसी प्रिंटर का अलग रेट हो तो प्रिंटर पेज पर उसके नाम में डालें। कूरियर खर्च प्रिंटर खुद डालता है और हफ़्तेवार हिसाब में जुड़ता है।',tb2);app.appendChild(c);
+
+  /* Meta Pixel (ads measurement) - optional, not part of the order checklist above */
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'📣 Facebook / Instagram विज्ञापन (Meta Pixel)'}));
+  var xb=h('div',{class:'row'}),xi=h('input',{inputmode:'numeric',autocomplete:'off',placeholder:'Pixel ID (15-16 अंक)',style:'flex:1;min-width:200px'}),xm=h('span',{});xi.value=D.px||'';
+  xb.appendChild(xi);xb.appendChild(h('button',{class:'btn g',type:'button',text:'💾 सेव',onclick:async function(){var v=xi.value.replace(/\s/g,'');if(v&&!/^\d{10,20}$/.test(v)){xm.className='e';xm.textContent='Pixel ID सिर्फ़ अंकों में होती है (15-16 अंक)';return}var r=await sb.rpc('lc_admin_set_pixel',{p_id:v});if(!r.data||!r.data.ok){xm.className='e';xm.textContent='सेव नहीं हुई';return}try{localStorage.removeItem('lc_px_id')}catch(e){}toast(v?'✓ Pixel चालू, अब ad से आई लीड और ऑर्डर Meta में दिखेंगे':'Pixel बंद');await load()}}));xb.appendChild(xm);
+  item(c,D.px?true:null,'Meta Pixel ID',D.px?'✓ चालू':'ज़रूरी नहीं, ad चलाने से पहले डालें',
+    'कहाँ से: <a href="https://business.facebook.com/events_manager2/" target="_blank" rel="noopener">Meta Events Manager</a> → <b>Connect data</b> (+) → <b>Web</b> → नाम "LiveCard" → बनने के बाद ऊपर दिखी <b>Pixel ID</b> (सिर्फ़ अंक) कॉपी करके यहाँ डालें। कोड लगाने वाला कोई कदम न करें, वह livecard.in पर पहले से तैयार है। ID डालते ही होम, स्टोर, लीड फ़ॉर्म और कार्ड बनाने के पेज पर अपने-आप चालू हो जाता है (ग्राहकों के कार्ड पेज और ऐप में नहीं)।',xb);
+  app.appendChild(c);
 
   /* 5. payments (info) */
   c=h('div',{class:'c'});c.appendChild(h('h2',{text:'💳 ग्राहक का पेमेंट'}));

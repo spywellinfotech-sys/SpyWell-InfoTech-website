@@ -89,7 +89,7 @@ input:focus,textarea:focus{outline:none;border-color:#ED1C24}
 (function(){var $=function(i){return document.getElementById(i)},T0=Date.now(),WA='919837900303';
 var q=new URLSearchParams(location.search),utm={};
 ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','src','ref','post'].forEach(function(k){var v=q.get(k);if(v)utm[k]=v.slice(0,80)});
-var AL={fb:'facebook',facebook:'facebook',insta:'instagram',ig:'instagram',instagram:'instagram',wa:'whatsapp',whatsapp:'whatsapp',yt:'youtube',youtube:'youtube',google:'google'};
+var AL={fb:'facebook',facebook:'facebook',insta:'instagram',ig:'instagram',instagram:'instagram',msg:'messenger',messenger:'messenger',an:'audience_network',wa:'whatsapp',whatsapp:'whatsapp',yt:'youtube',youtube:'youtube',google:'google'};
 function src(){var s=(q.get('src')||q.get('utm_source')||q.get('ref')||'').toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,30);if(s)return AL[s]||s;
  var ua=navigator.userAgent||'';if(/Instagram/i.test(ua))return 'instagram';if(/FBAN|FBAV|FB_IAB/i.test(ua))return 'facebook';
  var r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
@@ -111,7 +111,7 @@ $('fm').addEventListener('submit',async function(ev){ev.preventDefault();var er=
  try{var r=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/studio_card_request',{method:'POST',headers:{apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d','Content-Type':'application/json'},
    body:JSON.stringify({p_name:nm,p_mobile:mb,p_business:bz,p_city:ci||null,p_kind:'visiting',p_note:nt||null,p_source:SRC,p_utm:utm,p_hp:hp||null,p_interest:it})});
   var d=await r.json();
-  if(d&&d.ok){var t='नमस्ते, मैंने LiveCard का फ़ॉर्म भरा है। नाम: '+nm+', काम: '+bz+', मुझे चाहिए: '+LBL[it]+'.';
+  if(d&&d.ok){try{window.lcPx&&window.lcPx('Lead',{content_name:it,content_category:SRC})}catch(x){}var t='नमस्ते, मैंने LiveCard का फ़ॉर्म भरा है। नाम: '+nm+', काम: '+bz+', मुझे चाहिए: '+LBL[it]+'.';
    $('f').innerHTML='<div class="ok"><div class="e">🎉</div><b style="font-size:20px">धन्यवाद, '+nm.replace(/[<>&"]/g,'')+' जी!</b><p class="k">Thank you! LiveCard टीम जल्दी ही आपको <b>'+mb+'</b> पर WhatsApp या कॉल करेगी।</p>'+
     '<a class="mk" href="/studio/?utm_source=lead_form">🪪 अभी अपना फ़्री डिजिटल कार्ड बनाइए</a><a class="wa" href="https://wa.me/'+WA+'?text='+encodeURIComponent(t)+'">💬 WhatsApp पर बात करें</a><a class="hm" href="/">🏠 LiveCard देखें</a></div>';
    window.scrollTo(0,0);return}
