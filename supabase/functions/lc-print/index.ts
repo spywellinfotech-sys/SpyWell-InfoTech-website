@@ -54,13 +54,13 @@ function cardsOf(p: any): Card[] | null {
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 
 // John: "Pdf File Name User ID ke name se print honi chahiye" ("LC9999999 wali") and "Pdf ke sath size bhi tag karo":
-// 1. Pvc card Front 2. pvc card back 3. qr table stand 3*4 4. QR wall sticker 4*6 5. User Address 3*2
+// 1. Pvc card Front 2. pvc card back 3. qr table stand 3*4 4. QR wall sticker 4*6 5. User Address (now 4*3, "4*6 Size bada hai")
 const KIND: Record<string, { file: string; label: string }> = {
   front: { file: "pvc-front-85x54mm", label: "1. PVC कार्ड Front · 85×54 mm" },
   back: { file: "pvc-back-85x54mm", label: "2. PVC कार्ड Back · 85×54 mm" },
   stand: { file: "qr-table-stand-3x4in", label: "3. QR टेबल स्टैंड · 3×4 इंच" },
   wall: { file: "qr-wall-sticker-4x6in", label: "4. QR दीवार स्टिकर · 4×6 इंच" },
-  address: { file: "address-4x6in", label: "5. यूज़र का पता · 4×6 इंच" },
+  address: { file: "address-4x3in", label: "5. यूज़र का पता · 4×3 इंच" },
   both: { file: "pvc-front-back-85x54mm", label: "PVC कार्ड Front + Back · 85×54 mm" }, // older links only
 };
 const KINDS = ["front", "back", "stand", "wall", "address"];
