@@ -9,7 +9,7 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
   const PW = (W + 2 * BL) * U, PH = (H + 2 * BL) * U;
   const doc = await PDFDocument.create();
   doc.setTitle('LiveCard print card'); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
-    const front = await doc.embedJpg(a.front), back = a.back ? await doc.embedJpg(a.back) : null;
+    const front = a.noFront ? null : await doc.embedJpg(a.front), back = a.back && !a.noBack ? await doc.embedJpg(a.back) : null;
   const X = (u) => (u + BL) * U, Y = (u) => PH - (u + BL) * U; // canvas -> pdf (y down -> y up)
   const hex = (h) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
   // text: shaped with HarfBuzz (correct Hindi joins), drawn as vector outlines (no font embedding)
@@ -34,7 +34,7 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
     if (d) page.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
   }
   const nameOf = (t) => { t = String(t || '').trim(); return (!t || /^(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i.test(t)) ? 'LiveCard' : t; };
-  for (const c of a.cards) {
+  for (const c of (a.noFront ? [] : a.cards)) {
     const p = doc.addPage([PW, PH]);
     p.drawImage(front, { x: 0, y: 0, width: PW, height: PH });
     center(p, 'xb', nameOf(c.title), 224, 440, 50, hex('#7a0a10'));
@@ -65,6 +65,6 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
       center(p, 'b', 'Tap', cy + 72, 200, 13, hex('#555555'), cx);
     }
   }
-  if (back) { const p = doc.addPage([PW, PH]); p.drawImage(back, { x: 0, y: 0, width: PW, height: PH }); }
+  if (back && !a.noBack) { const p = doc.addPage([PW, PH]); p.drawImage(back, { x: 0, y: 0, width: PW, height: PH }); }
   return await doc.save();
 }

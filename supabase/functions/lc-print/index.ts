@@ -2,10 +2,13 @@
 // PDF = same layout as Admin -> Print card (printcard.js): front (name, QR to the card, link, NFC mark) + back, 2 mm bleed.
 // Text is shaped with HarfBuzz (Hindi names join correctly) and drawn as outlines, so the print shop needs no font.
 // Mail goes through Brevo (API key pasted by the admin, kept in Vault). Zoho info@ is not used (it got blocked for volume).
+// John: "Har mail me 3 design attach" / "Ya mail me download link" / "Design printer ke click karte hi bane":
+// the mail carries private links; each click builds the design fresh from the live card (nothing is stored).
 // Calls:
-//   {action:'send', job}   from the DB (x-lc-key) or the admin (JWT): make/refresh the PDF, mail it with the delivery address.
-//   {action:'pdf', job}    admin or that job's printer (JWT): returns a 10-minute download link.
-//   {action:'test'}        admin (JWT): sends a sample mail (sample card, no customer data) to the admin's own login email.
+//   GET ?d=<job token>&f=front|back|both   download one design (built now). First download marks the job "received".
+//   {action:'send', job}   from the DB (x-lc-key) or the admin (JWT): mail the printer (address + order page + 3 links).
+//   {action:'test'}        admin (JWT): sample mail (sample card, no customer data) to the admin's own login email.
+//   {action:'selftest'}    x-lc-key: builds the 3 sample PDFs, sends nothing.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
@@ -15,11 +18,11 @@ import { buildCardPdf } from "./card.ts";
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-lc-key",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const BUCKET = "lc-print-jobs", SITE = "https://livecard.in";
+const SITE = "https://livecard.in", FN = "https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print";
 const ASSET_SRC = ["https://raw.githubusercontent.com/spywellinfotech-sys/SpyWell-InfoTech-website/main/public/studio/print/", SITE + "/studio/print/"];
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as any)[c]);
 
@@ -34,9 +37,11 @@ async function asset(name: string): Promise<Uint8Array> {
 }
 
 type Card = { title: string; url: string; link: string; nfc: boolean };
-async function makePdf(cards: Card[]): Promise<Uint8Array> {
+// 3 files per order (John: "Har mail me 3 design attach"): front only, back only, and both sides in one file
+const PARTS = [{ k: "front", noBack: true, label: "Front" }, { k: "back", noFront: true, label: "Back" }, { k: "both", label: "Front-Back" }] as const;
+async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolean } = {}): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
-  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards });
+  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, ...part });
 }
 function cardsOf(p: any): Card[] | null {
   const c = p.card; if (!c || !c.slug) return null;
@@ -47,31 +52,20 @@ function cardsOf(p: any): Card[] | null {
 }
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 
-async function ensurePdf(p: any, force = false): Promise<{ path: string; bytes?: Uint8Array } | null> {
-  const cards = cardsOf(p); if (!cards) return null;
-  const path = `job-${p.job.id}/LiveCard-order-${p.order.id}.pdf`;
-  if (!force && p.job.pdf_path) {
-    const d = await sb.storage.from(BUCKET).download(p.job.pdf_path);
-    if (!d.error && d.data) return { path: p.job.pdf_path, bytes: new Uint8Array(await d.data.arrayBuffer()) };
-  }
-  const bytes = await makePdf(cards);
-  const up = await sb.storage.from(BUCKET).upload(path, bytes, { contentType: "application/pdf", upsert: true });
-  if (up.error) throw new Error("upload " + up.error.message);
-  await sb.from("lc_print_jobs").update({ pdf_path: path, pdf_at: new Date().toISOString() }).eq("id", p.job.id);
-  return { path, bytes };
-}
+const fname = (oid: unknown, k: string) => `LiveCard-order-${oid}-${PARTS.find((x) => x.k === k)!.label}.pdf`;
+const dlLinks = (tok: string, oid: unknown) => PARTS.map((x) => ({ name: fname(oid, x.k), url: `${FN}?d=${tok}&f=${x.k}` }));
 
-async function brevo(key: string, m: { fromEmail: string; fromName: string; to: string; toName: string; subject: string; html: string; text: string; file?: { name: string; bytes: Uint8Array } }) {
+async function brevo(key: string, m: { fromEmail: string; fromName: string; to: string; toName: string; subject: string; html: string; text: string; files?: { name: string; bytes: Uint8Array }[] }) {
   const body: any = { sender: { email: m.fromEmail, name: m.fromName }, to: [{ email: m.to, name: m.toName || m.to }], subject: m.subject, htmlContent: m.html, textContent: m.text,
     replyTo: { email: m.fromEmail, name: m.fromName } };
-  if (m.file) body.attachment = [{ name: m.file.name, content: b64(m.file.bytes) }];
+  if (m.files && m.files.length) body.attachment = m.files.map((f) => ({ name: f.name, content: b64(f.bytes) }));
   const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": key, "Content-Type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
   const t = await r.text();
   if (!r.ok) throw new Error("brevo " + r.status + " " + t.slice(0, 200));
   return t;
 }
 
-function mailBody(p: any, hasPdf: boolean) {
+function mailBody(p: any, hasPdf: boolean, links: { name: string; url: string }[] = [], page = "") {
   const o = p.order, j = p.job, c = p.card;
   const what = [j.pvc ? `PVC कार्ड × ${j.pvc}` : "", j.nfc ? `NFC कार्ड × ${j.nfc}` : ""].filter(Boolean).join(" + ") || "कार्ड";
   const addr = [o.addr, o.city, o.state, o.pin ? "PIN " + o.pin : ""].filter(Boolean).join(", ");
@@ -83,13 +77,14 @@ function mailBody(p: any, hasPdf: boolean) {
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:560px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${o.id}</h2>
 <p style="margin:0 0 10px"><b>${esc(what)}</b></p>
-<p style="margin:0 0 10px">${hasPdf ? "प्रिंट वाली PDF (आगे + पीछे, 2 mm bleed, 53.98 × 85.6 mm) इस मेल के साथ लगी है।" : "इस ऑर्डर का कार्ड अभी तैयार नहीं है, PDF बाद में पैनल में मिलेगी।"}</p>
+<p style="margin:0 0 10px">${hasPdf ? "नीचे 3 डिज़ाइन के डाउनलोड लिंक हैं: 1) कार्ड आगे (Front), 2) कार्ड पीछे (Back), 3) दोनों तरफ़ एक फ़ाइल में (Front-Back)। दबाते ही ताज़ा डिज़ाइन बनकर डाउनलोड होगा। साइज़ 53.98 × 85.6 mm, चारों तरफ़ 2 mm bleed।" : "इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में ऑर्डर पेज पर मिलेगा।"}</p>
 <h3 style="margin:14px 0 6px">🚚 डिलीवरी पता</h3><table style="border-collapse:collapse;font:15px Arial">${tbl}</table>
+${links.length ? `<p style="margin:12px 0 4px"><b>⬇️ डाउनलोड लिंक</b> (सिर्फ़ इस ऑर्डर के लिए, 60 दिन चलेंगे):</p>${links.map((l, i) => `<p style="margin:2px 0">${i + 1}) <a href="${l.url}">${esc(l.name)}</a></p>`).join("")}` : ""}
 ${link ? `<p style="margin:12px 0 0">QR इस कार्ड पर खुलता है: <a href="${link}">${esc(link)}</a> (छापने के बाद एक बार स्कैन करके जाँच लें)</p>` : ""}
-<p style="margin:16px 0 0"><a href="${panel}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">प्रिंटर पैनल खोलें</a></p>
-<p style="color:#666;font-size:13px;margin-top:12px">छपने और भेजने के बाद पैनल में स्टेटस बदलें और कूरियर/ट्रैकिंग नंबर डालें। ग्राहक की जानकारी सिर्फ़ इस ऑर्डर की छपाई और डिलीवरी के लिए है।</p>
+<p style="margin:16px 0 0"><a href="${page || panel}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">ऑर्डर खोलें${j.nfc ? " · NFC लिखें" : ""} · स्टेटस बदलें</a></p>
+<p style="color:#666;font-size:13px;margin-top:12px">${j.nfc ? "NFC कार्ड है: ऑर्डर पेज फ़ोन (Android, Chrome या LiveCard ऐप) में खोलें, NFC लिखें दबाएँ और कार्ड फ़ोन के पीछे लगाएँ। " : ""}छपने और भेजने के बाद ऑर्डर पेज पर स्टेटस बदलें और कूरियर/ट्रैकिंग नंबर डालें। ग्राहक की जानकारी सिर्फ़ इस ऑर्डर की छपाई और डिलीवरी के लिए है।</p>
 <p style="color:#999;font-size:12px">LiveCard.in · admin@livecard.in</p></div>`;
-  const text = `LiveCard print order #${o.id}\n${what}\n\nDelivery:\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\n${link ? "Card: " + link + "\n" : ""}${hasPdf ? "Print PDF attached.\n" : ""}Panel: ${panel}`;
+  const text = `LiveCard print order #${o.id}\n${what}\n\nDelivery:\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\n${link ? "Card: " + link + "\n" : ""}${page ? "Order page: " + page + "\n" : ""}${links.map((l) => l.name + ": " + l.url).join("\n")}${links.length ? "\n" : ""}Panel: ${panel}`;
   return { subject, html, text };
 }
 
@@ -98,23 +93,42 @@ async function send(jobId: number, force = false) {
   if (error || !p) return { ok: false, error: "nojob" };
   const upd = (x: Record<string, unknown>) => sb.from("lc_print_jobs").update({ ...x, updated_at: new Date().toISOString() }).eq("id", jobId);
   if (p.job.status === "cancelled") return { ok: false, error: "cancelled" };
-  let pdf: { path: string; bytes?: Uint8Array } | null = null, pdfErr = "";
-  try { pdf = await ensurePdf(p, force); } catch (e) { pdfErr = String((e as Error)?.message || e); console.log("pdf", jobId, pdfErr); }
   const em = String(p.printer.email || "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { await upd({ mail_state: "noemail", mail_err: pdfErr || null }); return { ok: true, mail: "noemail", pdf: !!pdf }; }
-  if (!p.key) { await upd({ mail_state: "nokey", mail_err: pdfErr || null }); return { ok: true, mail: "nokey", pdf: !!pdf }; }
-  if (p.job.mail_state === "sent" && !force) return { ok: true, mail: "sent", pdf: !!pdf };
-  const m = mailBody(p, !!pdf?.bytes);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { await upd({ mail_state: "noemail" }); return { ok: true, mail: "noemail" }; }
+  if (!p.key) { await upd({ mail_state: "nokey" }); return { ok: true, mail: "nokey" }; }
+  if (p.job.mail_state === "sent" && !force) return { ok: true, mail: "sent" };
+  const tok = p.job.dl_token, has = !!(p.card && p.card.slug);
+  const m = mailBody(p, has, has ? dlLinks(tok, p.order.id) : [], `${SITE}/studio/printer/?d=${tok}`);
   try {
-    await brevo(p.key, { fromEmail: p.cfg.from_email, fromName: p.cfg.from_name || "LiveCard", to: em, toName: p.printer.shop || p.printer.name, ...m,
-      file: pdf?.bytes ? { name: `LiveCard-order-${p.order.id}.pdf`, bytes: pdf.bytes } : undefined });
-    await upd({ mail_state: "sent", mail_at: new Date().toISOString(), mail_err: pdfErr || null, mail_tries: (p.job.mail_tries || 0) + 1 });
-    return { ok: true, mail: "sent", pdf: !!pdf };
+    await brevo(p.key, { fromEmail: p.cfg.from_email, fromName: p.cfg.from_name || "LiveCard", to: em, toName: p.printer.shop || p.printer.name, ...m });
+    await upd({ mail_state: "sent", mail_at: new Date().toISOString(), mail_err: null, mail_tries: (p.job.mail_tries || 0) + 1 });
+    return { ok: true, mail: "sent" };
   } catch (e) {
     const msg = String((e as Error)?.message || e).slice(0, 300);
     await upd({ mail_state: "failed", mail_err: msg, mail_tries: (p.job.mail_tries || 0) + 1 });
-    return { ok: false, mail: "failed", error: msg, pdf: !!pdf };
+    return { ok: false, mail: "failed", error: msg };
   }
+}
+
+function page(msg: string, st = 200) {
+  return new Response(msg, { status: st, headers: { ...cors, "Content-Type": "text/plain; charset=utf-8" } });
+}
+async function download(u: URL): Promise<Response> {
+  const f = u.searchParams.get("f") || "both", part = PARTS.find((x) => x.k === f);
+  if (!part) return page("Wrong link", 400);
+  let cards: Card[] | null, oid: unknown;
+  if (u.searchParams.get("sample") === "1") { // sample design for the admin's test mail (no customer data)
+    cards = [{ title: "LiveCard", url: SITE + "/v/livecard", link: SITE + "/v/livecard", nfc: true }]; oid = "SAMPLE";
+  } else {
+    const tok = (u.searchParams.get("d") || "").replace(/[^a-f0-9]/g, "");
+    if (tok.length < 32) return page("Wrong link", 400);
+    const { data: p } = await sb.rpc("lc_pr_dl", { p_token: tok });
+    if (!p) return page("यह लिंक अब नहीं चलता (ऑर्डर रद्द या पुराना)। LiveCard से संपर्क करें: admin@livecard.in", 404);
+    cards = cardsOf(p); oid = p.order.id;
+    if (!cards) return page("इस ऑर्डर का कार्ड अभी चुना नहीं गया है। LiveCard से संपर्क करें: admin@livecard.in", 409);
+  }
+  const bytes = await makePdf(cards, part as any), name = fname(oid, part.k);
+  return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" } });
 }
 
 async function who(req: Request): Promise<{ uid: string; email: string; admin: boolean } | null> {
@@ -128,6 +142,7 @@ async function who(req: Request): Promise<{ uid: string; email: string; admin: b
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (req.method === "GET") return download(new URL(req.url)).catch((e) => { console.log("dl", String(e)); return page("डिज़ाइन नहीं बन पाया, थोड़ी देर बाद दोबारा खोलें।", 500); });
   if (req.method !== "POST") return json({ error: "method" }, 405);
   let b: any = {};
   try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
@@ -138,6 +153,11 @@ Deno.serve(async (req) => {
       const { data: c } = await sb.from("lc_print_cfg").select("fn_key").eq("id", 1).maybeSingle();
       if (!c || c.fn_key !== key) return json({ error: "denied" }, 403);
       if (b.action === "send" && job) return json(await send(job));
+      if (b.action === "selftest") { // health check: builds the 3 sample PDFs, sends nothing
+        const t0 = Date.now(), tc = [{ title: "सुरेश कुमार प्रधान", url: SITE + "/v/livecard", link: SITE + "/v/livecard", nfc: true }], sizes: number[] = [];
+        for (const x of PARTS) sizes.push((await makePdf(tc, x as any)).length);
+        return json({ ok: true, sizes, ms: Date.now() - t0 });
+      }
       return json({ error: "action" }, 400);
     }
     const me = await who(req);
@@ -146,28 +166,16 @@ Deno.serve(async (req) => {
       if (!me.admin || !job) return json({ error: "denied" }, 403);
       return json(await send(job, !!b.force));
     }
-    if (b.action === "pdf") {
-      if (!job) return json({ error: "job" }, 400);
-      const { data: p } = await sb.rpc("lc_pr_job_payload", { p_job: job });
-      if (!p) return json({ error: "nojob" }, 404);
-      if (!me.admin && !(p.printer.user_id === me.uid && p.printer.active)) return json({ error: "denied" }, 403);
-      const pdf = await ensurePdf(p, !!b.force && me.admin);
-      if (!pdf) return json({ error: "nocard" }, 200);
-      const s = await sb.storage.from(BUCKET).createSignedUrl(pdf.path, 600, { download: `LiveCard-order-${p.order.id}.pdf` });
-      if (s.error) return json({ error: "sign" }, 500);
-      return json({ ok: true, url: s.data.signedUrl });
-    }
     if (b.action === "test") {
       if (!me.admin) return json({ error: "denied" }, 403);
       const { data: c } = await sb.from("lc_print_cfg").select("from_email,from_name").eq("id", 1).maybeSingle();
       const { data: k } = await sb.rpc("lc_pr_test_key");
       if (!k) return json({ error: "nokey" });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(me.email)) return json({ error: "noemail" });
-      const bytes = await makePdf([{ title: "LiveCard", url: SITE + "/v/livecard", link: SITE + "/v/livecard", nfc: true }]);
       const p = { order: { id: "TEST", name: "Sample Customer", mobile: "9000000000", addr: "Sample address", city: "Saharanpur", state: "Uttar Pradesh", pin: "247001", note: "यह टेस्ट मेल है" }, job: { pvc: 0, nfc: 1 }, card: { slug: "livecard" } };
-      const m = mailBody(p, true);
+      const m = mailBody(p, true, PARTS.map((x) => ({ name: fname("TEST", x.k), url: `${FN}?sample=1&f=${x.k}` })), `${SITE}/studio/printer/`);
       try {
-        await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to: me.email, toName: "LiveCard Admin", ...m, subject: "[TEST] " + m.subject, file: { name: "LiveCard-sample.pdf", bytes } });
+        await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to: me.email, toName: "LiveCard Admin", ...m, subject: "[TEST] " + m.subject });
         return json({ ok: true, to: me.email });
       } catch (e) { return json({ error: "failed", detail: String((e as Error)?.message || e).slice(0, 300) }); }
     }

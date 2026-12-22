@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>प्रिंटर वेंडर (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 90px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kp div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer}.kp b{display:block;font-size:20px;color:var(--w)}.kp i{font-style:normal;font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow:auto;margin-top:12px}.tabs button{flex:none;border:1.5px solid #f1c4c6;background:#fff;color:var(--w);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13.5px}.tabs button.on{background:var(--r);color:#fff;border-color:var(--r)}
+.btn{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;cursor:pointer}
+.btn.g{background:linear-gradient(135deg,#16a34a,#0f7a37)}.btn.b{background:#1d4ed8}.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}.btn.sm{padding:6px 10px;font-size:13px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input,select,textarea{padding:9px;border:1.5px solid #d6d9e0;border-radius:10px;font:15px system-ui,sans-serif;background:#fff}
+label.f{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}label.f input,label.f textarea{width:100%}
+.it{border-top:1px solid var(--line);padding:10px 0}.it:first-of-type{border-top:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.t-assigned{background:#fdecec;color:#b00020}.t-received{background:#fff4e5;color:#8a5300}.t-printed{background:#eef4ff;color:#1d4ed8}.t-shipped{background:#e9f8ef;color:#0f7a37}.t-delivered{background:#f1f2f6;color:#374151}.t-cancelled{background:#f1f2f6;color:#9aa}
+.m-sent{color:#0f7a37}.m-failed,.m-nokey,.m-noemail{color:#b00020}.m-wait{color:#8a5300}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13px}.ok{color:var(--g);font-weight:700;font-size:13px}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13.5px}
+.note ol{margin:6px 0 0;padding-left:20px}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">←</a><b>🖨️ प्रिंटर वेंडर</b><a href="/studio/store/?t=ord">ऑर्डर</a></div>
+<div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',app=document.getElementById('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
+function dt(s){try{return new Date(s).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700;max-width:90vw'});document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+function copy(t){function ok(){toast('✅ कॉपी हो गया')}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var x=h('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}x.remove()}}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
+var SN={assigned:'🆕 भेजा',received:'📥 प्रिंटर को मिला',printed:'🖨️ छप गया',shipped:'🚚 भेज दिया',delivered:'✅ पहुँच गया',cancelled:'❌ रद्द'};
+var MS={wait:'⏳ मेल जा रहा है',sent:'✉️ मेल गया',failed:'❌ मेल नहीं गया',nokey:'⚠️ मेल सेटअप बाकी',noemail:'⚠️ प्रिंटर का ईमेल नहीं',off:'मेल बंद'};
+var D=null,TAB=location.hash==='#set'?'set':'orders',OPEN=null;
+async function load(){var r=await sb.rpc('lc_pr_admin_data');D=r.data||{cfg:{},printers:[],jobs:[],open_orders:[],payouts:[]};draw()}
+async function fn(body){var t=(await sb.auth.getSession()).data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify(body)});try{return await r.json()}catch(e){return {error:'net'}}}
+function pname(id){var p=(D.printers||[]).filter(function(x){return x.id===id})[0];return p?(p.shop||p.name):'?'}
+function draw(){app.textContent='';var C=D.cfg||{},P=D.printers||[],J=D.jobs||[],O=D.open_orders||[];
+  var open=J.filter(function(j){return ['assigned','received','printed'].indexOf(j.status)>=0}).length,due=P.reduce(function(a,p){return a+((p.stats||{}).balance||0)},0);
+  var kp=h('div',{class:'kp'});[[O.length,'सौंपने बाकी','orders'],[open,'छपाई में','jobs'],[P.filter(function(p){return p.active}).length,'प्रिंटर','printers'],[rs(due),'प्रिंटर को देना','printers']].forEach(function(x){kp.appendChild(h('div',{onclick:function(){TAB=x[2];draw()}},[h('b',{text:String(x[0])}),h('i',{text:x[1]})]))});app.appendChild(kp);
+  if(!C.key||!P.some(function(p){return p.is_default&&p.active}))app.appendChild(h('div',{class:'c note',html:(!C.key?'⚠️ <b>प्रिंटर को ऑटो-मेल अभी बंद है:</b> Brevo का API key नहीं डला। <a href="#set" id="go-set">सेटिंग खोलें</a><br>':'')+(!P.some(function(p){return p.is_default&&p.active})?'⚠️ <b>डिफ़ॉल्ट प्रिंटर नहीं चुना</b>, इसलिए नए ऑर्डर अपने-आप किसी प्रिंटर को नहीं जाएँगे।':'')}));
+  var gs=document.getElementById('go-set');if(gs)gs.onclick=function(e){e.preventDefault();TAB='set';draw()};
+  var tb=h('div',{class:'tabs'});[['orders','🧾 सौंपें ('+O.length+')'],['jobs','🖨️ प्रिंट जॉब'],['printers','👥 प्रिंटर'],['set','⚙️ मेल/सेटिंग']].forEach(function(t){tb.appendChild(h('button',{class:TAB===t[0]?'on':'',text:t[1],onclick:function(){TAB=t[0];draw()}}))});app.appendChild(tb);
+  ({orders:vOrders,jobs:vJobs,printers:vPrinters,set:vSet})[TAB]()}
+function psel(cur){var se=h('select',{});(D.printers||[]).filter(function(p){return p.active}).forEach(function(p){var o=h('option',{value:p.id,text:(p.shop||p.name)+(p.city?' · '+p.city:'')+(p.is_default?' (डिफ़ॉल्ट)':'')});if(cur?p.id===cur:p.is_default)o.selected=true;se.appendChild(o)});return se}
+async function assign(order,printer,msg){msg.className='k';msg.textContent='⏳…';var r=await sb.rpc('lc_pr_admin_assign',{p_order:order,p_printer:+printer});
+  if(r.error||!r.data||!r.data.ok){msg.className='e';msg.textContent={printer:'प्रिंटर चुनें',shipped:'यह ऑर्डर भेजा जा चुका है'}[r.data&&r.data.error]||'नहीं हुआ';return}
+  var m=await fn({action:'send',job:r.data.job,force:true});toast(m.mail==='sent'?'✅ प्रिंटर को सौंपा और मेल गया':'✅ प्रिंटर को सौंपा · '+(MS[m.mail]||'मेल नहीं गया'));await load()}
+function vOrders(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🧾 PVC/NFC ऑर्डर जो अभी किसी प्रिंटर को नहीं गए'}));
+  if(!(D.printers||[]).some(function(p){return p.active})){c.appendChild(h('div',{class:'k',text:'पहले "प्रिंटर" टैब में एक प्रिंटर जोड़ें।'}));app.appendChild(c);return}
+  var O=D.open_orders||[];if(!O.length)c.appendChild(h('div',{class:'k',text:'कोई ऑर्डर बाकी नहीं। पेमेंट वाले नए ऑर्डर डिफ़ॉल्ट प्रिंटर को अपने-आप जाते हैं।'}));
+  O.forEach(function(o){var it=h('div',{class:'it'}),se=psel(),m=h('span',{});
+    it.appendChild(h('div',{},[h('b',{text:'#'+o.id+' · '+(o.name||'ग्राहक')+' · '+[o.pvc?'PVC × '+o.pvc:'',o.nfc?'NFC × '+o.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag '+(o.ready?'t-shipped':'t-received'),text:o.ready?(o.paid?'💰 पेमेंट मिला':'✅ पक्का'):'⏳ पेमेंट/पक्का बाकी'})]));
+    it.appendChild(h('div',{class:'k',text:dt(o.at)+(o.city?' · '+o.city:'')+(o.card?' · livecard.in/v/'+o.card:' · ⚠️ कार्ड नहीं चुना')}));
+    it.appendChild(h('div',{class:'row'},[se,h('button',{class:'btn g sm',text:'🖨️ प्रिंटर को भेजें',onclick:function(){if(!o.ready&&!confirm('इस ऑर्डर का पेमेंट/पक्का होना बाकी है। फिर भी प्रिंटर को भेजें?'))return;assign(o.id,se.value,m)}}),m]));c.appendChild(it)});
+  app.appendChild(c)}
+function vJobs(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ प्रिंट जॉब'}));var J=D.jobs||[];if(!J.length)c.appendChild(h('div',{class:'k',text:'अभी कोई जॉब नहीं।'}));
+  J.forEach(function(j){var it=h('div',{class:'it'});
+    it.appendChild(h('div',{},[h('b',{text:'#'+j.order+' · '+(j.name||'')+' · '+[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status})]));
+    it.appendChild(h('div',{class:'k',html:'🖨️ '+pname(j.printer).replace(/</g,'&lt;')+' · '+dt(j.at)+(j.auto?' · अपने-आप':'')+' · <span class="m-'+j.mail+'">'+(MS[j.mail]||j.mail)+'</span>'+(j.dl_count?' · ⬇️ '+j.dl_count+' बार डाउनलोड':'')+(j.nfc?(j.nfc_at?' · 📶 NFC लिखा'+(j.nfc_locked?' 🔒':''):' · 📶 NFC बाकी'):'')+' · कमाई '+rs(j.rate)}));
+    if(j.mail_err&&j.mail!=='sent')it.appendChild(h('div',{class:'e',text:j.mail_err.slice(0,160)}));
+    if(j.courier||j.tracking)it.appendChild(h('div',{class:'k',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')}));
+    var r=h('div',{class:'row'}),m=h('span',{});
+    r.appendChild(h('a',{class:'btn alt sm',href:'/studio/printer/?d='+j.dl,target:'_blank',style:'text-decoration:none',text:'📄 ऑर्डर पेज'}));
+    if(j.card&&j.card.slug)[['front','आगे'],['back','पीछे'],['both','दोनों']].forEach(function(x){r.appendChild(h('a',{class:'btn alt sm',style:'text-decoration:none',href:FN+'?d='+j.dl+'&f='+x[0],target:'_blank',text:'⬇️ '+x[1]}))});
+    if(j.status!=='cancelled'&&j.status!=='delivered'){
+      r.appendChild(h('button',{class:'btn b sm',text:'✉️ मेल फिर भेजें',onclick:async function(){this.disabled=true;var x=await fn({action:'send',job:j.id,force:true});toast(MS[x.mail]||x.error||'?');await load()}}));
+      var se=psel(j.printer);r.appendChild(se);r.appendChild(h('button',{class:'btn alt sm',text:'प्रिंटर बदलें',onclick:function(){if(+se.value===j.printer){toast('यही प्रिंटर पहले से है');return}assign(j.order,se.value,m)}}));
+      var st=h('select',{});['assigned','received','printed','shipped','delivered','cancelled'].forEach(function(k){var o=h('option',{value:k,text:SN[k]});if(k===j.status)o.selected=true;st.appendChild(o)});r.appendChild(st);
+      r.appendChild(h('button',{class:'btn alt sm',text:'स्टेटस सेव',onclick:async function(){if(st.value==='cancelled'&&!confirm('यह प्रिंट जॉब रद्द करें? प्रिंटर का लिंक बंद हो जाएगा।'))return;var x=await sb.rpc('lc_pr_job_set',{p_job:j.id,p_status:st.value,p_courier:null,p_tracking:null});toast(x.data&&x.data.ok?'✓ सेव':'नहीं हुआ');await load()}}))}
+    r.appendChild(m);it.appendChild(r);c.appendChild(it)});
+  app.appendChild(c)}
+function form(p){p=p||{};var f=h('div',{style:'background:#fafafa;border:1px dashed #d6d9e0;border-radius:12px;padding:10px;margin-top:8px'}),I={};
+  [['name','नाम *'],['shop','दुकान/प्रेस का नाम'],['city','शहर'],['mobile','मोबाइल'],['email','ईमेल (ऑर्डर इसी पर जाएँगे)'],['rate_pvc','PVC रेट ₹/कार्ड (खाली = डिफ़ॉल्ट '+(D.cfg.rate_pvc||0)+')'],['rate_nfc','NFC रेट ₹/कार्ड (खाली = डिफ़ॉल्ट '+(D.cfg.rate_nfc||0)+')'],['note','नोट']].forEach(function(z){var i=h('input',{});i.value=p[z[0]]==null?'':p[z[0]];if(/rate|mobile/.test(z[0]))i.inputMode='numeric';I[z[0]]=i;f.appendChild(h('label',{class:'f'},[z[1],i]))});
+  var df=h('input',{type:'checkbox'});df.checked=p.id?!!p.is_default:!(D.printers||[]).length;var ac=h('input',{type:'checkbox'});ac.checked=p.id?!!p.active:true;
+  f.appendChild(h('div',{class:'row'},[h('label',{},[df,' डिफ़ॉल्ट प्रिंटर (नए ऑर्डर अपने-आप इसे)']),h('label',{},[ac,' चालू'])]));var m=h('span',{});
+  f.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',text:'💾 सेव',onclick:async function(){var x={id:p.id||null,is_default:df.checked,active:ac.checked};Object.keys(I).forEach(function(k){x[k]=I[k].value});
+    var r=await sb.rpc('lc_pr_admin_save',{p:x});if(r.error||!r.data||!r.data.ok){m.className='e';m.textContent={name:'नाम डालें',email:'ईमेल सही नहीं',mobile:'मोबाइल सही नहीं'}[r.data&&r.data.error]||'नहीं हुआ';return}OPEN=r.data.id;toast('✓ सेव');await load()}}),m]));return f}
+function vPrinters(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'👥 प्रिंटर वेंडर'}));var P=D.printers||[];
+  var add=h('div',{});c.appendChild(h('button',{class:'btn',text:'➕ नया प्रिंटर जोड़ें',onclick:function(){add.textContent='';add.appendChild(form())}}));c.appendChild(add);
+  if(!P.length)c.appendChild(h('div',{class:'k',style:'margin-top:8px',text:'अभी कोई प्रिंटर नहीं।'}));
+  P.forEach(function(p){var it=h('div',{class:'it'}),S=p.stats||{},box=h('div',{style:OPEN===p.id?'':'display:none'});
+    it.appendChild(h('div',{style:'cursor:pointer',onclick:function(){OPEN=OPEN===p.id?null:p.id;box.style.display=OPEN===p.id?'':'none'}},[h('b',{text:(p.shop||p.name)+(p.shop?' ('+p.name+')':'')}),' ',p.is_default?h('span',{class:'tag t-printed',text:'डिफ़ॉल्ट'}):null,' ',p.active?null:h('span',{class:'tag t-cancelled',text:'बंद'}),' ',h('span',{class:'tag '+(p.linked?'t-shipped':'t-received'),text:p.linked?'लॉगिन जुड़ा':'लॉगिन नहीं जुड़ा'}),
+      h('div',{class:'k',text:[p.city,p.mobile,p.email||'⚠️ ईमेल नहीं'].filter(Boolean).join(' · ')+' · चालू '+(S.open||0)+' · छपे PVC '+(S.pvc||0)+'/NFC '+(S.nfc||0)+' · बाकी '+rs(S.balance)})]));
+    it.appendChild(box);
+    var inv=h('div',{class:'row'});
+    var invLink=p.join_token?'https://livecard.in/studio/printer/?join='+p.join_token:'';
+    function invBtns(lk){inv.textContent='';inv.appendChild(h('span',{class:'k',style:'word-break:break-all',text:lk}));inv.appendChild(h('button',{class:'btn alt sm',text:'📋 कॉपी',onclick:function(){copy(lk)}}));
+      var txt='नमस्ते '+(p.name||'')+' जी, LiveCard के PVC/NFC कार्ड छापने के लिए आपको प्रिंटर पैनल में जोड़ा गया है। इस लिंक को खोलकर अपने LiveCard खाते से लॉग इन करें (7 दिन तक चलेगा): '+lk;
+      inv.appendChild(h('a',{class:'btn g sm',style:'text-decoration:none',target:'_blank',href:'https://wa.me/'+(p.mobile?'91'+p.mobile:'')+'?text='+encodeURIComponent(txt),text:'WhatsApp पर भेजें'}))}
+    if(!p.linked){if(invLink)invBtns(invLink);else inv.appendChild(h('button',{class:'btn b sm',text:'🔗 इनवाइट लिंक बनाएँ',onclick:async function(){var r=await sb.rpc('lc_pr_admin_invite',{p_id:p.id});if(r.data&&r.data.ok){p.join_token=r.data.token;invBtns('https://livecard.in/studio/printer/?join='+r.data.token)}}}))}
+    box.appendChild(h('div',{class:'k',style:'margin-top:6px',text:p.linked?'प्रिंटर अपने LiveCard लॉगिन से livecard.in/studio/printer/ पर सारे ऑर्डर देखता है।':'इनवाइट लिंक प्रिंटर को भेजें। वह लॉग इन करते ही जुड़ जाएगा। मेल के लिंक बिना लॉगिन भी चलते हैं।'}));box.appendChild(inv);
+    var amt=h('input',{type:'number',placeholder:'रकम ₹',style:'width:110px'}),nt=h('input',{placeholder:'नोट (UPI/नकद)',style:'flex:1;min-width:120px'}),pm=h('span',{});
+    box.appendChild(h('div',{class:'row'},[h('b',{text:'💸 भुगतान दर्ज:'}),amt,nt,h('button',{class:'btn g sm',text:'दर्ज करें',onclick:async function(){var v=+amt.value;if(!(v>0)){pm.className='e';pm.textContent='रकम डालें';return}if(!confirm(rs(v)+' का भुगतान '+(p.shop||p.name)+' के नाम दर्ज करें? (यह सिर्फ़ रिकॉर्ड है, पैसे यहाँ से नहीं जाते)'))return;var r=await sb.rpc('lc_pr_admin_payout',{p_printer:p.id,p_amount:v,p_note:nt.value});pm.className=r.data&&r.data.ok?'ok':'e';pm.textContent=r.data&&r.data.ok?'✓ दर्ज':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),pm]));
+    (D.payouts||[]).filter(function(x){return x.printer===p.id}).slice(0,10).forEach(function(x){box.appendChild(h('div',{class:'k',style:'margin-top:4px'},['💸 '+rs(x.amount)+' · '+dt(x.at)+(x.note?' · '+x.note:'')+' ',h('a',{href:'#',text:'हटाएँ',onclick:async function(e){e.preventDefault();if(!confirm('यह भुगतान रिकॉर्ड हटाएँ?'))return;await sb.rpc('lc_pr_admin_payout_del',{p_id:x.id});await load()}})]))});
+    if(p.linked)box.appendChild(h('div',{class:'row'},[h('button',{class:'btn alt sm',text:'लॉगिन अलग करें',onclick:async function(){if(!confirm('इस प्रिंटर का LiveCard लॉगिन अलग करें? वह पैनल नहीं देख पाएगा (मेल के लिंक चलते रहेंगे)।'))return;await sb.rpc('lc_pr_admin_unlink',{p_id:p.id});await load()}})]));
+    box.appendChild(form(p));c.appendChild(it)});
+  app.appendChild(c)}
+function vSet(){var C=D.cfg||{},c=h('div',{class:'c'});c.appendChild(h('h2',{text:'⚙️ ऑर्डर का अपने-आप जाना'}));
+  var au=h('input',{type:'checkbox'});au.checked=!!C.auto;var rp=h('input',{type:'number',style:'width:90px'});rp.value=C.rate_pvc||0;var rn=h('input',{type:'number',style:'width:90px'});rn.value=C.rate_nfc||0;var m=h('span',{});
+  c.appendChild(h('label',{},[au,' पेमेंट मिलते ही (या ऑर्डर "पक्का" करते ही) PVC/NFC ऑर्डर डिफ़ॉल्ट प्रिंटर को अपने-आप जाए']));
+  c.appendChild(h('div',{class:'row'},['डिफ़ॉल्ट रेट: PVC ₹',rp,' NFC ₹',rn]));
+  c.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{auto:au.checked,rate_pvc:rp.value,rate_nfc:rn.value}});m.className=r.data&&r.data.ok?'ok':'e';m.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),m]));
+  c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'रेट बदलने से पुराने जॉब की कमाई नहीं बदलती, नए जॉब पर लगती है।'}));app.appendChild(c);
+  var c2=h('div',{class:'c'});c2.appendChild(h('h2',{text:'✉️ प्रिंटर को मेल (Brevo)'}));
+  c2.appendChild(h('div',{class:C.key?'ok':'e',text:C.key?'✅ Brevo key डला है'+(C.key_at?' ('+dt(C.key_at)+')':''):'⚠️ Brevo key नहीं डला, इसलिए मेल नहीं जाएँगे। ऑर्डर पेज और प्रिंटर पैनल फिर भी चलते हैं।'}));
+  c2.appendChild(h('div',{class:'note',style:'margin-top:8px',html:'<b>एक बार का सेटअप (5 मिनट):</b><ol><li>brevo.com पर फ़्री खाता बनाएँ (रोज़ 300 मेल फ़्री)।</li><li>Senders &amp; IP → Senders में <b>admin@livecard.in</b> जोड़ें। उस पर आया कोड डालकर वेरिफ़ाई करें (यह मेल आपके फ़ॉरवर्ड वाले Gmail में आएगा)।</li><li>SMTP &amp; API → API Keys में नया key बनाएँ और नीचे डालें।</li></ol>'}));
+  var k=h('input',{type:'password',placeholder:'xkeysib-…',style:'flex:1;min-width:200px',autocomplete:'off'}),km=h('span',{});
+  c2.appendChild(h('div',{class:'row'},[k,h('button',{class:'btn g',text:'💾 key सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_mailkey',{p_key:k.value});k.value='';km.className=r.data&&r.data.ok?'ok':'e';km.textContent=r.data&&r.data.ok?'✓ सेव (Vault में, दोबारा नहीं दिखेगा)':(r.data&&r.data.error==='key'?'यह Brevo API key नहीं लगता (xkeysib- से शुरू होता है)':'नहीं हुआ');if(r.data&&r.data.ok)await load()}}),km]));
+  if(C.key)c2.appendChild(h('div',{class:'row'},[h('button',{class:'btn b',text:'🧪 टेस्ट मेल मुझे भेजें',onclick:async function(){this.disabled=true;var x=await fn({action:'test'});this.disabled=false;tm.className=x.ok?'ok':'e';tm.textContent=x.ok?'✓ टेस्ट मेल भेजा: '+x.to:('नहीं गया: '+(x.detail||x.error||''))}}),h('button',{class:'btn alt',text:'key हटाएँ',onclick:async function(){if(!confirm('Brevo key हटाएँ? प्रिंटर को मेल बंद हो जाएँगे।'))return;await sb.rpc('lc_pr_admin_mailkey',{p_key:''});await load()}})]));
+  var tm=h('div',{});c2.appendChild(tm);
+  c2.appendChild(h('div',{class:'k',style:'margin-top:8px',text:'भेजने वाला: '+(C.from_name||'LiveCard')+' <'+(C.from_email||'admin@livecard.in')+'>. टेस्ट मेल सिर्फ़ आपके अपने लॉगिन ईमेल पर जाता है, उसमें नमूना कार्ड होता है।'}));
+  app.appendChild(c2)}
+await load();
+})();
+</script><script src="/studio/app-update.js?v=7" defer></script></body></html>
