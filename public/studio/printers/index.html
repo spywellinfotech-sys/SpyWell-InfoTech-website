@@ -66,7 +66,7 @@ function vOrders(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🧾 P
   app.appendChild(c)}
 function vJobs(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ प्रिंट जॉब'}));var J=D.jobs||[];if(!J.length)c.appendChild(h('div',{class:'k',text:'अभी कोई जॉब नहीं।'}));
   J.forEach(function(j){var it=h('div',{class:'it'});
-    it.appendChild(h('div',{},[h('b',{text:(j.lcid||'')+' · #'+j.order+' · '+(j.name||'')+' · '+[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status})]));
+    it.appendChild(h('div',{},[h('b',{text:(j.lcid||'')+' · #'+j.order+' · '+(j.name||'')+' · '+[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status}),j.addr_src==='order'?h('span',{class:'tag',style:'background:#fef3c7;color:#92400e',text:'⚠️ कार्ड पर पता नहीं, ऑर्डर वाला पता'}):(j.addr_src?h('span',{class:'tag',style:'background:#dcfce7;color:#166534',text:'📇 पता कार्ड से'}):null)]));
     it.appendChild(h('div',{class:'k',html:'🖨️ '+pname(j.printer).replace(/</g,'&lt;')+' · '+dt(j.at)+(j.auto?' · अपने-आप':'')+' · <span class="m-'+j.mail+'">'+(MS[j.mail]||j.mail)+'</span>'+(j.dl_count?' · ⬇️ '+j.dl_count+' बार डाउनलोड':'')+(j.nfc?(j.nfc_at?' · 📶 NFC लिखा'+(j.nfc_locked?' 🔒':''):' · 📶 NFC बाकी'):'')+' · कमाई '+rs(j.rate)}));
     if(j.mail_err&&j.mail!=='sent')it.appendChild(h('div',{class:'e',text:j.mail_err.slice(0,160)}));
     if(j.courier||j.tracking)it.appendChild(h('div',{class:'k',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')}));

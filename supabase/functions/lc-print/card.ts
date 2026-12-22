@@ -64,6 +64,9 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
     }
     const ln = String(c.link || c.url).replace(/^https?:\/\//, '');
     center(p, 'b', ln, 757, 370, 31, hex('#333333'));
+    // John 22 Dec 2026: "User ID, to be printed on front of Pvc card, small fonts black color in bottom of card"
+    // -> small black LC ID bottom-left, in the white part left of the round logo (inside the safe area, not in the bleed).
+    if (a.lcid && /^LC\d{7}$/.test(a.lcid)) { const sz = 22, w = shape('xb', a.lcid).adv * sz; center(p, 'xb', a.lcid, 880, 200, sz, rgb(0, 0, 0), 44 + w / 2); }
     if (c.nfc) {
       const cx = 556, cy = 500, r = 28;
       p.drawCircle({ x: X(cx), y: Y(cy), size: r * U, color: hex('#e8141c') });
@@ -82,7 +85,7 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
     const p = doc.addPage([PW, PH]); p.drawImage(back, { x: 0, y: 0, width: PW, height: PH });
     // John 22 Dec 2026: "Livecard Id card ke upar honi Chahiye ... pvc card me bhi" (his sample: ID bottom-left on the back,
     // under the feature tiles). The back art is the landscape back turned 90 deg clockwise, so the text is turned with it.
-    if (a.lcid && /^LC\d{7}$/.test(a.lcid)) backText(p, 'xb', a.lcid, 222, 549, 24, hex('#222222'));
+    // LC ID moved to the front (John 22 Dec 2026), back art stays clean
   }
   return await doc.save();
 }
