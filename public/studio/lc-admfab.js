@@ -160,6 +160,6 @@
     back = el('a', 'position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:9997;padding:11px 15px;border-radius:999px;background:#111827;color:#fde047;font:800 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.35)', '‹ एडमिन पैनल');
     back.href = '/studio/admin/';
   }
-  function add() { document.body.appendChild(fab); if (back) document.body.appendChild(back); }
+  function add() { document.body.appendChild(fab); if (back && !document.querySelector('a[href="/studio/admin/"]')) document.body.appendChild(back); }
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
