@@ -55,6 +55,16 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   qt('💬','अधूरे कार्ड · WhatsApp रिमाइंडर','#0b6b32,#1ea952','/studio/waremind/');
   /* 22 Dec 2026 John: "Admin panel me lagao is page ka link" -> printers page always visible on top */
   try{app.insertBefore(h('a',{href:'/studio/printers/',style:'display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#7a0a10,#b91c1c)'},[h('span',{text:'🏭',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'प्रिंटर वेंडर · प्रिंट ऑर्डर',style:'display:block;font-size:15.5px'}),h('span',{text:'प्रिंटर जोड़ें, ऑर्डर सौंपें, कमाई और भुगतान, मेल सेटिंग',style:'display:block;font-size:12px;opacity:.92'})]),h('span',{text:'›',style:'font-size:22px'})]),MW)}catch(e){}
+  /* 22 Dec 2026 (John: system foolproof): warning when a paid PVC/NFC order has not reached a printer (read-only, sends nothing) */
+  try{var paBox=h('div',{hidden:true,style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff4e5;border:2px solid #f59e0b;color:#7c2d12'});app.insertBefore(paBox,MW);
+    sb.rpc('lc_admin_print_alerts').then(function(r){var d=r&&r.data;if(!d||!d.n)return;var WHY={nojob:'किसी प्रिंटर को नहीं सौंपा',noprinter:'किसी प्रिंटर को नहीं सौंपा',nomail:'प्रिंटर को मेल नहीं गया',waiting:'प्रिंटर ने 24 घंटे से खोला नहीं'};
+      paBox.appendChild(h('b',{text:'⚠️ '+d.n+' पेड PVC/NFC ऑर्डर प्रिंटर तक नहीं पहुँचा',style:'display:block;font-size:15.5px;margin-bottom:6px'}));
+      (d.orders||[]).slice(0,5).forEach(function(o){paBox.appendChild(h('div',{text:'#'+o.order+' · '+(o.name||'')+' · ₹'+o.total+' · '+(o.hours>=48?Math.round(o.hours/24)+' दिन':o.hours+' घंटे')+' से · '+(WHY[o.why]||''),style:'font-size:13.5px;margin:2px 0'}))});
+      var tips=[];if(!d.printers)tips.push('अभी कोई प्रिंटर नहीं जुड़ा');if(!d.mailkey)tips.push('प्रिंटर मेल के लिए Brevo key नहीं लगी');
+      if(tips.length)paBox.appendChild(h('div',{text:'कारण: '+tips.join(' · '),style:'font-size:12.5px;margin-top:4px;opacity:.9'}));
+      paBox.appendChild(h('div',{text:'कार्ड भेज चुके हों तो ऑर्डर में "भेज दिया" कर दें, चेतावनी हट जाएगी।',style:'font-size:12.5px;margin-top:4px;opacity:.9'}));
+      paBox.appendChild(h('a',{href:'/studio/printers/',text:'🏭 प्रिंटर पेज पर ऑर्डर सौंपें ›',style:'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:12px;background:#b91c1c;color:#fff;font-weight:800;text-decoration:none'}));
+      paBox.hidden=false},function(){})}catch(e){}
   /* 21 Dec 2026 John: WhatsApp reminder for incomplete cards, also visible on top (not hidden in और टूल्स) */
   try{app.insertBefore(h('a',{href:'/studio/waremind/',style:'display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#0b6b32,#1ea952)'},[h('span',{text:'💬',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'अधूरे कार्ड · WhatsApp रिमाइंडर',style:'display:block;font-size:15.5px'}),h('span',{text:'एक टैप में लिखा हुआ मैसेज, आप खुद भेजें',style:'display:block;font-size:12px;opacity:.92'})]),h('span',{text:'›',style:'font-size:22px'})]),MW)}catch(e){}
   qt('🔔','ऐप नोटिफ़िकेशन (Firebase)','#9a3412,#f97316','/studio/pushkey/');
