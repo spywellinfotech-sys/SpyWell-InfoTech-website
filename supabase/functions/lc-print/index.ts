@@ -92,26 +92,21 @@ async function brevo(key: string, m: { fromEmail: string; fromName: string; to: 
   return t;
 }
 
-function mailBody(p: any, hasPdf: boolean, links: { k?: string; label?: string; name: string; url: string }[] = [], page = "") {
-  const o = p.order, j = p.job, c = p.card;
+// John: "Printer ko mail me printer Dashboard ka link mile vo vahi se sab manage kar sake" / "Ye sab task usko Uske dashboard me milna chahiye":
+// the mail only announces the order and opens the printer's private dashboard (address, 5 files, NFC, status, shipping, weekly account are all there).
+function mailBody(p: any, hasPdf: boolean, _links: unknown[] = [], page = "") {
+  const o = p.order, j = p.job, dash = p.printer?.dash ? `${SITE}/studio/printer/?p=${p.printer.dash}${j?.id ? "&o=" + j.id : ""}` : (page || `${SITE}/studio/printer/`);
   const what = [j.pvc ? `PVC कार्ड × ${j.pvc}` : "", j.nfc ? `NFC कार्ड × ${j.nfc}` : ""].filter(Boolean).join(" + ") || "कार्ड";
-  const addr = [o.addr, o.city, o.state, o.pin ? "PIN " + o.pin : ""].filter(Boolean).join(", ");
-  const link = c?.slug ? `${SITE}/v/${c.slug}` : "";
-  const panel = `${SITE}/studio/printer/`;
-  const rows: [string, string][] = [["नाम", o.name], ["मोबाइल", o.mobile], ["पता", addr], ["नोट", o.note]].filter((r) => r[1]) as any;
-  const tbl = rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("");
-  const subject = `LiveCard प्रिंट ऑर्डर ${p.lcid || "#" + o.id} · ${what} · ${o.name || ""}`.trim();
+  const where = [o.city, o.state].filter(Boolean).join(", ");
+  const subject = `LiveCard प्रिंट ऑर्डर ${p.lcid || "#" + o.id} · ${what}${where ? " · " + where : ""}`;
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:560px">
-<h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${o.id}${p.lcid ? " · " + esc(p.lcid) : ""}</h2>
-<p style="margin:0 0 10px"><b>${esc(what)}</b></p>
-<p style="margin:0 0 10px">${hasPdf ? "नीचे 5 फ़ाइलें हैं, हर बटन पर उसका साइज़ लिखा है। दबाते ही ताज़ा फ़ाइल बनकर डाउनलोड होगी। PVC कार्ड 85.6 × 53.98 mm है, चारों तरफ़ 2 mm bleed के साथ।" : "इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में ऑर्डर पेज पर मिलेगा।"}</p>
-<h3 style="margin:14px 0 6px">🚚 डिलीवरी पता</h3><table style="border-collapse:collapse;font:15px Arial">${tbl}</table>
-${links.length ? `<p style="margin:14px 0 6px"><b>⬇️ डाउनलोड</b> <span style="color:#666;font-size:13px">(सिर्फ़ इस ऑर्डर के लिए, 60 दिन चलेंगे)</span></p>${links.map((l) => `<p style="margin:0 0 8px"><a href="${l.url}" style="display:block;background:${l.k === "address" ? "#f0fdf4" : "#fff5f5"};color:${l.k === "address" ? "#15803d" : "#b5121b"};border:2px solid ${l.k === "address" ? "#16a34a" : "#d4141c"};text-decoration:none;font-weight:700;padding:11px 14px;border-radius:10px">${esc(l.label || l.name)} <span style="font-weight:400;font-size:12px;opacity:.8">· ${esc(l.name)}</span></a></p>`).join("")}` : ""}
-${link ? `<p style="margin:12px 0 0">QR इस कार्ड पर खुलता है: <a href="${link}">${esc(link.replace(/^https?:\/\//, ""))}</a> (छापने के बाद एक बार स्कैन करके जाँच लें)</p>` : ""}
-<p style="margin:16px 0 0"><a href="${page || panel}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">ऑर्डर खोलें${j.nfc ? " · NFC लिखें" : ""} · स्टेटस बदलें</a></p>
-<p style="color:#666;font-size:13px;margin-top:12px">${j.nfc ? "NFC कार्ड है: ऑर्डर पेज फ़ोन (Android, Chrome या LiveCard ऐप) में खोलें, NFC लिखें दबाएँ और कार्ड फ़ोन के पीछे लगाएँ। " : ""}छपने और भेजने के बाद ऑर्डर पेज पर स्टेटस बदलें और कूरियर/ट्रैकिंग नंबर डालें। ग्राहक की जानकारी सिर्फ़ इस ऑर्डर की छपाई और डिलीवरी के लिए है।</p>
+<h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${esc(o.id)}${p.lcid ? " · " + esc(p.lcid) : ""}</h2>
+<p style="margin:0 0 10px;font-size:17px"><b>${esc(what)}</b>${where ? ` · ${esc(where)}` : ""}</p>
+<p style="margin:0 0 14px">इस ऑर्डर का सारा काम आपके डैशबोर्ड में है: ग्राहक का पता, 5 प्रिंट फ़ाइलें (साइज़ के साथ)${j.nfc ? ", NFC लिखना" : ""}, स्टेटस और शिपिंग डिटेल (कूरियर, ट्रैकिंग नंबर, कूरियर खर्च)। आपका हफ़्तेवार हिसाब भी वहीं है।${hasPdf ? "" : " इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में डैशबोर्ड पर आएगा।"}</p>
+<p style="margin:0 0 14px"><a href="${dash}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:13px 22px;border-radius:12px">📋 मेरा प्रिंटर डैशबोर्ड खोलें</a></p>
+<p style="color:#666;font-size:13px;margin:0 0 6px">यह लिंक सिर्फ़ आपके लिए है, किसी और को न भेजें। भुगतान हर हफ़्ते होता है।</p>
 <p style="color:#999;font-size:12px">LiveCard.in · admin@livecard.in</p></div>`;
-  const text = `LiveCard print order #${o.id}\n${what}\n\nDelivery:\n${rows.map(([k, v]) => k + ": " + v).join("\n")}\n\n${link ? "Card: " + link + "\n" : ""}${page ? "Order page: " + page + "\n" : ""}${links.map((l) => (l.label || l.name) + ": " + l.url).join("\n")}${links.length ? "\n" : ""}Panel: ${panel}`;
+  const text = `LiveCard print order #${o.id}${p.lcid ? " " + p.lcid : ""}\n${what}${where ? " · " + where : ""}\n\nसब कुछ आपके डैशबोर्ड में है (पता, फ़ाइलें, स्टेटस, शिपिंग, हिसाब):\n${dash}\n\nLiveCard.in · admin@livecard.in`;
   return { subject, html, text };
 }
 

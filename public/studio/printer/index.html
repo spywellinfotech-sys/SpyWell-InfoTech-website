@@ -32,7 +32,7 @@ input{width:100%;padding:10px;border:1.5px solid #d6d9e0;border-radius:10px;font
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-nfcw.js?v=2"></script>
 <script>
 (async function(){
-var VER='pr-1.0.6',FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print';
+var VER='pr-1.1.0',FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -40,12 +40,17 @@ function dt(s){try{return new Date(s).toLocaleString('hi-IN',{day:'numeric',mont
 function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700;max-width:90vw'});document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 if(!window.supabase){app.innerHTML='<div class="c e">लोड नहीं हो पाया। इंटरनेट जाँचकर दोबारा खोलें।</div>';return}
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
-var Q=new URLSearchParams(location.search),TOK=(Q.get('d')||'').replace(/[^a-f0-9]/g,''),JOIN=(Q.get('join')||'').replace(/[^a-f0-9]/g,'');
+var Q=new URLSearchParams(location.search),TOK=(Q.get('d')||'').replace(/[^a-f0-9]/g,''),JOIN=(Q.get('join')||'').replace(/[^a-f0-9]/g,''),DASH=(Q.get('p')||'').replace(/[^a-f0-9]/g,''),OPENJ=+(Q.get('o')||0);
 var SN={assigned:'🆕 नया',received:'📥 मिल गया',printed:'🖨️ छप गया',shipped:'🚚 भेज दिया',delivered:'✅ पहुँच गया',cancelled:'❌ रद्द'};
 var NEXT={assigned:'received',received:'printed',printed:'shipped',shipped:'delivered'};
 var NEXTL={received:'📥 ऑर्डर मिल गया',printed:'🖨️ छप गया',shipped:'🚚 भेज दिया',delivered:'✅ पहुँच गया'};
 
-/* one job card: address, 3 downloads, NFC (only NFC orders), status */
+/* John: "Printer SHIPPING DETAILS add kar de or user track kar sake", "Jisme courier ka kharch bhi hoga" */
+var COURIERS=['India Post (Speed Post)','DTDC','Delhivery','Blue Dart','Ekart','Xpressbees','Shadowfax','Professional Couriers','Trackon','Shree Maruti Courier','Shiprocket','Amazon Shipping','Ecom Express'];
+(function(){var dl=document.createElement('datalist');dl.id='lc-couriers';COURIERS.forEach(function(c){var o=document.createElement('option');o.value=c;dl.appendChild(o)});document.body.appendChild(dl)})();
+async function setStatus(j,nx,cu,tr){return DASH?await sb.rpc('lc_pr_dash_set',{p_token:DASH,p_job:j.id,p_status:nx,p_courier:cu,p_tracking:tr}):TOK?await sb.rpc('lc_pr_tok_set',{p_token:j.dl,p_status:nx,p_courier:cu,p_tracking:tr}):await sb.rpc('lc_pr_job_set',{p_job:j.id,p_status:nx,p_courier:cu,p_tracking:tr})}
+async function saveShip(j,cu,tr,cost){var c=cost===''||cost==null?null:Math.round(+cost);if(DASH)return await sb.rpc('lc_pr_dash_ship',{p_token:DASH,p_job:j.id,p_courier:cu,p_tracking:tr,p_cost:c});if(TOK)return await sb.rpc('lc_pr_tok_set',{p_token:j.dl,p_status:j.status,p_courier:cu,p_tracking:tr});return await sb.rpc('lc_pr_job_ship',{p_job:j.id,p_courier:cu,p_tracking:tr,p_cost:c})}
+/* one job card: address, 5 downloads, NFC (only NFC orders), status, shipping */
 function jobBox(j,open,onChange){
   var b=h('div',{class:'job'}),body=h('div',{style:open?'':'display:none'});
   var what=[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ');
@@ -73,16 +78,26 @@ function jobBox(j,open,onChange){
     if(!(window.LCNfc&&LCNfc.can()))nb.appendChild(h('div',{class:'k',style:'margin-top:4px',text:'यह पेज LiveCard ऐप (1.0.140+) या Android फ़ोन के Chrome में खोलें, तभी NFC लिखा और लॉक होगा।'}));
     body.appendChild(nb);
   }
-  if(j.status!=='cancelled'&&j.status!=='delivered'){
-    var nx=NEXT[j.status],m=h('div',{});var cu,tr;
-    if(nx==='shipped'||j.status==='shipped'){cu=h('input',{maxlength:'60',placeholder:'कूरियर (जैसे India Post, DTDC)'});cu.value=j.courier||'';tr=h('input',{maxlength:'80',placeholder:'ट्रैकिंग नंबर'});tr.value=j.tracking||'';body.appendChild(h('div',{class:'row'},[cu,tr]))}
-    var sb2=h('button',{class:'btn g',type:'button',text:NEXTL[nx],onclick:async function(){
-      if(nx==='shipped'&&!(tr&&tr.value.trim())&&!confirm('ट्रैकिंग नंबर के बिना "भेज दिया" करें?'))return;
-      sb2.disabled=true;var r=TOK?await sb.rpc('lc_pr_tok_set',{p_token:j.dl,p_status:nx,p_courier:cu?cu.value:null,p_tracking:tr?tr.value:null}):await sb.rpc('lc_pr_job_set',{p_job:j.id,p_status:nx,p_courier:cu?cu.value:null,p_tracking:tr?tr.value:null});
+  if(j.status!=='cancelled'){
+    var nx=NEXT[j.status],m=h('div',{}),cu=null,tr=null,co=null;
+    if(['printed','shipped','delivered'].indexOf(j.status)>=0){
+      var sh=h('div',{class:'addr',style:'background:#eef4ff;border-color:#c7d7fe'});sh.appendChild(h('b',{text:'🚚 शिपिंग डिटेल'}));
+      cu=h('input',{maxlength:'60',list:'lc-couriers',placeholder:'कूरियर कंपनी'});cu.value=j.courier||'';
+      tr=h('input',{maxlength:'80',placeholder:'ट्रैकिंग / AWB नंबर'});tr.value=j.tracking||'';
+      co=h('input',{inputmode:'numeric',maxlength:'5',placeholder:'कूरियर खर्च ₹'});co.value=j.ship_cost==null?'':j.ship_cost;
+      sh.appendChild(h('div',{class:'row'},[cu,tr]));sh.appendChild(h('div',{class:'row'},[co,h('span',{class:'k',text:'यह खर्च आपके हफ़्तेवार भुगतान में जुड़ेगा'})]));
+      if(j.status!=='printed'){var sm=h('span',{});sh.appendChild(h('div',{class:'row'},[h('button',{class:'btn alt sm',type:'button',text:'💾 शिपिंग डिटेल सेव',onclick:async function(){var r=await saveShip(j,cu.value,tr.value,co.value.replace(/\D/g,''));if(r.error||!r.data||!r.data.ok){sm.className='e';sm.textContent='सेव नहीं हुआ';return}j.courier=cu.value;j.tracking=tr.value;j.ship_cost=co.value===''?j.ship_cost:+co.value.replace(/\D/g,'');toast('✓ शिपिंग डिटेल सेव');onChange&&onChange()}}),sm]))}
+      body.appendChild(sh);
+    }
+    if(nx){var sb2=h('button',{class:'btn g',type:'button',text:NEXTL[nx],onclick:async function(){
+      if(nx==='shipped'){if(!cu.value.trim()||!tr.value.trim()){m.className='e';m.textContent='भेजने से पहले कूरियर कंपनी और ट्रैकिंग नंबर डालें।';return}}
+      sb2.disabled=true;
+      if(nx==='shipped'){var r0=await saveShip(j,cu.value,tr.value,co.value.replace(/\D/g,''));if(r0.error||!r0.data||!r0.data.ok){sb2.disabled=false;m.className='e';m.textContent='शिपिंग डिटेल सेव नहीं हुई, दोबारा कोशिश करें।';return}}
+      var r=await setStatus(j,nx,cu?cu.value:null,tr?tr.value:null);
       sb2.disabled=false;if(r.error||!r.data||!r.data.ok){m.className='e';m.textContent='सेव नहीं हुआ, दोबारा कोशिश करें।';return}j.status=nx;if(cu){j.courier=cu.value;j.tracking=tr.value}toast('✓ '+SN[nx]);onChange&&onChange()}});
-    body.appendChild(sb2);body.appendChild(m);
+    body.appendChild(sb2);body.appendChild(m)}
   }
-  if(j.courier||j.tracking)body.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')}));
+  if((j.courier||j.tracking)&&!cu)body.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')+(j.ship_cost!=null?' · खर्च '+rs(j.ship_cost):'')}));
   return b}
 
 /* ---- mode 1: private order link from the mail (no login) ---- */
@@ -96,29 +111,39 @@ if(TOK){
     app.appendChild(h('div',{class:'ver',text:VER}))}
   await one();return}
 
-/* ---- mode 2: printer login panel ---- */
-var s=await sb.auth.getSession(),USER=s.data&&s.data.session&&s.data.session.user;
-if(!USER){app.textContent='';var c=h('div',{class:'c'});c.appendChild(h('b',{text:'🖨️ LiveCard प्रिंटर पैनल'}));c.appendChild(h('div',{class:'k',style:'margin:6px 0',text:'अपने LiveCard खाते से लॉग इन करें। लॉग इन के बाद आप इसी पेज पर वापस आएँगे।'}));
+/* ---- mode 2: printer dashboard, by the private link in the mail (?p=…) or by login ----
+   John: "Printer ko mail me printer Dashboard ka link mile vo vahi se sab manage kar sake" */
+var s=DASH?null:await sb.auth.getSession(),USER=s&&s.data&&s.data.session&&s.data.session.user;
+if(DASH)$('back').style.display='none';
+if(!DASH&&!USER){app.textContent='';var c=h('div',{class:'c'});c.appendChild(h('b',{text:'🖨️ LiveCard प्रिंटर पैनल'}));c.appendChild(h('div',{class:'k',style:'margin:6px 0',text:'अपने LiveCard खाते से लॉग इन करें। लॉग इन के बाद आप इसी पेज पर वापस आएँगे।'}));
   c.appendChild(h('button',{class:'btn',type:'button',text:'🔐 लॉग इन करें',onclick:function(){try{localStorage.setItem('lc_pr_back',location.pathname+location.search)}catch(e){}location.href='/studio/'}}));app.appendChild(c);return}
 try{localStorage.removeItem('lc_pr_back')}catch(e){}
-if(JOIN){var jr=await sb.rpc('lc_pr_join',{p_token:JOIN});var st=jr.data&&jr.data.state;
+if(!DASH&&JOIN){var jr=await sb.rpc('lc_pr_join',{p_token:JOIN});var st=jr.data&&jr.data.state;
   if(st!=='ok'){app.innerHTML='';app.appendChild(h('div',{class:'c e',text:{bad:'यह इनवाइट लिंक सही नहीं है।',expired:'इनवाइट लिंक पुराना हो गया। LiveCard से नया लिंक माँगें।',other:'यह खाता पहले से किसी और प्रिंटर से जुड़ा है।'}[st]||'जुड़ नहीं पाया, दोबारा कोशिश करें।'}));return}
   history.replaceState(null,'','/studio/printer/');toast('✅ आप LiveCard प्रिंटर बन गए')}
-var TAB='open',ME=null;
-async function load(){var r=await sb.rpc('lc_pr_me');ME=r.data;draw()}
+var TAB=OPENJ?'all':'open',ME=null;
+async function load(){var r=DASH?await sb.rpc('lc_pr_dash',{p_token:DASH}):await sb.rpc('lc_pr_me');ME=r.data;draw()}
 function draw(){app.textContent='';
+  if(!ME&&DASH){app.appendChild(h('div',{class:'c e',text:'यह डैशबोर्ड लिंक अब नहीं चलता। LiveCard से नया लिंक माँगें: admin@livecard.in'}));return}
   if(!ME){app.appendChild(h('div',{class:'c'},[h('b',{text:'आप अभी LiveCard प्रिंटर नहीं हैं'}),h('div',{class:'k',style:'margin-top:6px',text:'LiveCard से मिला इनवाइट लिंक खोलें, या admin@livecard.in पर लिखें।'})]));return}
   var S=ME.stats||{};
   var hero=h('div',{class:'c hero'},[h('div',{class:'nm',text:'🖨️ '+(ME.shop||ME.name)}),h('div',{style:'font-size:13px;opacity:.9',text:(ME.city||'')+' · PVC '+rs(ME.rate_pvc)+' / NFC '+rs(ME.rate_nfc)+' प्रति कार्ड'})]);
   var g=h('div',{class:'grid'});[[S.new||0,'नए ऑर्डर'],[S.open||0,'चालू'],[rs(S.balance),'बाकी कमाई']].forEach(function(x){g.appendChild(h('div',{class:'st'},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});hero.appendChild(g);
   if(!ME.active)hero.appendChild(h('div',{style:'margin-top:8px;font-weight:800',text:'⚠️ आपका प्रिंटर खाता अभी बंद है।'}));app.appendChild(hero);
   var tb=h('div',{class:'tabs'});[['open','🟡 चालू'],['done','✅ भेजे'],['all','📋 सभी'],['money','💰 कमाई']].forEach(function(t){tb.appendChild(h('button',{class:TAB===t[0]?'on':'',text:t[1],onclick:function(){TAB=t[0];draw()}}))});app.appendChild(tb);
-  if(TAB==='money'){var c=h('div',{class:'c'});[['कमाई (छपे कार्ड)',S.earned],['आने वाली (अभी छपे नहीं)',S.pending],['मिल चुका',S.paid],['बाकी',S.balance]].forEach(function(r){c.appendChild(h('div',{style:'display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eceef2'},[h('span',{text:r[0]}),h('b',{text:rs(r[1])})]))});
+  if(TAB==='money'){
+    /* John: "Print vendor ko weekly payment hogi. Uska hisab uske dashboard me hoga", "Jisme courier ka kharch bhi hoga" */
+    var wk=h('div',{class:'c'});wk.appendChild(h('b',{text:'📅 हफ़्तेवार हिसाब (सोमवार से रविवार)'}));wk.appendChild(h('div',{class:'k',style:'margin:4px 0 8px',text:'भुगतान हर हफ़्ते होता है। छपाई की रकम छपने वाले हफ़्ते में, कूरियर खर्च भेजने वाले हफ़्ते में जुड़ता है।'}));
+    var tb2=h('table',{style:'width:100%;border-collapse:collapse;font-size:13px'});tb2.appendChild(h('tr',{},['हफ़्ता','कार्ड','छपाई','कूरियर','कुल','मिला','बाकी'].map(function(t){return h('th',{style:'text-align:left;padding:5px 4px;border-bottom:2px solid #e3e6ec',text:t})})));
+    (ME.weeks||[]).forEach(function(w){var f=function(d){try{return new Date(d+'T00:00:00').toLocaleDateString('hi-IN',{day:'numeric',month:'short'})}catch(e){return d}};
+      tb2.appendChild(h('tr',{},[f(w.from)+' – '+f(w.to),(w.pvc+w.nfc)+'',rs(w.print),rs(w.courier),rs(w.earned),rs(w.paid),rs(w.balance)].map(function(t,i){return h('td',{style:'padding:6px 4px;border-bottom:1px solid #eceef2'+(i===6?';font-weight:800':''),text:t})})))});
+    wk.appendChild(h('div',{style:'overflow-x:auto'},[tb2]));app.appendChild(wk);
+    var c=h('div',{class:'c'});[['छपाई की कमाई',S.print],['कूरियर खर्च',S.courier],['कुल बनता',S.earned],['आने वाली (अभी छपे नहीं)',S.pending],['मिल चुका',S.paid],['बाकी',S.balance]].forEach(function(r){c.appendChild(h('div',{style:'display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eceef2'},[h('span',{text:r[0]}),h('b',{text:rs(r[1])})]))});
     c.appendChild(h('div',{class:'k',style:'margin-top:8px',text:'PVC '+(S.pvc||0)+' · NFC '+(S.nfc||0)+' कार्ड छपे। भुगतान LiveCard हाथ से करता है और यहाँ दर्ज करता है।'}));
     (ME.payouts||[]).forEach(function(p){c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'💸 '+rs(p.amount)+' · '+dt(p.at)+(p.note?' · '+p.note:'')}))});app.appendChild(c);return}
   var L=(ME.jobs||[]).filter(function(j){return TAB==='all'||(TAB==='open'?['assigned','received','printed'].indexOf(j.status)>=0:['shipped','delivered'].indexOf(j.status)>=0)});
   if(!L.length){app.appendChild(h('div',{class:'c k',style:'text-align:center',text:TAB==='open'?'अभी कोई चालू ऑर्डर नहीं। नया ऑर्डर आते ही यहाँ और ईमेल पर दिखेगा।':'कोई ऑर्डर नहीं।'}));return}
-  L.forEach(function(j,i){app.appendChild(jobBox(j,TAB==='open'&&i===0,load))});
+  L.forEach(function(j,i){app.appendChild(jobBox(j,OPENJ?j.id===OPENJ:(TAB==='open'&&i===0),load))});
   app.appendChild(h('div',{class:'ver',text:VER}))}
 await load();
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')load()});

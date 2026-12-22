@@ -123,7 +123,12 @@
     C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर कूरियर से भेजा जाएगा। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
     $('cartl').innerHTML = ''; $('cartl').appendChild(el('p', 'color:#6b6b6b;margin:0', 'धन्यवाद!')); loadOrders(); $('orders').scrollIntoView({ behavior: 'smooth' });
   }
-  var SHIP = { new: ['🆕 ऑर्डर मिला', '#fff4e5', '#8a5300'], packed: ['📦 पैक हो गया', '#eef4ff', '#1d4ed8'], shipped: ['🚚 भेज दिया', '#eef4ff', '#1d4ed8'], delivered: ['✅ पहुँच गया', '#e9f8ef', '#0f7a37'] };
+  var SHIP = { new: ['🆕 ऑर्डर मिला', '#fff4e5', '#8a5300'], printing: ['🖨 प्रिंट हो रहा है', '#eef4ff', '#1d4ed8'], packed: ['📦 पैक हो गया', '#eef4ff', '#1d4ed8'], shipped: ['🚚 भेज दिया', '#eef4ff', '#1d4ed8'], delivered: ['✅ पहुँच गया', '#e9f8ef', '#0f7a37'] };
+  function trackUrl(c, n) { c = String(c || '').toLowerCase(); n = encodeURIComponent(String(n || '').trim());
+    if (/delhivery/.test(c)) return 'https://www.delhivery.com/track/package/' + n;
+    if (/shiprocket/.test(c)) return 'https://shiprocket.co/tracking/' + n;
+    if (/india ?post|speed ?post|dak/.test(c)) return 'https://www.indiapost.gov.in/';
+    return 'https://www.google.com/search?q=' + encodeURIComponent((c ? c + ' ' : 'courier ') + 'tracking ') + n; }
   async function loadOrders() {
     var L = $('ordl'); if (!ME) return; var r = await sb.rpc('lc_my_store_orders'); var A = (r && r.data) || []; L.innerHTML = '';
     if (!A.length) { L.appendChild(el('p', 'color:#6b6b6b;margin:0', 'अभी कोई ऑर्डर नहीं है।')); return; }
@@ -141,7 +146,10 @@
         pbn.onclick = function () { var t = pbn.textContent; openPay(o.id, String(o.mobile || '').replace(/\D/g, '').slice(-10), o.name || '', (ME && ME.email) || '', pbn, pe, t).catch(function () { pe.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pbn.disabled = false; pbn.textContent = t; }); };
         b.appendChild(pbn); b.appendChild(pe);
       }
-      if (o.courier || o.tracking) b.appendChild(el('div', 'font-weight:800;color:#1d4ed8', '📮 ' + [o.courier, o.tracking ? 'ट्रैकिंग: ' + o.tracking : ''].filter(Boolean).join(' · ')));
+      if (o.courier || o.tracking) b.appendChild(el('div', 'font-weight:800;color:#1d4ed8', '📮 ' + [o.courier, o.tracking ? 'ट्रैकिंग: ' + o.tracking : ''].filter(Boolean).join(' · ') + (o.shipped_at ? ' · भेजा ' + new Date(o.shipped_at).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }) : '')));
+      /* John: "user track kar sake" -> track button opens the courier's tracking page (or a search for it) */
+      if (o.tracking && o.ship !== 'delivered') { var tu = trackUrl(o.courier, o.tracking), ta = el('a', 'display:inline-block;margin-top:6px;margin-right:6px;padding:8px 14px;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:800;text-decoration:none', '📍 पार्सल ट्रैक करें'); ta.href = tu; ta.target = '_blank'; ta.rel = 'noopener'; b.appendChild(ta);
+        var cp = el('button', 'margin-top:6px;padding:8px 12px;border-radius:10px;border:1px solid #c7d7fe;background:#eef4ff;color:#1d4ed8;font-weight:800', '📋 नंबर कॉपी'); cp.type = 'button'; cp.onclick = function () { try { navigator.clipboard.writeText(o.tracking); cp.textContent = '✓ कॉपी हुआ' } catch (e) { } }; b.appendChild(cp); }
       L.appendChild(b);
     });
   }
