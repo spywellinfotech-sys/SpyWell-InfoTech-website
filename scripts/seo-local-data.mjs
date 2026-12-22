@@ -11,7 +11,7 @@ export const mkCard = (av, name, sub, link, btns = ['📞 Call', '💬 WhatsApp'
 const cityLinks = n => `<p>Have a shop or showroom in ${n}? See how shops use a <a href="/dyname/digital-visiting-card-for-shops/">digital visiting card for shops</a>, or start with a <a href="/dyname/free-digital-business-card/">free digital business card</a> in two minutes.</p>`;
 const chips = a => `<div class="chips">${a.map(x => `<span>${x}</span>`).join('')}</div>`;
 
-function city(slug, c) {
+export function city(slug, c) {
   return {
     slug, go: 'visiting', mock: 'card', mockHtml: mkCard(...c.demo),
     title: `Digital Visiting Card in ${c.name} – Free, Link & QR | LiveCard.in`,

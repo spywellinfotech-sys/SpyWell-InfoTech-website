@@ -3,7 +3,8 @@
 // Run: node scripts/make-landing-growth.mjs
 // Each page has its own search intent; see docs/SEO-GROWTH-REPORT.md for the keyword map.
 import fs from 'fs';
-import { LOCAL, LOCAL_NAMES, LOCAL_MOCK, mkCard } from './seo-local-data.mjs';
+import { LOCAL, LOCAL_NAMES, LOCAL_MOCK, mkCard, city } from './seo-local-data.mjs';
+import { INDIA_CITIES, HEAD_PAGES, HEAD_NAMES, ORDER } from './seo-india-data.mjs';
 const ROOT = new URL('../public/dyname/', import.meta.url).pathname;
 const O = 'https://livecard.in';
 const DATE = new Date().toISOString().slice(0, 10);
@@ -215,9 +216,12 @@ const S = [
  steps:['Tap “Create Free Card” and sign in with your mobile number','Pick a design and add your shop details','Publish, print the QR and send the link on WhatsApp'],
  faq:[['Can you make the card for me?','Yes. Message the LiveCard team on WhatsApp or use the “We will make it for you” form, and we will make your card for you, free.'],['Do my customers need an app?','No. The card opens in any phone browser. Customers can save your number with one tap.'],['Is this only for Saharanpur?','No. LiveCard works anywhere in India. It is made in Saharanpur, so local businesses can also get help from our team here.']],
  rel:['digital-visiting-card-dehradun','digital-visiting-card-haridwar','digital-visiting-card-roorkee','digital-visiting-card-muzaffarnagar','free-digital-business-card','plans']},
-...LOCAL
+...LOCAL,
+// Dec 22 2026: India-wide cities and high-volume head terms (scripts/seo-india-data.mjs)
+...Object.entries(INDIA_CITIES).map(([k, c]) => city(`digital-visiting-card-${k}`, {...c, sec: c.sec + ORDER})),
+...HEAD_PAGES
 ];
-Object.assign(NAMES, LOCAL_NAMES);
+Object.assign(NAMES, LOCAL_NAMES, HEAD_NAMES, Object.fromEntries(Object.entries(INDIA_CITIES).map(([k, c]) => [`digital-visiting-card-${k}`, `Visiting Card in ${c.name}`])));
 Object.assign(MOCK, LOCAL_MOCK);
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -225,7 +229,7 @@ const CSS = `:root{--r:#ED1C24;--rd:#b8121a;--k:#1a1a1a;--m:#6b6b6b;--l:#e6e8ec}
 
 const HUB = (() => {
   const L = k => S.filter(x => x.slug.startsWith(k)).map(x => `<a href="/dyname/${x.slug}/">${esc(NAMES[x.slug].replace(/^Digital Visiting Card in /, '').replace(/^Visiting Card in /, '').replace(/^For /, ''))}</a>`).join(' · ');
-  return `<nav class="hub" aria-label="More LiveCard pages"><p><b>Cities:</b> ${L('digital-visiting-card-saharanpur')} · ${S.filter(x => /^digital-visiting-card-(?!for-|saharanpur)[a-z]+$/.test(x.slug)).map(x => `<a href="/dyname/${x.slug}/">${esc(NAMES[x.slug].replace(/^Visiting Card in /, ''))}</a>`).join(' · ')}</p><p><b>By business:</b> ${L('digital-visiting-card-for-')}</p><p><b>हिंदी लेख:</b> <a href="/dyname/blog/">LiveCard ब्लॉग</a></p></nav>`;
+  return `<nav class="hub" aria-label="More LiveCard pages"><p><b>Cities:</b> ${L('digital-visiting-card-saharanpur')} · ${S.filter(x => /^digital-visiting-card-(?!for-|saharanpur)[a-z]+$/.test(x.slug)).map(x => `<a href="/dyname/${x.slug}/">${esc(NAMES[x.slug].replace(/^Visiting Card in /, ''))}</a>`).join(' · ')}</p><p><b>By business:</b> ${L('digital-visiting-card-for-')}</p><p><b>Popular:</b> <a href="/dyname/visiting-card-maker/">Visiting Card Maker</a> · <a href="/dyname/pvc-visiting-card/">PVC Visiting Card ₹699</a> · <a href="/dyname/nfc-visiting-card/">NFC Visiting Card ₹1199</a> · <a href="/dyname/qr-code-visiting-card/">QR Code Visiting Card</a> · <a href="/dyname/smart-visiting-card/">Smart Visiting Card</a></p><p><b>हिंदी लेख:</b> <a href="/dyname/blog/">LiveCard ब्लॉग</a></p></nav>`;
 })();
 function page(s) {
   const url = `${O}/${s.slug}/`, name = NAMES[s.slug], cta = s.cta || `/studio/?go=${s.go}`;

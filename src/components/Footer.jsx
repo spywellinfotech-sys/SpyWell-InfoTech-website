@@ -64,6 +64,7 @@ export default function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs sm:flex-row sm:px-6 lg:px-8">
           <p>© {year} {SITE.name}. {t('footer.rights')}</p>
           <p className="flex gap-4">
+            <a className="hover:text-white" href="https://livecard.in/" title="LiveCard – digital visiting card, PVC and NFC cards">LiveCard – Digital Visiting Card</a>
             <button type="button" className="hover:text-white" onClick={openStudio}>✨ SpyWell {t('nav.studio')}</button>
             <Link className="hover:text-white" to="/privacy">{t('footer.privacy')}</Link>
             <Link className="hover:text-white" to="/terms">{t('footer.terms')}</Link>

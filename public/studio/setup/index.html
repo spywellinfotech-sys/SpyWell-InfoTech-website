@@ -123,6 +123,14 @@ function draw(){app.textContent='';
   tb2.appendChild(h('button',{class:'btn g sm',type:'button',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{rate_pvc:rp.value,rate_nfc:rn.value}});rtm.className=r.data&&r.data.ok?'ok':'e';rtm.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}));tb2.appendChild(rtm);
   item(c,rateOk,'6. प्रिंटर को देने वाला रेट',rateOk?'✓ PVC ₹'+D.rate_pvc+' · NFC ₹'+D.rate_nfc:'बाकी','प्रेस से तय रेट। किसी प्रिंटर का अलग रेट हो तो प्रिंटर पेज पर उसके नाम में डालें। कूरियर खर्च प्रिंटर खुद डालता है और हफ़्तेवार हिसाब में जुड़ता है।',tb2);app.appendChild(c);
 
+  /* SEO (John 22 Dec 2026: "India me Ranking karwani h") - optional, one-time steps only he can do */
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🔎 Google पर रैंकिंग (SEO)'}));
+  item(c,null,'Google Search Console में sitemap','एक बार, 2 मिनट',
+    '<a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a> खोलें (Gmail spywellinfotech से) → ऊपर <b>livecard.in</b> चुनें → बाएँ <b>Sitemaps</b> → बॉक्स में <b>sitemap.xml</b> लिखें → <b>Submit</b>। livecard.in पहले से जुड़ा है (वेरिफ़िकेशन फ़ाइल लगी है), कोई कोड नहीं डालना। अगर livecard.in सूची में न दिखे तो <b>Add property</b> → URL prefix → https://livecard.in/ → <b>HTML file</b> तरीका, वेरिफ़ाई दबाते ही हो जाएगा। Bing के लिए: <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster</a> → <b>Import from Google Search Console</b>।',null);
+  item(c,null,'Backlinks: दूसरी साइटों पर LiveCard का प्रोफ़ाइल','16 जगह, कॉपी वाला टेक्स्ट तैयार',
+    'Google Business, JustDial, IndiaMART, Facebook वगैरह पर प्रोफ़ाइल आपके नाम से बनते हैं, इसलिए यह आपका कदम है। हर जगह का टेक्स्ट तैयार है: <a href="/studio/seo/"><b>🔗 Backlinks पेज खोलें</b></a>',null);
+  app.appendChild(c);
+
   /* Meta Pixel (ads measurement) - optional, not part of the order checklist above */
   c=h('div',{class:'c'});c.appendChild(h('h2',{text:'📣 Facebook / Instagram विज्ञापन (Meta Pixel)'}));
   var xb=h('div',{class:'row'}),xi=h('input',{inputmode:'numeric',autocomplete:'off',placeholder:'Pixel ID (15-16 अंक)',style:'flex:1;min-width:200px'}),xm=h('span',{});xi.value=D.px||'';

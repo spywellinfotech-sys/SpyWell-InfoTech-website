@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Backlinks / SEO (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 90px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 6px}.k{color:var(--mut);font-size:13.5px}
+.cp{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafbfc}
+.cp b{display:block;font-size:13px;color:var(--w);margin-bottom:4px}.cp pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.45 system-ui,sans-serif}
+.btn{border:0;border-radius:10px;padding:7px 11px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}.btn.g{background:linear-gradient(135deg,#16a34a,#0f7a37)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.it{border-top:1px solid var(--line);padding:12px 0}.it:first-child{border-top:0;padding-top:0}
+.pr{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;margin-left:6px}.p1{background:#fdecec;color:#b00020}.p2{background:#fff4e5;color:#8a5300}.p3{background:#eef4ff;color:#1d4ed8}
+.done{opacity:.55}.done h3::after{content:" ✓ हो गया";color:var(--g);font-size:13px}
+h3{font-size:15.5px;margin:0}
+.bar{height:10px;background:#eceef2;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#0f7a37)}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13.5px}
+</style></head><body>
+<div class="top"><a href="/studio/setup/">←</a><b>🔗 Backlinks · Google पर रैंकिंग</b></div>
+<div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* John 22 Dec 2026: "Seo, keywords dekho slags bhi, backlinks bana do", "India me Ranking karwani h".
+   Free, legitimate places where LiveCard should have its own profile with a link to livecard.in, in order of value,
+   with copy-ready text. Accounts and posts on these sites are his to make (they are public and in his name).
+   The "हो गया" marks are kept only on this phone (localStorage). No paid links, no link farms. */
+(async function(){
+var app=document.getElementById('app');
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c">सिर्फ़ एडमिन के लिए।</div>';return}
+function h(t,o,ch){var e=document.createElement(t);o=o||{};for(var k in o){if(o[k]==null)continue;if(k==='text')e.textContent=o[k];else if(k==='html')e.innerHTML=o[k];else if(k.slice(0,2)==='on')e[k]=o[k];else e.setAttribute(k,o[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700'});document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('✓ कॉपी हो गया')},function(){var x=h('textarea',{});x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('✓ कॉपी हो गया')}catch(e){}x.remove()})}
+function block(label,text){return h('div',{class:'cp'},[h('b',{text:label}),h('pre',{text:text}),h('div',{class:'row'},[h('button',{class:'btn alt',type:'button',text:'📋 कॉपी',onclick:function(){copy(text)}})])])}
+
+var T={
+ name:'LiveCard',
+ web:'https://livecard.in/',
+ shortEn:'LiveCard is a digital visiting card maker for India. Make a digital card with your own link and QR code (free right now), or order a PVC visiting card for ₹699 or an NFC business card for ₹1199.',
+ shortHi:'LiveCard भारत का डिजिटल विज़िटिंग कार्ड। अपने लिंक और QR वाला डिजिटल कार्ड (अभी फ़्री), PVC विज़िटिंग कार्ड ₹699 और NFC बिज़नेस कार्ड ₹1199।',
+ longEn:'LiveCard (livecard.in) by SpyWell InfoTech helps shops, professionals and small businesses across India share their contact the modern way. Make a digital visiting card and mini website on your phone in two minutes: your own link and QR code with Call, WhatsApp, Map and Save Contact buttons, in Hindi and English. The digital card is free right now. Need a card for your pocket? Order the LiveCard PVC visiting card (₹699) with your QR printed on it, or the NFC business card (₹1199) that opens your card with one tap on a phone. Both come with a ✔ Verified tag and are delivered by courier across India.',
+ longHi:'LiveCard (livecard.in), SpyWell InfoTech की सर्विस है, जिससे पूरे भारत के दुकानदार, प्रोफ़ेशनल और छोटे बिज़नेस अपना कॉन्टैक्ट नए तरीके से शेयर करते हैं। मोबाइल से 2 मिनट में डिजिटल विज़िटिंग कार्ड और मिनी वेबसाइट बनाइए: अपना लिंक और QR कोड, कॉल, WhatsApp, रास्ता और नंबर सेव करने के बटन, हिंदी और अंग्रेज़ी में। डिजिटल कार्ड अभी फ़्री है। छपा हुआ कार्ड चाहिए तो LiveCard PVC विज़िटिंग कार्ड (₹699) आपके QR के साथ, या NFC बिज़नेस कार्ड (₹1199), जो फ़ोन से छुआते ही खुलता है। दोनों पर ✔ Verified टैग, कूरियर से पूरे भारत में डिलीवरी।',
+ kw:'digital visiting card, visiting card maker, PVC visiting card, NFC business card, NFC visiting card, smart visiting card, QR code visiting card, digital business card, mini website, डिजिटल विज़िटिंग कार्ड, विज़िटिंग कार्ड',
+ contact:'Email: admin@livecard.in\nWhatsApp / Phone: +91 98379 00303\nWebsite: https://livecard.in/',
+ addr:'SpyWell InfoTech\n189, Meerpur Gandewer, Behat, Chakrata Road\nSaharanpur, Uttar Pradesh, India\n(PIN कोड ख़ुद डालें)',
+ cat:'Main: Business card printer / Software company\nOther: Internet marketing service, Website designer, Printing service',
+ pvc:'LiveCard PVC Visiting Card – ₹699\nStrong PVC visiting card (like an ATM card) printed with your details and your own QR code. Scanning the QR opens your live digital card with Call, WhatsApp and Map buttons. Comes with a ✔ Verified tag and a QR sticker for your office. Change your details any time, the printed QR shows the new details. Delivered by courier across India.\nhttps://livecard.in/pvc-visiting-card/',
+ nfc:'LiveCard NFC Business Card – ₹1199\nPVC card with an NFC chip and your QR code. Tap it on a phone and your live digital card opens; phones without NFC scan the QR. Comes with a ✔ Verified tag and a QR sticker for your office. Delivered by courier across India.\nhttps://livecard.in/nfc-visiting-card/',
+ social:'Facebook Page: facebook.com/livecard.in\nInstagram: @livecard_in\nYouTube: @livecard_in\n(livecard.in पर यही नाम पहले से लिखे हैं। ये अकाउंट नहीं बने हैं तो इन्हीं नाम से बनाएँ, ताकि Google सब को एक मान ले।)',
+ bio:'डिजिटल विज़िटिंग कार्ड · PVC ₹699 · NFC ₹1199 🇮🇳\nअपना कार्ड बनाइए 👇\nhttps://livecard.in/'
+};
+var L=[
+ {id:'gbp',p:1,n:'Google Business Profile',u:'https://business.google.com/',why:'Google Maps और "near me" खोज में दिखने का सबसे बड़ा रास्ता। फ़्री।',how:'नाम LiveCard, कैटेगरी नीचे से, वेबसाइट livecard.in, फ़ोन और पता। दुकान पर ग्राहक नहीं आते तो "service area" चुनकर पूरा भारत / शहर डालें।',c:['name','cat','shortHi','longEn','contact','addr']},
+ {id:'fb',p:1,n:'Facebook Page',u:'https://www.facebook.com/pages/create',why:'ब्रांड नाम खोजने पर Google इसे दिखाता है। वेबसाइट लिंक डालें।',c:['social','shortEn','bio']},
+ {id:'ig',p:1,n:'Instagram (Business)',u:'https://www.instagram.com/',why:'Reels से लोग आते हैं। Bio में livecard.in लिंक।',c:['social','bio']},
+ {id:'yt',p:1,n:'YouTube चैनल',u:'https://studio.youtube.com/',why:'हमारी 3 reels यहाँ भी डालें। हर वीडियो के विवरण की पहली लाइन में लिंक।',c:['social','shortHi','kw']},
+ {id:'jd',p:1,n:'JustDial (फ़्री लिस्टिंग)',u:'https://www.justdial.com/Free-Listing',why:'भारत में "visiting card" खोजने वाले बहुत लोग JustDial से आते हैं।',how:'कैटेगरी: Visiting Card Printers, Digital Business Card. सिर्फ़ फ़्री लिस्टिंग, पैसे वाले पैकेज की ज़रूरत नहीं।',c:['name','shortEn','contact','addr']},
+ {id:'im',p:1,n:'IndiaMART (फ़्री सेलर)',u:'https://seller.indiamart.com/',why:'PVC और NFC कार्ड के ख़रीदार यहाँ खोजते हैं, प्रोडक्ट पेज Google में भी दिखते हैं।',how:'दो प्रोडक्ट डालें: PVC कार्ड ₹699 और NFC कार्ड ₹1199, फ़ोटो /store/ वाली।',c:['pvc','nfc','contact']},
+ {id:'li',p:2,n:'LinkedIn Company Page',u:'https://www.linkedin.com/company/setup/new/',why:'कंपनी और बिज़नेस ग्राहकों के लिए भरोसा।',c:['name','longEn','web']},
+ {id:'bing',p:2,n:'Bing Places',u:'https://www.bingplaces.com/',why:'Google प्रोफ़ाइल बनने के बाद एक क्लिक में इम्पोर्ट हो जाती है।',c:['name','shortEn','contact']},
+ {id:'pin',p:2,n:'Pinterest Business',u:'https://business.pinterest.com/',why:'"visiting card design" बहुत खोजा जाता है। कार्ड डिज़ाइन की फ़ोटो पिन करें, हर पिन पर livecard.in का पेज।',how:'पिन का लिंक: https://livecard.in/visiting-card-maker/',c:['shortEn','kw']},
+ {id:'tr',p:2,n:'TradeIndia',u:'https://www.tradeindia.com/',why:'IndiaMART जैसा B2B, PVC/NFC कार्ड के लिए।',c:['pvc','nfc','contact']},
+ {id:'sul',p:2,n:'Sulekha',u:'https://www.sulekha.com/',why:'लोकल सर्विस खोज। फ़्री बिज़नेस लिस्टिंग।',c:['name','shortEn','contact']},
+ {id:'ph',p:3,n:'Product Hunt',u:'https://www.producthunt.com/',why:'नए प्रोडक्ट का लॉन्च, अच्छा लिंक मिलता है।',c:['name','shortEn','longEn']},
+ {id:'cap',p:3,n:'Capterra / GetApp (फ़्री लिस्टिंग)',u:'https://www.capterra.com/vendors/sign-up',why:'सॉफ़्टवेयर डायरेक्टरी, "digital business card software" खोज।',c:['name','longEn','web']},
+ {id:'alt',p:3,n:'AlternativeTo',u:'https://alternativeto.net/',why:'LiveCard को HiHello, Blinq जैसे ऐप के विकल्प के रूप में जोड़ें।',c:['name','shortEn','web']},
+ {id:'qa',p:3,n:'Quora (हिंदी और English)',u:'https://www.quora.com/',why:'"visiting card kaise banaye", "NFC card kya hai" जैसे सवालों का सच्चा जवाब लिखें, आख़िर में हमारे लेख का लिंक।',how:'लेख: livecard.in/blog/visiting-card-kaise-banaye/ · livecard.in/blog/nfc-card-kya-hai/ · livecard.in/blog/pvc-ya-paper-visiting-card/',c:['shortHi']},
+ {id:'rs',p:3,n:'रीसेलर और ग्राहक',u:'https://livecard.in/reseller/',why:'रीसेलर अपनी वेबसाइट, Facebook पेज और WhatsApp स्टेटस पर livecard.in का लिंक डालें। यह सबसे असली backlink है।',c:['bio']}
+];
+function done(id){try{return localStorage.getItem('lc_bl_'+id)==='1'}catch(e){return false}}
+function draw(){app.innerHTML='';var n=L.filter(function(x){return done(x.id)}).length;
+ var c=h('div',{class:'c'},[h('h2',{text:'🔗 '+n+' / '+L.length+' जगह LiveCard का प्रोफ़ाइल बना'}),h('div',{class:'bar'},[h('i',{style:'width:'+Math.round(n*100/L.length)+'%'})]),
+  h('p',{class:'k',html:'हर जगह <b>वही नाम, वही नंबर, वही वेबसाइट</b> डालें। लाल = सबसे पहले। हर लाइन के नीचे कॉपी करने वाला टेक्स्ट है। ये अकाउंट आपके नाम से बनते हैं, इसलिए ये आपका कदम है। पैसे देकर लिंक ख़रीदने वाली साइटों से बचें, Google उल्टा रैंक गिरा देता है।'})]);
+ app.appendChild(c);
+ var box=h('div',{class:'c'});
+ L.forEach(function(x){var it=h('div',{class:'it'+(done(x.id)?' done':'')});
+  it.appendChild(h('h3',{html:x.n+'<span class="pr p'+x.p+'">'+(x.p===1?'सबसे पहले':x.p===2?'फिर':'बाद में')+'</span>'}));
+  it.appendChild(h('div',{class:'k',text:x.why}));if(x.how)it.appendChild(h('div',{class:'k',html:'<b>कैसे:</b> '+x.how.replace(/[<>&]/g,'')}));
+  var det=h('details',{},[h('summary',{text:'📋 कॉपी करने वाला टेक्स्ट'})]);
+  var lab={name:'नाम',web:'वेबसाइट',shortEn:'छोटा विवरण (English)',shortHi:'छोटा विवरण (हिंदी)',longEn:'पूरा विवरण (English)',longHi:'पूरा विवरण (हिंदी)',kw:'Keywords',contact:'संपर्क',addr:'पता',cat:'कैटेगरी',pvc:'प्रोडक्ट: PVC कार्ड',nfc:'प्रोडक्ट: NFC कार्ड',social:'सोशल नाम',bio:'Bio / स्टेटस'};
+  x.c.forEach(function(k){det.appendChild(block(lab[k],T[k]))});if(x.c.indexOf('longHi')<0&&x.c.indexOf('longEn')>=0)det.appendChild(block(lab.longHi,T.longHi));
+  it.appendChild(det);
+  it.appendChild(h('div',{class:'row'},[h('a',{class:'btn',href:x.u,target:'_blank',rel:'noopener',text:'↗ खोलें'}),h('button',{class:'btn '+(done(x.id)?'alt':'g'),type:'button',text:done(x.id)?'↺ वापस':'✓ हो गया',onclick:function(){try{localStorage.setItem('lc_bl_'+x.id,done(x.id)?'0':'1')}catch(e){}draw()}})]));
+  box.appendChild(it)});
+ app.appendChild(box);
+ var w=h('div',{class:'c'},[h('h2',{text:'📝 livecard.in पर अपने-आप हो चुका'}),h('div',{class:'note',html:'24 नए पेज (20 बड़े शहर + Visiting Card Maker, PVC, QR, Smart Card), 3 हिंदी लेख, sitemap, schema, Bing/IndexNow सूचना, spywell.in से लिंक। इनसे दूसरी साइटें ख़ुद लिंक करती हैं।'})]);
+ app.appendChild(w)}
+draw();
+})();
+</script></body></html>
