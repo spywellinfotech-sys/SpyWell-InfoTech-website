@@ -10,12 +10,22 @@
   }
   function sortedKeys() { if (!keys) keys = Object.keys(D).filter(function (k) { return k.length >= 5; }).sort(function (a, b) { return b.length - a.length; }); return keys; }
   var DEV = /[ऀ-ॿ]/, SW = {'आज':1,'कल':1,'नया':1,'नई':1,'कुल':1,'बार':1,'व्यू':1,'आगे':1,'क्लिक':1,'कार्ड':1,'स्कैन':1,'कार':1,'लाइफटाइम':1,'वैधता':1,'दिन':1,'बाकी':1,'देखा':1};
+  // replace k only where it is not part of a longer Devanagari word ("QR स्कैनर" must not become "QR Scanर")
+  function wholeRep(str, k, rep) {
+    var res = '', from = 0, at, WL = /[\u0900-\u0963\u0971-\u097F]/;
+    while ((at = str.indexOf(k, from)) >= 0) {
+      var pre = at > 0 ? str.charAt(at - 1) : '', post = str.charAt(at + k.length);
+      var inWord = (WL.test(k.charAt(0)) && WL.test(pre)) || (WL.test(k.charAt(k.length - 1)) && WL.test(post));
+      res += str.slice(from, at) + (inWord ? k : rep); from = at + k.length;
+    }
+    return res + str.slice(from);
+  }
   function trText(t) {
     if (cur === 'hi' || !DEV.test(t)) return t;
     var m = t.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
     if (D[core]) return m[1] + tr(core) + m[3];
     var out = core, ks = sortedKeys();
-    for (var i = 0; i < ks.length; i++) { var k = ks[i]; if (out.indexOf(k) >= 0) out = out.split(k).join(tr(k)); }
+    for (var i = 0; i < ks.length; i++) { var k = ks[i]; if (out.indexOf(k) >= 0) out = wholeRep(out, k, tr(k)); }
     if (DEV.test(out)) out = out.replace(/[ऀ-ॿ]+/g, function (w) { return SW[w] && D[w] ? tr(w) : w; });
     return m[1] + out + m[3];
   }

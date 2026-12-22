@@ -92,16 +92,30 @@
     if (v('o-addr').length < 8) { er.textContent = ERR.addr; return; } if (v('o-city').length < 2) { er.textContent = ERR.city; return; } if (!/^[1-9]\d{5}$/.test(v('o-pin'))) { er.textContent = ERR.pin; return; }
     var items = Object.keys(cart).filter(function (k) { return P[k] && cart[k] > 0; }).map(function (k) { return { id: P[k].id, q: cart[k] }; });
     pb.disabled = true; var old = pb.textContent; pb.textContent = '⏳ ऑर्डर बन रहा है…';
+    // same cart + card + address as the last unpaid try -> reuse that order (no duplicate orders on a second "pay" press)
+    var key = JSON.stringify([items, SEL.id, v('o-name'), mob, v('o-addr'), v('o-city'), v('o-pin')]), oid = null;
+    try { var pend = JSON.parse(sessionStorage.getItem('lc_store_pend') || 'null'); if (pend && pend.k === key && Date.now() - pend.t < 6 * 3600000) oid = pend.o; } catch (e) { }
     try {
-      var r = await sb.rpc('lc_card_order', { p_items: items, p_design: SEL.id, p_name: v('o-name'), p_mobile: mob, p_email: v('o-mail'), p_addr: v('o-addr'), p_city: v('o-city'), p_state: v('o-state'), p_pin: v('o-pin'), p_note: v('o-note') });
-      if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
-      var oid = r.data.order; pb.textContent = '⏳ भुगतान खुल रहा है…';
-      var c = await fn({ action: 'create', slug: 'livecard', order: oid, mobile: mob }); await loadRzp();
-      var rz = new Razorpay({ key: c.key_id, amount: c.amount, currency: 'INR', name: 'LiveCard', description: 'Order #' + oid, order_id: c.order_id, prefill: { name: v('o-name'), contact: '+91' + mob, email: v('o-mail') }, theme: { color: '#ED1C24' },
-        handler: async function (res) { pb.textContent = '⏳ भुगतान जाँचा जा रहा है…'; try { await fn({ action: 'verify', order_id: res.razorpay_order_id, payment_id: res.razorpay_payment_id, signature: res.razorpay_signature }); done(oid); } catch (e) { er.textContent = 'भुगतान हो गया हो तो चिंता न करें, ऑर्डर #' + oid + ' हमें मिल गया है। हम जाँच कर लेंगे।'; pb.disabled = false; pb.textContent = old; loadOrders(); } },
-        modal: { ondismiss: function () { pb.disabled = false; pb.textContent = old; er.textContent = 'भुगतान पूरा नहीं हुआ। ऑर्डर #' + oid + ' सेव है, दोबारा "भुगतान करें" दबाएँ।'; loadOrders(); } } });
-      rz.open();
+      if (!oid) {
+        var r = await sb.rpc('lc_card_order', { p_items: items, p_design: SEL.id, p_name: v('o-name'), p_mobile: mob, p_email: v('o-mail'), p_addr: v('o-addr'), p_city: v('o-city'), p_state: v('o-state'), p_pin: v('o-pin'), p_note: v('o-note') });
+        if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
+        oid = r.data.order; try { sessionStorage.setItem('lc_store_pend', JSON.stringify({ k: key, o: oid, t: Date.now() })); } catch (e) { }
+      }
+      await openPay(oid, mob, v('o-name'), v('o-mail'), pb, er, old);
     } catch (e) { er.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; }
+  }
+  var PAYMSG = { already_paid: 'इस ऑर्डर का भुगतान पहले ही हो चुका है।', too_old: 'यह ऑर्डर पुराना हो गया है। कार्ट से नया ऑर्डर बनाएँ।' };
+  async function openPay(oid, mob, name, mail, pb, er, old) {
+    pb.disabled = true; pb.textContent = '⏳ भुगतान खुल रहा है…';
+    var c; try { c = await fn({ action: 'create', slug: 'livecard', order: oid, mobile: mob }); } catch (e) {
+      if (PAYMSG[e.message]) { er.textContent = PAYMSG[e.message]; try { sessionStorage.removeItem('lc_store_pend'); } catch (x) { } pb.disabled = false; pb.textContent = old; loadOrders(); return; }
+      throw e;
+    }
+    await loadRzp();
+    var rz = new Razorpay({ key: c.key_id, amount: c.amount, currency: 'INR', name: 'LiveCard', description: 'Order #' + oid, order_id: c.order_id, prefill: { name: name, contact: '+91' + mob, email: mail || '' }, theme: { color: '#ED1C24' },
+      handler: async function (res) { pb.textContent = '⏳ भुगतान जाँचा जा रहा है…'; try { sessionStorage.removeItem('lc_store_pend'); } catch (x) { } try { await fn({ action: 'verify', order_id: res.razorpay_order_id, payment_id: res.razorpay_payment_id, signature: res.razorpay_signature }); done(oid); } catch (e) { er.textContent = 'भुगतान हो गया हो तो चिंता न करें, ऑर्डर #' + oid + ' हमें मिल गया है। हम जाँच कर लेंगे।'; pb.disabled = false; pb.textContent = old; loadOrders(); } },
+      modal: { ondismiss: function () { pb.disabled = false; pb.textContent = old; er.textContent = 'भुगतान पूरा नहीं हुआ। ऑर्डर #' + oid + ' सेव है, दोबारा "भुगतान करें" दबाएँ। नया ऑर्डर नहीं बनेगा।'; loadOrders(); } } });
+    rz.open();
   }
   function done(oid) {
     cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = '';
@@ -122,6 +136,11 @@
       b.appendChild(el('div', 'margin-top:6px', (o.items || []).map(function (i) { return i.name + ' × ' + i.q; }).join(', ')));
       if (o.card) b.appendChild(el('div', '', '🖨 प्रिंट: ' + (o.card.title || '') + (o.card.slug ? ' (livecard.in/v/' + o.card.slug + ')' : '')));
       b.appendChild(el('div', 'color:#444', '🚚 ' + [o.name, o.mobile, o.addr].filter(Boolean).join(', ')));
+      if (!o.paid && o.status !== 'cancel' && Date.now() - Date.parse(o.at) < 6 * 86400000 && (o.items || []).some(function (i) { return i.id === P.pvc.id || i.id === P.nfc.id; })) {
+        var pe = el('div', 'color:#b00020;font-size:13px;margin-top:4px'), pbn = el('button', 'margin-top:8px;padding:10px', '💳 अभी भुगतान करें · ₹' + o.total); pbn.className = 'btn'; pbn.type = 'button';
+        pbn.onclick = function () { var t = pbn.textContent; openPay(o.id, String(o.mobile || '').replace(/\D/g, '').slice(-10), o.name || '', (ME && ME.email) || '', pbn, pe, t).catch(function () { pe.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pbn.disabled = false; pbn.textContent = t; }); };
+        b.appendChild(pbn); b.appendChild(pe);
+      }
       if (o.courier || o.tracking) b.appendChild(el('div', 'font-weight:800;color:#1d4ed8', '📮 ' + [o.courier, o.tracking ? 'ट्रैकिंग: ' + o.tracking : ''].filter(Boolean).join(' · ')));
       L.appendChild(b);
     });
