@@ -54,6 +54,7 @@ function cardsOf(p: any): Card[] | null {
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 
 // John: "Pdf File Name User ID ke name se print honi chahiye" ("LC9999999 wali") and "Pdf ke sath size bhi tag karo":
+// Address button green text on light green (John: "user ka pata white fonts me likha hai ye green me kar do Dikhta nahi").
 // 1. Pvc card Front 2. pvc card back 3. qr table stand 3*4 4. QR wall sticker 4*6 5. User Address (now 4*3, "4*6 Size bada hai")
 const KIND: Record<string, { file: string; label: string }> = {
   front: { file: "pvc-front-85x54mm", label: "1. PVC कार्ड Front · 85×54 mm" },
@@ -105,7 +106,7 @@ function mailBody(p: any, hasPdf: boolean, links: { k?: string; label?: string; 
 <p style="margin:0 0 10px"><b>${esc(what)}</b></p>
 <p style="margin:0 0 10px">${hasPdf ? "नीचे 5 फ़ाइलें हैं, हर बटन पर उसका साइज़ लिखा है। दबाते ही ताज़ा फ़ाइल बनकर डाउनलोड होगी। PVC कार्ड 85.6 × 53.98 mm है, चारों तरफ़ 2 mm bleed के साथ।" : "इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में ऑर्डर पेज पर मिलेगा।"}</p>
 <h3 style="margin:14px 0 6px">🚚 डिलीवरी पता</h3><table style="border-collapse:collapse;font:15px Arial">${tbl}</table>
-${links.length ? `<p style="margin:14px 0 6px"><b>⬇️ डाउनलोड</b> <span style="color:#666;font-size:13px">(सिर्फ़ इस ऑर्डर के लिए, 60 दिन चलेंगे)</span></p>${links.map((l) => `<p style="margin:0 0 8px"><a href="${l.url}" style="display:block;background:${l.k === "address" ? "#0f172a" : "#fff5f5"};color:${l.k === "address" ? "#fff" : "#b5121b"};border:2px solid ${l.k === "address" ? "#0f172a" : "#d4141c"};text-decoration:none;font-weight:700;padding:11px 14px;border-radius:10px">${esc(l.label || l.name)} <span style="font-weight:400;font-size:12px;opacity:.8">· ${esc(l.name)}</span></a></p>`).join("")}` : ""}
+${links.length ? `<p style="margin:14px 0 6px"><b>⬇️ डाउनलोड</b> <span style="color:#666;font-size:13px">(सिर्फ़ इस ऑर्डर के लिए, 60 दिन चलेंगे)</span></p>${links.map((l) => `<p style="margin:0 0 8px"><a href="${l.url}" style="display:block;background:${l.k === "address" ? "#f0fdf4" : "#fff5f5"};color:${l.k === "address" ? "#15803d" : "#b5121b"};border:2px solid ${l.k === "address" ? "#16a34a" : "#d4141c"};text-decoration:none;font-weight:700;padding:11px 14px;border-radius:10px">${esc(l.label || l.name)} <span style="font-weight:400;font-size:12px;opacity:.8">· ${esc(l.name)}</span></a></p>`).join("")}` : ""}
 ${link ? `<p style="margin:12px 0 0">QR इस कार्ड पर खुलता है: <a href="${link}">${esc(link.replace(/^https?:\/\//, ""))}</a> (छापने के बाद एक बार स्कैन करके जाँच लें)</p>` : ""}
 <p style="margin:16px 0 0"><a href="${page || panel}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">ऑर्डर खोलें${j.nfc ? " · NFC लिखें" : ""} · स्टेटस बदलें</a></p>
 <p style="color:#666;font-size:13px;margin-top:12px">${j.nfc ? "NFC कार्ड है: ऑर्डर पेज फ़ोन (Android, Chrome या LiveCard ऐप) में खोलें, NFC लिखें दबाएँ और कार्ड फ़ोन के पीछे लगाएँ। " : ""}छपने और भेजने के बाद ऑर्डर पेज पर स्टेटस बदलें और कूरियर/ट्रैकिंग नंबर डालें। ग्राहक की जानकारी सिर्फ़ इस ऑर्डर की छपाई और डिलीवरी के लिए है।</p>

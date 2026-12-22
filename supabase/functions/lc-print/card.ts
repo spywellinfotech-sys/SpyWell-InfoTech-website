@@ -123,7 +123,7 @@ const nameOfCard = (t) => { t = String(t || '').trim(); return (!t || /^(visitin
 
 // User address sticker, 4 x 3 inch, landscape (4 in wide, 3 in high).
 // John 22 Dec 2026: "If undelivered, please return to" + SpyWell InfoTech address in a single line, contact no., email, website;
-// then "4*6 Size bada hai" -> 4 x 3 inch; heading just "To".
+// then "4*6 Size bada hai" -> 4 x 3 inch; heading just "To"; return address in 2 bigger lines ("दो लाइन में करो").
 // a: { fontXB, fontB, lcid, what, order: {id,name,mobile,addr,city,state,pin}, ret: {name,addr,phone,email,web} }
 export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
   const { PDFDocument, rgb, hb } = lib;
@@ -147,18 +147,21 @@ export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
   for (const ln of lines) { y += as * 1.2; T.text('b', ln, M, y, as, ink, 'l', W); }
   const cs = [o.city, o.state].filter(Boolean).join(', ');
   if (cs) { y += 16; T.text('xb', cs, M, y, T.fit('xb', cs, 13, W), ink, 'l', W); }
-  const by = PH - 42;
+  const by = PH - 60;
   if (o.pin) T.text('xb', 'PIN ' + o.pin, M, by, 18, ink, 'l', W);
   if (o.mobile) T.text('xb', 'Mob ' + o.mobile, M, by, T.fit('xb', 'Mob ' + o.mobile, 14, 150), ink, 'r', W);
-  // return block: line 1 = "If undelivered, please return to: <name>, <address>" on ONE line; line 2 = contact, email, website
-  const dy = PH - 33;
-  p.drawLine({ start: { x: M, y: PH - dy }, end: { x: PW - M, y: PH - dy }, thickness: 0.6, color: mut, dashArray: [3, 2] });
+  // return block (John: "दो लाइन में करो"): "If undelivered, please return to: <name>, <address>" in up to 2 lines, bigger; then contact, email, website
+  const dy = PH - 52;
+  p.drawLine({ start: { x: M, y: PH - dy }, end: { x: PW - M, y: PH - dy }, thickness: 0.9, color: ink }); // solid line (John: "Ek horizontal line ke niche 2 line me")
   const radd = [rt.name, rt.addr].filter((v) => v && String(v).trim()).join(', ');
   if (radd) {
     const l1 = 'If undelivered, please return to: ' + radd;
-    T.text('xb', l1, M, PH - 21, T.fit('xb', l1, 8, W, 3.5), ink, 'l', W);
+    let rs = 9, rl = null; while (rs > 5 && !(rl = T.wrap('xb', l1, rs, W, 2))) rs -= 0.25;
+    if (!rl) { rs = 5; rl = (T.wrap('xb', l1, rs, W, 99) || []).slice(0, 2); }
+    let ry = dy + 3;
+    for (const ln of rl) { ry += rs * 1.18; T.text('xb', ln, M, ry, rs, ink, 'l', W); }
     const l2 = [rt.phone ? 'Contact: ' + rt.phone : '', rt.email ? 'Email: ' + rt.email : '', rt.web ? 'Web: ' + rt.web : ''].filter(Boolean).join('  \u00b7  ');
-    if (l2) T.text('b', l2, M, PH - 10, T.fit('b', l2, 7.5, W, 4.5), ink, 'l', W);
+    if (l2) T.text('b', l2, M, PH - 10, T.fit('b', l2, 8, W, 4.5), ink, 'l', W);
   } else {
     T.text('b', 'From: LiveCard \u00b7 livecard.in', M, PH - 14, 8, mut, 'l', W);
   }
