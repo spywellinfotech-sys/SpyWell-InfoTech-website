@@ -3,9 +3,8 @@
 //    gets ?v=<content hash>. A changed file gets a new URL, so browsers and the CDN can never serve the old copy.
 //    Hand-written ?v= stamps are replaced; nobody has to bump them any more.
 // 2. Fresh pages: writes /version.json and puts a tiny check in every page. If a page was opened from an old cached
-//    copy, it reloads once from a fresh URL (only right after opening and only before the first tap, so a screen the
-//    user just opened, like the chat, is not closed under them); a page that is
-//    already in use just shows a small "new version" bar instead.
+//    copy, it reloads once from a fresh URL right after opening; a page already in use reloads by itself at the first
+//    safe moment (visible, nothing being typed, 20 s idle). No "new version" bar (John 22 Dec 2026).
 // Vite's own /assets/ files already carry hashes and are left alone. Generated link-preview pages are left alone.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const DIST = process.argv[2] || 'dist';
@@ -53,14 +52,17 @@ const USERAPP = '(function(){try{var N=window.ViNative,A=false;if(N){A=!!(N.isAd
   'window.fetch=function(u){try{var s=typeof u==="string"?u:(u&&u.url)||"";if(/\\/rest\\/v1\\/rpc\\/(studio_is_admin|lc_admin_dock)(\\?|$)/.test(s))return Promise.resolve(new Response("false",{status:200,headers:{"Content-Type":"application/json"}}))}catch(e){}return F.apply(this,arguments)}}catch(e){}})();';
 const CHECK = '<script>'+USERAPP+'(function(){var V=' + JSON.stringify(BUILD) + ',K="lc_bv_";window.__LCV=V;' +
   'try{if(location.search.indexOf("_lcv=")>=0){var c=new URL(location.href);c.searchParams.delete("_lcv");history.replaceState(history.state,"",c.toString())}}catch(e){}' +
-  'var t0=Date.now(),tp=0;try{addEventListener("pointerdown",function(){tp=1},true);addEventListener("keydown",function(){tp=1},true)}catch(e){}function bar(){if(document.getElementById("lc-newver")||!document.body)return;var b=document.createElement("div");b.id="lc-newver";' +
-  'b.style.cssText="position:fixed;left:12px;right:12px;bottom:14px;z-index:2147483647;background:#111;color:#fff;border-radius:14px;padding:11px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)";' +
-  'b.innerHTML="<span style=\\"flex:1\\">\\u0928\\u092f\\u093e \\u0935\\u0930\\u094d\\u091c\\u093c\\u0928 \\u0906\\u092f\\u093e \\u0939\\u0948</span><button style=\\"border:0;border-radius:10px;padding:8px 14px;font-weight:800;background:#ED1C24;color:#fff\\">\\u0930\\u093f\\u092b\\u093c\\u094d\\u0930\\u0947\\u0936</button>";' +
-  'b.querySelector("button").onclick=go;document.body.appendChild(b)}' +
-  'var NV=null;function go(){try{var u=new URL(location.href);u.searchParams.set("_lcv",NV||Date.now());location.replace(u.toString())}catch(e){location.reload()}}' +
+  // John 22 Dec 2026: "Naya version aya hai, refresh. Nahi dikhna chahiye", "Auto refresh hona chahiye": no bar any more. A page in use
+  // reloads by itself at the first safe moment: tab visible, nothing being typed (no focused box, no typing in the last 10 min),
+  // 20 s without a tap. Checks again every 3 min and on return to the tab. A version reloads at most once per tab (no loop).
+  'var t0=Date.now(),tp=0,li=Date.now(),lt=0,NV=null,pend=0;try{addEventListener("pointerdown",function(){tp=1;li=Date.now()},true);addEventListener("keydown",function(){tp=1;li=Date.now()},true);addEventListener("input",function(){lt=li=Date.now()},true)}catch(e){}' +
+  'function ed(){var a=document.activeElement;return !!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)))||!!document.querySelector(".razorpay-container,iframe[src*=\\"razorpay\\"]")}' +
+  'function once(){var k=K+NV;try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,"1")}catch(e){return false}return true}' +
+  'function go(){try{var u=new URL(location.href);u.searchParams.set("_lcv",NV||Date.now());location.replace(u.toString())}catch(e){location.reload()}}' +
+  'function safe(){if(!pend||document.visibilityState!=="visible"||ed())return;if(lt&&Date.now()-lt<600000)return;if(Date.now()-li<20000)return;pend=0;if(once())go()}' +
   'function chk(){try{fetch("/version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===V)return;NV=j.v;' +
-  'if(Date.now()-t0<6000&&!tp){var k=K+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}go()}else bar()}).catch(function(){})}catch(e){}}' +
-  'setTimeout(chk,800);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")chk()})})()</script>';
+  'if(Date.now()-t0<6000&&!tp){if(once())go()}else{pend=1;safe()}}).catch(function(){})}catch(e){}}' +
+  'setTimeout(chk,800);setInterval(chk,180000);setInterval(safe,5000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){chk();setTimeout(safe,300)}})})()</script>';
 
 let pages = 0;
 for (const f of files.filter((x) => x.endsWith('.html'))) {
