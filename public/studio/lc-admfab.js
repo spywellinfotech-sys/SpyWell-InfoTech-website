@@ -17,7 +17,7 @@
       ['🔍', 'यूज़र / कार्ड खोजें', null, 'search'],
       ['📊', 'आज का हिसाब', null, 'today'],
       ['📥', 'लीड बॉक्स', '/studio/#lcadm=leads', 'leads'],
-      ['💳', 'PVC / NFC ऑर्डर', '/studio/smartorders/']]],
+      ['💳', 'PVC / NFC ऑर्डर', '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf']]],
     ['भेजें और शेयर करें', [
       ['✉️', 'किसी को इनवाइट भेजें', '/studio/#lcadm=invite', 'invite'],
       ['📱', 'किसी कार्ड का QR और शेयर लिंक', null, 'cardqr'],
@@ -186,7 +186,7 @@
           B.appendChild(el('b', 'display:block;text-align:center;font-size:18px', 'ऑर्डर #' + r.id + ' बन गया'));
           note(B, r.printer ? 'डिफ़ॉल्ट प्रिंटर को छपाई के लिए भेज दिया।' : 'अभी कोई डिफ़ॉल्ट प्रिंटर नहीं है। प्रिंटर पेज से इसे किसी प्रिंटर को दें।');
           B.appendChild(bigBtn('🏭 प्रिंटर पेज खोलें', '#7a0a10', function () { location.href = '/studio/printers/'; }));
-          B.appendChild(bigBtn('💳 सारे ऑर्डर देखें', '#1d4ed8', function () { location.href = '/studio/smartorders/'; }));
+          B.appendChild(bigBtn('💳 सारे ऑर्डर देखें', '#1d4ed8', function () { location.href = '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf'; }));
         }).catch(function (e) { go2.disabled = false; go2.textContent = '✅ ऑर्डर बनाएँ'; er.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं बना, फिर कोशिश करें।'; });
       });
       B.appendChild(go2);
