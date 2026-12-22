@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>आपसे चाहिए (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 90px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kp div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer}.kp b{display:block;font-size:20px;color:var(--w)}.kp i{font-style:normal;font-size:12px;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow:auto;margin-top:12px}.tabs button{flex:none;border:1.5px solid #f1c4c6;background:#fff;color:var(--w);border-radius:999px;padding:8px 13px;font-weight:800;font-size:13.5px}.tabs button.on{background:var(--r);color:#fff;border-color:var(--r)}
+.btn{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;cursor:pointer}
+.btn.g{background:linear-gradient(135deg,#16a34a,#0f7a37)}.btn.b{background:#1d4ed8}.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}.btn.sm{padding:6px 10px;font-size:13px}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input,select,textarea{padding:9px;border:1.5px solid #d6d9e0;border-radius:10px;font:15px system-ui,sans-serif;background:#fff}
+label.f{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}label.f input,label.f textarea{width:100%}
+.it{border-top:1px solid var(--line);padding:10px 0}.it:first-of-type{border-top:0}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.t-assigned{background:#fdecec;color:#b00020}.t-received{background:#fff4e5;color:#8a5300}.t-printed{background:#eef4ff;color:#1d4ed8}.t-shipped{background:#e9f8ef;color:#0f7a37}.t-delivered{background:#f1f2f6;color:#374151}.t-cancelled{background:#f1f2f6;color:#9aa}
+.m-sent{color:#0f7a37}.m-failed,.m-nokey,.m-noemail{color:#b00020}.m-wait{color:#8a5300}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13px}.ok{color:var(--g);font-weight:700;font-size:13px}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13.5px}
+.note ol{margin:6px 0 0;padding-left:20px}
+
+.it2{display:flex;gap:10px;align-items:flex-start}.st{flex:none;font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.st.y{background:#e9f8ef;color:#0f7a37}.st.n{background:#fdecec;color:#b00020}.st.i{background:#eef4ff;color:#1d4ed8}
+.how{background:#f8fafc;border:1px dashed #d6d9e0;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-top:8px}
+.sum{font-size:15px;font-weight:800}.bar{height:10px;background:#eceef2;border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#0f7a37)}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">←</a><b>⚙️ आपसे चाहिए</b><a href="/studio/printers/">🖨️ प्रिंटर</a></div>
+<div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* John 22 Dec 2026: "Mere se jo details chahiye uska alag ek page bana ke le lo".
+   Everything the system still needs from the admin, with status, a one-line "where to get it", and the box to fill right here.
+   The Brevo key is never shown back: the server only says whether it is set and whether Brevo accepts it. */
+(async function(){
+var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',app=document.getElementById('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function dt(s){try{return new Date(s).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
+function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700;max-width:90vw'});document.body.appendChild(d);setTimeout(function(){d.remove()},2800)}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
+async function fn(body){var t=(await sb.auth.getSession()).data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify(body)});try{return await r.json()}catch(e){return {error:'net'}}}
+var D=null,BV=null;
+async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
+function st(ok,txt){return h('span',{class:'st '+(ok===true?'y':ok===false?'n':'i'),text:txt||(ok?'✓ हो गया':'बाकी')})}
+function item(c,ok,title,stTxt,how,body){var b=h('div',{class:'it'});b.appendChild(h('div',{class:'it2'},[h('div',{style:'flex:1'},[h('b',{text:title})]),st(ok,stTxt)]));if(how)b.appendChild(h('div',{class:'how',html:how}));if(body)b.appendChild(body);c.appendChild(b)}
+/* Brevo DNS records for livecard.in (from Brevo's domain page). Public values, checked here through Google's public DNS. */
+var DNS=[{t:'TXT',n:'@',full:'livecard.in',v:'brevo-code:cd2e6dcbda895d4cd3bc0ae78a5695e5'},{t:'CNAME',n:'brevo1._domainkey',full:'brevo1._domainkey.livecard.in',v:'b1.livecard-in.dkim.brevo.com',px:1},{t:'CNAME',n:'brevo2._domainkey',full:'brevo2._domainkey.livecard.in',v:'b2.livecard-in.dkim.brevo.com',px:1}],DNSOK={};
+function copy(t){function ok(){toast('✅ कॉपी हो गया')}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var x=h('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}x.remove()}}
+async function dnsCheck(){await Promise.all(DNS.map(async function(r){try{var j=await (await fetch('https://dns.google/resolve?name='+encodeURIComponent(r.full)+'&type='+r.t,{cache:'no-store'})).json();var ans=(j.Answer||[]).map(function(x){return String(x.data||'').replace(/^"|"$/g,'').replace(/\.$/,'').toLowerCase()});
+  DNSOK[r.n]=ans.some(function(x){return x.indexOf(r.v.toLowerCase())>=0})||(r.t==='CNAME'&&ans.length>0&&ans.some(function(x){return /brevo|sendinblue/.test(x)}))}catch(e){DNSOK[r.n]=null}}))}
+function dnsBox(){var b=h('div',{style:'margin-top:8px'});DNS.forEach(function(r){var ok=DNSOK[r.n];
+  b.appendChild(h('div',{style:'border:1px solid #eceef2;border-radius:10px;padding:8px 10px;margin-top:6px'},[
+    h('div',{class:'it2'},[h('b',{style:'flex:1',text:r.t+' · '+r.n+(r.px?' · Proxy बंद':'')}),st(ok===true?true:ok===false?false:null,ok===true?'✓ मिल गया':ok===false?'अभी नहीं मिला':'जाँच…')]),
+    h('div',{class:'row'},[h('span',{class:'k',text:'Name:'}),h('code',{text:r.n}),h('button',{class:'btn alt sm',type:'button',text:'📋',onclick:function(){copy(r.n)}})]),
+    h('div',{class:'row'},[h('span',{class:'k',text:r.t==='TXT'?'Content:':'Target:'}),h('code',{style:'word-break:break-all',text:r.v}),h('button',{class:'btn alt sm',type:'button',text:'📋',onclick:function(){copy(r.v)}})])]))});
+  b.appendChild(h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'🔄 DNS दोबारा जाँचें',onclick:async function(){await dnsCheck();draw()}}),h('span',{class:'k',text:'Cloudflare में डालने के 1-5 मिनट बाद यहाँ ✓ आता है।'})]));return b}
+function draw(){app.textContent='';
+  var R=D.ret||{},P=D.printer,bv=BV||{};
+  var dnsAll=DNS.every(function(r){return DNSOK[r.n]===true});var keyOk=!!D.key&&(BV?bv.valid!==false:true),sndOk=BV?!!(bv.sender&&bv.sender.found&&bv.sender.active):null,domOk=BV&&bv.domain&&bv.domain.found?!!bv.domain.authenticated:(dnsAll?true:(BV?false:null));
+  var retOk=!!(R.name&&R.addr&&R.phone),prOk=!!P,rateOk=(D.rate_pvc>0&&D.rate_nfc>0);
+  var list=[keyOk,sndOk===true,domOk===true,prOk,retOk,rateOk],done=list.filter(Boolean).length;
+  var top=h('div',{class:'c'});top.appendChild(h('div',{class:'sum',text:done===list.length?'✅ सब पूरा है, ऑर्डर पूरी तरह अपने-आप चलेंगे':('⚙️ '+list.length+' में से '+done+' पूरे · '+(list.length-done)+' बाकी')}));
+  top.appendChild(h('div',{class:'bar'},[h('i',{style:'width:'+Math.round(done/list.length*100)+'%'})]));
+  if(D.queue)top.appendChild(h('div',{class:'e',style:'margin-top:8px',text:'⏳ '+D.queue+' पेड ऑर्डर प्रिंटर का इंतज़ार कर रहे हैं (डिफ़ॉल्ट प्रिंटर चुनते ही चले जाएँगे)।'}));
+  if(D.mail_wait)top.appendChild(h('div',{class:'e',style:'margin-top:4px',text:'✉️ '+D.mail_wait+' प्रिंटर मेल रुके हैं (Brevo पूरा होते ही अपने-आप जाएँगे)।'}));
+  app.appendChild(top);
+
+  /* 1. mail: Brevo */
+  var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'✉️ प्रिंटर को ऑर्डर मेल (Brevo)'}));
+  var kb=h('div',{class:'row'}),ki=h('input',{type:'password',autocomplete:'off',placeholder:D.key?'नई key डालें (पुरानी बदलेगी)':'xkeysib-…',style:'flex:1;min-width:200px'}),km=h('span',{});
+  kb.appendChild(ki);kb.appendChild(h('button',{class:'btn g',type:'button',text:'💾 सेव',onclick:async function(){var v=ki.value.trim();if(!v){km.className='e';km.textContent='key डालें';return}var r=await sb.rpc('lc_pr_admin_mailkey',{p_key:v});ki.value='';if(r.error||!r.data||!r.data.ok){km.className='e';km.textContent=r.data&&r.data.error==='key'?'यह Brevo API key नहीं लगती (xkeysib- से शुरू होती है)':'सेव नहीं हुई';return}toast('✓ key सेव हो गई');await load()}}));kb.appendChild(km);
+  item(c,keyOk,'1. Brevo API key',D.key?(BV&&bv.valid===false?'❌ key गलत है':(BV?'✓ डली है, सही है':'✓ डली है')):'बाकी',
+    'कहाँ से: <a href="https://app.brevo.com/" target="_blank" rel="noopener">Brevo</a> खोलें → ऊपर दाएँ अपना नाम → <b>SMTP &amp; API</b> → <b>API Keys</b> → <b>Generate a new API key</b> → नाम "LiveCard" → key कॉपी करके यहाँ डालें। key सेव होने के बाद यहाँ कभी नहीं दिखेगी।',kb);
+  item(c,sndOk,'2. भेजने वाला ईमेल '+(D.from_email||'admin@livecard.in')+' verify',sndOk===null?(D.key?'जाँच रहा हूँ…':'key के बाद'):(sndOk?'✓ verify है':(bv.sender&&bv.sender.found?'⏳ verify बाकी':'बाकी')),
+    'कहाँ से: Brevo → <b>Senders, Domains &amp; Dedicated IPs</b> → <b>Senders</b> → <b>Add a sender</b> → नाम "LiveCard", ईमेल '+(D.from_email||'admin@livecard.in')+' → उस इनबॉक्स में आया कोड डालें।',null);
+  item(c,domOk,'3. livecard.in के 3 DNS रिकॉर्ड (Cloudflare)',domOk===true?'✓ हो गया':(dnsAll?'✓ DNS मिल गया':(DNS.some(function(r){return DNSOK[r.n]===true})?'⏳ कुछ बाकी':'बाकी')),
+    'कहाँ से: <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a> → livecard.in → <b>DNS</b> → <b>Add record</b> → नीचे के 3 रिकॉर्ड एक-एक करके डालें (CNAME में Proxy बंद, बादल ग्रे) → फिर Brevo → <b>Domains</b> → livecard.in → <b>Authenticate</b> दबाएँ।',dnsBox());
+  var tb=h('div',{class:'row'}),tm=h('span',{});tb.appendChild(h('button',{class:'btn b sm',type:'button',text:'🔄 दोबारा जाँचें',onclick:async function(){tm.className='k';tm.textContent='⏳…';BV=await fn({action:'brevo'});draw()}}));
+  tb.appendChild(h('button',{class:'btn alt sm',type:'button',text:'🧪 अपने ईमेल पर टेस्ट मेल',disabled:keyOk&&sndOk?null:'disabled',onclick:async function(){tm.className='k';tm.textContent='⏳ भेज रहा हूँ…';var r=await fn({action:'test'});if(r&&r.ok){tm.className='ok';tm.textContent='✓ टेस्ट मेल भेजा: '+r.to}else{tm.className='e';tm.textContent='नहीं गया'+(r&&r.detail?': '+String(r.detail).slice(0,120):'')}}}));tb.appendChild(tm);
+  if(D.key)c.appendChild(tb);app.appendChild(c);
+
+  /* 2. printer */
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ प्रिंटर (आप चुनेंगे)'}));
+  var pb=h('div',{});
+  (D.printers||[]).forEach(function(p){var r=h('div',{class:'row'},[h('span',{style:'flex:1',text:(p.name||'')+(p.city?' · '+p.city:'')+(p.email?' · '+p.email:'')}),p.is_test?h('span',{class:'st i',text:'टेस्ट'}):null,!p.active?h('span',{class:'st n',text:'बंद'}):null,
+      p.is_default&&!p.is_test?h('span',{class:'st y',text:'✓ डिफ़ॉल्ट'}):(!p.is_test&&p.active?h('button',{class:'btn g sm',type:'button',text:'डिफ़ॉल्ट बनाएँ',onclick:async function(){var x=await sb.rpc('lc_pr_admin_default',{p_id:p.id});toast(x.data&&x.data.ok?'✓ अब नए ऑर्डर इसी को जाएँगे':'नहीं हुआ');await load()}}):null)]);pb.appendChild(r)});
+  var f=h('div',{style:'margin-top:8px'}),I={};
+  [['name','नाम *'],['shop','दुकान/प्रेस का नाम'],['city','शहर'],['mobile','मोबाइल'],['email','ईमेल * (ऑर्डर इसी पर जाएँगे)']].forEach(function(z){var i=h('input',{});if(z[0]==='mobile')i.inputMode='numeric';if(z[0]==='email')i.type='email';I[z[0]]=i;f.appendChild(h('label',{class:'f'},[z[1],i]))});
+  var fm=h('span',{});f.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',type:'button',text:'➕ जोड़ें और डिफ़ॉल्ट बनाएँ',onclick:async function(){if(!I.email.value.trim()){fm.className='e';fm.textContent='ईमेल डालें';return}var x={id:null,is_default:true,active:true,is_test:false};Object.keys(I).forEach(function(k){x[k]=I[k].value});
+    var r=await sb.rpc('lc_pr_admin_save',{p:x});if(r.error||!r.data||!r.data.ok){fm.className='e';fm.textContent={name:'नाम डालें',email:'ईमेल सही नहीं',mobile:'मोबाइल सही नहीं'}[r.data&&r.data.error]||'नहीं हुआ';return}toast('✓ प्रिंटर जुड़ गया, अब ऑर्डर इसी को जाएँगे');await load()}}),fm]));
+  var add=h('details',{style:'margin-top:8px'},[h('summary',{style:'cursor:pointer;font-weight:800',text:'➕ नया प्रिंटर जोड़ें'}),f]);if(!prOk)add.open=true;pb.appendChild(add);
+  item(c,prOk,'4. असली प्रिंटर जोड़ें और डिफ़ॉल्ट चुनें',prOk?'✓ '+P.name:'बाकी',
+    'कहाँ से: जिस प्रेस से PVC/NFC कार्ड छपवाने हैं उसका नाम, मोबाइल और ईमेल। डिफ़ॉल्ट प्रिंटर को हर पेड ऑर्डर अपने-आप जाता है। टेस्ट प्रिंटर को असली ऑर्डर नहीं जाते।'+(P&&P.dash?' <a href="'+P.dash+'" target="_blank" rel="noopener">उसका डैशबोर्ड</a>':''),pb);
+  app.appendChild(c);
+
+  /* 3. return address */
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'📦 पार्सल पर वापसी का पता'}));
+  var rb=h('div',{}),RI={};[['ret_name','नाम / कंपनी',R.name],['ret_addr','पता (PIN के साथ)',R.addr],['ret_phone','संपर्क नंबर',R.phone],['ret_email','ईमेल',R.email],['ret_web','वेबसाइट',R.web]].forEach(function(z){var i=h('input',{});i.value=z[2]||'';RI[z[0]]=i;rb.appendChild(h('label',{class:'f'},[z[1],i]))});
+  var rm=h('span',{});rb.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',type:'button',text:'💾 सेव',onclick:async function(){var x={};Object.keys(RI).forEach(function(k){x[k]=RI[k].value});var r=await sb.rpc('lc_pr_admin_cfg',{p:x});rm.className=r.data&&r.data.ok?'ok':'e';rm.textContent=r.data&&r.data.ok?'✓ सेव, अगले स्टिकर पर यही छपेगा':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),rm]));
+  item(c,retOk,'5. वापसी का पता और नंबर',retOk?'✓ भरा है':'बाकी','पता स्टिकर पर "If undelivered, please return to" के नीचे यही छपता है।',rb);app.appendChild(c);
+
+  /* 4. printer rates */
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'💰 प्रिंटर का रेट (हर कार्ड)'}));
+  var tb2=h('div',{class:'row'}),rp=h('input',{type:'number',style:'width:100px'}),rn=h('input',{type:'number',style:'width:100px'}),rtm=h('span',{});rp.value=D.rate_pvc||'';rn.value=D.rate_nfc||'';
+  tb2.appendChild(document.createTextNode('PVC ₹'));tb2.appendChild(rp);tb2.appendChild(document.createTextNode(' NFC ₹'));tb2.appendChild(rn);
+  tb2.appendChild(h('button',{class:'btn g sm',type:'button',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{rate_pvc:rp.value,rate_nfc:rn.value}});rtm.className=r.data&&r.data.ok?'ok':'e';rtm.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}));tb2.appendChild(rtm);
+  item(c,rateOk,'6. प्रिंटर को देने वाला रेट',rateOk?'✓ PVC ₹'+D.rate_pvc+' · NFC ₹'+D.rate_nfc:'बाकी','प्रेस से तय रेट। किसी प्रिंटर का अलग रेट हो तो प्रिंटर पेज पर उसके नाम में डालें। कूरियर खर्च प्रिंटर खुद डालता है और हफ़्तेवार हिसाब में जुड़ता है।',tb2);app.appendChild(c);
+
+  /* 5. payments (info) */
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'💳 ग्राहक का पेमेंट'}));
+  item(c,D.paid_n>0?true:null,'Razorpay पेमेंट',D.paid_n>0?'✓ चालू':'अभी कोई पेमेंट नहीं',D.paid_n>0?('अब तक '+D.paid_n+' पेड ऑर्डर, आख़िरी '+dt(D.last_paid)+'। आपसे कुछ नहीं चाहिए।'):'पहला पेमेंट आते ही यहाँ दिखेगा।',null);app.appendChild(c);
+  app.appendChild(h('div',{class:'k',style:'text-align:center',text:'आगे जब भी सिस्टम को आपसे कुछ चाहिए होगा, वो इसी पेज पर जुड़ेगा।'}));
+}
+await load();
+})();
+</script></body></html>

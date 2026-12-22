@@ -44,6 +44,7 @@
       ['💳', 'Smart Card ऑर्डर (QR / NFC)', '#0f172a,#1d4ed8', '/studio/smartorders/'],
       ['💰', 'कमाई', '#065f46,#059669', function () { goAdmin(''); }],
       ['🤝', 'रीसेलर पैनल · खोज', '#134e4a,#0f766e', function () { goAdmin('#resellers'); }],
+      ['⚙️', 'आपसे चाहिए', '#b45309,#d97706', '/studio/setup/'],
       ['🏭', 'प्रिंटर वेंडर · प्रिंट ऑर्डर', '#7a0a10,#b91c1c', '/studio/printers/'],
       ['💳', 'Razorpay · स्टोर पेमेंट', '#0b2a6f,#2563eb', '/studio/razorpay/'],
       ['🧾', 'सर्विस चार्ज और कीमतें', '#0e5a6b,#1a8a9e', function () { goAdmin('#more'); }]]],

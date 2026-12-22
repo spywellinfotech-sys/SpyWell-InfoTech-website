@@ -191,6 +191,21 @@ Deno.serve(async (req) => {
       if (!me.admin || !job) return json({ error: "denied" }, 403);
       return json(await send(job, !!b.force));
     }
+    if (b.action === "brevo") { // admin setup page: is the Brevo key valid, sender verified, livecard.in authenticated? (the key itself never leaves)
+      if (!me.admin) return json({ error: "denied" }, 403);
+      const { data: k } = await sb.rpc("lc_pr_test_key");
+      if (!k) return json({ ok: true, key: false });
+      const { data: c } = await sb.from("lc_print_cfg").select("from_email").eq("id", 1).maybeSingle();
+      const fe = String(c?.from_email || "admin@livecard.in").toLowerCase(), dom = fe.split("@")[1] || "livecard.in";
+      const g = async (p: string) => { try { const r = await fetch("https://api.brevo.com/v3" + p, { headers: { "api-key": String(k), accept: "application/json" } }); return { st: r.status, j: r.ok ? await r.json() : null }; } catch { return { st: 0, j: null }; } };
+      const acc = await g("/account");
+      if (acc.st === 401 || acc.st === 403) return json({ ok: true, key: true, valid: false });
+      const snd = await g("/senders"), dm = await g("/senders/domains");
+      const se = ((snd.j?.senders) || []).find((x: any) => String(x.email || "").toLowerCase() === fe);
+      const dd = ((dm.j?.domains) || []).find((x: any) => String(x.domain_name || "").toLowerCase() === dom);
+      return json({ ok: true, key: true, valid: acc.st === 200, from: fe, sender: se ? { found: true, active: !!se.active } : { found: false },
+        domain: dd ? { found: true, verified: !!dd.verified, authenticated: !!dd.authenticated } : { found: false } });
+    }
     if (b.action === "test") {
       if (!me.admin) return json({ error: "denied" }, 403);
       const { data: c } = await sb.from("lc_print_cfg").select("from_email,from_name").eq("id", 1).maybeSingle();
