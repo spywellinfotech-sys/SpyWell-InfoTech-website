@@ -26,7 +26,7 @@ var FONTS=null;function fonts(){if(LCSticker.noFonts)return Promise.resolve();if
    "अब Visiting Card नहीं, Smart Business Card!", SCAN ME pill, the customer's own QR in a red frame, "Scan to View Your Digital Card",
    Call/WhatsApp/Email/Maps/QR Code/Share icons, red wave footer. Sizes: '4x6' (1200 x 1800, default) and '3x4' (900 x 1200), 300 dpi.
    Everything is drawn here (no sample picture is pasted); only the LiveCard cards-logo is cut from /studio/livecard-logo.png. */
-var LOGO='/studio/livecard-logo.png';
+var LOGO='/studio/livecard-mark.png'; /* new LiveCard cards mark (22 Dec 2026), transparent */
 var SIZES={
  '4x6':{W:1200,H:1800,lg:{x:62,y:58,h:196},wm:{x:420,y:205,px:150},tg:{y:270,px:40},band:[296,512],b1:{y:392,px:78},b2:{y:480,px:84},
    scan:{y:562,h:100,w:520,px:76},fr:{x:205,y:570,w:790,h:740,lw:12,r:48},qr:{y:640,s:600},pl:{y:1268,h:144,w:780,px1:54,px2:60},
@@ -60,7 +60,7 @@ async function draw(card,opt){opt=opt||{};var Z=SIZES[opt.size]||SIZES['4x6'];aw
   x.fillStyle=redG(x,W*0.5,0,W,150*k,'#e3241c','#a50d14');x.beginPath();x.moveTo(W*0.5,0);x.lineTo(W,0);x.lineTo(W,70*k);x.bezierCurveTo(W*0.9,30*k,W*0.72,8*k,W*0.5,0);x.closePath();x.fill();
   x.strokeStyle='rgba(212,20,28,.35)';x.lineWidth=5*k;x.beginPath();x.moveTo(0,84*k);x.bezierCurveTo(W*0.2,44*k,W*0.5,26*k,W*0.8,24*k);x.stroke();
   /* logo: LiveCard cards icon (from the real logo) + wordmark + tagline */
-  if(logo){var sx=85,sy=30,sw=580,sh=305,lh=Z.lg.h,lw=sw*lh/sh;x.drawImage(clear(logo,sx,sy,sw,sh),0,0,sw,sh,Z.lg.x,Z.lg.y,lw,lh)}
+  if(logo){var sx=0,sy=0,sw=logo.naturalWidth||logo.width,sh=logo.naturalHeight||logo.height,lh=Z.lg.h,lw=sw*lh/sh;x.drawImage(clear(logo,sx,sy,sw,sh),0,0,sw,sh,Z.lg.x,Z.lg.y,lw,lh)}
   fnt(x,'800',Z.wm.px,1);var wl=x.measureText('Live').width,wc=x.measureText('Card').width,wx=Z.wm.x;x.textAlign='left';
   x.fillStyle='#111';x.fillText('Live',wx,Z.wm.y);x.fillStyle=RED;x.fillText('Card',wx+wl,Z.wm.y);
   x.strokeStyle=RED;x.lineWidth=7*k;x.lineCap='round';x.beginPath();x.moveTo(wx+wl+wc*0.05,Z.wm.y-Z.wm.px*0.8);x.quadraticCurveTo(wx+wl+wc*0.55,Z.wm.y-Z.wm.px*1.12,wx+wl+wc*1.02,Z.wm.y-Z.wm.px*0.78);x.stroke();

@@ -17,10 +17,16 @@ const isGen = (r) => /^(v|web|inv|i|og|c)\//.test(r);
 const hashOf = (p) => crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0, 10);
 // a quoted absolute local path ending in .js or .css, with or without an old ?v=
 const REF = /(["'])(\/(?!\/)(?!assets\/)[A-Za-z0-9_\-./]+\.(?:js|css))(?:\?v=[A-Za-z0-9_.\-]*)?(\1)/g;
+// LiveCard brand pictures (logo, icon, stamp, print card) get the same stamp, so a new logo shows at once everywhere
+const BRAND = /(["'])(\/(?!\/)(?:dyname\/|studio\/)?(?:logo|stamp|vicard-icon|livecard-logo|livecard-logo-full|livecard-mark|livecard-stamp|livecard-stamp-t|lc-push-icon|lc-push-badge|banner|livecard-card-front|livecard-card-front-2x|livecard-card-back|livecard-card-back-2x|livecard-card-back-v-2x)\.(?:png|jpg|webp))(?:\?v=[A-Za-z0-9_.\-]*)?(\1)/g;
 
 function rewrite(text) {
   let n = 0;
   const out = text.replace(REF, (all, q, p, q2) => {
+    const f = path.join(DIST, p);
+    if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return all;
+    n++; return q + p + '?v=' + hashOf(f) + q2;
+  }).replace(BRAND, (all, q, p, q2) => {
     const f = path.join(DIST, p);
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return all;
     n++; return q + p + '?v=' + hashOf(f) + q2;
