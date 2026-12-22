@@ -11,6 +11,7 @@
       ['🪪', 'यूज़र का नया कार्ड बनाएँ', '/studio/#lcadm=cardfor', 'cardfor'],
       ['🙋', 'नई लीड जोड़ें', '/studio/#lcadm=newlead', 'newlead'],
       ['🤝', 'रीसेलर जोड़ें', '/studio/admin/#resellers-add', 'rs'],
+      ['🧾', 'ऑफ़लाइन PVC / NFC ऑर्डर', null, 'offline'],
       ['🏭', 'प्रिंटर वेंडर जोड़ें', '/studio/printers/']]],
     ['खोजें और देखें', [
       ['🔍', 'यूज़र / कार्ड खोजें', null, 'search'],
@@ -128,7 +129,70 @@
     i.onkeydown = function (e) { if (e.key === 'Enter') f(); };
     s.box.appendChild(bigBtn('कार्ड ढूँढें', '#d4141c', f)); s.box.appendChild(res); setTimeout(function () { i.focus(); }, 150);
   }
-  var TOOLS = { search: toolSearch, today: toolToday, cardqr: toolCardQR };
+  /* offline PVC / NFC order (cash, UPI or phone sale): goes to the default printer like a paid store order */
+  function pickCard(box, ph, cb) {
+    var i = input(ph), res = el('div'); box.appendChild(i);
+    var f = function () {
+      var v = i.value.trim(); if (!v) { i.focus(); return; } res.textContent = ''; var m = note(res, 'खोज रहे हैं…');
+      rpc('lc_admin_card_find', { p_q: v }).then(function (L) {
+        m.remove(); if (!L || !L.length) { note(res, 'कोई लाइव कार्ड नहीं मिला।', true); return; }
+        L.forEach(function (c) {
+          var b = el('button', 'display:block;width:100%;margin:8px 0 0;min-height:0;padding:12px;border:1.5px solid #eee;border-radius:12px;background:#fff;text-align:left;cursor:pointer');
+          b.type = 'button'; b.appendChild(el('b', 'display:block;font-size:15px', (c.kind === 'invitation' ? '💌 ' : '🪪 ') + (c.title || c.slug)));
+          b.appendChild(el('span', 'display:block;font-size:13px;color:#666', [c.owner, c.phone, c.user_no ? 'LC' + ('0000000' + c.user_no).slice(-7) : ''].filter(Boolean).join(' · ')));
+          b.onclick = function () { cb(c); }; res.appendChild(b);
+        });
+      }).catch(function (e) { m.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं खुला, फिर कोशिश करें।'; m.style.color = '#b00020'; });
+    };
+    i.onkeydown = function (e) { if (e.key === 'Enter') f(); };
+    box.appendChild(bigBtn('कार्ड ढूँढें', '#d4141c', f)); box.appendChild(res); setTimeout(function () { i.focus(); }, 150);
+  }
+  function toolOffline() {
+    var s = sheet('🧾 ऑफ़लाइन PVC / NFC ऑर्डर'), B = s.box;
+    note(B, 'नकद, UPI या फ़ोन पर बिका कार्ड। पहले वह कार्ड चुनें जो छपेगा।');
+    pickCard(B, 'ग्राहक का नाम, मोबाइल, LC ID या कार्ड लिंक', form);
+    function form(c) {
+      B.textContent = ''; var hd = el('div', 'display:flex;align-items:center;gap:10px;margin-bottom:6px'); hd.appendChild(el('b', 'flex:1;font-size:18px', '🧾 ऑफ़लाइन ऑर्डर'));
+      var x = el('button', 'width:40px;height:40px;margin:0;min-height:0;padding:0;border:0;border-radius:50%;background:#f3f4f6;font-size:20px;cursor:pointer', '×'); x.type = 'button'; x.onclick = s.close; hd.appendChild(x); B.appendChild(hd);
+      B.appendChild(el('div', 'background:#fdecec;border-radius:12px;padding:10px 12px;font-weight:700', '🪪 छपेगा: ' + (c.title || c.slug)));
+      function lab(t) { B.appendChild(el('div', 'font-size:13.5px;font-weight:700;margin:12px 0 4px', t)); }
+      function inp(t, type, v) { lab(t); var i = el('input', 'display:block;width:100%;box-sizing:border-box;margin:0;padding:12px;border:1.5px solid #e8a3a6;border-radius:12px;font-size:16px'); i.type = type || 'text'; if (v) i.value = v; B.appendChild(i); return i; }
+      var qr = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px'); B.appendChild(qr);
+      function qty(t) { var w = el('div', 'border:1.5px solid #eee;border-radius:12px;padding:8px;text-align:center'); w.appendChild(el('div', 'font-weight:800;font-size:14px', t)); var r = el('div', 'display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px'); var n = 0, v = el('b', 'font-size:20px;min-width:26px', '0');
+        function b(t2, d) { var k = el('button', 'width:40px;height:40px;margin:0;min-height:0;padding:0;border:0;border-radius:50%;background:#d4141c;color:#fff;font-size:22px;cursor:pointer', t2); k.type = 'button'; k.onclick = function () { n = Math.max(0, Math.min(50, n + d)); v.textContent = n; sum(); }; return k; }
+        r.appendChild(b('−', -1)); r.appendChild(v); r.appendChild(b('+', 1)); w.appendChild(r); qr.appendChild(w); return function () { return n; }; }
+      var gp = qty('PVC ₹699'), gn = qty('NFC ₹1199');
+      var nm = inp('⭐ ग्राहक का नाम', 'text', c.owner || ''), mb = inp('⭐ मोबाइल', 'tel', (c.phone || '').replace(/\D/g, '').slice(-10)); mb.maxLength = 10;
+      lab('⭐ पूरा पता (कार्ड यहाँ भेजना है)'); var ad = el('textarea', 'display:block;width:100%;box-sizing:border-box;margin:0;padding:12px;border:1.5px solid #e8a3a6;border-radius:12px;font-size:16px'); ad.rows = 2; B.appendChild(ad);
+      var ci = inp('शहर'), stt = inp('राज्य'), pn = inp('⭐ पिन कोड', 'tel'); pn.maxLength = 6;
+      lab('पैसा कैसे मिला'); var PY = 'cash', pr = el('div', 'display:flex;gap:6px'); B.appendChild(pr);
+      [['cash', 'नकद'], ['upi', 'UPI'], ['phone', 'फ़ोन / बाद में']].forEach(function (p) { var k = el('button', 'flex:1;margin:0;min-height:0;padding:11px 4px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer', p[1]); k.type = 'button'; k._k = p[0]; k.onclick = function () { PY = p[0]; pp(); }; pr.appendChild(k); });
+      function pp() { Array.prototype.forEach.call(pr.children, function (k) { var on = k._k === PY; k.style.background = on ? '#d4141c' : '#fff'; k.style.color = on ? '#fff' : '#7a0a10'; k.style.border = '1.5px solid ' + (on ? '#d4141c' : '#f0d6d6'); }); } pp();
+      var tt = inp('कुल रक़म (₹)', 'number'), touched = false; tt.oninput = function () { touched = true; };
+      function sum() { if (!touched) tt.value = gp() * 699 + gn() * 1199 || ''; }
+      var nt = inp('नोट (हो तो)'), er = el('div', 'color:#b00020;font-weight:700;font-size:14px;margin-top:10px'); B.appendChild(er);
+      var go2 = bigBtn('✅ ऑर्डर बनाएँ', 'linear-gradient(135deg,#16a34a,#0f7a37)', function () {
+        er.textContent = ''; var m = mb.value.replace(/\D/g, '');
+        if (gp() + gn() === 0) { er.textContent = 'PVC या NFC की गिनती चुनें।'; return; }
+        if (!nm.value.trim()) { er.textContent = 'ग्राहक का नाम लिखें।'; return; }
+        if (!/^[6-9]\d{9}$/.test(m)) { er.textContent = 'सही 10 अंक का मोबाइल लिखें।'; return; }
+        if (!ad.value.trim() || !/^[1-9]\d{5}$/.test(pn.value.trim())) { er.textContent = 'पूरा पता और 6 अंक का पिन कोड लिखें।'; return; }
+        var t = parseInt(tt.value, 10); if (isNaN(t)) t = gp() * 699 + gn() * 1199;
+        if (!confirm('ऑर्डर बनाएँ? ' + (gp() ? gp() + ' PVC ' : '') + (gn() ? gn() + ' NFC ' : '') + '· ₹' + t + '\nडिफ़ॉल्ट प्रिंटर हो तो उसे छपाई के लिए चला जाएगा।')) return;
+        go2.disabled = true; go2.textContent = 'बना रहे हैं…';
+        rpc('lc_admin_offline_order', { p_print_design: c.id, p_pvc: gp(), p_nfc: gn(), p_name: nm.value.trim(), p_mobile: m, p_addr: ad.value.trim(), p_city: ci.value.trim(), p_state: stt.value.trim(), p_pin: pn.value.trim(), p_pay: PY, p_total: t, p_note: nt.value.trim() || null }).then(function (r) {
+          if (!r || !r.ok) { go2.disabled = false; go2.textContent = '✅ ऑर्डर बनाएँ'; er.textContent = 'नहीं बना: ' + ({ admin: 'सिर्फ़ एडमिन बना सकता है।', qty: 'गिनती देखें।', name: 'नाम लिखें।', mobile: 'मोबाइल देखें।', addr: 'पता और पिन कोड देखें।', card: 'कार्ड लाइव नहीं है।' }[r && r.error] || 'फिर कोशिश करें।'); return; }
+          B.textContent = ''; B.appendChild(el('div', 'font-size:44px;text-align:center', '✅'));
+          B.appendChild(el('b', 'display:block;text-align:center;font-size:18px', 'ऑर्डर #' + r.id + ' बन गया'));
+          note(B, r.printer ? 'डिफ़ॉल्ट प्रिंटर को छपाई के लिए भेज दिया।' : 'अभी कोई डिफ़ॉल्ट प्रिंटर नहीं है। प्रिंटर पेज से इसे किसी प्रिंटर को दें।');
+          B.appendChild(bigBtn('🏭 प्रिंटर पेज खोलें', '#7a0a10', function () { location.href = '/studio/printers/'; }));
+          B.appendChild(bigBtn('💳 सारे ऑर्डर देखें', '#1d4ed8', function () { location.href = '/studio/smartorders/'; }));
+        }).catch(function (e) { go2.disabled = false; go2.textContent = '✅ ऑर्डर बनाएँ'; er.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं बना, फिर कोशिश करें।'; });
+      });
+      B.appendChild(go2);
+    }
+  }
+  var TOOLS = { search: toolSearch, today: toolToday, cardqr: toolCardQR, offline: toolOffline };
 
   /* ---------- the + menu ---------- */
   var ov = null;
