@@ -30,3 +30,16 @@ do $$ begin
   perform cron.unschedule(jobid) from cron.job where jobname = 'lc-smoke-pull';
   perform cron.schedule('lc-smoke-pull', '*/15 * * * *', 'select public.lc_smoke_pull();');
 end $$;
+
+-- outside watchdog: the hourly browser smoke test (GitHub) reads this and fails if the automatic jobs stop
+create or replace function lc_health_public() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'sweep_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'sweep'),
+    'flow_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'flow'),
+    'flow_ok', (select ok from lc_health where k = 'flow'),
+    'rzp_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'rzp_sync'),
+    'cron_ok', (select bool_and(active) from cron.job where jobname in ('lc-print-retry','lc-flow-selftest','lc-rzp-sync','lc-smoke-pull'))) $$;
+revoke execute on function lc_health_public() from public;
+grant execute on function lc_health_public() to anon, authenticated;
+-- smoke test now hourly: alert when it hasn't run for 3 hours (lc_pr_alerts patched in place: '14 hours' -> '3 hours')

@@ -128,7 +128,7 @@ begin
     elsif h.k = 'flow' and not h.ok then msg_t := 'हर घंटे की पूरी ऑर्डर जाँच फ़ेल: ' || coalesce((select string_agg(e->>'s', ', ') from jsonb_array_elements(h.detail->'steps') e where not coalesce((e->>'ok')::boolean, false)), '?');
     elsif h.k = 'flow' and h.at < now() - interval '3 hours' then msg_t := 'हर घंटे की ऑर्डर जाँच 3 घंटे से नहीं चली';
     elsif h.k = 'smoke' and not h.ok then msg_t := 'वेबसाइट/ऐप की ब्राउज़र जाँच फ़ेल: ' || coalesce((select string_agg(e->>'s', ', ') from jsonb_array_elements(h.detail->'steps') e where not coalesce((e->>'ok')::boolean, false)), '?');
-    elsif h.k = 'smoke' and h.at < now() - interval '14 hours' then msg_t := 'वेबसाइट/ऐप की ब्राउज़र जाँच 14 घंटे से नहीं चली';
+    elsif h.k = 'smoke' and h.at < now() - interval '3 hours' then msg_t := 'वेबसाइट/ऐप की ब्राउज़र जाँच 3 घंटे से नहीं चली';
     elsif h.k = 'rzp_sync' and not h.ok then msg_t := 'Razorpay से पेमेंट मिलान नहीं हो पा रहा';
     end if;
     if msg_t is not null then

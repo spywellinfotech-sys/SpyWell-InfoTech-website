@@ -127,7 +127,7 @@ function draw(){app.textContent='';
     item(c,x?!!x.ok:null,title,x?(x.ok?'✓ ठीक':'फ़ेल'):'अभी नहीं चली',how+(x?' आख़िरी बार: '+dt(x.at)+(x.steps?' · '+x.steps.filter(function(s){return s.ok}).length+'/'+x.steps.length+' कदम ठीक':''):' ('+every+')')+(fail.length?'<br><b style="color:#b00020">रुका: '+fail.map(function(t){return String(t).replace(/[<>&]/g,'')}).join(', ')+'</b>':''),null)}
   ck('flow','पूरा ऑर्डर रास्ता (टेस्ट ऑर्डर)','हर घंटे एक टेस्ट ऑर्डर ग्राहक से प्रिंटर, भेजा, पहुँचा और हिसाब तक चलता है, फिर पूरा मिट जाता है। कोई मेल या पैसा नहीं।','हर घंटे');
   ck('rzp_sync','Razorpay पेमेंट मिलान','हर 10 मिनट Razorpay से पूछा जाता है, ताकि पेमेंट के बाद ऐप बंद करने वाले ग्राहक का ऑर्डर भी प्रिंटर तक जाए।','हर 10 मिनट');
-  ck('smoke','वेबसाइट और ऐप (ब्राउज़र जाँच)','मोबाइल, कंप्यूटर और ऐप जैसे ब्राउज़र में स्टोर, कार्ड और पेज खुलते हैं या नहीं।','हर 6 घंटे');
+  ck('smoke','वेबसाइट और ऐप (ब्राउज़र जाँच)','हर घंटे मोबाइल, कंप्यूटर और ऐप जैसे ब्राउज़र में स्टोर, कार्ड और पेज खुलते हैं या नहीं, और अपने-आप चलने वाले काम चल रहे हैं या नहीं।','हर घंटे');
   ck('sweep','ऑर्डर अपने-आप भेजने वाला सिस्टम','हर 5 मिनट नए पेड ऑर्डर प्रिंटर को और रुके मेल दोबारा भेजता है।','हर 5 मिनट');
   var rm=h('span',{class:'k'});c.appendChild(h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'▶ अभी पूरी जाँच चलाएँ',onclick:async function(){this.disabled=true;rm.textContent='चल रही है…';var r=await sb.rpc('lc_pr_admin_selftest');this.disabled=false;rm.textContent=r.data&&r.data.ok?'✅ सब ठीक':'⚠️ कुछ रुका, नीचे देखें';var r2=await sb.rpc('lc_admin_setup');D=r2.data||D;draw()}}),rm]));
   app.appendChild(c);
