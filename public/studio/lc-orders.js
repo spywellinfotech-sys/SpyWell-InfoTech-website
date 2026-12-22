@@ -35,6 +35,9 @@
     var sb = window.__lcRsSb || (window.__lcRsSb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { storageKey: 'spywell-studio-auth', detectSessionInUrl: false } }));
     var demo = /[?&]lcord=1\b/.test(location.search);
     var s = await sb.auth.getSession(); if (!demo && !(s && s.data && s.data.session)) return;
+    // 22 Dec 2026 John: user app stays free of admin things ("Mera app jo hai Vo alag user app rakhna hai"): LiveCard's own store orders show only in the Admin app / admin web
+    var admCtx = false; try { admCtx = !!(window.ViNative && window.ViNative.isAdminApp && window.ViNative.isAdminApp()) || sessionStorage.getItem('lc_ctx') === 'admin'; } catch (e) { }
+    if (!demo && !admCtx) { try { var ia = await sb.rpc('studio_is_admin'); if (ia && ia.data === true) return; } catch (e) { } }
     async function load() { if (demo) { ME = { store: true, n: 2, last: { id: 12, name: 'Ramesh Kumar', total: 1230 } }; place(); return; } last = Date.now(); try { var r = await sb.rpc('lc_store_orders_me'); if (!r.error) ME = r.data; } catch (e) { } place(); }
     await load();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - last > 60000) load(); });

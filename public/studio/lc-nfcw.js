@@ -102,11 +102,24 @@
     var b = document.createElement('div'); b.style.cssText = 'background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:#1f2430';
     ov.appendChild(b); ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     b.innerHTML = '<b style="font-size:18px">📲 NFC कार्ड पर अपना LiveCard लिखें</b><div style="font-size:13.5px;color:#6b7280;margin:6px 0 10px">NFC कार्ड पर आपके कार्ड का स्थायी लिंक लिखा जाएगा। फिर कोई भी फ़ोन कार्ड से छुआते ही आपका LiveCard खुलेगा। लिखने के बाद कार्ड हमेशा के लिए लॉक भी कर सकते हैं।</div>';
-    var sel = document.createElement('select'); sel.style.cssText = 'width:100%;padding:11px;border:1.5px solid #d6d9e0;border-radius:12px;font-size:15px;margin-bottom:8px';
-    CARDS.forEach(function (c) { var o = document.createElement('option'); o.value = c.slug; o.textContent = (c.title || c.slug) + ' · livecard.in/v/' + c.slug; sel.appendChild(o); });
-    if (CARDS.length > 1) b.appendChild(sel);
+    // LiveCard-styled card picker (photo + name); one card -> shown as the chosen card, no list
+    var pick = CARDS[0].slug, list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:40vh;overflow:auto';
+    function av(c) { var i = document.createElement('span'); i.style.cssText = 'flex:none;width:44px;height:44px;border-radius:50%;background:#fde2e3 center/cover no-repeat;color:#b5121b;font:800 18px system-ui;display:flex;align-items:center;justify-content:center;border:2px solid #f1c4c6'; if (c.photo) i.style.backgroundImage = 'url("' + String(c.photo).replace(/["\\]/g, '') + '")'; else i.textContent = String(c.title || 'L').trim().charAt(0).toUpperCase(); return i; }
+    var rows = [];
+    CARDS.forEach(function (c) {
+      var r = document.createElement('div'); r.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;border:2px solid #eee;cursor:pointer;background:#fff';
+      var t = document.createElement('div'); t.style.cssText = 'flex:1;min-width:0';
+      var n = document.createElement('b'); n.style.cssText = 'display:block;font-size:15px;color:#1f2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; n.textContent = c.title || c.slug;
+      var l = document.createElement('small'); l.style.cssText = 'display:block;font-size:12px;color:#6b7280'; l.textContent = 'livecard.in/v/' + c.slug;
+      var ck = document.createElement('span'); ck.style.cssText = 'font-size:20px;color:#d4141c'; t.appendChild(n); t.appendChild(l);
+      r.appendChild(av(c)); r.appendChild(t); r.appendChild(ck); list.appendChild(r); rows.push([r, ck, c.slug]);
+      r.onclick = function () { pick = c.slug; mark(); };
+    });
+    function mark() { rows.forEach(function (x) { var on = x[2] === pick; x[0].style.borderColor = on ? '#d4141c' : '#eee'; x[0].style.background = on ? '#fff5f5' : '#fff'; x[1].textContent = on ? '●' : '○'; }); }
+    mark(); if (CARDS.length === 1) rows[0][1].textContent = '✓';
+    b.appendChild(list);
     var fb = document.createElement('div'); b.appendChild(fb);
-    flow(fb, async function () { var r = await SB.rpc('lc_nfc_my_link', { p_slug: CARDS.length > 1 ? sel.value : CARDS[0].slug }); return r && r.data && r.data.ok ? r.data.url : ''; }, function () { });
+    flow(fb, async function () { var r = await SB.rpc('lc_nfc_my_link', { p_slug: pick }); return r && r.data && r.data.ok ? r.data.url : ''; }, function () { });
     var x = document.createElement('button'); x.type = 'button'; x.textContent = 'बंद करें'; x.style.cssText = 'width:100%;border:0;background:none;color:#6b7280;padding:10px;font-size:14px;margin-top:4px'; x.onclick = function () { ov.remove(); };
     b.appendChild(x); document.body.appendChild(ov);
   }
@@ -129,8 +142,9 @@
     if (!window.supabase) return;
     var sb = SB = window.__lcRsSb || (window.__lcRsSb = window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co', 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', { auth: { storageKey: 'spywell-studio-auth', detectSessionInUrl: false } }));
     var s = await sb.auth.getSession(); var u = s && s.data && s.data.session && s.data.session.user; if (!u) return;
-    var r = await sb.from('studio_designs').select('slug,title').eq('user_id', u.id).eq('product_type', 'visiting').eq('status', 'published').not('slug', 'is', null).order('updated_at', { ascending: false }).limit(10);
-    CARDS = (r && r.data) || []; place();
+    // John 22 Dec 2026: "Ye option sirf un user ko milna chahiye jo hamare paas se nfc card kharidte hai" -> only buyers of a LiveCard NFC card, only that order's card
+    var r = await sb.rpc('lc_nfc_my_cards');
+    CARDS = (r && Array.isArray(r.data)) ? r.data : []; place();
     var busy = false; new MutationObserver(function () { if (busy || !CARDS || !CARDS.length || document.getElementById(ID)) return; busy = true; setTimeout(function () { busy = false; place(); }, 200); }).observe(document.body, { childList: true, subtree: true });
   });
 })();

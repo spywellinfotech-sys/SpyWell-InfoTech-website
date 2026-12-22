@@ -62,14 +62,18 @@ function vOrders(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🧾 P
   O.forEach(function(o){var it=h('div',{class:'it'}),se=psel(),m=h('span',{});
     it.appendChild(h('div',{},[h('b',{text:'#'+o.id+' · '+(o.name||'ग्राहक')+' · '+[o.pvc?'PVC × '+o.pvc:'',o.nfc?'NFC × '+o.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag '+(o.ready?'t-shipped':'t-received'),text:o.ready?(o.paid?'💰 पेमेंट मिला':'✅ पक्का'):'⏳ पेमेंट/पक्का बाकी'})]));
     it.appendChild(h('div',{class:'k',text:dt(o.at)+(o.city?' · '+o.city:'')+(o.card?' · livecard.in/v/'+o.card:' · ⚠️ कार्ड नहीं चुना')}));
-    it.appendChild(h('div',{class:'row'},[se,h('button',{class:'btn g sm',text:'🖨️ प्रिंटर को भेजें',onclick:function(){if(!o.ready&&!confirm('इस ऑर्डर का पेमेंट/पक्का होना बाकी है। फिर भी प्रिंटर को भेजें?'))return;assign(o.id,se.value,m)}}),m]));c.appendChild(it)});
+    it.appendChild(h('div',{class:'row'},[se,h('button',{class:'btn g sm',text:'🖨️ प्रिंटर को भेजें',onclick:function(){if(!o.ready&&!confirm('इस ऑर्डर का पेमेंट/पक्का होना बाकी है। फिर भी प्रिंटर को भेजें?'))return;assign(o.id,se.value,m)}}),m]));if(o.nfc)it.appendChild(h('div',{class:'row'},[nfcSw(o.id,o.nfc_write!==false)]));c.appendChild(it)});
   app.appendChild(c)}
+/* John 22 Dec 2026: "Or admin ye option enable disable bhi kar sake" - per order switch for the customer's "NFC कार्ड पर लिखें" */
+function nfcSw(order,on){var b=h('button',{class:'btn sm '+(on?'g':'alt')});function t(){b.textContent=on?'📲 ग्राहक NFC लिख सकता है: चालू':'📲 ग्राहक NFC लिखना: बंद'}t();
+  b.onclick=async function(){var r=await sb.rpc('lc_nfc_admin_set',{p_order:order,p_on:!on});if(r.data&&r.data.ok){on=!on;b.className='btn sm '+(on?'g':'alt');t();toast(on?'✓ चालू':'✓ बंद')}};return b}
 function vJobs(){var c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🖨️ प्रिंट जॉब'}));var J=D.jobs||[];if(!J.length)c.appendChild(h('div',{class:'k',text:'अभी कोई जॉब नहीं।'}));
   J.forEach(function(j){var it=h('div',{class:'it'});
     it.appendChild(h('div',{},[h('b',{text:(j.lcid||'')+' · #'+j.order+' · '+(j.name||'')+' · '+[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ')}),' ',h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status}),j.purged?h('span',{class:'tag',style:'background:#e5e7eb;color:#374151',text:'🗑 डिलीवर: प्रिंटर का डेटा हटाया'}):j.addr_src==='order'?h('span',{class:'tag',style:'background:#fef3c7;color:#92400e',text:'⚠️ कार्ड पर पता नहीं, ऑर्डर वाला पता'}):(j.addr_src?h('span',{class:'tag',style:'background:#dcfce7;color:#166534',text:'📇 पता कार्ड से'}):null)]));
     it.appendChild(h('div',{class:'k',html:'🖨️ '+pname(j.printer).replace(/</g,'&lt;')+' · '+dt(j.at)+(j.auto?' · अपने-आप':'')+' · <span class="m-'+j.mail+'">'+(MS[j.mail]||j.mail)+'</span>'+(j.dl_count?' · ⬇️ '+j.dl_count+' बार डाउनलोड':'')+(j.nfc?(j.nfc_at?' · 📶 NFC लिखा'+(j.nfc_locked?' 🔒':''):' · 📶 NFC बाकी'):'')+' · कमाई '+rs(j.rate)}));
     if(j.mail_err&&j.mail!=='sent')it.appendChild(h('div',{class:'e',text:j.mail_err.slice(0,160)}));
     if(j.courier||j.tracking)it.appendChild(h('div',{class:'k',text:'🚚 '+(j.courier||'')+' '+(j.tracking||'')}));
+    if(j.nfc)it.appendChild(h('div',{class:'row'},[nfcSw(j.order,j.nfc_write!==false)]));
     var r=h('div',{class:'row'}),m=h('span',{});
     r.appendChild(h('a',{class:'btn alt sm',href:'/studio/printer/?d='+j.dl,target:'_blank',style:'text-decoration:none',text:'📄 ऑर्डर पेज'}));
     
@@ -112,7 +116,9 @@ function vSet(){var C=D.cfg||{},c=h('div',{class:'c'});c.appendChild(h('h2',{tex
   var au=h('input',{type:'checkbox'});au.checked=!!C.auto;var rp=h('input',{type:'number',style:'width:90px'});rp.value=C.rate_pvc||0;var rn=h('input',{type:'number',style:'width:90px'});rn.value=C.rate_nfc||0;var m=h('span',{});
   c.appendChild(h('label',{},[au,' पेमेंट मिलते ही (या ऑर्डर "पक्का" करते ही) PVC/NFC ऑर्डर डिफ़ॉल्ट प्रिंटर को अपने-आप जाए']));
   c.appendChild(h('div',{class:'row'},['डिफ़ॉल्ट रेट: PVC ₹',rp,' NFC ₹',rn]));
-  c.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{auto:au.checked,rate_pvc:rp.value,rate_nfc:rn.value}});m.className=r.data&&r.data.ok?'ok':'e';m.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),m]));
+  var nw=h('input',{type:'checkbox'});nw.checked=C.nfc_write!==false;
+  c.appendChild(h('label',{},[nw,' NFC कार्ड खरीदने वाले ग्राहक अपने ऐप में "NFC कार्ड पर लिखें" देख सकें (हर ऑर्डर पर अलग से भी चालू/बंद)']));
+  c.appendChild(h('div',{class:'row'},[h('button',{class:'btn g',text:'💾 सेव',onclick:async function(){var r=await sb.rpc('lc_pr_admin_cfg',{p:{auto:au.checked,rate_pvc:rp.value,rate_nfc:rn.value,nfc_write:nw.checked}});m.className=r.data&&r.data.ok?'ok':'e';m.textContent=r.data&&r.data.ok?'✓ सेव':'नहीं हुआ';if(r.data&&r.data.ok)await load()}}),m]));
   c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'रेट बदलने से पुराने जॉब की कमाई नहीं बदलती, नए जॉब पर लगती है।'}));app.appendChild(c);
   var c2=h('div',{class:'c'});c2.appendChild(h('h2',{text:'✉️ प्रिंटर को मेल (Brevo)'}));
   c2.appendChild(h('div',{class:C.key?'ok':'e',text:C.key?'✅ Brevo key डला है'+(C.key_at?' ('+dt(C.key_at)+')':''):'⚠️ Brevo key नहीं डला, इसलिए मेल नहीं जाएँगे। ऑर्डर पेज और प्रिंटर पैनल फिर भी चलते हैं।'}));
