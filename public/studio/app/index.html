@@ -142,8 +142,10 @@ async function loadCore(){
     sb.from('studio_designs').select('id,title,status,product_type,template_id,slug,updated_at,published_at,org_id,content_json').eq('user_id',ME.id).order('updated_at',{ascending:false}),
     sb.from('studio_profiles').select('full_name,phone,card_json,user_no').eq('id',ME.id).maybeSingle(),
     sb.rpc('studio_is_admin'),
-    sb.from('studio_followups').select('id,name,mobile,due_at,note,ref_src,ref_id').eq('status','open').eq('kind','task').order('due_at',{ascending:true}).limit(300)]);
-  DES=((a[0]&&a[0].data)||[]).filter(function(x){return !/^demo/.test(x.slug||'')});
+    sb.from('studio_followups').select('id,name,mobile,due_at,note,ref_src,ref_id').eq('status','open').eq('kind','task').order('due_at',{ascending:true}).limit(300),
+    sb.rpc('lc_my_handover_ids')]);
+  var HOI=(a[4]&&a[4].data)||[];/* cards made for customers are not "my card" */
+  DES=((a[0]&&a[0].data)||[]).filter(function(x){return !/^demo/.test(x.slug||'')&&HOI.indexOf(x.id)<0});
   var pf=(a[1]&&a[1].data)||{};UNO=pf.user_no||null;var defid=(pf.card_json&&pf.card_json.default_card)||'';
   var vis=DES.filter(function(x){return x.product_type==='visiting'&&!x.org_id});
   PRIM=vis.filter(function(x){return x.id===defid})[0]||vis.filter(function(x){return x.status==='published'})[0]||vis[0]||null;
