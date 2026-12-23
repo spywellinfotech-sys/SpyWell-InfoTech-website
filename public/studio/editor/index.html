@@ -574,7 +574,7 @@ async function pIns(p){
 
 /* ---------- publish ---------- */
 var SLUG=/^[a-z0-9]+(-[a-z0-9]+)*$/;
-function pubUrl(slug){return location.origin+'/'+(D.product_type==='invitation'?'inv':'v')+'/'+slug}
+function pubUrl(slug){return location.origin+'/'+(D.product_type==='invitation'?'inv':'v')+'/'+(D.product_type!=='invitation'&&D.lc_code?D.lc_code:slug)}
 function shareText(){return D.product_type==='invitation'?'आप सादर आमंत्रित हैं: ':'हमारा ऑनलाइन विज़िटिंग कार्ड: '}
 function shareMsg(url){var m=shareText()+url;if(D.product_type==='invitation'){var ml=R.V&&R.V.url?R.V.url((C.fields&&C.fields.maplink)||''):'';if(ml)m+='\n\n📍 लोकेशन: '+ml}return m}
 function shareInv(btn,url){var f=C.fields||{},ph=(C.images&&C.images.couple&&C.images.couple.url)||'',old=btn.textContent;btn.textContent='तैयार हो रहा है…';btn.disabled=true;R.shareInvite($('pv'),f,shareMsg(url),ph,function(){btn.textContent=old;btn.disabled=false})}
@@ -925,7 +925,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
   UID=s.data.session.user.id;
   if(!/^[0-9a-f-]{36}$/i.test(ID)){state('यह डिज़ाइन नहीं मिला।',true);return}
   try{var pr=await sb.from('studio_profiles').select('phone').maybeSingle();var ph=String((pr.data&&pr.data.phone)||'').replace(/\D/g,'').slice(-10);if(ph.length===10)PHONE=ph}catch(e){}
-  var r=await sb.from('studio_designs').select('id,user_id,template_id,product_type,title,slug,status,content_json,updated_at').eq('id',ID).maybeSingle();
+  var r=await sb.from('studio_designs').select('id,user_id,template_id,product_type,title,slug,lc_code,status,content_json,updated_at').eq('id',ID).maybeSingle();
   if(r.error||!r.data){state('यह डिज़ाइन नहीं मिला, या आपको इसे खोलने की अनुमति नहीं है।',true);return}
   D=r.data;D.__okTpl=D.template_id;C=shape(D.content_json);loadPrem();
   var t=await sb.from('studio_templates').select('id,name,config,sort,tno').eq('product_type',D.product_type).order('sort',{ascending:true});

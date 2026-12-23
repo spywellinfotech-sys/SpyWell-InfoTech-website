@@ -39,7 +39,8 @@ function page(kind, slug, d) {
   img = img || FALLBACK;
   if (!inv && THUMB[slug]) img = THUMB[slug];
   const t = kind === 'inv' || kind === 'i' ? 'i' : kind === 'web' ? 'w' : 'v';
-  const url = kind === 's' ? ORIGIN + '/v/' + slug : ORIGIN + '/' + (kind === 'i' ? 'inv' : kind) + '/' + slug;
+  const LCC = !inv && /^LC\d{7}(-\d+)?$/.test(d.lc_code || '') ? d.lc_code : ''; // permanent LiveCard ID link
+  const url = (kind === 's' || kind === 'v') && LCC ? ORIGIN + '/v/' + LCC : kind === 's' ? ORIGIN + '/v/' + slug : ORIGIN + '/' + (kind === 'i' ? 'inv' : kind) + '/' + slug;
   const to = '/studio/view/?t=' + t + '&s=' + slug + '&b=' + Date.now().toString(36);
   const big = inv && img !== FALLBACK;
   return '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -54,7 +55,7 @@ function page(kind, slug, d) {
 (async () => {
   let rows = [];
   try {
-    const r = await fetch(B + '/rest/v1/studio_designs?status=eq.published&slug=not.is.null&select=slug,product_type,title,content_json&limit=2000', { headers: { apikey: K, Authorization: 'Bearer ' + K } });
+    const r = await fetch(B + '/rest/v1/studio_designs?status=eq.published&slug=not.is.null&select=slug,lc_code,product_type,title,content_json&limit=2000', { headers: { apikey: K, Authorization: 'Bearer ' + K } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     rows = await r.json();
   } catch (e) { console.warn('og pages skipped:', e.message); return; }
@@ -95,6 +96,15 @@ function page(kind, slug, d) {
       if (fs.existsSync(path.join(dir, 'index.html'))) continue; // never overwrite a real page
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), page(k, slug, d)); n++;
+    }
+    // livecard.in/v/LC0001234 (and lower case): the permanent link that survives a mobile-number change
+    if (d.product_type !== 'invitation' && /^LC\d{7}(-\d+)?$/.test(d.lc_code || '')) {
+      for (const code of [d.lc_code, d.lc_code.toLowerCase()]) {
+        const dir = path.join('dist', 'v', code);
+        if (fs.existsSync(path.join(dir, 'index.html'))) continue;
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'index.html'), page('v', slug, d)); n++;
+      }
     }
   }
   console.log('og pages written:', n);

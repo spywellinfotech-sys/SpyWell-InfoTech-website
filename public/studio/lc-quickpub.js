@@ -7,10 +7,10 @@
   function rnd(n) { var s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); }
   async function publish(sb, id) {
     try {
-      var q = await sb.from('studio_designs').select('id,product_type,status,slug,content_json').eq('id', id).single();
+      var q = await sb.from('studio_designs').select('id,product_type,status,slug,lc_code,content_json').eq('id', id).single();
       if (q.error || !q.data) return { err: 'load' };
       var d = q.data, f = (d.content_json && d.content_json.fields) || {};
-      if (d.status === 'published' && d.slug) return { ok: true, slug: d.slug, type: d.product_type, id: d.id };
+      if (d.status === 'published' && d.slug) return { ok: true, slug: d.slug, code: d.lc_code, type: d.product_type, id: d.id };
       try { var pr = await sb.rpc('studio_prem_info', { p_id: id }); if (pr.data && pr.data.due > 0) return { pay: true }; } catch (e) { }
       try { var pi = await sb.rpc('studio_pub_info', { p_id: id }); if (pi.data && !pi.data.paid && pi.data.price > 0) return { pay: true }; } catch (e) { }
       var inv = d.product_type === 'invitation';
@@ -27,8 +27,8 @@
       for (var i = 0; i < c.length; i++) {
         var s = c[i]; if (!s || s.length < 3 || s.length > 60 || !SL.test(s)) continue;
         var fr = await sb.rpc('studio_slug_free', { p_slug: s, p_id: id }); if (fr.error || fr.data !== true) continue;
-        var u = await sb.from('studio_designs').update({ slug: s, status: 'published' }).eq('id', id).select('slug,status').single();
-        if (!u.error && u.data) return { ok: true, slug: u.data.slug, type: d.product_type, id: id };
+        var u = await sb.from('studio_designs').update({ slug: s, status: 'published' }).eq('id', id).select('slug,status,lc_code').single();
+        if (!u.error && u.data) return { ok: true, slug: u.data.slug, code: u.data.lc_code, type: d.product_type, id: id };
         var m = (u.error && u.error.message) || '';
         if (/premium_required|payment_required/.test(m)) return { pay: true };
       }
@@ -36,7 +36,7 @@
     } catch (e) { return { err: 'net' }; }
   }
   function sheet(r) {
-    var url = location.origin + '/' + (r.type === 'invitation' ? 'inv' : 'v') + '/' + r.slug;
+    var url = location.origin + '/' + (r.type === 'invitation' ? 'inv' : 'v') + '/' + (r.type !== 'invitation' && r.code ? r.code : r.slug);
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,8,10,.55);display:flex;align-items:flex-end;justify-content:center;font-family:Baloo 2,system-ui,sans-serif';
     var b = document.createElement('div');
