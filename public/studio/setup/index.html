@@ -48,7 +48,7 @@ var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div clas
 async function fn(body){var t=(await sb.auth.getSession()).data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify(body)});try{return await r.json()}catch(e){return {error:'net'}}}
 var D=null,BV=null;
 function ubBtn(em){var m=h('span',{});var w=h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'🔓 अनब्लॉक करें',onclick:async function(){m.className='k';m.textContent='⏳…';var r=await fn({action:'unblock',email:em});if(r&&r.ok){m.className='ok';m.textContent='✓ अनब्लॉक, रुके मेल अपने-आप दोबारा जाएँगे';setTimeout(load,1500)}else{m.className='e';m.textContent='नहीं हुआ: '+((r&&r.error)||'?')}}}),m]);return w}
-async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};try{var px=await sb.from('studio_settings').select('v').eq('k','meta_pixel_id').maybeSingle();D.px=px.data&&px.data.v||''}catch(e){D.px=''}BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
+async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};try{var px=await sb.from('studio_settings').select('v').eq('k','meta_pixel_id').maybeSingle();D.px=px.data&&px.data.v||''}catch(e){D.px=''}try{var fc=await sb.rpc('lc_fcm_admin_get');D.fcm=fc.data||{}}catch(e){D.fcm={}}BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
 function st(ok,txt){return h('span',{class:'st '+(ok===true?'y':ok===false?'n':'i'),text:txt||(ok?'✓ हो गया':'बाकी')})}
 function item(c,ok,title,stTxt,how,body){var b=h('div',{class:'it'});b.appendChild(h('div',{class:'it2'},[h('div',{style:'flex:1'},[h('b',{text:title})]),st(ok,stTxt)]));if(how)b.appendChild(h('div',{class:'how',html:how}));if(body)b.appendChild(body);c.appendChild(b)}
 /* Brevo DNS records for livecard.in (from Brevo's domain page). Public values, checked here through Google's public DNS. */
@@ -139,6 +139,24 @@ function draw(){app.textContent='';
   xb.appendChild(xi);xb.appendChild(h('button',{class:'btn g',type:'button',text:'💾 सेव',onclick:async function(){var v=xi.value.replace(/\s/g,'');if(v&&!/^\d{10,20}$/.test(v)){xm.className='e';xm.textContent='Pixel ID सिर्फ़ अंकों में होती है (15-16 अंक)';return}var r=await sb.rpc('lc_admin_set_pixel',{p_id:v});if(!r.data||!r.data.ok){xm.className='e';xm.textContent='सेव नहीं हुई';return}try{localStorage.removeItem('lc_px_id')}catch(e){}toast(v?'✓ Pixel चालू, अब ad से आई लीड और ऑर्डर Meta में दिखेंगे':'Pixel बंद');await load()}}));xb.appendChild(xm);
   item(c,D.px?true:null,'Meta Pixel ID',D.px?'✓ चालू':'ज़रूरी नहीं, ad चलाने से पहले डालें',
     'कहाँ से: <a href="https://business.facebook.com/events_manager2/" target="_blank" rel="noopener">Meta Events Manager</a> → <b>Connect data</b> (+) → <b>Web</b> → नाम "LiveCard" → बनने के बाद ऊपर दिखी <b>Pixel ID</b> (सिर्फ़ अंक) कॉपी करके यहाँ डालें। कोड लगाने वाला कोई कदम न करें, वह livecard.in पर पहले से तैयार है। ID डालते ही होम, स्टोर, लीड फ़ॉर्म और कार्ड बनाने के पेज पर अपने-आप चालू हो जाता है (ग्राहकों के कार्ड पेज और ऐप में नहीं)।',xb);
+  app.appendChild(c);
+
+  /* 23 Dec 2026: instant phone notifications (Firebase). Optional; without it phones check about every 15 min. */
+  var F=D.fcm||{},fOn=!!(F.gs_project&&F.sa_saved);
+  c=h('div',{class:'c'});c.appendChild(h('h2',{text:'📲 तुरंत फ़ोन नोटिफिकेशन (Firebase)'}));
+  var fm=h('span',{}),ff=h('input',{type:'file',accept:'.json,application/json,text/plain,*/*',multiple:'',style:'display:none'});
+  ff.onchange=async function(){var out=[];for(var i=0;i<ff.files.length;i++){var f=ff.files[i];try{var t=await f.text();var x=await sb.rpc('lc_fcm_admin_set',{p_json:t});if(x.error){var m=x.error.message||'';out.push(f.name+': '+(/no_package/.test(m)?'❌ इस फ़ाइल में ऐप com.spywell.vicard नहीं है':'❌ यह सही Firebase फ़ाइल नहीं है'))}else out.push(x.data==='sa'?'✅ Firebase key सेव हो गई':'✅ google-services.json सेव हो गई')}catch(e){out.push(f.name+': ❌ फ़ाइल नहीं पढ़ी गई')}}ff.value='';toast(out.join(' · ')||'कोई फ़ाइल नहीं चुनी');await load()};
+  var fb=h('div',{class:'row'},[h('button',{class:'btn',type:'button',text:'📂 दोनों .json फ़ाइलें चुनें',onclick:function(){ff.click()}}),ff,fm]);
+  if(fOn)fb.appendChild(h('button',{class:'btn g sm',type:'button',text:'🔔 टेस्ट भेजें',onclick:async function(){var x=await sb.rpc('lc_fcm_admin_test');fm.className=x.error?'e':'ok';fm.textContent=x.error?'❌ नहीं गया':'✓ भेजा, ऐप बंद करके देखें (1 मिनट में यूज़र ऐप और एडमिन ऐप दोनों में आएगा)'}}));
+  if(F.gs_project&&F.sa_project&&F.gs_project!==F.sa_project)fb.appendChild(h('div',{class:'e',text:'दोनों फ़ाइलें अलग-अलग Firebase प्रोजेक्ट की हैं। दोनों एक ही प्रोजेक्ट से डालें।'}));
+  item(c,fOn?true:null,'Firebase की 2 फ़ाइलें',fOn?('✓ चालू · '+(F.phones||0)+' फ़ोन जुड़े'):(F.gs_project||F.sa_saved?'1 फ़ाइल बाकी':'ज़रूरी नहीं, पर तुरंत नोटिफिकेशन के लिए'),
+    fOn?'चालू है: ऐप बंद होने पर भी ऑर्डर, पेमेंट, ऑनलाइन यूज़र की नोटिफिकेशन कुछ सेकंड में आएगी। फ़ोन अपने-आप जुड़ते हैं (ऐप एक बार खोलने पर)।':
+    'अभी नोटिफिकेशन लगभग 15 मिनट में आती है। एक बार ये 4 कदम करें, फिर सब अपने-आप सेकंड में आएगा:<ol style="margin:6px 0 0;padding-left:20px">'+
+    '<li><a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> खोलें (आपका Gmail) → <b>Create a project</b> → नाम <code>LiveCard</code> → Google Analytics बंद → <b>Create</b>.</li>'+
+    '<li>प्रोजेक्ट में <b>Android</b> आइकन → package name <code>com.spywell.vicard</code> → <b>Register app</b> → <b>google-services.json</b> डाउनलोड करें (बाकी सब Next / Skip)।</li>'+
+    '<li>⚙️ <b>Project settings</b> → <b>Service accounts</b> → <b>Generate new private key</b> → एक और .json फ़ाइल डाउनलोड होगी।</li>'+
+    '<li>नीचे बटन से दोनों फ़ाइलें चुनें। बस, इसके बाद यूज़र ऐप और एडमिन ऐप दोनों अपने-आप तुरंत वाली नोटिफिकेशन पर चले जाएँगे।</li></ol>'+
+    '<div class="k" style="margin-top:4px">Key कहीं दिखती नहीं, सीधे सुरक्षित तिजोरी (Vault) में जाती है।</div>',fb);
   app.appendChild(c);
 
   /* 5. payments (info) */
