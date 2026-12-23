@@ -144,7 +144,10 @@ async function send(jobId: number, force = false) {
   const em = String(p.printer.email || "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { await upd({ mail_state: "noemail" }); return { ok: true, mail: "noemail" }; }
   if (!p.key) { await upd({ mail_state: "nokey" }); return { ok: true, mail: "nokey" }; }
-  if (p.job.mail_state === "sent" && !force) return { ok: true, mail: "sent" };
+  if (p.job.mail_state === "sent" && !force) { // printer already has it; only a failed admin copy is retried
+    if (!p.job.admin_mail_at && p.job.admin_mail_err) return { ok: true, mail: "sent", admin: await adminCopy(p, jobId, em) };
+    return { ok: true, mail: "sent" };
+  }
   const bl = await brevoBlocked(p.key);
   if (bl && bl.has(em.toLowerCase())) {
     await upd({ mail_state: "blocked", mail_err: "Brevo blocklist: printer email blocked (Unsubscribe pressed?)", mail_tries: (p.job.mail_tries || 0) + 1 });
@@ -155,11 +158,45 @@ async function send(jobId: number, force = false) {
   try {
     await brevo(p.key, { fromEmail: p.cfg.from_email, fromName: p.cfg.from_name || "LiveCard", to: em, toName: p.printer.shop || p.printer.name, ...m });
     await upd({ mail_state: "sent", mail_at: new Date().toISOString(), mail_err: null, mail_tries: (p.job.mail_tries || 0) + 1 });
-    return { ok: true, mail: "sent" };
+    const adm = (!p.job.admin_mail_at || force) ? await adminCopy(p, jobId, em) : "already";
+    return { ok: true, mail: "sent", admin: adm };
   } catch (e) {
     const msg = String((e as Error)?.message || e).slice(0, 300);
     await upd({ mail_state: "failed", mail_err: msg, mail_tries: (p.job.mail_tries || 0) + 1 });
     return { ok: false, mail: "failed", error: msg };
+  }
+}
+
+// John: "Printer ke sath sath ek email admin ko bhi jani chahiye": every printer order mail also goes to admin@livecard.in (same Brevo sender).
+// A failure here never blocks the printer mail; it is kept on the job (admin_mail_err) and retried by the 5-minute sweep.
+async function adminCopy(p: any, jobId: number, printerEmail: string): Promise<string> {
+  const mark = (x: Record<string, unknown>) => sb.from("lc_print_jobs").update(x).eq("id", jobId);
+  try {
+    const { data: c } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
+    const to = String(c?.admin_email || "admin@livecard.in").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return "noemail";
+    const { data: pr } = await sb.from("lc_printers").select("is_test").eq("id", p.job.printer_id).maybeSingle();
+    const o = p.order || {}, j = p.job || {}, test = !!pr?.is_test;
+    const what = [j.pvc ? `PVC × ${j.pvc}` : "", j.nfc ? `NFC × ${j.nfc}` : ""].filter(Boolean).join(" + ") || "कार्ड";
+    const pn = p.printer?.shop || p.printer?.name || printerEmail;
+    const dash = p.printer?.dash ? `${SITE}/studio/printer/?p=${p.printer.dash}&o=${jobId}` : "";
+    const addr = [o.addr, [o.city, o.state].filter(Boolean).join(", ") + (o.pin ? " - " + o.pin : "")].filter((v) => v && String(v).trim()).join(", ");
+    const subject = `${test ? "[TEST] " : ""}ऑर्डर #${o.id}${p.lcid ? " · " + p.lcid : ""} प्रिंटर ${pn} को भेजा · ${what}`;
+    const row = (k: string, v: unknown) => v ? `<tr><td style="color:#666;padding:4px 10px 4px 0;vertical-align:top">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>` : "";
+    const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:560px">
+<h2 style="color:#d4141c;margin:0 0 6px">📦 ऑर्डर #${esc(o.id)} प्रिंटर को भेजा गया${test ? " (टेस्ट)" : ""}</h2>
+<p style="margin:0 0 10px">यह कॉपी एडमिन के लिए है। प्रिंटर को उसका मेल अभी गया है।</p>
+<table style="border-collapse:collapse;margin:0 0 14px">${row("LiveCard ID", p.lcid)}${row("सामान", what)}${row("प्रिंटर", pn + " (" + printerEmail + ")")}${row("ग्राहक", o.name)}${row("मोबाइल", o.mobile)}${row("पता", addr)}</table>
+<p style="margin:0 0 8px"><a href="${SITE}/studio/printers/" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">🏭 प्रिंटर पेज खोलें</a></p>
+${dash ? `<p style="margin:0 0 8px"><a href="${dash}" style="color:#d4141c">प्रिंटर का डैशबोर्ड देखें (जैसा प्रिंटर देखता है)</a></p>` : ""}
+<p style="color:#999;font-size:12px">LiveCard.in · अपने-आप भेजा गया</p></div>`;
+    const text = `ऑर्डर #${o.id}${p.lcid ? " " + p.lcid : ""} प्रिंटर ${pn} (${printerEmail}) को भेजा: ${what}\nग्राहक: ${o.name || ""} ${o.mobile || ""}\n${addr}\n${SITE}/studio/printers/`;
+    await brevo(p.key, { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to, toName: "LiveCard Admin", subject, html, text });
+    await mark({ admin_mail_at: new Date().toISOString(), admin_mail_err: null });
+    return "sent";
+  } catch (e) {
+    await mark({ admin_mail_err: String((e as Error)?.message || e).slice(0, 300), updated_at: new Date().toISOString() });
+    return "failed";
   }
 }
 
