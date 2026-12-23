@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>प्रमोशन किट (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+:root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 90px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 6px}.k{color:var(--mut);font-size:13.5px}
+.cp{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fafbfc}
+.cp b{display:block;font-size:13px;color:var(--w);margin-bottom:4px}.cp pre{margin:0;white-space:pre-wrap;word-break:break-word;font:14px/1.45 system-ui,sans-serif}
+.btn{border:0;border-radius:10px;padding:7px 11px;font-weight:800;font-size:13px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}.btn.g{background:linear-gradient(135deg,#16a34a,#0f7a37)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafbfc;font-size:12.5px}
+.tile img,.tile video{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#eee}.tile div{padding:6px 8px}
+.day{border-top:1px solid var(--line);padding:12px 0}.day:first-child{border-top:0;padding-top:0}
+.day.done{opacity:.55}.day.done h3::after{content:" ✓ पोस्ट हो गया";color:var(--g);font-size:13px}
+.day .th{display:flex;gap:10px;align-items:flex-start}.day .th img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+h3{font-size:15px;margin:0}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;margin-left:6px;background:#eef4ff;color:#1d4ed8}
+.note{background:#fff8e6;border:1px solid #f0d58a;border-radius:12px;padding:10px;font-size:13.5px;margin:8px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tabs button{border:1.5px solid var(--w);background:#fff;color:var(--w);border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer}.tabs button.on{background:var(--w);color:#fff}
+</style></head><body>
+<div class="top"><a href="/studio/setup/">←</a><b>📣 प्रमोशन किट</b><a href="/studio/seo/">🔗 Backlinks</a></div>
+<div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* John 22 Dec 2026: "Jo best possible efforts ho vo kar do PROMOTE KARNE Ke".
+   Admin-only. Everything here is ready to copy and post by hand; posting stays his step (public posts in his name).
+   Images are his real LiveCard ads and screenshots (not /m/lc-7q4x9k/store.jpg, which shows old prices).
+   Prices: PVC ₹699, NFC ₹1199, digital card "अभी फ़्री". Never write lifetime / हमेशा फ़्री / no annual fee.
+   Each post link carries ?src=&post= so the lead box (studio_card_requests) shows which post worked.
+   "पोस्ट हो गया" marks are kept only on this phone (localStorage lc_pm_<day>). */
+(async function(){
+var app=document.getElementById('app');
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c">सिर्फ़ एडमिन के लिए।</div>';return}
+function h(t,o,ch){var e=document.createElement(t);o=o||{};for(var k in o){if(o[k]==null)continue;if(k==='text')e.textContent=o[k];else if(k==='html')e.innerHTML=o[k];else if(k.slice(0,2)==='on')e[k]=o[k];else e.setAttribute(k,o[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700'});document.body.appendChild(d);setTimeout(function(){d.remove()},1800)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('✓ कॉपी हो गया')},function(){var x=h('textarea',{});x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('✓ कॉपी हो गया')}catch(e){}x.remove()})}
+function block(label,text){return h('div',{class:'cp'},[h('b',{text:label}),h('pre',{text:text}),h('div',{class:'row'},[h('button',{class:'btn alt',type:'button',text:'📋 कॉपी',onclick:function(){copy(text)}}),h('a',{class:'btn alt',href:'https://wa.me/?text='+encodeURIComponent(text),target:'_blank',rel:'noopener',text:'💬 WhatsApp में खोलें'})])])}
+var F='/studio/kit/files/',M='/m/lc-7q4x9k/';
+function L(src,day){return 'https://livecard.in/lead/?src='+src+'&post=d'+(day<10?'0':'')+day}
+
+var MEDIA=[
+ {f:F+'LiveCard-ad-pvc-1x1.jpg',n:'PVC ₹699 · चौकोर (FB/Insta पोस्ट)'},
+ {f:F+'LiveCard-ad-nfc-1x1.jpg',n:'NFC ₹1199 · चौकोर'},
+ {f:F+'LiveCard-ad-digital-1x1.jpg',n:'डिजिटल कार्ड · चौकोर'},
+ {f:F+'LiveCard-ad-pvc-9x16.jpg',n:'PVC · स्टेटस/स्टोरी'},
+ {f:F+'LiveCard-ad-nfc-9x16.jpg',n:'NFC · स्टेटस/स्टोरी'},
+ {f:F+'LiveCard-ad-digital-9x16.jpg',n:'डिजिटल · स्टेटस/स्टोरी'},
+ {f:M+'app-home.jpg',n:'असली स्क्रीनशॉट: ऐप'},
+ {f:M+'card-front.jpg',n:'असली स्क्रीनशॉट: कार्ड'},
+ {f:M+'pvc-nfc.jpg',n:'असली फ़ोटो: PVC और NFC कार्ड'},
+ {f:F+'LiveCard-reel-pvc-9x16.mp4',n:'Reel: PVC',v:1},
+ {f:F+'LiveCard-reel-nfc-9x16.mp4',n:'Reel: NFC',v:1},
+ {f:F+'LiveCard-reel-digital-9x16.mp4',n:'Reel: डिजिटल कार्ड',v:1}
+];
+
+var TAGS='#LiveCard #DigitalVisitingCard #VisitingCard #SmallBusinessIndia #DigitalIndia #BusinessCard #QRCode';
+var IDEAS=[
+ {img:F+'LiveCard-ad-digital-1x1.jpg',t:'काग़ज़ का कार्ड छोड़िए',
+  b:'काग़ज़ का विज़िटिंग कार्ड खो जाता है, फट जाता है, पुराना हो जाता है।\nLiveCard का डिजिटल कार्ड एक लिंक में खुलता है: कॉल, WhatsApp, रास्ता, फ़ोटो, सब एक जगह।\nडिजिटल कार्ड अभी फ़्री है। 2 मिनट में बनाइए 👇'},
+ {img:F+'LiveCard-ad-pvc-1x1.jpg',t:'PVC विज़िटिंग कार्ड ₹699',
+  b:'ATM कार्ड जैसा मज़बूत PVC विज़िटिंग कार्ड, आपके QR के साथ, सिर्फ़ ₹699।\nग्राहक QR स्कैन करे और आपका डिजिटल कार्ड खुल जाए।\nनंबर बदला? दोबारा छपवाने की ज़रूरत नहीं, कार्ड नई जानकारी दिखाएगा।\nपूरे भारत में कूरियर से डिलीवरी 👇'},
+ {img:F+'LiveCard-ad-nfc-1x1.jpg',t:'NFC कार्ड: फ़ोन से छुआओ, कार्ड खुले',
+  b:'NFC बिज़नेस कार्ड ₹1199 📲\nग्राहक के फ़ोन से कार्ड छुआइए और आपका पूरा प्रोफ़ाइल खुल जाता है।\nजिस फ़ोन में NFC नहीं, वो QR स्कैन कर ले।\nमीटिंग में सबसे अलग दिखिए 👇'},
+ {img:M+'card-front.jpg',t:'असली कार्ड ऐसा दिखता है',
+  b:'ये है LiveCard का असली डिजिटल कार्ड 👀\nएक बटन से कॉल, WhatsApp, लोकेशन, वेबसाइट और "नंबर सेव करें"।\nहिंदी और अंग्रेज़ी दोनों में।\nआपका भी ऐसा कार्ड अभी फ़्री में बनता है 👇'},
+ {img:M+'app-home.jpg',t:'मोबाइल से 2 मिनट में',
+  b:'कंप्यूटर की ज़रूरत नहीं।\nLiveCard खोलिए, नाम, नंबर और फ़ोटो डालिए, आपका कार्ड तैयार।\nकार्ड का अपना लिंक और QR कोड मिलता है, जिसे कहीं भी शेयर कीजिए।\nशुरू करें 👇'},
+ {img:F+'LiveCard-ad-pvc-1x1.jpg',t:'दुकानदारों के लिए',
+  b:'दुकान पर ग्राहक नंबर माँगता है और आप पर्ची पर लिखते हैं?\nLiveCard का QR काउंटर पर लगाइए। ग्राहक स्कैन करे, आपका नंबर, लोकेशन और प्रोडक्ट उसके फ़ोन में।\nPVC कार्ड ₹699, डिजिटल कार्ड अभी फ़्री 👇'},
+ {img:M+'pvc-nfc.jpg',t:'PVC या NFC, कौन सा लें?',
+  b:'PVC कार्ड ₹699: QR स्कैन से कार्ड खुलता है।\nNFC कार्ड ₹1199: फ़ोन से छुआते ही खुलता है, साथ में QR भी।\nदोनों मज़बूत, दोनों पर आपका डिजिटल कार्ड जुड़ा, दोनों की पूरे भारत में डिलीवरी।\nअपना चुनिए 👇'},
+ {img:F+'LiveCard-ad-digital-1x1.jpg',t:'डॉक्टर, वकील, CA, कोचिंग',
+  b:'डॉक्टर, वकील, CA, कोचिंग टीचर, इंश्योरेंस एजेंट, प्रॉपर्टी डीलर…\nसबके लिए एक प्रोफ़ेशनल डिजिटल कार्ड, जिसमें आपकी सर्विस, समय और लोकेशन हो।\nग्राहक एक टैप में कॉल या WhatsApp कर सके।\nअभी फ़्री बनाइए 👇'},
+ {img:F+'LiveCard-ad-nfc-1x1.jpg',t:'नंबर बदला? कार्ड वही',
+  b:'छपे कार्ड की सबसे बड़ी दिक्कत: नंबर या पता बदला, सारे कार्ड बेकार।\nLiveCard में ऐप से जानकारी बदलिए, आपका PVC या NFC कार्ड नई जानकारी खोलेगा।\nदोबारा छपवाने का ख़र्च बचाइए 👇'},
+ {img:M+'card-front.jpg',t:'अपना लिंक शेयर कीजिए',
+  b:'अपने WhatsApp स्टेटस, Instagram bio और ईमेल में अपना LiveCard लिंक डालिए।\nजो भी खोले, आपका पूरा बिज़नेस एक पेज पर देखे और सीधे कॉल करे।\nडिजिटल कार्ड अभी फ़्री है 👇'}
+];
+var PLAT=[{k:'fb',n:'Facebook'},{k:'insta',n:'Instagram'},{k:'wa',n:'WhatsApp स्टेटस'}];
+var DAYS=[];for(var d=1;d<=30;d++){var i=IDEAS[(d-1)%10],p=PLAT[Math.floor((d-1)/10)],txt;
+ if(p.k==='fb')txt=i.b+'\n'+L('fb',d)+'\n\n#LiveCard #DigitalVisitingCard #VisitingCard';
+ else if(p.k==='insta')txt=i.b+'\nलिंक bio में 👆 या खोलिए: '+L('insta',d)+'\n\n'+TAGS;
+ else txt=i.t+' ✅\n'+i.b.split('\n').slice(0,2).join('\n')+'\n'+L('wa',d);
+ DAYS.push({d:d,img:i.img,t:i.t,p:p,txt:txt})}
+
+var REELS=[
+ {n:'PVC Reel',yt:'PVC Visiting Card ₹699 with QR | LiveCard',ytd:'QR वाला PVC विज़िटिंग कार्ड, सिर्फ़ ₹699। QR स्कैन करते ही आपका डिजिटल कार्ड खुलता है: कॉल, WhatsApp, लोकेशन। पूरे भारत में डिलीवरी।\nऑर्डर: https://livecard.in/lead/?src=yt&post=pvc\n#PVCVisitingCard #VisitingCard #LiveCard #Shorts',ig:'ATM कार्ड जैसा मज़बूत PVC विज़िटिंग कार्ड, आपके QR के साथ 💳\nसिर्फ़ ₹699, पूरे भारत में डिलीवरी 🚚\nलिंक bio में 👆\n'+TAGS+' #PVCCard'},
+ {n:'NFC Reel',yt:'NFC Business Card ₹1199 – Tap to Share | LiveCard',ytd:'फ़ोन से छुआते ही खुलने वाला NFC बिज़नेस कार्ड, ₹1199। NFC नहीं है तो QR स्कैन करें।\nऑर्डर: https://livecard.in/lead/?src=yt&post=nfc\n#NFCCard #NFCBusinessCard #LiveCard #Shorts',ig:'बस छुआओ और कार्ड खुले 📲✨\nNFC बिज़नेस कार्ड ₹1199, साथ में QR भी\nलिंक bio में 👆\n'+TAGS+' #NFCCard'},
+ {n:'डिजिटल कार्ड Reel',yt:'Digital Visiting Card in 2 Minutes | LiveCard',ytd:'मोबाइल से 2 मिनट में अपना डिजिटल विज़िटिंग कार्ड बनाइए। अपना लिंक और QR, हिंदी और अंग्रेज़ी में। डिजिटल कार्ड अभी फ़्री है।\nबनाइए: https://livecard.in/lead/?src=yt&post=digital\n#DigitalVisitingCard #VisitingCardMaker #LiveCard #Shorts',ig:'काग़ज़ का कार्ड छोड़िए, LiveCard अपनाइए 🔥\nडिजिटल विज़िटिंग कार्ड अभी फ़्री, 2 मिनट में तैयार\nलिंक bio में 👆\n'+TAGS}
+];
+
+var WA=[
+ ['WhatsApp ब्रॉडकास्ट (अपने ग्राहकों और जान-पहचान वालों को)','नमस्ते 🙏\nमैंने LiveCard शुरू किया है: डिजिटल विज़िटिंग कार्ड, जिसमें आपका कॉल, WhatsApp, लोकेशन और फ़ोटो एक लिंक में।\nडिजिटल कार्ड अभी फ़्री है। छपा हुआ PVC कार्ड ₹699 और NFC कार्ड ₹1199 भी है।\nएक बार देखिए: '+L('wa',31)+'\nकोई सवाल हो तो इसी नंबर पर लिखिए।'],
+ ['WhatsApp ग्रुप (बिज़नेस/मार्केट ग्रुप, जहाँ आप सदस्य हैं)','दुकानदार और बिज़नेस वाले भाइयों के लिए 👇\nअपना डिजिटल विज़िटिंग कार्ड बनाइए, अभी फ़्री: '+L('wa',32)+'\nQR वाला PVC कार्ड ₹699, NFC कार्ड ₹1199, पूरे भारत में डिलीवरी।'],
+ ['रीसेलर/एजेंट को (प्रिंटिंग, मोबाइल, साइबर कैफ़े वाले)','नमस्ते, मैं LiveCard (livecard.in) से हूँ।\nआपकी दुकान पर रोज़ ग्राहक विज़िटिंग कार्ड और प्रिंटिंग के लिए आते हैं। LiveCard का PVC (₹699) और NFC (₹1199) कार्ड आप अपने ग्राहकों को दे सकते हैं, और डिजिटल कार्ड अभी फ़्री में बनाकर दे सकते हैं।\nजुड़ना चाहें तो बताइए, मैं पूरी जानकारी भेज दूँगा।\n'+L('wa',33)],
+ ['WhatsApp Business "About"','डिजिटल विज़िटिंग कार्ड · PVC ₹699 · NFC ₹1199 · livecard.in'],
+ ['ग्राहक का कार्ड बनने के बाद (रिव्यू माँगने के लिए)','धन्यवाद 🙏 आपका LiveCard तैयार है।\nअगर पसंद आया हो तो Google पर 1 मिनट में रिव्यू दे दीजिए, इससे हमें बहुत मदद मिलेगी:\n(Google प्रोफ़ाइल के "Ask for reviews" वाला लिंक यहाँ डालें)']
+];
+var GBP=[
+ ['Google पोस्ट 1 (PVC)','QR वाला PVC विज़िटिंग कार्ड सिर्फ़ ₹699। ग्राहक QR स्कैन करे और आपका डिजिटल कार्ड खुल जाए: कॉल, WhatsApp, लोकेशन। पूरे भारत में कूरियर से डिलीवरी।\nबटन: "Order online" → https://livecard.in/store/pvc-smart-card/'],
+ ['Google पोस्ट 2 (NFC)','NFC बिज़नेस कार्ड ₹1199: फ़ोन से छुआते ही आपका कार्ड खुलता है, साथ में QR भी। जानकारी बदलें, कार्ड वही रहे।\nबटन: "Order online" → https://livecard.in/store/nfc-smart-card/'],
+ ['Google पोस्ट 3 (डिजिटल)','मोबाइल से 2 मिनट में अपना डिजिटल विज़िटिंग कार्ड बनाइए। अपना लिंक, QR कोड, हिंदी-अंग्रेज़ी दोनों। डिजिटल कार्ड अभी फ़्री है।\nबटन: "Sign up" → https://livecard.in/']
+];
+
+var tab='cal';
+function done(d){try{return localStorage.getItem('lc_pm_'+d)==='1'}catch(e){return false}}
+function draw(){app.innerHTML='';
+ var n=DAYS.filter(function(x){return done(x.d)}).length;
+ app.appendChild(h('div',{class:'c'},[h('h2',{text:'📣 फ़्री प्रमोशन, सब तैयार'}),
+  h('div',{class:'k',text:'हर पोस्ट का टेक्स्ट और फ़ोटो तैयार है। कॉपी कीजिए, फ़ोटो डाउनलोड कीजिए और अपने Facebook पेज, Instagram, YouTube या WhatsApp पर डालिए। हर लिंक में पोस्ट का नंबर है, इसलिए "लीड" बॉक्स में दिखेगा कि किस पोस्ट से ग्राहक आया।'}),
+  h('div',{class:'k',text:'30 में से '+n+' पोस्ट हो चुके (ये निशान सिर्फ़ इसी फ़ोन पर रहते हैं)।'}),
+  h('div',{class:'tabs'},[['cal','📅 30 दिन की पोस्ट'],['reel','🎬 Reels / YouTube'],['wa','💬 WhatsApp'],['gbp','📍 Google पोस्ट'],['media','🖼️ फ़ोटो-वीडियो']].map(function(t){return h('button',{class:tab===t[0]?'on':'',type:'button',text:t[1],onclick:function(){tab=t[0];draw()}})}))]));
+ var c=h('div',{class:'c'});
+ if(tab==='cal'){c.appendChild(h('div',{class:'note',text:'दिन में एक पोस्ट, सुबह 9-11 या शाम 7-9 बजे। पहले 10 दिन Facebook, फिर 10 दिन Instagram, फिर 10 दिन WhatsApp स्टेटस।'}));
+  DAYS.forEach(function(x){var it=h('div',{class:'day'+(done(x.d)?' done':'')});
+   it.appendChild(h('div',{class:'th'},[h('img',{src:x.img,alt:'',loading:'lazy'}),h('div',{},[h('h3',{text:'दिन '+x.d+': '+x.t},[]),h('span',{class:'tag',text:x.p.n})])]));
+   it.appendChild(block('पोस्ट का टेक्स्ट',x.txt));
+   it.appendChild(h('div',{class:'row'},[h('a',{class:'btn alt',href:x.img,download:'',text:'⬇ फ़ोटो'}),h('button',{class:'btn '+(done(x.d)?'alt':'g'),type:'button',text:done(x.d)?'↺ वापस':'✓ पोस्ट हो गया',onclick:function(){try{localStorage.setItem('lc_pm_'+x.d,done(x.d)?'0':'1')}catch(e){}draw()}})]));
+   c.appendChild(it)})}
+ if(tab==='reel'){c.appendChild(h('div',{class:'note',text:'एक ही reel को YouTube Shorts, Instagram Reels और Facebook Reels, तीनों पर डालें। वीडियो "🖼️ फ़ोटो-वीडियो" में हैं।'}));
+  REELS.forEach(function(r){c.appendChild(h('h3',{text:r.n,style:'margin-top:12px'}));c.appendChild(block('YouTube Shorts टाइटल',r.yt));c.appendChild(block('YouTube विवरण',r.ytd));c.appendChild(block('Instagram / Facebook Reel कैप्शन',r.ig))})}
+ if(tab==='wa'){c.appendChild(h('div',{class:'note',text:'सिर्फ़ उन्हीं लोगों को भेजें जो आपको जानते हैं या आपके ग्राहक हैं। अनजान नंबरों पर थोक में भेजने से WhatsApp नंबर बंद कर सकता है।'}));WA.forEach(function(w){c.appendChild(block(w[0],w[1]))})}
+ if(tab==='gbp'){c.appendChild(h('div',{class:'note',text:'Google पर "LiveCard.in" खोजिए → "Posts" → "Add update"। हफ़्ते में एक पोस्ट, साथ में चौकोर फ़ोटो।'}));GBP.forEach(function(g){c.appendChild(block(g[0],g[1]))})}
+ if(tab==='media'){var gr=h('div',{class:'grid'});MEDIA.forEach(function(m){gr.appendChild(h('div',{class:'tile'},[m.v?h('video',{src:m.f,controls:'',preload:'none',playsinline:''}):h('img',{src:m.f,alt:'',loading:'lazy'}),h('div',{},[h('div',{text:m.n}),h('a',{class:'btn alt',href:m.f,download:'',text:'⬇ डाउनलोड',style:'margin-top:4px'})])]))});c.appendChild(gr)}
+ app.appendChild(c)}
+draw();
+})();
+</script></body></html>

@@ -300,3 +300,93 @@ export const HEAD_NAMES = {
   'smart-visiting-card': 'Smart Visiting Card'
 };
 export { ORDER };
+
+// More trades with high search demand across India (Dec 22 2026, John: "Jo best possible efforts ho vo kar do PROMOTE KARNE Ke").
+// Passed through biz() in make-landing-growth.mjs, so each gets the "free right now" line and FAQ.
+export const MORE_TRADES = {
+  'ca-tax-consultants': {
+    mockHtml: mkCard('📊', 'CA Pooja Jain', 'GST · ITR · Audit · Company registration', 'ca-pooja-jain', ['📞 Call', '💬 WhatsApp', '📧 Email', '💾 Save']),
+    title: 'Digital Visiting Card for CA & Tax Consultants – Free | LiveCard.in',
+    desc: 'Free digital visiting card for chartered accountants, GST and tax consultants: services, office map, WhatsApp for document queries, save-contact. CA और टैक्स कंसल्टेंट के लिए डिजिटल कार्ड।',
+    h1: 'Digital Visiting Card for CA and Tax Consultants',
+    lead: 'Clients call their CA a few times a year, at GST return dates and ITR season. If your number, services and office location are saved on their phone as one card, the call comes to you. A LiveCard card does that in one tap.',
+    hi: 'CA, GST, ITR और टैक्स कंसल्टेंट के लिए फ़्री डिजिटल विज़िटिंग कार्ड। क्लाइंट एक टैप में आपका नंबर सेव करे और ज़रूरत पर WhatsApp करे।',
+    secTitle: 'What clients look for on a CA’s card',
+    sec: `<ul class="f"><li><b>Services:</b> GST registration and returns, ITR filing, audit, company and firm registration, accounting.</li><li><b>Office address</b> with a map pin and office timings.</li><li><b>WhatsApp button</b> so clients can send documents and questions.</li><li><b>Email</b> for formal communication.</li><li><b>Reminders:</b> note client calls and follow-ups in <a href="/dyname/crm/">Mini CRM &amp; FollowUp</a>.</li></ul><p>Show only details your professional rules allow you to publish, and never put client data on a public card.</p>`,
+    feats: ['Services, qualifications and office timings', 'Call, WhatsApp, email and save-contact', 'Office map pin', 'QR for letterheads, reports and the office board', 'Follow-up reminders for client calls', 'Hindi and English'],
+    faq: [['Can clients send documents from the card?', 'The card opens WhatsApp and email with you; clients send documents there as they do today.'], ['Can my staff get cards with the firm name?', 'Yes. Corporate cards give every staff member a card in the firm design.']],
+    rel: ['personal-website', 'crm', 'corporate-visiting-cards', 'digital-visiting-card-for-insurance-agents'] },
+
+  advocates: {
+    mockHtml: mkCard('⚖️', 'Adv. Sunil Chauhan', 'Civil · Criminal · Property · District Court', 'adv-sunil-chauhan', ['📞 Call', '💬 WhatsApp', '📍 Chamber', '💾 Save']),
+    title: 'Digital Visiting Card for Advocates & Lawyers – Free | LiveCard.in',
+    desc: 'Free digital visiting card for advocates and lawyers: practice areas, chamber and court location, call and WhatsApp buttons, save-contact. वकील के लिए डिजिटल विज़िटिंग कार्ड।',
+    h1: 'Digital Visiting Card for Advocates and Lawyers',
+    lead: 'Clients and their families often need to find a lawyer’s chamber in a crowded court complex, or call back weeks later. A LiveCard card keeps your name, practice areas, chamber location and number in their phone.',
+    hi: 'वकीलों के लिए फ़्री डिजिटल विज़िटिंग कार्ड: प्रैक्टिस एरिया, चैंबर और कोर्ट का पता, कॉल और WhatsApp बटन, नंबर सेव करने का बटन।',
+    secTitle: 'A simple, professional card',
+    sec: `<ul class="f"><li><b>Practice areas</b> such as civil, criminal, family, property or consumer matters.</li><li><b>Chamber and court</b> with a map pin and timings.</li><li><b>Call and WhatsApp</b> for appointments.</li><li><b>Save-contact button</b> so clients store your number correctly.</li></ul><p>Keep the card factual and in line with the advertising rules that apply to your profession; LiveCard shows only what you write.</p>`,
+    feats: ['Name, enrolment details you choose to show and practice areas', 'Chamber and court location', 'Call, WhatsApp and save-contact', 'QR for your letterhead and chamber board', 'Hindi and English', 'Edit any time, same link'],
+    faq: [['Can I show both my chamber and the court where I sit?', 'Yes. Add both addresses with map pins.'], ['Can I keep it plain without offers or photos?', 'Yes. Choose a simple design and add only your details.']],
+    rel: ['personal-website', 'digital-visiting-card-for-ca-tax-consultants', 'online-visiting-card', 'digital-visiting-card-bhopal'] },
+
+  gyms: {
+    mockHtml: mkCard('🏋️', 'Power House Gym', 'Gym · Zumba · Personal training', 'power-house-gym', ['📞 Call', '💬 WhatsApp', '🖼️ Photos', '📍 Map']),
+    title: 'Digital Visiting Card for Gyms & Fitness Trainers – Free | LiveCard.in',
+    desc: 'Free digital visiting card for gyms, yoga classes and personal trainers: timings, photos, plans enquiry on WhatsApp, map and Google review QR. जिम और ट्रेनर के लिए डिजिटल कार्ड।',
+    h1: 'Digital Visiting Card for Gyms, Yoga and Fitness Trainers',
+    lead: 'People join a gym after seeing photos, timings and a friend’s recommendation. A LiveCard card puts your photos, batches, location and WhatsApp on one link that members forward to friends.',
+    hi: 'जिम, योगा क्लास और पर्सनल ट्रेनर के लिए फ़्री डिजिटल कार्ड: समय, फ़ोटो, WhatsApp पर फ़ीस की पूछताछ, रास्ता और Google रिव्यू QR।',
+    secTitle: 'How fitness businesses use it',
+    sec: `<ul class="f"><li><b>Photos</b> of the gym floor, machines and classes.</li><li><b>Batches and timings</b> for men, women, yoga or zumba.</li><li><b>WhatsApp enquiries</b> for plans and trial sessions.</li><li><b>Google reviews</b> with a <a href="/dyname/google-review-qr/">review QR</a> at the reception.</li><li><b>Offers</b> for New Year and festivals with <a href="/dyname/greeting-cards/">offer cards</a>.</li></ul>`,
+    feats: ['Photos, batches and timings', 'WhatsApp and Call buttons', 'Map button', 'Google review QR for reception', 'Festival and New Year offer cards', 'Hindi and English'],
+    faq: [['Can personal trainers without a gym make a card?', 'Yes. Leave the address out and show the areas or gyms where you train.']],
+    rel: ['google-review-qr', 'greeting-cards', 'digital-visiting-card-for-beauty-parlour', 'personal-website'] },
+
+  jewellers: {
+    mockHtml: mkCard('💍', 'Shree Ganesh Jewellers', 'Gold · Silver · Bridal sets', 'shree-ganesh-jewellers', ['📞 Call', '💬 WhatsApp', '🖼️ Designs', '📍 Showroom']),
+    title: 'Digital Visiting Card for Jewellers – Free | LiveCard.in',
+    desc: 'Free digital visiting card for jewellery showrooms: design photos, showroom map, WhatsApp enquiries, festival offers and save-contact. ज्वेलर्स के लिए डिजिटल विज़िटिंग कार्ड।',
+    h1: 'Digital Visiting Card for Jewellers',
+    lead: 'Jewellery buyers compare designs at home with family before they come back to buy. A LiveCard card with your design photos, showroom location and WhatsApp keeps your showroom in that family discussion.',
+    hi: 'ज्वेलरी शोरूम के लिए फ़्री डिजिटल कार्ड: डिज़ाइन की फ़ोटो, शोरूम का रास्ता, WhatsApp पर पूछताछ, त्योहार के ऑफ़र और नंबर सेव करने का बटन।',
+    secTitle: 'Show designs, get the visit',
+    sec: `<ul class="f"><li><b>Design gallery:</b> bridal sets, rings, chains and silver items.</li><li><b>WhatsApp:</b> customers send a photo and ask about a design.</li><li><b>Showroom map pin</b> and timings.</li><li><b>Festival offers</b> for Dhanteras, Akshaya Tritiya and the wedding season with <a href="/dyname/greeting-cards/">offer cards</a>.</li><li><b>Trust:</b> show the certifications you hold, in your own words.</li></ul>`,
+    feats: ['Design photo gallery', 'WhatsApp and Call buttons', 'Showroom map and timings', 'Festival offer cards', 'QR for bills and boxes', 'Hindi and English'],
+    faq: [['Should I put gold rates on the card?', 'You can, but rates change daily. Many jewellers ask customers to WhatsApp for today’s rate instead.']],
+    rel: ['greeting-cards', 'mini-store', 'digital-visiting-card-for-shops', 'digital-visiting-card-surat'] },
+
+  photographers: {
+    mockHtml: mkCard('📸', 'Click Studio', 'Wedding · Pre-wedding · Events', 'click-studio', ['📞 Call', '💬 WhatsApp', '🖼️ Portfolio', '💾 Save']),
+    title: 'Digital Visiting Card & Portfolio for Photographers – Free | LiveCard.in',
+    desc: 'Free digital visiting card and portfolio page for photographers and videographers: albums, services, WhatsApp booking enquiries and Instagram link. फ़ोटोग्राफ़र के लिए डिजिटल कार्ड।',
+    h1: 'Digital Visiting Card for Photographers and Videographers',
+    lead: 'Couples and families choose a photographer by looking at their work. A LiveCard card with your best photos, services and Instagram link turns every enquiry into a quick yes, right on WhatsApp.',
+    hi: 'फ़ोटोग्राफ़र और वीडियोग्राफ़र के लिए फ़्री डिजिटल कार्ड और पोर्टफ़ोलियो: एल्बम, सर्विस, WhatsApp पर बुकिंग की पूछताछ और Instagram लिंक।',
+    secTitle: 'Let your work speak',
+    sec: `<ul class="f"><li><b>Portfolio:</b> wedding, pre-wedding, baby, product or event photos (with permission).</li><li><b>Services:</b> photography, videography, drone, albums.</li><li><b>Instagram and YouTube</b> buttons.</li><li><b>WhatsApp</b> for date and package enquiries.</li><li><b>Tie-ups:</b> send your card with <a href="/dyname/wedding-invitation-card/">wedding invitation</a> makers and decorators.</li></ul>`,
+    feats: ['Photo gallery and portfolio page', 'Instagram and YouTube buttons', 'WhatsApp booking enquiries', 'Services list', 'QR for albums and studio board', 'Hindi and English'],
+    faq: [['Can I link my Instagram page?', 'Yes. Add Instagram, YouTube and website buttons to your card.']],
+    rel: ['portfolio-page', 'wedding-invitation-card', 'digital-visiting-card-for-beauty-parlour', 'personal-website'] },
+
+  'travel-agents': {
+    mockHtml: mkCard('✈️', 'Yatra Point Tours', 'Tours · Taxi · Tickets · Char Dham', 'yatra-point', ['📞 Call', '💬 WhatsApp', '🗺️ Packages', '📍 Office']),
+    title: 'Digital Visiting Card for Travel Agents & Taxi Services – Free | LiveCard.in',
+    desc: 'Free digital visiting card for travel agents, tour operators and taxi services: packages, vehicle photos, WhatsApp bookings and office map. ट्रैवल एजेंट और टैक्सी के लिए डिजिटल कार्ड।',
+    h1: 'Digital Visiting Card for Travel Agents and Taxi Services',
+    lead: 'A happy traveller is your best advertisement, but only if they still have your number next season. A LiveCard card with packages, vehicle photos and WhatsApp stays in their phone and gets forwarded to friends and family.',
+    hi: 'ट्रैवल एजेंट, टूर ऑपरेटर और टैक्सी वालों के लिए फ़्री डिजिटल कार्ड: पैकेज, गाड़ियों की फ़ोटो, WhatsApp पर बुकिंग और ऑफ़िस का रास्ता।',
+    secTitle: 'Bookings come from saved numbers',
+    sec: `<ul class="f"><li><b>Packages:</b> pilgrimages, hill stations, weekend trips, airport drops.</li><li><b>Vehicle photos</b> and seating.</li><li><b>WhatsApp bookings</b> and enquiries.</li><li><b>Send after every trip</b> so the guest saves your number.</li><li><b>Car QR:</b> a <a href="/dyname/car-call-qr/">car call QR</a> on your vehicles.</li></ul>`,
+    feats: ['Packages and vehicle photos', 'WhatsApp and Call buttons', 'Office map pin', 'QR for vehicles and brochures', 'Festival and season offers', 'Hindi and English'],
+    faq: [['Can I show prices for packages?', 'You can add price lines and change them any time on the same link.']],
+    rel: ['car-call-qr', 'digital-visiting-card-haridwar', 'digital-visiting-card-dehradun', 'digital-visiting-card-agra'] }
+};
+export const MORE_TRADE_NAMES = {
+  'digital-visiting-card-for-ca-tax-consultants': 'For CA & Tax Consultants',
+  'digital-visiting-card-for-advocates': 'For Advocates & Lawyers',
+  'digital-visiting-card-for-gyms': 'For Gyms & Trainers',
+  'digital-visiting-card-for-jewellers': 'For Jewellers',
+  'digital-visiting-card-for-photographers': 'For Photographers',
+  'digital-visiting-card-for-travel-agents': 'For Travel Agents & Taxi'
+};

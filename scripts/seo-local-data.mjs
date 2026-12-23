@@ -31,7 +31,7 @@ export function city(slug, c) {
   };
 }
 
-function biz(slug, b) {
+export function biz(slug, b) {
   return {
     slug, go: b.go || 'visiting', mock: b.mock || 'card', mockHtml: b.mockHtml,
     title: b.title, desc: b.desc, h1: b.h1, lead: b.lead, hi: b.hi,

@@ -3,8 +3,8 @@
 // Run: node scripts/make-landing-growth.mjs
 // Each page has its own search intent; see docs/SEO-GROWTH-REPORT.md for the keyword map.
 import fs from 'fs';
-import { LOCAL, LOCAL_NAMES, LOCAL_MOCK, mkCard, city } from './seo-local-data.mjs';
-import { INDIA_CITIES, HEAD_PAGES, HEAD_NAMES, ORDER } from './seo-india-data.mjs';
+import { LOCAL, LOCAL_NAMES, LOCAL_MOCK, mkCard, city, biz } from './seo-local-data.mjs';
+import { INDIA_CITIES, HEAD_PAGES, HEAD_NAMES, ORDER, MORE_TRADES, MORE_TRADE_NAMES } from './seo-india-data.mjs';
 const ROOT = new URL('../public/dyname/', import.meta.url).pathname;
 const O = 'https://livecard.in';
 const DATE = new Date().toISOString().slice(0, 10);
@@ -219,9 +219,10 @@ const S = [
 ...LOCAL,
 // Dec 22 2026: India-wide cities and high-volume head terms (scripts/seo-india-data.mjs)
 ...Object.entries(INDIA_CITIES).map(([k, c]) => city(`digital-visiting-card-${k}`, {...c, sec: c.sec + ORDER})),
-...HEAD_PAGES
+...HEAD_PAGES,
+...Object.entries(MORE_TRADES).map(([k, b]) => biz(`digital-visiting-card-for-${k}`, b))
 ];
-Object.assign(NAMES, LOCAL_NAMES, HEAD_NAMES, Object.fromEntries(Object.entries(INDIA_CITIES).map(([k, c]) => [`digital-visiting-card-${k}`, `Visiting Card in ${c.name}`])));
+Object.assign(NAMES, LOCAL_NAMES, HEAD_NAMES, MORE_TRADE_NAMES, Object.fromEntries(Object.entries(INDIA_CITIES).map(([k, c]) => [`digital-visiting-card-${k}`, `Visiting Card in ${c.name}`])));
 Object.assign(MOCK, LOCAL_MOCK);
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
