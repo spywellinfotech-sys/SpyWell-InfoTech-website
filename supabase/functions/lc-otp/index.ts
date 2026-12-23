@@ -4,7 +4,8 @@
 // Now the code is made by the Auth admin API (generateLink, which sends nothing) and mailed here through Brevo
 // from LiveCard <admin@livecard.in>. The page then checks it with the normal supabase verifyOtp, so sessions,
 // sign-up data (name, mobile) and the new-user triggers stay exactly as before.
-// If this function fails, the page falls back to supabase signInWithOtp by itself (never worse than before).
+// Supabase Auth's own mail (Zoho) is never used: if this function fails, the page says so and the admin gets an alert
+// (first failure in 30 min -> admin app notice; hourly check -> red alert on the setup page).
 // Calls (POST, apikey header only, no login):
 //   {action:'send', email, data?, redirect?}            login or new account: mail a code (rate-limited)
 //   {action:'recover', email, redirect?}                password reset link (silent if the email is unknown)
@@ -98,8 +99,15 @@ async function limited(email: string, ip: string): Promise<string | null> {
   return null;
 }
 
+const SOFT = /^(rate|wait|daily|bad_email|exists)$/;
 async function log(row: Record<string, unknown>) {
   try { await sb.from("lc_otp_log").insert(row); } catch { /* ignore */ }
+  if (row.ok || SOFT.test(String(row.err || ""))) return;
+  try { // tell the admin at once, once per 30 minutes
+    const { data: rs } = await sb.from("lc_otp_log").select("err").eq("ok", false).gte("at", new Date(Date.now() - 30 * 60_000).toISOString()).limit(20);
+    if ((rs || []).filter((x: any) => !SOFT.test(String(x.err || ""))).length > 1) return;
+    await sb.rpc("lc_notify_admin", { p_kind: "alert", p_title: "⚠️ लॉगिन कोड की मेल नहीं जा पाई", p_body: String(row.err || "").slice(0, 120), p_url: "/studio/setup/" });
+  } catch { /* ignore */ }
 }
 
 async function existing(email: string): Promise<boolean> {
@@ -126,8 +134,8 @@ async function health() {
   const { data: rows } = await sb.from("lc_otp_log").select("ok,err,at").gte("at", since).order("at", { ascending: false }).limit(50);
   const r = rows || [];
   st.sent6h = r.filter((x: any) => x.ok).length;
-  st.failed6h = r.filter((x: any) => !x.ok && x.err && !/^(rate|wait|daily|bad_email)$/.test(x.err)).length;
-  const lastTwo = r.filter((x: any) => !(x.err && /^(rate|wait|daily|bad_email)$/.test(x.err))).slice(0, 2);
+  st.failed6h = r.filter((x: any) => !x.ok && x.err && !SOFT.test(x.err)).length;
+  const lastTwo = r.filter((x: any) => !(x.err && SOFT.test(x.err))).slice(0, 2);
   st.lastFailed = lastTwo.length === 2 && lastTwo.every((x: any) => !x.ok);
   // did Brevo deliver the last codes? (delivered / bounced / blocked per message)
   st.delivery = [];
@@ -216,6 +224,7 @@ Deno.serve(async (req) => {
     return json({ error: "action" }, 400);
   } catch (e) {
     console.log("lc-otp", String(e));
+    await log({ email: String(b.email || "").slice(0, 200), kind: action, ok: false, err: "crash: " + String(e).slice(0, 160) });
     return json({ ok: false, code: "fallback" }, 500);
   }
 });

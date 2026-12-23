@@ -1,6 +1,6 @@
 // LiveCard: reminder email for users whose visiting card is incomplete (18 Dec 2026).
-// SMTP (Zoho login info@spywell.in; replies go to admin@livecard.in) with settings in table lc_mail_cfg and password in Supabase Vault (lc_smtp_pass),
-// or env SMTP_PASS. Sending to customers happens only from the daily cron tick, and only when lc_mail_cfg.enabled is true.
+// Mail goes by Brevo from LiveCard <admin@livecard.in> (mail.ts, key in Vault lc_brevo_key); Zoho info@ is no longer used (23 Dec 2026).
+// Settings (on/off, batches) in table lc_mail_cfg. Sending to customers happens only from the daily cron tick, and only when lc_mail_cfg.enabled is true.
 // Actions:
 //   run      (cron, header x-lc-key) {limit}  send a small batch (lc_mail_room decides how many may go now)
 //   status   (admin JWT)               is SMTP ready, is the system on
@@ -9,7 +9,7 @@
 //   tester   (header x-lc-key) {mode:"test"|"send", limit}  Play tester invite (tester.ts); test goes only to admin emails
 // Plus RFC 8058 one-click unsubscribe: POST ?u=<token>
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { sendMail } from "./smtp.ts";
+import { sendMail, FROM } from "./mail.ts";
 import { featuresHtml, featuresText } from "./features.ts";
 import { buildTester } from "./tester.ts";
 
@@ -107,31 +107,31 @@ LiveCard · SpyWell InfoTech · <a href="${SITE}" style="color:#888">livecard.in
 async function smtpCfg() {
   const { data, error } = await sb.rpc("lc_mail_smtp");
   if (error || !data) throw new Error("cfg");
-  const pass = Deno.env.get("SMTP_PASS") || data.pass || "";
-  return { ...data, pass } as { host: string; port: number; user: string; from_name: string; enabled: boolean; cron_key: string; ok: boolean; pass: string };
+  const { data: k } = await sb.rpc("lc_pr_test_key");
+  // "pass" now means: the Brevo key is there (never the old Zoho password)
+  return { ...data, host: "Brevo", port: 0, user: FROM, pass: k ? String(k) : "" } as { host: string; port: number; user: string; from_name: string; enabled: boolean; cron_key: string; ok: boolean; pass: string };
 }
 
 async function send(c: Awaited<ReturnType<typeof smtpCfg>>, to: string, m: { subject: string; html: string; text: string; token: string }) {
   let t: number | undefined;
   const limit = new Promise<never>((_, rej) => { t = setTimeout(() => rej(new Error("smtp timeout")), 40000); });
   try { await Promise.race([limit, sendMail({
-    host: c.host, port: c.port, user: c.user, pass: c.pass, fromName: c.from_name || "LiveCard", to,
-    subject: m.subject, text: m.text, html: m.html, domain: "spywell.in",
+    key: c.pass, fromName: c.from_name === "LiveCard.in" ? "LiveCard" : (c.from_name || "LiveCard"), to,
+    subject: m.subject, text: m.text, html: m.html,
     headers: {
-      "Reply-To": "<admin@livecard.in>",
       "List-Unsubscribe": `<${ONE_CLICK}?u=${m.token}>, <mailto:admin@livecard.in?subject=unsubscribe>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
   })]); } finally { clearTimeout(t); }
 }
 
-// Zoho blocks the account when it sees too many mails ("550 5.4.6 Unusual sending activity")
-const BLOCKED = /5\.4\.6|unusual sending|unblockme/i;
-// how many mails may go right now (shared limit for every mail from info@: batch, hour cap, day cap, 9 AM-9 PM IST)
+// stop the run (and switch reminders off) when Brevo refuses the account itself: bad key, no credits, sender not allowed
+const BLOCKED = /brevo 40[13]|not_enough_credits|permission_denied|unauthorized|no_brevo_key/i;
+// how many mails may go right now (shared limit for every reminder / tester mail: batch, hour cap, day cap, 9 AM-9 PM IST)
 async function room(): Promise<number> { const { data } = await sb.rpc("lc_mail_room"); return Number(data) || 0; }
 const pause = () => new Promise((r) => setTimeout(r, 30000 + Math.floor(Math.random() * 20000)));
 async function stopBlocked(err: string) {
-  await sb.from("lc_mail_cfg").update({ enabled: false, last_run_at: new Date().toISOString(), last_run_res: { error: "zoho_blocked", detail: err.slice(0, 200) } }).eq("id", 1);
+  await sb.from("lc_mail_cfg").update({ enabled: false, last_run_at: new Date().toISOString(), last_run_res: { error: "mail_blocked", detail: err.slice(0, 200) } }).eq("id", 1);
 }
 
 async function adminUser(req: Request) {

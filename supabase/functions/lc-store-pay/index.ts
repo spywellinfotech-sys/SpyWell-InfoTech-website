@@ -4,7 +4,6 @@
 // Actions (no login, buyer is a guest): create {slug, order, mobile} -> Razorpay order; verify {order_id, payment_id, signature}.
 // Webhook: Razorpay POST with x-razorpay-signature (events payment.captured, order.paid), checked with the webhook secret.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { sendMail } from "./smtp.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -39,18 +38,16 @@ async function creds(): Promise<{ key_id: string; secret: string; webhook: strin
   };
 }
 
-// order emails (Brevo since 23 Dec 2026; Zoho SMTP only as fallback): full details + card copy + address to the admin, confirmation to the buyer. Each sent once.
+// order emails (Brevo from admin@livecard.in since 23 Dec 2026; Zoho info@ is not used any more): full details + card copy + address to the admin, confirmation to the buyer. Each sent once.
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as any)[c]);
 async function mailOrder(id: number) {
   try {
     const { data: o } = await sb.rpc("lc_store_order_mail", { p_order: id });
     if (!o || (o.mail_admin_at && (o.mail_buyer_at || !o.email))) return;
-    // 23 Dec 2026 (John: "Agar Zoho Se jate the to vo Brevo se bhijwa do"): Brevo from LiveCard <admin@livecard.in> first; Zoho only if no Brevo key.
+    // 23 Dec 2026 (John: "Agar Zoho Se jate the to vo Brevo se bhijwa do", "Aage ke liye"): Brevo only. No key -> red alert to the admin, no mail.
     const { data: bk } = await sb.rpc("lc_pr_test_key");
     const brevoKey = bk ? String(bk) : "";
-    const { data: c } = brevoKey ? { data: null } as any : await sb.rpc("lc_mail_smtp");
-    const pass = Deno.env.get("SMTP_PASS") || c?.pass || "";
-    if (!brevoKey && (!c || !pass)) return;
+    if (!brevoKey) { try { await sb.rpc("lc_notify_admin", { p_kind: "alert", p_title: "⚠️ ऑर्डर #" + id + " की मेल नहीं गई: Brevo key नहीं है", p_body: "सेटअप पेज पर Brevo API key डालें", p_url: "/studio/setup/" }); } catch { /* ignore */ } return; }
     const ADMIN = "admin@livecard.in";
     const items = (o.items || []).map((i: any) => `${i.name} × ${i.q} = ₹${i.price * i.q}`);
     const f = o.card?.fields || {}, link = o.card?.slug ? `https://livecard.in/v/${encodeURIComponent(o.card.slug)}` : "";
@@ -58,13 +55,9 @@ async function mailOrder(id: number) {
     const paidTxt = o.paid_at ? `Paid online (Razorpay ${o.payment || ""})` : o.pay === "upi" ? "UPI (check payment)" : o.pay === "rzp" ? "Razorpay — not paid yet" : "Cash on delivery";
     const tbl = (rows: [string, string][]) => `<table style="border-collapse:collapse;font:14px Arial">${rows.map(([k, v]) => `<tr><td style="padding:4px 10px 4px 0;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
     const send = async (to: string, subject: string, html: string, text: string) => {
-      if (brevoKey) {
-        const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": brevoKey, "Content-Type": "application/json", accept: "application/json" },
-          body: JSON.stringify({ sender: { email: ADMIN, name: "LiveCard" }, to: [{ email: to }], replyTo: { email: ADMIN, name: "LiveCard" }, subject, htmlContent: html, textContent: text, tags: ["store-order"] }) });
-        if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 160));
-        return;
-      }
-      await sendMail({ host: c.host, port: c.port, user: c.user, pass, fromName: c.from_name || "LiveCard", to, subject, html, text, domain: "spywell.in" });
+      const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": brevoKey, "Content-Type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: { email: ADMIN, name: "LiveCard" }, to: [{ email: to }], replyTo: { email: ADMIN, name: "LiveCard" }, subject, htmlContent: html, textContent: text, tags: ["store-order"] }) });
+      if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 160));
     };
     if (!o.mail_admin_at) {
       const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">New LiveCard order #${o.id}</h2>

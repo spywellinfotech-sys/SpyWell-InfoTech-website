@@ -82,7 +82,7 @@ label{font-size:14px;font-weight:600;color:var(--mut)}
 <nav id="nav" hidden></nav>
 <div class="sheet" id="sh"><div class="in" id="shin"></div></div>
 <div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-otpmail.js?v=1"></script><script src="/studio/lc-ga.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-otpmail.js?v=2"></script><script src="/studio/lc-ga.js"></script>
 <script src="/studio/render.js?v=20261223hi"></script>
 <script src="/studio/lc-push.js?v=1"></script><script src="/studio/qr.js"></script><script src="/studio/lc-qr.js?v=20261218own"></script>
 <script>
@@ -399,7 +399,7 @@ function loginView(err){$('top').hidden=true;$('nav').hidden=true;
     if(window.ViNative&&ViNative.openAuth){try{var ra=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HERE,skipBrowserRedirect:true}});if(ra.data&&ra.data.url){ViNative.openAuth(ra.data.url);$('le').textContent='Google में लॉगिन करके "LiveCard ऐप में खोलें" दबाएँ।';return}}catch(e){}}
     try{sessionStorage.setItem('lc_to_app','1')}catch(e){}var r=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/studio/app/'}});if(r.error)$('le').textContent='Google लॉगिन अभी नहीं चला। ईमेल कोड से कोशिश करें।'});
   var sent=false;$('ef').onsubmit=async function(e){e.preventDefault();var em=$('em').value.trim(),b=$('eb');$('le').textContent='';b.disabled=true;
-    if(!sent){var r=window.lcOtpSend?await lcOtpSend(sb,em.toLowerCase(),{app:'studio'},location.origin+'/studio/app/'):await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});b.disabled=false;if(r.error){$('le').textContent='कोड नहीं भेजा जा सका। थोड़ी देर बाद कोशिश करें।';return}sent=true;$('otpw').hidden=false;b.textContent='लॉगिन करें';$('ot').focus();return}
+    if(!sent){var r=window.lcOtpSend?await lcOtpSend(sb,em.toLowerCase(),{app:'studio'},location.origin+'/studio/app/'):await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});b.disabled=false;if(r.error){$('le').textContent=(r.error.message&&/[\u0900-\u097F]/.test(r.error.message))?r.error.message:'कोड नहीं भेजा जा सका। थोड़ी देर बाद कोशिश करें।';return}sent=true;$('otpw').hidden=false;b.textContent='लॉगिन करें';$('ot').focus();return}
     var v=await sb.auth.verifyOtp({email:em,token:$('ot').value.trim(),type:'email'});b.disabled=false;if(v.error){$('le').textContent='कोड सही नहीं है।';return}}}
 
 async function start(session){if(!session){ME=null;loginView();return}
