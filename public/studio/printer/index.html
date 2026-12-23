@@ -40,7 +40,7 @@ function dt(s){try{return new Date(s).toLocaleString('hi-IN',{day:'numeric',mont
 function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700;max-width:90vw'});document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 if(!window.supabase){app.innerHTML='<div class="c e">लोड नहीं हो पाया। इंटरनेट जाँचकर दोबारा खोलें।</div>';return}
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
-var Q=new URLSearchParams(location.search),TOK=(Q.get('d')||'').replace(/[^a-f0-9]/g,''),JOIN=(Q.get('join')||'').replace(/[^a-f0-9]/g,''),DASH=(Q.get('p')||'').replace(/[^a-f0-9]/g,''),OPENJ=+(Q.get('o')||0);
+var Q=new URLSearchParams(location.search),TOK=(Q.get('d')||'').replace(/[^a-f0-9]/g,''),JOIN=(Q.get('join')||'').replace(/[^a-f0-9]/g,''),DASH=(Q.get('p')||'').toLowerCase().replace(/[^a-f0-9]/g,''),OPENJ=+(Q.get('o')||Q.get('amp;o')||0);
 var SN={assigned:'🆕 नया',received:'📥 मिल गया',printed:'🖨️ छप गया',shipped:'🚚 भेज दिया',delivered:'✅ पहुँच गया',cancelled:'❌ रद्द'};
 var NEXT={assigned:'received',received:'printed',printed:'shipped',shipped:'delivered'};
 var NEXTL={received:'📥 ऑर्डर मिल गया',printed:'🖨️ छप गया',shipped:'🚚 भेज दिया',delivered:'✅ पहुँच गया'};

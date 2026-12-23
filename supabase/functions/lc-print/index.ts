@@ -129,7 +129,7 @@ function mailBody(p: any, hasPdf: boolean, _links: unknown[] = [], page = "") {
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${esc(o.id)}${p.lcid ? " · " + esc(p.lcid) : ""}</h2>
 <p style="margin:0 0 10px;font-size:17px"><b>${esc(what)}</b>${where ? ` · ${esc(where)}` : ""}</p>
 <p style="margin:0 0 14px">इस ऑर्डर का सारा काम आपके डैशबोर्ड में है: ग्राहक का पता, 5 प्रिंट फ़ाइलें (साइज़ के साथ)${j.nfc ? ", NFC लिखना" : ""}, स्टेटस और शिपिंग डिटेल (कूरियर, ट्रैकिंग नंबर, कूरियर खर्च)। आपका हफ़्तेवार हिसाब भी वहीं है।${hasPdf ? "" : " इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में डैशबोर्ड पर आएगा।"}</p>
-<p style="margin:0 0 14px"><a href="${dash}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:13px 22px;border-radius:12px">📋 मेरा प्रिंटर डैशबोर्ड खोलें</a></p>
+<p style="margin:0 0 14px"><a href="${esc(dash)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:13px 22px;border-radius:12px">📋 मेरा प्रिंटर डैशबोर्ड खोलें</a></p>
 <p style="color:#666;font-size:13px;margin:0 0 6px">यह लिंक सिर्फ़ आपके लिए है, किसी और को न भेजें। भुगतान हर हफ़्ते होता है।</p>
 <p style="color:#999;font-size:12px">LiveCard.in · admin@livecard.in</p></div>`;
   const text = `LiveCard print order #${o.id}${p.lcid ? " " + p.lcid : ""}\n${what}${where ? " · " + where : ""}\n\nसब कुछ आपके डैशबोर्ड में है (पता, फ़ाइलें, स्टेटस, शिपिंग, हिसाब):\n${dash}\n\nLiveCard.in · admin@livecard.in`;
@@ -187,10 +187,11 @@ async function adminCopy(p: any, jobId: number, printerEmail: string): Promise<s
 <h2 style="color:#d4141c;margin:0 0 6px">📦 ऑर्डर #${esc(o.id)} प्रिंटर को भेजा गया${test ? " (टेस्ट)" : ""}</h2>
 <p style="margin:0 0 10px">यह कॉपी एडमिन के लिए है। प्रिंटर को उसका मेल अभी गया है।</p>
 <table style="border-collapse:collapse;margin:0 0 14px">${row("LiveCard ID", p.lcid)}${row("सामान", what)}${row("प्रिंटर", pn + " (" + printerEmail + ")")}${row("ग्राहक", o.name)}${row("मोबाइल", o.mobile)}${row("पता", addr)}</table>
-<p style="margin:0 0 8px"><a href="${SITE}/studio/printers/" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px">🏭 प्रिंटर पेज खोलें</a></p>
-${dash ? `<p style="margin:0 0 8px"><a href="${dash}" style="color:#d4141c">प्रिंटर का डैशबोर्ड देखें (जैसा प्रिंटर देखता है)</a></p>` : ""}
+${dash ? `<p style="margin:0 0 8px"><a href="${esc(dash)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:12px 20px;border-radius:10px">📋 प्रिंटर डैशबोर्ड खोलें</a></p>
+<p style="margin:0 0 12px;color:#666;font-size:12px">बटन न खुले तो यह लिंक कॉपी करके ब्राउज़र में खोलें (लॉगिन नहीं चाहिए):<br><span style="color:#222;word-break:break-all">${esc(dash)}</span></p>` : ""}
+<p style="margin:0 0 8px"><a href="${SITE}/studio/printers/" style="color:#d4141c">🏭 एडमिन प्रिंटर पेज (लॉगिन के साथ)</a></p>
 <p style="color:#999;font-size:12px">LiveCard.in · अपने-आप भेजा गया</p></div>`;
-    const text = `ऑर्डर #${o.id}${p.lcid ? " " + p.lcid : ""} प्रिंटर ${pn} (${printerEmail}) को भेजा: ${what}\nग्राहक: ${o.name || ""} ${o.mobile || ""}\n${addr}\n${SITE}/studio/printers/`;
+    const text = `ऑर्डर #${o.id}${p.lcid ? " " + p.lcid : ""} प्रिंटर ${pn} (${printerEmail}) को भेजा: ${what}\nग्राहक: ${o.name || ""} ${o.mobile || ""}\n${addr}\n\nप्रिंटर डैशबोर्ड: ${dash || SITE + "/studio/printer/"}\nएडमिन प्रिंटर पेज: ${SITE}/studio/printers/`;
     await brevo(p.key, { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to, toName: "LiveCard Admin", subject, html, text });
     await mark({ admin_mail_at: new Date().toISOString(), admin_mail_err: null });
     return "sent";
