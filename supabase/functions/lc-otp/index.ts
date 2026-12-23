@@ -129,7 +129,22 @@ async function health() {
   st.failed6h = r.filter((x: any) => !x.ok && x.err && !/^(rate|wait|daily|bad_email)$/.test(x.err)).length;
   const lastTwo = r.filter((x: any) => !(x.err && /^(rate|wait|daily|bad_email)$/.test(x.err))).slice(0, 2);
   st.lastFailed = lastTwo.length === 2 && lastTwo.every((x: any) => !x.ok);
-  const ok = st.key && st.valid === true && st.sender === true && st.admin === true && !st.lastFailed;
+  // did Brevo deliver the last codes? (delivered / bounced / blocked per message)
+  st.delivery = [];
+  if (key) {
+    const { data: ms } = await sb.from("lc_otp_log").select("msg_id,at").eq("ok", true).not("msg_id", "is", null).gte("at", new Date(Date.now() - 24 * 3_600_000).toISOString()).lte("at", new Date(Date.now() - 2 * 60_000).toISOString()).order("at", { ascending: false }).limit(3);
+    for (const m of ms || []) {
+      try {
+        const e = await fetch("https://api.brevo.com/v3/smtp/statistics/events?limit=20&messageId=" + encodeURIComponent(String(m.msg_id)), { headers: { "api-key": key, accept: "application/json" } });
+        const ej: any = e.ok ? await e.json() : null;
+        const evs = ((ej && ej.events) || []).map((x: any) => String(x.event));
+        st.delivery.push({ at: m.at, ev: evs });
+      } catch { /* ignore */ }
+    }
+  }
+  const badEv = (d: any) => d.ev.some((x: string) => /bounce|blocked|invalid|error|spam/i.test(x)) && !d.ev.some((x: string) => /delivered|opened|click/i.test(x));
+  st.badDelivery = st.delivery.length >= 2 && st.delivery.slice(0, 2).every(badEv);
+  const ok = st.key && st.valid === true && st.sender === true && st.admin === true && !st.lastFailed && !st.badDelivery;
   await sb.rpc("lc_health_set", { p_k: "otp_mail", p_ok: ok, p_detail: st });
   return { ok: true, healthy: ok, st };
 }
