@@ -52,6 +52,12 @@
   // this Admin app; the user app gets only that user's own notifications. The server keeps them apart (lc_push_devices.app).
   var pushKey = '', pushOn = false;
   function rid() { var a = new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  // notification bell with per-type on/off (lc-admbell.js)
+  function bell() {
+    if (window.__lcBell || document.getElementById('lc-admbell-js')) return;
+    var b = document.createElement('script'); b.id = 'lc-admbell-js'; b.src = '/studio/lc-admbell.js?v=1'; b.defer = true;
+    (document.head || document.documentElement).appendChild(b);
+  }
   function pushReg(t) {
     if (!NV.pushSetup || pushOn) return;
     var key = ''; try { key = NV.pushKey() || ''; } catch (e) { }
@@ -82,6 +88,7 @@
         if (d === true) {
           isAdm = true;
           pushReg(t);
+          bell();
           var o = document.getElementById('lc-adm-block'); if (o) o.remove();
           if (isHome && !stay()) location.replace(ADMIN);
         } else if (d === false) block();
