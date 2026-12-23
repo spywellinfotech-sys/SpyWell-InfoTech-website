@@ -4,13 +4,15 @@
   var T = function (x) { try { return window.I18N && I18N.tr ? I18N.tr(x) : x; } catch (e) { return x; } };
   function rid() { var a = new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   function b64u(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  // 23 Dec 2026: the LiveCard Admin app registers as 'admin' (gets only admin notifications), the user app as 'user'
+  function appKind() { try { return window.ViNative && ViNative.isAdminApp && ViNative.isAdminApp() ? 'admin' : 'user'; } catch (e) { return 'user'; } }
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   async function app(sb) {
     var N = window.ViNative; if (!N || !N.pushSetup) return;
     var key = ''; try { key = N.pushKey() || ''; } catch (e) {}
     if (!key || ls('lc_push_uid') !== window.__lcUid) key = key || rid();
-    var r = await sb.rpc('lc_push_register', { p_key: key, p_platform: 'android', p_sub: null });
+    var r = await sb.rpc('lc_push_register', { p_key: key, p_platform: 'android', p_sub: null, p_app: appKind() });
     if (r.error) return;
     N.pushSetup(key, String(r.data || 0)); ls('lc_push_uid', window.__lcUid || '');
   }

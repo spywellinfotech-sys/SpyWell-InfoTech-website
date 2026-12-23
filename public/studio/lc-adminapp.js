@@ -40,11 +40,34 @@
     (document.body || document.documentElement).appendChild(ov);
     document.getElementById('lc-adm-out').onclick = function () {
       var t = tok();
-      var done = function () { try { localStorage.removeItem(SK); } catch (e) { } setStay(false); location.replace('/studio/'); };
+      var done = function () { try { if (NV.pushOff) NV.pushOff(); } catch (e) { } try { localStorage.removeItem(SK); } catch (e) { } setStay(false); location.replace('/studio/'); };
       if (!t) return done();
       fetch(SB + '/auth/v1/logout', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t } }).then(done, done);
     };
   }
+
+  // 23 Dec 2026 (John): admin notifications (orders, payments, online users, leads, new users, alerts, printer) come to
+  // this Admin app; the user app gets only that user's own notifications. The server keeps them apart (lc_push_devices.app).
+  var pushKey = '', pushOn = false;
+  function rid() { var a = new Uint8Array(24); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function pushReg(t) {
+    if (!NV.pushSetup || pushOn) return;
+    var key = ''; try { key = NV.pushKey() || ''; } catch (e) { }
+    if (!key) key = rid();
+    fetch(SB + '/rest/v1/rpc/lc_push_register', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_key: key, p_platform: 'android', p_sub: null, p_app: 'admin' }) })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (since) {
+        if (since === null || since === undefined) return;
+        pushKey = key; pushOn = true;
+        try { NV.pushSetup(key, String(since || 0)); } catch (e) { }
+      }, function () { });
+  }
+  // while the Admin app is open, look for new admin notifications every 45 s (closed: Android checks every ~15 min)
+  setInterval(function () {
+    if (!pushOn || document.hidden) return;
+    try { if (NV.pushAllowed && !NV.pushAllowed()) return; NV.pushSetup(pushKey, '0'); } catch (e) { }
+  }, 45000);
 
   var lastTok = '', isAdm = false;
   function check() {
@@ -56,6 +79,7 @@
       .then(function (d) {
         if (d === true) {
           isAdm = true;
+          pushReg(t);
           var o = document.getElementById('lc-adm-block'); if (o) o.remove();
           if (isHome && !stay()) location.replace(ADMIN);
         } else if (d === false) block();

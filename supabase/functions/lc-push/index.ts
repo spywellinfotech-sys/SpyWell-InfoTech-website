@@ -55,11 +55,11 @@ Deno.serve(async () => {
   try {
     const cur = await sb.from("studio_settings").select("v").eq("k", "push_web_cursor").maybeSingle();
     const since = Number(cur.data?.v || 0);
-    const { data: items } = await sb.from("lc_notifs").select("id,user_id,title,body,url,created_at").gt("id", since).order("id").limit(60);
+    const { data: items } = await sb.from("lc_notifs").select("id,user_id,title,body,url,created_at,aud").gt("id", since).order("id").limit(60);
     if (!items || !items.length) return new Response(JSON.stringify({ sent: 0 }), { headers: J });
     const maxId = items[items.length - 1].id;
     await sb.from("studio_settings").update({ v: String(maxId) }).eq("k", "push_web_cursor");
-    const { data: devs } = await sb.from("lc_push_devices").select("key,user_id,platform,web_sub,fcm_token,created_at")
+    const { data: devs } = await sb.from("lc_push_devices").select("key,user_id,platform,web_sub,fcm_token,created_at,app")
       .or("and(platform.eq.web,web_sub.not.is.null),fcm_token.not.is.null");
     const web = (devs || []).filter((d: any) => d.platform === "web" && d.web_sub);
     const phones = (devs || []).filter((d: any) => d.fcm_token);
@@ -71,7 +71,9 @@ Deno.serve(async () => {
     const fa = phones.length ? await fcmAuth() : null;
     for (const n of items) {
       if (Date.now() - Date.parse(n.created_at) > 2 * 864e5) continue;
-      const mine = (d: any) => (!n.user_id || n.user_id === d.user_id) && Date.parse(n.created_at) >= Date.parse(d.created_at) - 1000;
+      // 23 Dec 2026: user-app devices get only user notifications, Admin-app devices only admin ones (lc_notifs.aud / lc_push_devices.app)
+      const aud = n.aud || "user";
+      const mine = (d: any) => aud === (d.app || "user") && (n.user_id ? n.user_id === d.user_id : aud === "user") && Date.parse(n.created_at) >= Date.parse(d.created_at) - 1000;
       for (const d of web) {
         if (!mine(d)) continue;
         const payload = JSON.stringify({ t: n.title, b: n.body || "", u: n.url || "/studio/", id: n.id });
