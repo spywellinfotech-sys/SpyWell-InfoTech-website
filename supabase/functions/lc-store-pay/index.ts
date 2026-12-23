@@ -39,21 +39,33 @@ async function creds(): Promise<{ key_id: string; secret: string; webhook: strin
   };
 }
 
-// order emails (Zoho SMTP, same settings as reminder mails): full details + card copy + address to the admin, confirmation to the buyer. Each sent once.
+// order emails (Brevo since 23 Dec 2026; Zoho SMTP only as fallback): full details + card copy + address to the admin, confirmation to the buyer. Each sent once.
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as any)[c]);
 async function mailOrder(id: number) {
   try {
     const { data: o } = await sb.rpc("lc_store_order_mail", { p_order: id });
     if (!o || (o.mail_admin_at && (o.mail_buyer_at || !o.email))) return;
-    const { data: c } = await sb.rpc("lc_mail_smtp");
+    // 23 Dec 2026 (John: "Agar Zoho Se jate the to vo Brevo se bhijwa do"): Brevo from LiveCard <admin@livecard.in> first; Zoho only if no Brevo key.
+    const { data: bk } = await sb.rpc("lc_pr_test_key");
+    const brevoKey = bk ? String(bk) : "";
+    const { data: c } = brevoKey ? { data: null } as any : await sb.rpc("lc_mail_smtp");
     const pass = Deno.env.get("SMTP_PASS") || c?.pass || "";
-    if (!c || !pass) return;
+    if (!brevoKey && (!c || !pass)) return;
+    const ADMIN = "admin@livecard.in";
     const items = (o.items || []).map((i: any) => `${i.name} × ${i.q} = ₹${i.price * i.q}`);
     const f = o.card?.fields || {}, link = o.card?.slug ? `https://livecard.in/v/${encodeURIComponent(o.card.slug)}` : "";
     const cardRows: [string, string][] = [["Name", f.name], ["Business", f.business], ["Designation", f.designation], ["Mobile", f.mobile], ["WhatsApp", f.whatsapp], ["Email", f.email], ["Website", f.website], ["Address", [f.address, f.city, f.state, f.pin].filter(Boolean).join(", ")]].filter((r) => r[1]) as any;
     const paidTxt = o.paid_at ? `Paid online (Razorpay ${o.payment || ""})` : o.pay === "upi" ? "UPI (check payment)" : o.pay === "rzp" ? "Razorpay — not paid yet" : "Cash on delivery";
     const tbl = (rows: [string, string][]) => `<table style="border-collapse:collapse;font:14px Arial">${rows.map(([k, v]) => `<tr><td style="padding:4px 10px 4px 0;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
-    const send = (to: string, subject: string, html: string, text: string) => sendMail({ host: c.host, port: c.port, user: c.user, pass, fromName: c.from_name || "LiveCard", to, subject, html, text, domain: "spywell.in" });
+    const send = async (to: string, subject: string, html: string, text: string) => {
+      if (brevoKey) {
+        const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": brevoKey, "Content-Type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ sender: { email: ADMIN, name: "LiveCard" }, to: [{ email: to }], replyTo: { email: ADMIN, name: "LiveCard" }, subject, htmlContent: html, textContent: text, tags: ["store-order"] }) });
+        if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 160));
+        return;
+      }
+      await sendMail({ host: c.host, port: c.port, user: c.user, pass, fromName: c.from_name || "LiveCard", to, subject, html, text, domain: "spywell.in" });
+    };
     if (!o.mail_admin_at) {
       const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">New LiveCard order #${o.id}</h2>
 <p>${items.map(esc).join("<br>")}<br><b>Total: ₹${o.total}</b> · ${esc(paidTxt)}</p>
@@ -61,7 +73,7 @@ async function mailOrder(id: number) {
 <h3 style="margin:16px 0 6px">🖨 Card to print (design copy)</h3>${link ? `<p><a href="${link}">${link}</a> (live card)</p>` : "<p>No card chosen</p>"}${tbl(cardRows)}
 <p style="color:#666;margin-top:16px">Print-ready: open LiveCard Admin → Print card. Add courier &amp; tracking in Store → Orders.</p></div>`;
       const text = `New LiveCard order #${o.id}\n${items.join("\n")}\nTotal: Rs ${o.total} (${paidTxt})\n\nDelivery: ${o.name}, ${o.mobile}\n${o.addr}\n\nCard: ${link}\n${cardRows.map(([k, v]) => k + ": " + v).join("\n")}`;
-      await send(c.user, `New order #${o.id} · ₹${o.total} · ${o.name}`, html, text);
+      await send(ADMIN, `New order #${o.id} · ₹${o.total} · ${o.name}`, html, text);
       await sb.from("studio_store_orders").update({ mail_admin_at: new Date().toISOString() }).eq("id", o.id);
     }
     if (o.email && !o.mail_buyer_at) {

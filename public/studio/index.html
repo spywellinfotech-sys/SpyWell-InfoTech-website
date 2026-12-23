@@ -424,7 +424,7 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 
 <div class="k" style="margin:10px 0 0;font-size:11px;line-height:1.8"><a href="/dyname/privacy/">Privacy</a> · <a href="/dyname/terms/">Terms</a> · <a href="/dyname/disclaimer/">Disclaimer</a> · <a href="/dyname/refund/">Refund</a></div></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-otpmail.js?v=1"></script><script src="/studio/lc-ga.js"></script>
 <script src="/studio/render.js?v=20261223hi"></script>
 <script>
 (function(){
@@ -2323,7 +2323,7 @@ function otReset(){OTSENT=false;$('ot-c').hidden=true;$('ot-go').textContent='�
 $('ot-re').onclick=otReset;
 $('v-otp').onsubmit=async function(e){e.preventDefault();var er=$('ot-err');er.textContent='';var em=$('ot-e').value.trim().toLowerCase();busy(this,true);
   try{
-    if(!OTSENT){var otm=($('ot-m').value||'').replace(/\D/g,'').slice(-10);if(OTSUP&&!$('ot-mbw').hidden&&(!/^[6-9][0-9]{9}$/.test(otm)||/^(\d)\1{9}$/.test(otm))){er.textContent='पहले सही 10 अंकों का मोबाइल नंबर लिखें';busy(this,false);try{$('ot-m').focus()}catch(e){}return}if(OTSUP&&!window.LC_IA&&!$('ot-nmw').hidden&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP||otm){otd.full_name=$('ot-n').value.trim().slice(0,80);if(/^[6-9][0-9]{9}$/.test(otm))otd.phone=otm;try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
+    if(!OTSENT){var otm=($('ot-m').value||'').replace(/\D/g,'').slice(-10);if(OTSUP&&!$('ot-mbw').hidden&&(!/^[6-9][0-9]{9}$/.test(otm)||/^(\d)\1{9}$/.test(otm))){er.textContent='पहले सही 10 अंकों का मोबाइल नंबर लिखें';busy(this,false);try{$('ot-m').focus()}catch(e){}return}if(OTSUP&&!window.LC_IA&&!$('ot-nmw').hidden&&!$('ot-n').value.trim()){er.textContent='अपना नाम लिखें';busy(this,false);return}var otd={app:'studio'};if(OTSUP||otm){otd.full_name=$('ot-n').value.trim().slice(0,80);if(/^[6-9][0-9]{9}$/.test(otm))otd.phone=otm;try{localStorage.setItem('sp_su_name',JSON.stringify(otd))}catch(e){}}var r=window.lcOtpSend?await lcOtpSend(sb,em,otd,HERE):await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true,emailRedirectTo:HERE,data:otd}});
       if(r.error){er.textContent=/rate|too many|seconds/i.test(r.error.message)?'बहुत जल्दी-जल्दी कोशिश हुई, थोड़ी देर बाद करें':msg(r.error)}
       else{try{lcHit(OTSUP?'/studio/#signup-code-sent':'/studio/#otp-code-sent')}catch(e){}OTSENT=true;$('ot-c').hidden=false;$('ot-go').textContent='कोड जाँचें और लॉगिन करें';$('ot-re').hidden=false;$('ot-e').readOnly=true;$('ot-ok').textContent='कोड भेज दिया। ईमेल (स्पैम भी) देखें। अगर कोड की जगह लिंक आए तो उस लिंक को खोलें।'}}
     else{var k=$('ot-k').value.replace(/\s/g,'');if(k.length<6){er.textContent='ईमेल में आया कोड लिखें';busy(this,false);return}
@@ -2346,14 +2346,19 @@ $('v-mob').onsubmit=async function(e){e.preventDefault();var er=$('mb-err');er.t
   }catch(x){er.textContent='नेटवर्क की दिक्कत, दोबारा कोशिश करें'}
   busy(this,false)};
 $('v-reg').onsubmit=async function(e){e.preventDefault();$('rg-err').textContent='';$('rg-ok').textContent='';busy(this,true);
+  var rd={full_name:$('rg-n').value.trim(),phone:$('rg-m').value.trim(),app:'studio'};
+  if(window.lcSignup){var q=await lcSignup(sb,$('rg-e').value.trim().toLowerCase(),$('rg-p').value,rd,HERE);busy(this,false);
+    if(q.error){$('rg-err').textContent=msg(q.error);return}
+    if(q.exists){$('rg-err').textContent='इस ईमेल से खाता पहले से बना है। लॉगिन करें।';return}
+    if(!q.session)$('rg-ok').textContent='खाता बन गया। अपने ईमेल में आया लिंक खोलें (स्पैम भी देखें), फिर लॉगिन करें।';return}
   var r=await sb.auth.signUp({email:$('rg-e').value.trim(),password:$('rg-p').value,
-    options:{emailRedirectTo:HERE,data:{full_name:$('rg-n').value.trim(),phone:$('rg-m').value.trim(),app:'studio'}}});
+    options:{emailRedirectTo:HERE,data:rd}});
   busy(this,false);
   if(r.error){$('rg-err').textContent=msg(r.error);return}
   if(r.data.user&&r.data.user.identities&&!r.data.user.identities.length){$('rg-err').textContent='इस ईमेल से खाता पहले से बना है। लॉगिन करें।';return}
   if(!r.data.session)$('rg-ok').textContent='खाता बन गया। अपने ईमेल में आया लिंक खोलें, फिर लॉगिन करें।'};
 $('v-forgot').onsubmit=async function(e){e.preventDefault();$('fg-err').textContent='';$('fg-ok').textContent='';busy(this,true);
-  var r=await sb.auth.resetPasswordForEmail($('fg-e').value.trim(),{redirectTo:HERE});
+  var r=window.lcRecover?await lcRecover(sb,$('fg-e').value.trim().toLowerCase(),HERE):await sb.auth.resetPasswordForEmail($('fg-e').value.trim(),{redirectTo:HERE});
   busy(this,false);
   if(r.error)$('fg-err').textContent=msg(r.error);else $('fg-ok').textContent='अगर यह ईमेल हमारे पास है तो लिंक भेज दिया गया है। ईमेल देखें।'};
 $('v-newpw').onsubmit=async function(e){e.preventDefault();$('np-err').textContent='';busy(this,true);
