@@ -7,7 +7,7 @@ const REQUIRED = (process.env.CHECK_REQUIRED || 'index.html,404.html,studio/inde
 const errs = [];
 const walk = (d, out = []) => { for (const n of fs.readdirSync(d)) { const p = path.join(d, n); const s = fs.statSync(p); if (s.isDirectory()) walk(p, out); else out.push(p); } return out; };
 const rel = (p) => path.relative(DIST, p).split(path.sep).join('/');
-const isOgPage = (r) => /^(v|web|inv|i|og)\//.test(r) || /^[a-z0-9-]+\/index\.html$/.test(r) && !fs.existsSync(path.join('public', r)) && !fs.existsSync(path.join('public', 'dyname', r));
+const isOgPage = (r) => /^(v|web|inv|i|og|shop)\//.test(r) || /^[a-z0-9-]+\/index\.html$/i.test(r) && !fs.existsSync(path.join('public', r)) && !fs.existsSync(path.join('public', 'dyname', r));
 
 for (const r of REQUIRED) if (!fs.existsSync(path.join(DIST, r))) errs.push('missing page: ' + r);
 const nf = path.join(DIST, '404.html');

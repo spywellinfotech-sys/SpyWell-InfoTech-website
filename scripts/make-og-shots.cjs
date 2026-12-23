@@ -19,10 +19,13 @@ const server = http.createServer((req, res) => {
 });
 (async () => {
   await new Promise((r) => server.listen(8799, r));
-  const jobs = [];
+  const jobs = [], others = [];
+  // 23 Dec 2026: a page whose viewer link points at another slug (old mobile link, LC1234567 in capitals, old code) is not
+  // shot again; it gets the picture of the card it opens, so every link to a card shows the same big preview.
+  const targetOf = (k, dirName) => { try { const h = fs.readFileSync(path.join(DIST, k, dirName, 'index.html'), 'utf8'); const m = h.match(/\/studio\/view\/\?t=[a-z]&(?:amp;)?s=([a-z0-9-]+)/); return m ? m[1] : dirName; } catch (e) { return dirName; } };
   for (const k of ['v', 'web', 'inv']) {
     const dir = path.join(DIST, k); if (!fs.existsSync(dir)) continue;
-    for (const slug of fs.readdirSync(dir)) { if (fs.existsSync(path.join(dir, slug, 'index.html')) && /^[a-z0-9-]+$/.test(slug)) jobs.push([k, slug]); }
+    for (const slug of fs.readdirSync(dir)) { if (fs.existsSync(path.join(dir, slug, 'index.html')) && /^[a-z0-9-]+$/.test(slug) && targetOf(k, slug) === slug) jobs.push([k, slug]); else if (fs.existsSync(path.join(dir, slug, 'index.html'))) others.push([k, slug]); }
   }
   // what a card looks like depends on: the card row, its template, and the viewer code
   let UPD = {}, TPL = '', CODE = '';
@@ -57,14 +60,14 @@ const server = http.createServer((req, res) => {
     for (const f of outs(k, slug)) if (fs.existsSync(path.join(DIST, 'og', f))) fs.copyFileSync(path.join(DIST, 'og', f), path.join(dir, f));
     fs.writeFileSync(path.join(dir, 'at'), String(Date.now()));
   }
-  function metaInv(slug) {
-    const u2 = ORIGIN + '/og/inv-' + slug + '.jpg';
+  function metaInv(slug, img) {
+    const u2 = ORIGIN + '/og/inv-' + (img || slug) + '.jpg';
     for (const kk of ['inv', 'i']) { const pf2 = path.join(DIST, kk, slug, 'index.html'); if (!fs.existsSync(pf2)) continue; let h2 = fs.readFileSync(pf2, 'utf8');
       h2 = h2.replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u2 + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="360"><meta property="og:image:height" content="360">')
         .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u2 + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary$2'); fs.writeFileSync(pf2, h2); }
   }
-  function metaCard(k, slug) {
-    const pf = path.join(DIST, k, slug, 'index.html'); let h = fs.readFileSync(pf, 'utf8'); const u = ORIGIN + '/og/' + k + '-' + slug + '.jpg';
+  function metaCard(k, slug, img) {
+    const pf = path.join(DIST, k, slug, 'index.html'); let h = fs.readFileSync(pf, 'utf8'); const u = ORIGIN + '/og/' + k + '-' + (img || slug) + '.jpg';
     h = h.replace(/<meta property="og:image:type"[^>]*><meta property="og:image:width"[^>]*><meta property="og:image:height"[^>]*>/, '')
       .replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
       .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary_large_image$2');
@@ -112,6 +115,23 @@ const server = http.createServer((req, res) => {
     } catch (e) { console.warn('shot skipped', k, slug, String(e.message).split('\n')[0]); if (oldBy(k, slug)) { if (k === 'inv') metaInv(slug); else metaCard(k, slug); } }
     await page.close();
   }
+  let linked = 0;
+  for (const [k, dn] of others) {
+    const t = targetOf(k, dn); if (!t || t === dn) continue;
+    try {
+      if (k === 'inv') { if (fs.existsSync(path.join(DIST, 'og', 'inv-' + t + '.jpg'))) { metaInv(dn, t); linked++; } }
+      else if (fs.existsSync(path.join(DIST, 'og', k + '-' + t + '.jpg'))) { metaCard(k, dn, t); linked++; }
+    } catch (e) { console.warn('link preview copy skipped', k, dn, e.message); }
+  }
+  // short links livecard.in/<x> (and livecard.in/LC1234567): same big picture as the card they open
+  try { for (const dn of fs.readdirSync(DIST)) { const pf = path.join(DIST, dn, 'index.html'); if (!fs.existsSync(pf) || !/^[A-Za-z0-9-]{3,40}$/.test(dn)) continue;
+    const h = fs.readFileSync(pf, 'utf8'); const m = h.match(/\/studio\/view\/\?t=v&(?:amp;)?s=([a-z0-9-]+)/); if (!m || !/name="robots" content="noindex"/.test(h)) continue;
+    if (!fs.existsSync(path.join(DIST, 'og', 'v-' + m[1] + '.jpg'))) continue;
+    const u = ORIGIN + '/og/v-' + m[1] + '.jpg';
+    fs.writeFileSync(pf, h.replace(/<meta property="og:image:type"[^>]*><meta property="og:image:width"[^>]*><meta property="og:image:height"[^>]*>/, '')
+      .replace(/(<meta property="og:image" content=")[^"]*(">)/, '$1' + u + '$2<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
+      .replace(/(<meta name="twitter:image" content=")[^"]*(">)/, '$1' + u + '$2').replace(/(<meta name="twitter:card" content=")[^"]*(">)/, '$1summary_large_image$2')); linked++; } } catch (e) { console.warn('short link previews skipped', e.message); }
+  console.log('previews linked to their card picture:', linked);
   await browser.close(); server.close();
   fs.rmSync(SHOTS, { recursive: true, force: true }); fs.renameSync(NEWSHOTS, SHOTS); // keep only what this run used
   fs.rmSync(BYSLUG, { recursive: true, force: true }); fs.renameSync(NEWBY, BYSLUG);

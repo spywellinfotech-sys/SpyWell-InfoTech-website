@@ -43,9 +43,10 @@ function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(k=
 function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
 var EN=(function(){try{return (localStorage.getItem('sp_lang')||localStorage.getItem('dy_lang')||'en')!=='hi'}catch(e){return true}})();
 function T(en,hi){return EN?en:hi}
-var slug=new URLSearchParams(location.search).get('s')||'';
+var slug=(new URLSearchParams(location.search).get('s')||'').toLowerCase();
 if(slug==='livecard'&&!/[?&]mini=1/.test(location.search)){location.replace('/store/');}
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});/* logged-in LiveCard user: order is linked to their account (card buyer = Premium/Verified) */
+/* 23 Dec 2026: old store links (mobile number) open the LiveCard ID store link */if(slug&&slug!=='livecard'){try{var al=await sb.rpc('lc_slug_resolve',{p_slug:slug,p_type:'visiting'});if(al&&al.data&&al.data!==slug){slug=al.data;try{var uq=new URLSearchParams(location.search);uq.set('s',slug);history.replaceState(null,'',location.pathname+'?'+uq.toString()+location.hash)}catch(e){}}}catch(e){}}
 var r=await sb.rpc('studio_store_public',{p_slug:slug});var S=r.data;
 if(!S){app.innerHTML='';app.appendChild(h('div',{class:'hd'},[h('h1',{text:T('Store not available','स्टोर उपलब्ध नहीं है')})]));return}
 document.title=(S.title||'Store')+' | Online Store';

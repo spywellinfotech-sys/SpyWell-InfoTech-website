@@ -33,7 +33,10 @@
   function save(st) { try { localStorage.setItem(ck(), JSON.stringify({ t: Date.now(), s: st })) } catch (e) { } }
   function cached() { try { var j = JSON.parse(localStorage.getItem(ck()) || 'null'); return j && j.s } catch (e) { return null } }
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e }
-  function link(st) { st = st || ST || {}; if (!st.slug) return 'https://livecard.in/' + (st.uno ? '?r=' + st.uno : ''); return 'https://livecard.in/' + (st.ptype === 'invitation' ? 'inv/' : 'v/') + encodeURIComponent(st.slug) + (st.uno ? '?r=' + st.uno : '') }
+  // 23 Dec 2026: links carry the LiveCard ID (LC1234567), never a mobile number; invite = livecard.in/?r=LC1234567
+  function rid(st) { return st && st.uno ? 'LC' + ('0000000' + String(st.uno).replace(/\D/g, '')).slice(-7) : '' }
+  function lcu(x) { return /^lc\d{7}(-\d+)?$/i.test(x || '') ? String(x).toUpperCase() : x }
+  function link(st) { st = st || ST || {}; if (!st.slug) return 'https://livecard.in/' + (st.uno ? '?r=' + rid(st) : ''); return 'https://livecard.in/' + (st.ptype === 'invitation' ? 'inv/' : 'v/') + encodeURIComponent(lcu(st.slug)) + (st.uno ? '?r=' + rid(st) : '') }
   function msg(st) {
     st = st || ST || {}; var inv = st.ptype === 'invitation';
     if (!st.slug) return 'नमस्ते 🙏\nमैं LiveCard इस्तेमाल करता हूँ। आप भी अपना फ़्री डिजिटल विज़िटिंग कार्ड 2 मिनट में बनाइए:\n' + link(st);
@@ -117,7 +120,7 @@
   function shareWA() { if (grp() && !d1()) { sent() } else watch('wa'); openUrl('https://wa.me/?text=' + encodeURIComponent(msg())) }
   function shareTG() { watch('tg'); var m = msg().replace(link() + '\n', ''); openUrl('https://t.me/share/url?url=' + encodeURIComponent(link()) + '&text=' + encodeURIComponent(m)) }
   // Facebook gets LiveCard's own home page, not the user's card, so their phone number is not on a public post (John).
-  function fbLink() { return 'https://livecard.in/' + (ST && ST.uno ? '?r=' + ST.uno : '') }
+  function fbLink() { return 'https://livecard.in/' + (ST && ST.uno ? '?r=' + rid(ST) : '') }
   function shareFB() { if (grp() && !d1()) { sent() } else watch('fb'); openUrl('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(fbLink())) }
   function shareOther() {
     if (grp() && !d1()) sent(); else watch('other'); var m = msg();

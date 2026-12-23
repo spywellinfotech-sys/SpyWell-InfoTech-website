@@ -189,7 +189,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function canonUrl() {
     try { var q = new URLSearchParams(location.search), t = q.get('t'), sl = q.get('s'), m = { v: 'v', i: 'inv', w: 'web' };
-      if (/\/studio\/view\/?$/.test(location.pathname) && m[t] && /^[a-zA-Z0-9-]+$/.test(sl || '')) return 'https://livecard.in/' + m[t] + '/' + sl;
+      if (/\/studio\/view\/?$/.test(location.pathname) && m[t] && /^[a-zA-Z0-9-]+$/.test(sl || '')) return 'https://livecard.in/' + m[t] + '/' + (/^lc\d{7}(-\d+)?$/i.test(sl) ? sl.toUpperCase() : sl);
     } catch (e) { }
     return String(location.href).split('#')[0];
   }
@@ -960,7 +960,7 @@
   function payAmt(v) { v = String(v || '').replace(/[^0-9.]/g, ''); var n = Number(v); return isFinite(n) && n >= 1 && n <= 200000 ? (Math.round(n * 100) / 100).toString() : ''; }
   function payLink(slug) {
     try { if (!slug) { var q = new URLSearchParams(location.search); if (/^(v|w)$/.test(q.get('t') || '') || /\/studio\/pay\/?$/.test(location.pathname)) slug = q.get('s'); } } catch (e) { }
-    return slug && /^[a-z0-9-]{3,60}$/i.test(slug) ? 'https://livecard.in/pay/' + String(slug).toLowerCase() : '';
+    return slug && /^[a-z0-9-]{3,60}$/i.test(slug) ? 'https://livecard.in/pay/' + (/^lc\d{7}(-\d+)?$/i.test(slug) ? String(slug).toUpperCase() : String(slug).toLowerCase()) : '';
   }
   function payLang() { return (CARDL === 'hi' || !CARDL) ? 0 : 1; }
   /* PNG for sharing: name, QR (owner's own photo or made from the UPI ID), UPI ID, small LiveCard line. */

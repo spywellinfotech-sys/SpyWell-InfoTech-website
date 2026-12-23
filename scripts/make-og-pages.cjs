@@ -12,8 +12,8 @@ const okImg = (u) => typeof u === 'string' && u.indexOf(B + '/storage/v1/object/
 let sharp = null; try { sharp = require('sharp'); } catch (e) { console.warn('sharp missing: small thumbnails skipped'); }
 // keeps where the visitor came from (utm/src, Facebook/Instagram app, referrer) when the preview page hands over to the viewer
 const LCSRC = fs.readFileSync(path.join(__dirname, 'lc-src.js'), 'utf8').trim();
-const redirect = (to) => '<script>' + LCSRC + '(function(){var u=' + JSON.stringify(to) + ';try{var s=window.lcSrc();if(s)u+=\'&src=\'+encodeURIComponent(s)}catch(e){}try{var r=new URLSearchParams(location.search).get(\'r\');if(r&&/^[0-9]{3,7}$/.test(r))u+=\'&r=\'+r}catch(e){}location.replace(u)})()</script>';
-const THUMB = {}; // slug -> small square preview url (WhatsApp shows a small side thumbnail for small images)
+const redirect = (to) => '<script>' + LCSRC + '(function(){var u=' + JSON.stringify(to) + ';try{var s=window.lcSrc();if(s)u+=\'&src=\'+encodeURIComponent(s)}catch(e){}try{var r=new URLSearchParams(location.search).get(\'r\');if(r&&/^(lc)?[0-9]{3,7}$/i.test(r))u+=\'&r=\'+r.replace(/^lc/i,\'\')}catch(e){}location.replace(u)})()</script>';
+const THUMB = {}, ALIAS = {}, SHOPALIAS = {}; // slug -> small square preview url (WhatsApp shows a small side thumbnail for small images)
 function page(kind, slug, d) {
   const f = (d.content_json && d.content_json.fields) || {}, im = (d.content_json && d.content_json.images) || {};
   const inv = d.product_type === 'invitation';
@@ -40,7 +40,8 @@ function page(kind, slug, d) {
   if (!inv && THUMB[slug]) img = THUMB[slug];
   const t = kind === 'inv' || kind === 'i' ? 'i' : kind === 'web' ? 'w' : 'v';
   const LCC = !inv && /^LC\d{7}(-\d+)?$/.test(d.lc_code || '') ? d.lc_code : ''; // permanent LiveCard ID link
-  const url = (kind === 's' || kind === 'v') && LCC ? ORIGIN + '/v/' + LCC : kind === 's' ? ORIGIN + '/v/' + slug : ORIGIN + '/' + (kind === 'i' ? 'inv' : kind) + '/' + slug;
+  const PS = /^lc\d{7}(-\d+)?$/.test(slug) ? slug.toUpperCase() : slug; // 23 Dec 2026: every link is the LiveCard ID (LC1234567)
+  const url = (kind === 's' || kind === 'v') && LCC ? ORIGIN + '/v/' + LCC : kind === 's' ? ORIGIN + '/v/' + PS : ORIGIN + '/' + (kind === 'i' ? 'inv' : kind) + '/' + PS;
   const to = '/studio/view/?t=' + t + '&s=' + slug + '&b=' + Date.now().toString(36);
   const big = inv && img !== FALLBACK;
   return '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
@@ -84,6 +85,17 @@ function page(kind, slug, d) {
     }
   }
   if (sharp) { for (const f of fs.readdirSync(TCACHE)) if (!TUSED.has(f)) fs.rmSync(path.join(TCACHE, f)); console.log('thumbnails from cache:', hits, '/', TUSED.size); }
+  // old links (mobile-number slugs, names, old codes) -> current LC slug: same preview, opens the new LC link (23 Dec 2026)
+  try {
+    const ar = await fetch(B + '/rest/v1/rpc/lc_slug_aliases', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: '{}' });
+    const al = ar.ok ? await ar.json() : [];
+    for (const a of (Array.isArray(al) ? al : [])) {
+      const o = String(a.o || '').toLowerCase(), cur = String(a.s || '').toLowerCase(); if (!/^[a-z0-9-]{1,60}$/.test(o) || !cur) continue;
+      const key = (a.t === 'invitation' ? 'i:' : 'v:') + cur; (ALIAS[key] = ALIAS[key] || []).push(o); if (/^lc\d{7}(-\d+)?$/.test(o)) ALIAS[key].push(o.toUpperCase());
+      if (a.t !== 'invitation') { (SHOPALIAS[cur] = SHOPALIAS[cur] || []).push(o); if (/^lc\d{7}(-\d+)?$/.test(o)) SHOPALIAS[cur].push(o.toUpperCase()); }
+    }
+    console.log('old links kept:', al.length);
+  } catch (e) { console.warn('aliases skipped:', e.message); }
   let n = 0;
   for (const d of rows) {
     const slug = String(d.slug || '').toLowerCase();
@@ -91,8 +103,10 @@ function page(kind, slug, d) {
     const kinds = d.product_type === 'invitation' ? ['inv', 'i'] : ['v', 'web'];
     // short link livecard.in/<slug> as a real page (HTTP 200), so it opens everywhere and shows a preview
     if (d.product_type !== 'invitation' && /^[a-z0-9-]{3,40}$/.test(slug) && !/^(about|services|products|portfolio|industries|contact|privacy|terms|refund|studio|plans|g|c|i|v|web|inv|card|apps|og|assets|dyname|admin|app|api|static|images|img|public|favicon|robots|sitemap|index)$/.test(slug)) kinds.push('s');
-    for (const k of kinds) {
-      const dir = k === 's' ? path.join('dist', slug) : path.join('dist', k, slug);
+    const names = [slug].concat(/^lc\d{7}(-\d+)?$/.test(slug) ? [slug.toUpperCase()] : []).concat(ALIAS[(d.product_type === 'invitation' ? 'i:' : 'v:') + slug] || []);
+    for (const nm of names) for (const k of kinds) {
+      if (k === 's' && (nm !== slug && !/^(lc\d{7}(-\d+)?|[0-9a-z-]{3,40})$/i.test(nm) || /^(about|services|products|portfolio|industries|contact|privacy|terms|refund|studio|plans|g|c|i|v|web|inv|card|apps|og|assets|dyname|admin|app|api|static|images|img|public|favicon|robots|sitemap|index|shop|store|pay|n|p|m|lead|printer|reseller)$/i.test(nm))) continue;
+      const dir = k === 's' ? path.join('dist', nm) : path.join('dist', k, nm);
       if (fs.existsSync(path.join(dir, 'index.html'))) continue; // never overwrite a real page
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, 'index.html'), page(k, slug, d)); n++;
@@ -117,8 +131,8 @@ function page(kind, slug, d) {
     for (const it of (Array.isArray(list) ? list : [])) {
       const slug = String(it.s || '').toLowerCase();
       if (!/^[a-z0-9-]{1,60}$/.test(slug)) continue;
-      const dir = path.join('dist', 'shop', slug);
-      if (fs.existsSync(path.join(dir, 'index.html'))) continue;
+      const snames = [slug].concat(/^lc\d{7}(-\d+)?$/.test(slug) ? [slug.toUpperCase()] : []).concat(SHOPALIAS[slug] || []).filter((x) => !fs.existsSync(path.join('dist', 'shop', x, 'index.html')));
+      if (!snames.length) continue;
       const pr = await fetch(B + '/rest/v1/rpc/studio_store_public', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }) });
       const st = pr.ok ? await pr.json() : null; if (!st || !st.title) continue;
       const prods = Array.isArray(st.products) ? st.products : [];
@@ -127,16 +141,15 @@ function page(kind, slug, d) {
       const pay = [st.upi ? 'UPI' : '', st.cod ? 'कैश ऑन डिलीवरी' : ''].filter(Boolean).join(' / ');
       const title = clip(st.title + ' · ऑनलाइन स्टोर', 90);
       const desc = clip([prods.length + ' प्रोडक्ट', st.city, 'देखें और WhatsApp पर ऑर्डर करें', pay].filter(Boolean).join(' · '), 160);
-      const url = ORIGIN + '/shop/' + slug, to = '/studio/store/view/?s=' + slug;
-      fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      const url = ORIGIN + '/shop/' + (/^lc\d{7}(-\d+)?$/.test(slug) ? slug.toUpperCase() : slug), to = '/studio/store/view/?s=' + slug;
+      const html = '<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
         '<title>' + esc(title) + '</title><meta name="description" content="' + esc(desc) + '"><link rel="canonical" href="' + esc(url) + '">' +
         '<meta property="og:type" content="website"><meta property="og:site_name" content="' + esc(BRAND) + '"><meta property="og:url" content="' + esc(url) + '">' +
         '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta property="og:image" content="' + esc(img) + '">' +
         '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' + esc(title) + '"><meta name="twitter:description" content="' + esc(desc) + '"><meta name="twitter:image" content="' + esc(img) + '">' +
         '<meta name="robots" content="noindex">' + redirect(to) + '</head>' +
-        '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff4ee;font-family:sans-serif"><img src="/studio/livecard-stamp-t.png" alt="" width="96" height="96" style="width:96px;height:96px"><noscript><p style="position:fixed;bottom:30px;left:0;right:0;text-align:center"><a href="' + esc(to) + '">' + esc(title) + ' — खोलें</a></p></noscript></body></html>');
-      ns++;
+        '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff4ee;font-family:sans-serif"><img src="/studio/livecard-stamp-t.png" alt="" width="96" height="96" style="width:96px;height:96px"><noscript><p style="position:fixed;bottom:30px;left:0;right:0;text-align:center"><a href="' + esc(to) + '">' + esc(title) + ' — खोलें</a></p></noscript></body></html>';
+      for (const x of snames) { const dir = path.join('dist', 'shop', x); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'index.html'), html); ns++; }
     }
   } catch (e) { console.warn('shop pages skipped:', e.message); }
   console.log('shop pages written:', ns);

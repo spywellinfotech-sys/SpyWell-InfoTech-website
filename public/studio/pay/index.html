@@ -41,6 +41,7 @@ if(slug){
   if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)||slug.length<3||slug.length>60){fail('यह लिंक सही नहीं है','भेजने वाले से पूरा लिंक दोबारा माँगें।');return}
   var sp=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshToken:false}});
   (async function(){
+    try{var al=await sp.rpc('lc_slug_resolve',{p_slug:slug,p_type:'visiting'});if(al&&al.data&&al.data!==slug){slug=al.data;try{history.replaceState(null,'','/studio/pay/?s='+slug)}catch(e){}}}catch(e){}
     var r=await sp.from('studio_designs').select('content_json').eq('slug',slug).eq('status','published').eq('product_type','visiting').maybeSingle();
     if(r.error){fail('अभी खुल नहीं पाया','थोड़ी देर बाद दोबारा कोशिश करें।');return}
     if(!r.data){fail('यह कार्ड उपलब्ध नहीं है','हो सकता है यह हटा दिया गया हो।');return}

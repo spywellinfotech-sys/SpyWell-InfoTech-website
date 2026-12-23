@@ -574,11 +574,12 @@ async function pIns(p){
 
 /* ---------- publish ---------- */
 var SLUG=/^[a-z0-9]+(-[a-z0-9]+)*$/;
-function pubUrl(slug){return location.origin+'/'+(D.product_type==='invitation'?'inv':'v')+'/'+(D.product_type!=='invitation'&&D.lc_code?D.lc_code:slug)}
+function LCU(x){return /^lc\d{7}(-\d+)?$/i.test(x||'')?String(x).toUpperCase():x}
+function pubUrl(slug){return location.origin+'/'+(D.product_type==='invitation'?'inv':'v')+'/'+LCU(D.lc_code||slug)}
 function shareText(){return D.product_type==='invitation'?'आप सादर आमंत्रित हैं: ':'हमारा ऑनलाइन विज़िटिंग कार्ड: '}
 function shareMsg(url){var m=shareText()+url;if(D.product_type==='invitation'){var ml=R.V&&R.V.url?R.V.url((C.fields&&C.fields.maplink)||''):'';if(ml)m+='\n\n📍 लोकेशन: '+ml}return m}
 function shareInv(btn,url){var f=C.fields||{},ph=(C.images&&C.images.couple&&C.images.couple.url)||'',old=btn.textContent;btn.textContent='तैयार हो रहा है…';btn.disabled=true;R.shareInvite($('pv'),f,shareMsg(url),ph,function(){btn.textContent=old;btn.disabled=false})}
-function webUrl(slug){return location.origin+'/web/'+slug}
+function webUrl(slug){return location.origin+'/web/'+LCU(D.lc_code||slug)}
 var PHONE='';
 function invSlug(){var m=mobSlug()||PHONE;if(!m)return slugify(R.title(D.product_type,C));var t=slugify(R.title(D.product_type,C)).replace(/^\d{10}-?/,'');return (m+(t?'-'+t:'')).slice(0,60).replace(/-+$/,'')}
 function mobSlug(){var f=C.fields||{},m=String(D.product_type==='invitation'?(f.c1_phone||f.c2_phone):f.mobile).replace(/\D/g,'');if(m.length>=10)m=m.slice(-10);return m.length>=3?m:''}
@@ -845,7 +846,9 @@ function pPub(p){
   p.appendChild(h('label',{text:'कार्ड का लिंक (अंग्रेज़ी छोटे अक्षर, अंक और -)'}));
   var inp=h('input',{type:'text',maxlength:60,autocapitalize:'none',autocomplete:'off',spellcheck:'false'});
   inp.value=D.slug||(D.product_type==='invitation'?invSlug():(mobSlug()||slugify(R.title(D.product_type,C))));p.appendChild(inp);
-  var hasM=!!mobSlug();
+  /* 23 Dec 2026: the link is always the LiveCard ID (LC1234567), never the mobile number */
+  if(D.lc_code){inp.value=D.lc_code.toLowerCase();inp.readOnly=true;inp.style.display='none';try{var lb0=inp.previousSibling;if(lb0&&lb0.tagName==='LABEL')lb0.textContent='आपका लिंक (LiveCard ID)'}catch(e){}}
+  var hasM=!!mobSlug()&&!D.lc_code;
   if(hasM&&D.product_type!=='invitation'){var nl=h('label',{style:'display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700;color:#7a0a10'}),nc=h('input',{type:'checkbox'});
     nc.checked=!!D.slug&&D.slug.indexOf(mobSlug())<0&&false;
     nc.onchange=function(){if(nc.checked){var b=slugify((C.fields&&(C.fields.business||C.fields.name))||'card').slice(0,30)||'card',rnd=Math.random().toString(36).slice(2,6);inp.value=(b+'-'+rnd).replace(/-+/g,'-');}else{inp.value=mobSlug()}clearTimeout(tm);check()};
