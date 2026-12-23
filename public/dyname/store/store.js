@@ -140,7 +140,7 @@
       var pg = el('span', 'background:' + (o.paid ? '#e9f8ef;color:#0f7a37' : '#fff4e5;color:#8a5300'), o.paid ? '💳 भुगतान मिला' : '⏳ भुगतान बाकी'); pg.className = 'tag'; h.appendChild(pg);
       h.appendChild(el('small', 'margin-left:auto;color:#6b6b6b', new Date(o.at).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }))); b.appendChild(h);
       b.appendChild(el('div', 'margin-top:6px', (o.items || []).map(function (i) { return i.name + ' × ' + i.q; }).join(', ')));
-      if (o.card) b.appendChild(el('div', '', '🖨 प्रिंट: ' + (o.card.title || '') + (o.card.slug ? ' (livecard.in/v/' + o.card.slug + ')' : '')));
+      if (o.card) b.appendChild(el('div', '', '🖨 प्रिंट: ' + (o.card.title || '') + (o.card.slug ? ' (livecard.in/v/' + String(o.card.slug || '').replace(/^lc(?=\d{7})/,'LC') + ')' : '')));
       b.appendChild(el('div', 'color:#444', '🚚 ' + [o.name, o.mobile, o.addr].filter(Boolean).join(', ')));
       if (!o.paid && o.status !== 'cancel' && Date.now() - Date.parse(o.at) < 6 * 86400000 && (o.items || []).some(function (i) { return i.id === P.pvc.id || i.id === P.nfc.id; })) {
         var pe = el('div', 'color:#b00020;font-size:13px;margin-top:4px'), pbn = el('button', 'margin-top:8px;padding:10px', '💳 अभी भुगतान करें · ₹' + o.total); pbn.className = 'btn'; pbn.type = 'button';

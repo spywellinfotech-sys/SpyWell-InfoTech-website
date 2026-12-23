@@ -241,7 +241,7 @@ async function prefill(){try{var sb=supabase.createClient('https://rxhanrtoaplwp
   F.name=f.business||f.name||F.name;F.tag=f.tagline||f.dealsin||f.designation||F.tag;F.addr=(f.city||(f.address||'').split(',').map(function(z){return z.trim()}).filter(function(z){return z&&z.length<30}).slice(-2).join(', ')).slice(0,40);F.tag=String(F.tag).slice(0,60);F.ph=f.mobile||f.whatsapp||'';
   var it=(Array.isArray(sv)?sv:[]).map(function(z){return String(z||'').split(/\s[|—–-]\s|\|/)[0].trim()}).filter(Boolean);if(!it.length&&f.dealsin)it=String(f.dealsin).split(/,|&/).map(function(z){return z.trim()}).filter(Boolean);
   F.i1=(it[0]||'').slice(0,26);F.i2=(it[1]||'').slice(0,26);F.i3=(it[2]||'').slice(0,26);
-  LINK='https://livecard.in/v/'+c.slug;mkQR();bind();
+  LINK='https://livecard.in/v/'+String(c.slug||'').replace(/^lc(?=\d{7})/,'LC');mkQR();bind();
   var p=im.logo||im.photo;if(p){var u=typeof p==='string'?p:(p.url||'');if(u)PHOTO=await img('https://wsrv.nl/?url='+encodeURIComponent(u.replace(/^https:\/\//,''))+'&w=400&h=400&fit=cover&output=jpg')}}catch(e){}}
 F.oh=TH[T].h;bind();themes();mkQR();loop();prefill();
 window.__vid={frame:frame,F:F,setTheme:function(k){T=k;themes()}};

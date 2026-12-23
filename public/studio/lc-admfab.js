@@ -113,7 +113,7 @@
       }).catch(function (e) { m.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं खुला, फिर कोशिश करें।'; m.style.color = '#b00020'; });
     };
     function show(c) {
-      res.textContent = ''; var url = 'https://livecard.in/v/' + c.slug;
+      res.textContent = ''; var url = 'https://livecard.in/v/' + String(c.slug || '').replace(/^lc(?=\d{7})/,'LC');
       res.appendChild(el('b', 'display:block;margin-top:12px;font-size:16px', c.title || c.slug));
       res.appendChild(el('div', 'font-size:13.5px;color:#1d4ed8;word-break:break-all;margin:2px 0 8px', url));
       var cv = document.createElement('canvas'); cv.style.cssText = 'display:block;width:220px;height:220px;margin:6px auto;background:#fff;padding:8px;border:1px solid #eee;border-radius:12px';

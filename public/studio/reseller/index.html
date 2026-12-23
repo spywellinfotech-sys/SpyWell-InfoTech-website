@@ -147,7 +147,7 @@ function draw(){
   app.appendChild(h('div',{class:'ver',text:VER}));
 }
 function empty(b,t){b.appendChild(h('div',{class:'k',style:'text-align:center;padding:12px',text:t}))}
-function cardUrl(slug){return 'https://livecard.in/v/'+slug}
+function cardUrl(slug){return 'https://livecard.in/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC')}
 function custMsg(z,url){return 'नमस्ते '+(z.name||'')+' जी 🙏\nआपका डिजिटल विज़िटिंग कार्ड LiveCard पर तैयार है:\n'+url+'\n\n'+(z.email?'इसमें कुछ भी बदलना हो तो livecard.in खोलें और इसी Gmail से Google लॉगिन करें: '+z.email+'\nकार्ड अपने आप आपके खाते में आ जाएगा। 🎉':'इसमें कुछ भी बदलना हो तो मुझे बताइए। अपना Gmail भेज देंगे तो कार्ड आपके अपने खाते में आ जाएगा। 🎉')+'\n\nPVC / NFC स्मार्ट कार्ड चाहिए तो मुझसे संपर्क करें।'}
 function drawCards(b){
   if(!L.cards.length){empty(b,'अभी कोई कार्ड नहीं बनाया। "➕ ग्राहक का कार्ड बनाएँ" दबाएँ।');return}

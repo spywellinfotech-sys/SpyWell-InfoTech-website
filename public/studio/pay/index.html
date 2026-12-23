@@ -46,7 +46,7 @@ if(slug){
     if(r.error){fail('अभी खुल नहीं पाया','थोड़ी देर बाद दोबारा कोशिश करें।');return}
     if(!r.data){fail('यह कार्ड उपलब्ध नहीं है','हो सकता है यह हटा दिया गया हो।');return}
     var cj=R.normalize('visiting',r.data.content_json||{}),L=(cj.style.lang&&cj.style.lang!=='hi')?1:0,p=R.payInfo(cj);
-    document.documentElement.lang=L?'en':'hi';$('home').textContent=L?'View card':'कार्ड देखें';$('home').href='/v/'+slug;
+    document.documentElement.lang=L?'en':'hi';$('home').textContent=L?'View card':'कार्ड देखें';$('home').href='/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC');
     document.querySelector('.top b').textContent=L?'💳 Payment':'💳 पेमेंट';
     app.textContent='';var c=card();who(c,cj);
     if(!p){c.appendChild(mk('div','k',L?'This card has no payment details yet.':'इस कार्ड पर अभी पेमेंट की जानकारी नहीं है।'));return}

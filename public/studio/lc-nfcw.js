@@ -110,7 +110,7 @@
       var r = document.createElement('div'); r.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;border:2px solid #eee;cursor:pointer;background:#fff';
       var t = document.createElement('div'); t.style.cssText = 'flex:1;min-width:0';
       var n = document.createElement('b'); n.style.cssText = 'display:block;font-size:15px;color:#1f2430;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; n.textContent = c.title || c.slug;
-      var l = document.createElement('small'); l.style.cssText = 'display:block;font-size:12px;color:#6b7280'; l.textContent = 'livecard.in/v/' + c.slug;
+      var l = document.createElement('small'); l.style.cssText = 'display:block;font-size:12px;color:#6b7280'; l.textContent = 'livecard.in/v/' + String(c.slug || '').replace(/^lc(?=\d{7})/,'LC');
       var ck = document.createElement('span'); ck.style.cssText = 'font-size:20px;color:#d4141c'; t.appendChild(n); t.appendChild(l);
       r.appendChild(av(c)); r.appendChild(t); r.appendChild(ck); list.appendChild(r); rows.push([r, ck, c.slug]);
       r.onclick = function () { pick = c.slug; mark(); };

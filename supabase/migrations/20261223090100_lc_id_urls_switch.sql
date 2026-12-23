@@ -71,8 +71,12 @@ create trigger lc_handover_code after insert on public.studio_handover
 
 -- backfill ---------------------------------------------------------------
 -- 1. invitations get codes too
-update studio_designs d set lc_code = lc_next_code(p.user_no, d.id)
-  from studio_profiles p where p.id = d.user_id and d.lc_code is null and p.user_no is not null;
+do $$ declare r record; begin  -- one row at a time, so two items of one user get -2, -3 (not the same code)
+  for r in select d.id, p.user_no from studio_designs d join studio_profiles p on p.id = d.user_id
+           where d.lc_code is null and p.user_no is not null order by d.created_at loop
+    update studio_designs set lc_code = lc_next_code(r.user_no, r.id) where id = r.id;
+  end loop;
+end $$;
 
 -- 2. unclaimed admin / reseller cards made for someone else: own reserved number (old code stays as alias)
 do $$ declare r record; begin

@@ -16,7 +16,7 @@ async function data(card){var id=card.design_id||card.id,q=null;
   try{if(SB&&id)q=await SB.from('studio_designs').select('id,slug,title,fields:content_json->fields').eq('id',id).maybeSingle();
     else if(SB&&card.slug)q=await SB.from('studio_designs').select('id,slug,title,fields:content_json->fields').eq('slug',card.slug).maybeSingle()}catch(e){}
   var r=(q&&q.data)||{};var slug=r.slug||card.slug;
-  return {id:r.id||id,slug:slug,title:r.title||card.title||'',fields:r.fields||(card.content_json&&card.content_json.fields)||{},url:card.url||('https://livecard.in/v/'+slug)}}
+  return {id:r.id||id,slug:slug,title:r.title||card.title||'',fields:r.fields||(card.content_json&&card.content_json.fields)||{},url:card.url||('https://livecard.in/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC'))}}
 function deps(){if(window.StudioQR)return Promise.resolve();function ld(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
   return window.StudioQR?Promise.resolve():ld('/studio/qr.js')}
 var FONTS=null;function fonts(){if(LCSticker.noFonts)return Promise.resolve();if(FONTS)return FONTS;

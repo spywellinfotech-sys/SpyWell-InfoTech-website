@@ -45,7 +45,7 @@ async function load(){var r=await sb.from('nfc_orders').select('*').order('creat
 function prod(o){var i=(o.items||[])[0];return i?PR[i.product_id]:null}
 function gw(o){return o.pay_method==='upi'?0:Math.round((o.amount_inr||0)*(+SET.gateway_pct||2)/100)}
 function net(o){var p=(o.product_inr!=null?o.product_inr:o.amount_inr)||0,shipIn=o.ship_inr||0,shipOut=o.ship_cost_inr!=null?o.ship_cost_inr:shipIn,pack=o.pack_cost_inr!=null?o.pack_cost_inr:(+SET.pack_cost_inr||0);return p+shipIn-(o.cost_inr||0)-shipOut-pack-gw(o)-(o.commission_inr||0)-(o.refund_inr||0)}
-function link(o,qr){var c=o.nfc_card_id&&CARDS[o.nfc_card_id];if(c)return 'https://livecard.in/n/'+c.token+(qr?'?q':'');var d=DES[o.design_id];return d?'https://livecard.in/v/'+d.slug:''}
+function link(o,qr){var c=o.nfc_card_id&&CARDS[o.nfc_card_id];if(c)return 'https://livecard.in/n/'+c.token+(qr?'?q':'');var d=DES[o.design_id];return d?'https://livecard.in/v/'+String(d.slug||'').replace(/^lc(?=\d{7})/,'LC'):''}
 function qrDl(o){var u=link(o,true);if(!u)return;var c=document.createElement('canvas');StudioQR.draw(c,u,1200);var a=document.createElement('a');a.download='QR-'+String(o.id).slice(0,8)+'.png';a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
 /* sticker = same link as this order's QR (permanent /n/ link if issued, else /v/slug) */
 function stkCard(o){var d=DES[o.design_id]||{};return {design_id:o.design_id,slug:d.slug,title:d.title,url:link(o,true)||undefined}}
@@ -60,7 +60,7 @@ function row(o){var b=h('div',{class:'o'}),p=prod(o),cj=o.card_json||{},d=DES[o.
   b.appendChild(h('div',{style:'display:flex;justify-content:space-between;gap:8px'},[h('b',{text:'#'+String(o.id).slice(0,8)+' · '+(p?p.name:'Card')+' × '+((o.items[0]||{}).qty||1)}),h('span',{class:'st',text:SN[o.status]||o.status})]));
   b.appendChild(h('div',{class:'k',text:new Date(o.created_at).toLocaleString('en-IN')+' · '+rs(o.amount_inr)+' (कार्ड '+rs(o.product_inr)+' + डिलीवरी '+rs(o.ship_inr)+' '+(o.ship_method||'')+')'}));
   b.appendChild(h('div',{html:'👤 <b>'+(o.cust_name||'')+'</b> · <a href="tel:+91'+o.cust_phone+'">'+o.cust_phone+'</a> · <a target="_blank" href="https://wa.me/91'+o.cust_phone+'">WhatsApp</a><br>📍 '+(o.ship_address||'')+' — '+(o.ship_pin||'')}));
-  b.appendChild(h('div',{class:'k',html:'🖨️ छपेगा: <b>'+[cj.name,cj.designation,cj.business,cj.phone,cj.email].filter(Boolean).join(' · ')+'</b>'+(d?' · <a target="_blank" href="/v/'+d.slug+'">कार्ड देखें</a>':'')}));
+  b.appendChild(h('div',{class:'k',html:'🖨️ छपेगा: <b>'+[cj.name,cj.designation,cj.business,cj.phone,cj.email].filter(Boolean).join(' · ')+'</b>'+(d?' · <a target="_blank" href="/v/'+String(d.slug||'').replace(/^lc(?=\d{7})/,'LC')+'">कार्ड देखें</a>':'')}));
   b.appendChild(h('div',{class:o.utr?'ok':'k',text:o.utr?'💳 UTR: '+o.utr+(o.paid_at?' · ✓ पेमेंट पक्का':' · जाँचें'):(o.rzp_payment_id?'💳 Razorpay '+o.rzp_payment_id:'💳 अभी पेमेंट नहीं')}));
   var m=h('span',{});
   var r1=h('div',{class:'row'});var se=h('select',{});ST.forEach(function(x){var op=h('option',{value:x[0],text:x[1]});if(x[0]===o.status)op.selected=true;se.appendChild(op)});

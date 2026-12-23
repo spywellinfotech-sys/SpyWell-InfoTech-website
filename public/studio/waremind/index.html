@@ -56,7 +56,7 @@ function miss(p){var m=(p.missing||[]).filter(function(k){return !!L[k]});m.sort
 function msg(p){
   var nm=(p.name||'').trim(),w=nm.split(/\s+/).filter(function(x){return !/^(dr\.?|mr\.?|mrs\.?|ms\.?|m\/s\.?|shri|sri|smt\.?|er\.?|adv\.?)$/i.test(x)}),co=/\b(the|corporation|studio|pvt|ltd|limited|enterprises?|traders?|group|institutions?|industries|company|co\.|agency|solutions|services|store|shop|centre|center|hospital|clinic|school|academy)\b/i.test(nm),first=co?'':(w[0]||'').toLowerCase().replace(/^./,function(c){return c.toUpperCase()}),hi='नमस्ते'+(first?' '+first+' जी':'')+' 🙏';
   var go=SITE+'/studio/?go=finish&utm_source=whatsapp&utm_medium=remind&utm_campaign=card_finish';
-  var card=p.live&&p.slug?SITE+'/v/'+encodeURI(p.slug):'';
+  var card=p.live&&p.slug?SITE+'/v/'+encodeURI(String(p.slug||'').replace(/^lc(?=\d{7})/,'LC')):'';
   var m=miss(p).slice(0,4).map(function(k){return '• '+L[k]});
   if(p.kind==='nocard')return hi+'\n\nआपने LiveCard पर खाता बनाया है, पर आपका डिजिटल विज़िटिंग कार्ड अभी नहीं बना। सिर्फ़ 2 मिनट लगते हैं: नाम, मोबाइल और अपना काम भरें, फिर कार्ड का लिंक WhatsApp पर किसी को भी भेजें।\n\nअभी बनाएँ: '+go+'\n\nधन्यवाद\nटीम LiveCard';
   var t=hi+'\n\n';
@@ -104,7 +104,7 @@ function draw(){
     var ms=h('div'),mm=miss(p);mm.slice(0,5).forEach(function(k){ms.appendChild(h('span',{class:'ch',text:L[k]||k}))});if(mm.length>5)ms.appendChild(h('span',{class:'ch',text:'+'+(mm.length-5)}));d.appendChild(ms);
     if(!p.mobile)d.appendChild(h('div',{class:'mut',style:'margin-top:6px',text:'❌ मोबाइल नंबर नहीं है, WhatsApp नहीं भेज सकते'}));
     else{var b=h('button',{class:'btn'+(recent(p)?' done':''),text:recent(p)?'✓ भेजा गया · फिर से भेजें':'💬 WhatsApp रिमाइंडर'});b.onclick=function(){sheet(p)};d.appendChild(b)}
-    if(p.slug&&p.live)d.appendChild(h('a',{class:'btn g',href:SITE+'/v/'+encodeURI(p.slug),target:'_blank',text:'👁 कार्ड देखें'}));
+    if(p.slug&&p.live)d.appendChild(h('a',{class:'btn g',href:SITE+'/v/'+encodeURI(String(p.slug||'').replace(/^lc(?=\d{7})/,'LC')),target:'_blank',text:'👁 कार्ड देखें'}));
     lst.appendChild(d)});
   app.appendChild(pb);window.scrollTo(0,y)}
 (async function(){var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}

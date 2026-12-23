@@ -12,7 +12,7 @@ function bleedify(src,b){var cw=src.width,ch=src.height,cv=document.createElemen
   x.drawImage(src,b,b);x.drawImage(src,0,0,cw,1,b,0,cw,b);x.drawImage(src,0,ch-1,cw,1,b,ch+b,cw,b);x.drawImage(src,0,0,1,ch,0,b,b,ch);x.drawImage(src,cw-1,0,1,ch,cw+b,b,b,ch);
   x.drawImage(src,0,0,1,1,0,0,b,b);x.drawImage(src,cw-1,0,1,1,cw+b,0,b,b);x.drawImage(src,0,ch-1,1,1,0,ch+b,b,b);x.drawImage(src,cw-1,ch-1,1,1,cw+b,ch+b,b,b);return cv}
 async function draw(c,opt){opt=opt||{};var cv=document.createElement('canvas'),SC=2;cv.width=W*SC;cv.height=H*SC;var x=cv.getContext('2d');x.scale(SC,SC);
-  var url=c.url||('https://livecard.in/v/'+c.slug),lnk=c.link||('https://livecard.in/v/'+c.slug);
+  var url=c.url||('https://livecard.in/v/'+String(c.slug||'').replace(/^lc(?=\d{7})/,'LC')),lnk=c.link||('https://livecard.in/v/'+String(c.slug||'').replace(/^lc(?=\d{7})/,'LC'));
   var bg=await img('/studio/livecard-card-front-2x.jpg?v=3');
   if(bg)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#fff';x.fillRect(0,0,W,H)}
   x.textAlign='center';x.textBaseline='middle';

@@ -51,7 +51,7 @@ async function load(){var a=await sb.from('studio_store').select('*').eq('design
   try{var ids=OR.map(function(o){return o.print_design_id}).filter(Boolean);PD={};if(ids.length){var pd=await sb.rpc('lc_store_print_cards',{p_ids:ids});(pd.data||[]).forEach(function(x){PD[x.id]=x})}}catch(e){}}
 var PD={};
 var ADMOFF=false;try{var mb=await sb.rpc('studio_my_block',{p_design:D.id});ADMOFF=!!(mb.data&&mb.data.store_off)}catch(e){}
-function shopUrl(){return (/(^|\.)livecard\.in$/.test(location.hostname)?'https://livecard.in/shop/':location.origin+'/studio/store/view/?s=')+encodeURIComponent(D.slug||'')}
+function shopUrl(){return (/(^|\.)livecard\.in$/.test(location.hostname)?'https://livecard.in/shop/':location.origin+'/studio/store/view/?s=')+encodeURIComponent(String(D.slug||'').replace(/^lc(?=\d{7})/,'LC'))}
 async function setStyleFlag(on){try{var cj=D.content_json||{};cj.style=cj.style&&typeof cj.style==='object'?cj.style:{};if(!!cj.style.store===on)return;cj.style.store=on;D.content_json=cj;await sb.from('studio_designs').update({content_json:cj}).eq('id',D.id)}catch(e){}}
 function draw(){app.textContent='';
   if(DS.length>1){var sel=h('select',{});DS.forEach(function(x){var o=h('option',{value:x.id,text:'📇 '+((x.content_json&&x.content_json.fields&&x.content_json.fields.business)||x.title||'कार्ड')+(x.status==='published'?'':' (ड्राफ़्ट)')});if(x.id===D.id)o.selected=true;sel.appendChild(o)});sel.onchange=async function(){D=DS.filter(function(x){return x.id===sel.value})[0];ADMOFF=false;try{var mb2=await sb.rpc('studio_my_block',{p_design:D.id});ADMOFF=!!(mb2.data&&mb2.data.store_off)}catch(e){}await load();draw()};app.appendChild(h('div',{style:'margin-top:4px'},[sel]))}
@@ -108,7 +108,7 @@ function ordView(){if(!OR.length){app.appendChild(h('div',{class:'c k',text:'अ
     if(o.paid_at)b.appendChild(h('div',{style:'margin:4px 0;padding:6px 10px;border-radius:10px;background:#e7f6ec;color:#0f7a37;font-weight:800;display:inline-block',text:'✅ ऑनलाइन भुगतान मिल गया'+(o.rzp_payment_id?' · '+o.rzp_payment_id:'')}));else if(o.pay==='rzp')b.appendChild(h('div',{style:'margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff7e6;color:#9a5b00;font-weight:700;display:inline-block',text:'⏳ Razorpay भुगतान अभी नहीं हुआ'}));
     (o.items||[]).forEach(function(i){b.appendChild(h('div',{text:'• '+i.name+' × '+i.q+' = '+rs(i.price*i.q)}))});
     b.appendChild(h('b',{style:'display:block;margin-top:4px',text:'कुल: '+rs(o.total)}));
-    if(o.print_design_id){var pc=PD[o.print_design_id];b.appendChild(h('div',{style:'margin:4px 0;font-weight:700'},['🖨 प्रिंट करने वाला कार्ड: ',pc&&pc.slug?h('a',{href:'/v/'+encodeURIComponent(pc.slug),target:'_blank',text:(pc.name||pc.slug)+' (livecard.in/v/'+pc.slug+')'}):h('span',{text:pc&&pc.name||'—'})]))}
+    if(o.print_design_id){var pc=PD[o.print_design_id];b.appendChild(h('div',{style:'margin:4px 0;font-weight:700'},['🖨 प्रिंट करने वाला कार्ड: ',pc&&pc.slug?h('a',{href:'/v/'+encodeURIComponent(String(pc.slug||'').replace(/^lc(?=\d{7})/,'LC')),target:'_blank',text:(pc.name||pc.slug)+' (livecard.in/v/'+String(pc.slug||'').replace(/^lc(?=\d{7})/,'LC')+')'}):h('span',{text:pc&&pc.name||'—'})]))}
     if(o.cust_email)b.appendChild(h('div',{class:'k',text:'✉️ '+o.cust_email}));
     if(o.cust_addr)b.appendChild(h('div',{class:'k',text:'📍 '+o.cust_addr}));if(o.cust_note)b.appendChild(h('div',{class:'k',text:'📝 '+o.cust_note}));
     var ac=h('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'});

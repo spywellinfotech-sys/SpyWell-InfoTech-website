@@ -64,8 +64,8 @@ async function go(more){
     var meta=[x.name&&x.business?x.name:'',x.designation,x.industry_name,x.city].filter(Boolean).join(' · ');if(meta)tb.appendChild(mk('div','k',meta));if(x.about)c.appendChild(mk('div','ab',x.about));
     var pn=x.mobile&&x.mobile.length>=10?x.mobile.slice(-10):'',cr=null;if(pn){cr=mk('div','acts'),cl=mk('a','p','📞 कॉल');cl.href='tel:+91'+pn;var wd=(x.wa||x.mobile).slice(-10),wl=mk('a','g','💬 WhatsApp');wl.href='https://wa.me/91'+wd;wl.target='_blank';wl.rel='noopener';cr.appendChild(cl);cr.appendChild(wl);c.appendChild(cr)}
     var stb=null;if(x.store){stb=mk('a','st','🛍️ मिनी स्टोर');stb.href='/studio/store/view/?s='+encodeURIComponent(x.slug);stb.target='_top';if(cr)cr.appendChild(stb)}
-    var a=mk('div','acts'),v=mk('a','p','📇 कार्ड देखें');v.href='/v/'+encodeURIComponent(x.slug);a.appendChild(v);
-    if(x.site){var w=mk('a','','🌐 वेबसाइट');w.href='/web/'+encodeURIComponent(x.slug);a.appendChild(w)}
+    var a=mk('div','acts'),v=mk('a','p','📇 कार्ड देखें');v.href='/v/'+encodeURIComponent(String(x.slug||'').replace(/^lc(?=\d{7})/,'LC'));a.appendChild(v);
+    if(x.site){var w=mk('a','','🌐 वेबसाइट');w.href='/web/'+encodeURIComponent(String(x.slug||'').replace(/^lc(?=\d{7})/,'LC'));a.appendChild(w)}
     if(stb&&!cr)a.appendChild(stb);
     var sv=mk('button','',SAVED[x.slug]?'✓ सेव है':'💾 सेव करें');sv.type='button';if(SAVED[x.slug]){sv.disabled=true;sv.style.opacity='.7'}
     sv.onclick=async function(){sv.disabled=true;sv.textContent='सेव हो रहा है…';var q=await sb.rpc('studio_save_card',{p_type:'visiting',p_slug:x.slug});var m=q&&q.data;
@@ -85,7 +85,7 @@ async function sponsored(){var box=$('spon');if(!box)return;var r=await sb.rpc('
     if(x.img){var im=document.createElement('img');im.src=x.img;im.alt='';im.onerror=function(){im.remove();av.textContent=(x.business||x.name||'?').charAt(0)};av.appendChild(im)}else av.textContent=(x.business||x.name||'?').charAt(0);
     tb.appendChild(h);if(x.verified)h.appendChild(mk('span','tag v','✓ वेरिफ़ाइड'));var meta=[x.name&&x.business?x.name:'',x.designation,x.industry_name,x.city].filter(Boolean).join(' · ');if(meta)tb.appendChild(mk('div','k',meta));
     hd.appendChild(av);hd.appendChild(tb);sd.appendChild(hd);if(x.about)sd.appendChild(mk('div','ab',x.about));
-    var lk=mk('div','lk'),sl=x.slug;lnk(lk,'📇 कार्ड','/v/'+encodeURIComponent(sl),'card',sl,'p');if(x.site)lnk(lk,'🌐 मिनी वेबसाइट','/web/'+encodeURIComponent(sl),'site',sl);
+    var lk=mk('div','lk'),sl=x.slug;lnk(lk,'📇 कार्ड','/v/'+encodeURIComponent(String(sl||'').replace(/^lc(?=\d{7})/,'LC')),'card',sl,'p');if(x.site)lnk(lk,'🌐 मिनी वेबसाइट','/web/'+encodeURIComponent(String(sl||'').replace(/^lc(?=\d{7})/,'LC')),'site',sl);
     var pn=x.mobile&&x.mobile.length>=10?x.mobile.slice(-10):'';if(pn)lnk(lk,'📞 कॉल','tel:+91'+pn,'call',sl);var wd=(x.wa||x.mobile||'').slice(-10);if(wd.length===10)lnk(lk,'💬 WhatsApp','https://wa.me/91'+wd,'wa',sl,'g',1);
     if(x.website)lnk(lk,'🔗 वेबसाइट',x.website,'link',sl,'',1);if(x.map)lnk(lk,'📍 लोकेशन',x.map,'link',sl,'',1);if(x.instagram)lnk(lk,'📷 Instagram',x.instagram,'link',sl,'',1);if(x.facebook)lnk(lk,'📘 Facebook',x.facebook,'link',sl,'',1);if(x.youtube)lnk(lk,'▶️ YouTube',x.youtube,'link',sl,'',1);
     sd.appendChild(lk);tr.appendChild(sd);dots.appendChild(mk('i',i?'':'on'))});
