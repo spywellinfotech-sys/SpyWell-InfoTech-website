@@ -11,6 +11,8 @@
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
   var ADMIN = '/studio/admin/', P = location.pathname;
   var isAdminPage = /^\/studio\/admin\/?$/.test(P), isHome = /^\/studio\/?$/.test(P);
+  // a notification or admin tool that opens a home tool (lead box, card create) must not be moved to the admin panel
+  if (isHome && /lcadm=|[?&]go=/.test(location.hash + location.search)) setStay(true);
   function tok() { try { var j = JSON.parse(localStorage.getItem(SK) || 'null'); return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || ''; } catch (e) { return ''; } }
   function stay() { try { return sessionStorage.getItem('lc_adm_stay') === '1'; } catch (e) { return false; } }
   function setStay(v) { try { if (v) sessionStorage.setItem('lc_adm_stay', '1'); else sessionStorage.removeItem('lc_adm_stay'); } catch (e) { } }
