@@ -293,6 +293,13 @@
   function waveEl() { var d = document.createElement('div'); d.className = 'ws-wave'; d.innerHTML = '<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20c60 30 120 30 200 10s140-20 200 5v5H0z" fill="var(--bg)"/></svg>'; return d; }
   function svParts(x) { x = String(x || ''); var i = x.indexOf('|'); return i < 0 ? [x.trim(), ''] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; }
   function svName(x) { return svParts(x)[0]; }
+/* 23 Dec 2026 (John: "हाँ, हिंदी कर दो"): the editor's card language "हिन्दी" is saved as '' and used to fall back to English labels.
+     Now: an explicit language wins; with none set, a card written in Hindi (Devanagari) gets Hindi labels, other cards English. Invitations stay Hindi. */
+  function autoLang(type, d) {
+    var s = (d && d.style) || {}; if (s.lang) return s.lang; if (type === 'invitation') return 'hi';
+    var f = (d && d.fields) || {}, t = [f.name, f.business, f.designation, f.about, f.dealsin, f.tagline, f.address, f.city].concat((d && d.services) || [], (d && d.highlights) || []).join(' ');
+    return /[\u0900-\u097F]/.test(t) ? 'hi' : 'en';
+  }
   function normalize(type, c) {
     c = c && typeof c === 'object' ? c : {};
     var out = { fields: {}, events: [], services: [], highlights: [], style: {}, images: {} }, f = c.fields && typeof c.fields === 'object' ? c.fields : {};
@@ -636,7 +643,7 @@
       var ty = cy + r + 85; x.fillStyle = '#14203d';
       if (f.name) { x.font = '700 64px ' + FF; x.fillText(String(f.name).slice(0, 40), W / 2, ty); ty += 62; }
       if (f.designation) { x.fillStyle = '#5a6a8c'; x.font = '400 38px ' + FF; x.fillText(String(f.designation).slice(0, 50), W / 2, ty); ty += 30; }
-      if (f.dealsin) { x.fillStyle = '#5a6a8c'; x.font = '400 34px ' + FF; wrapText(x, 'Deals in: ' + f.dealsin, 900, '400 34px ' + FF, 2).forEach(function (l) { ty += 44; x.font = '400 34px ' + FF; x.fillText(l, W / 2, ty); }); }
+      if (f.dealsin) { x.fillStyle = '#5a6a8c'; x.font = '400 34px ' + FF; wrapText(x, (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin, 900, '400 34px ' + FF, 2).forEach(function (l) { ty += 44; x.font = '400 34px ' + FF; x.fillText(l, W / 2, ty); }); }
       ty += 40; x.textAlign = 'left'; x.fillStyle = '#14203d';
       var rows = []; var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.miniweb) || V.url(f.website);
       if (tel) rows.push(['📞', '+91 ' + tel.slice(0, 5) + ' ' + tel.slice(5)]); if (wa && wa !== tel) rows.push(['💬', 'WhatsApp +91 ' + wa]);
@@ -781,7 +788,7 @@
     var f = d.fields, dark = lum(ac) < 0.62, onAc = dark ? '#ffffff' : '#1a1a1a', wrap = el('div', 'bz-wrap');
     var fr = el('div', 'bz bz-f'), top = el('div', 'bz-top'); top.style.color = onAc;
     if (f.name) top.appendChild(el('b', 'bz-nm', f.name)); if (f.designation) top.appendChild(el('div', 'bz-ds', f.designation));
-    if (f.dealsin) top.appendChild(el('div', 'bz-ds', 'Deals in: ' + f.dealsin));
+    if (f.dealsin) top.appendChild(el('div', 'bz-ds', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin));
     fr.appendChild(top);
     var tel = V.tel(f.mobile), em = V.email(f.email), web = V.url(f.website) || V.url(f.miniweb), ad = [f.address, f.city].filter(Boolean).join(', ');
     var ls = el('div', 'bz-ls');
@@ -1064,7 +1071,7 @@
     if (d.images.photo) bd.appendChild(picture('ph', d.images.photo, 'circle')); else bd.className += ' noph';
     if (f.name) bd.appendChild(el('div', 'sr-nm', f.name));
     if (f.designation) bd.appendChild(el('div', 'sr-des', f.designation)); }
-    if (f.dealsin && !pf) bd.appendChild(el('div', 'sr-deal', 'Deals in: ' + f.dealsin));
+    if (f.dealsin && !pf) bd.appendChild(el('div', 'sr-deal', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin));
     if (f.about) bd.appendChild(el('div', 'sr-msg', f.about));
     var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.website), mini = V.url(f.miniweb), act = el('div', 'sr-act'); if (mini) web = '';
     if (tel) act.appendChild(actA(link('sr-call', T('📞 कॉल करें'), 'tel:+91' + tel), 'call'));
@@ -1112,7 +1119,7 @@
     type = type === 'visiting' ? 'visiting' : 'invitation';
     var src = content;
     if (opts.demo && isEmpty(type, content)) { src = JSON.parse(JSON.stringify(SAMPLE[type])); if (type === 'invitation' && occ(t).sample) { var os = occ(t).sample; src.fields = Object.assign({}, src.fields, { groom: '', groom_parents: '' }, os); src.events = []; } src.style = (content && content.style) || {}; src.images = (content && content.images) || {}; }
-    var d = normalize(type, src), s = d.style; CARDL = s.lang || (type === 'invitation' ? 'hi' : 'en');
+    var d = normalize(type, src), s = d.style; CARDL = autoLang(type, d);
     var bg = s.bg || col(pal.bg, '#ffffff'), fg = s.fg || col(pal.fg, '#222222'), ac = s.ac || col(pal.ac, '#8b1a2b');
     var layout = s.layout ? s.layout : LAYOUTS.indexOf(t.layout) >= 0 ? t.layout : (type === 'visiting' ? 'band' : 'frame'); var bzv = 1; if (type === 'visiting') { var BZMAP = { plain: 5, side: 2, diag: 4, ring: 3, dots: 6, ribbon: 5, card: 2 }, srcL = s.layout || t.layout; bzv = (+t.bz >= 1 && +t.bz <= 7) ? +t.bz : (BZMAP[srcL] || 1); layout = 'biz'; }
     var root = el('div', 'sr ' + (type === 'visiting' ? 'sr-vc' : 'sr-inv') + ' l-' + layout + (type === 'visiting' ? ' bzv-' + bzv : '')); root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
@@ -1233,7 +1240,7 @@
   function site(mount, tplConfig, content, opts) {
     ensureAssets(); opts = opts || {};
     var t = tplConfig && typeof tplConfig === 'object' ? tplConfig : {}, pal = t.palette || {};
-    var d = normalize('visiting', content), s = d.style, f = d.fields, PF = s.kind === 'portfolio' || s.kind === 'student', ST = s.kind === 'student'; CARDL = s.lang || 'en';
+    var d = normalize('visiting', content), s = d.style, f = d.fields, PF = s.kind === 'portfolio' || s.kind === 'student', ST = s.kind === 'student'; CARDL = autoLang('visiting', d);
     var bg = s.bg || col(pal.bg, '#ffffff'), fg = s.fg || col(pal.fg, '#222222'), ac = s.ac || col(pal.ac, '#8b1a2b');
     var root = el('div', 'sr sr-site'), st = root.style; root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
     st.setProperty('--bg', bg); st.setProperty('--fg', fg); st.setProperty('--ac', ac);
@@ -1264,7 +1271,7 @@
     var yr = /^\d{4}$/.test(f.since || '') ? f.since : '';
     var hvW = PF ? '' : hoursOf(f, s);
     if (!PF && (yr || hvW || d.services.length)) { var stt = el('div', 'ws-stats'); if (yr) { var a1 = el('div', 'ws-stat'); a1.appendChild(el('i', 'ws-si', '🏆')); a1.appendChild(el('b', '', String(Math.max(1, new Date().getFullYear() - (+yr)) ) + '+')); a1.appendChild(el('small', '', T('साल का अनुभव'))); stt.appendChild(a1); } if (d.services.length) { var a2 = el('div', 'ws-stat'); a2.appendChild(el('i', 'ws-si', '🧰')); a2.appendChild(el('b', '', String(d.services.length))); a2.appendChild(el('small', '', T('सेवाएँ'))); stt.appendChild(a2); } if (hvW) { var a3 = el('div', 'ws-stat'); a3.appendChild(el('i', 'ws-si', '🕘')); a3.appendChild(el('b', 'ws-hrs', T('खुलने का समय'))); a3.appendChild(el('small', '', hvW)); stt.appendChild(a3); } root.appendChild(stt); }
-    if (f.about || f.dealsin) { var abx = sec(PF ? 'मेरे बारे में' : T('हमारे बारे में')); if (f.about) abx.appendChild(el('p', 'ws-about', f.about)); if (f.dealsin) abx.appendChild(el('p', 'ws-about sr-deal', 'Deals in: ' + f.dealsin)); }
+    if (f.about || f.dealsin) { var abx = sec(PF ? 'मेरे बारे में' : T('हमारे बारे में')); if (f.about) abx.appendChild(el('p', 'ws-about', f.about)); if (f.dealsin) abx.appendChild(el('p', 'ws-about sr-deal', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin)); }
     if (PF) {
       var sk = String(f.skills || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 30);
       if (sk.length) { var ski = sec('💡 स्किल्स'), skw = el('div', ''); skw.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45em;justify-content:center'; sk.forEach(function (x) { var c = el('span', '', x); c.style.cssText = 'border:1.5px solid var(--ac);color:var(--ac);border-radius:99px;padding:.3em .8em;font-weight:700;font-size:.9em;background:var(--soft)'; skw.appendChild(c); }); ski.appendChild(skw); }
@@ -1493,7 +1500,7 @@
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
-  window.StudioRender = { saveVcard: saveVcard, FLIPTH: FLIPTH, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
+  window.StudioRender = { autoLang: autoLang, saveVcard: saveVcard, FLIPTH: FLIPTH, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
     FIELDS: FIELDS, DEF_HOURS: DEF_HOURS, IMAGES: IMAGES, FONTS: FONTS, SAMPLE: SAMPLE, EVENT_PRESETS: EVENT_PRESETS, MAX_EVENTS: MAX_EVENTS, MAX_SERVICES: MAX_SERVICES, MAX_HIGH: MAX_HIGH, svParts: svParts, BUCKET: BUCKET,
     payInfo: payInfo, payPanel: payPanel, paySheet: paySheet, payImage: payImage, payUri: payUri, payLink: payLink };
 })();
