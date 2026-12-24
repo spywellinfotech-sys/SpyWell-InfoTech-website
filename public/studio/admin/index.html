@@ -662,7 +662,7 @@ function custView(){
           mb.length===10?h('a',{class:'btn',text:'📞 कॉल',href:'tel:+91'+mb}):null,
           mb.length===10?h('a',{class:'btn',text:'💬 WhatsApp',href:'https://wa.me/91'+mb+(z.slug&&z.status==='published'?'?text='+encodeURIComponent('नमस्ते '+(z.name||'')+' जी 🙏\nआपका डिजिटल '+(z.type==='invitation'?'इनविटेशन':'विज़िटिंग')+' कार्ड LiveCard पर तैयार है:\nhttps://livecard.in/'+(z.type==='invitation'?'inv':'v')+'/'+z.slug):''),target:'_blank',rel:'noopener'}):null,
           z.slug&&z.status==='published'?h('a',{class:'btn',text:'👁️ कार्ड देखें',href:'/'+(z.type==='invitation'?'inv':'v')+'/'+z.slug,target:'_blank',rel:'noopener'}):null,
-          ab('✏️ एडिट करें','background:#1d4ed8;color:#fff',function(){if(window.parent!==window)window.parent.postMessage({t:'adm-edit',id:z.design_id},location.origin);else location.href='/studio/?edit='+z.design_id}),
+          ab('✏️ एडिट करें','background:#1d4ed8;color:#fff',function(){editCard(z.design_id)}),
           z.status!=='published'?ab('🟢 लाइव करें','background:#16a34a;color:#fff',async function(){pm.textContent='⏳…';var q2=null;try{await hoPub();q2=await LCQuickPub.publish(sb,z.design_id)}catch(e){}
             if(q2&&q2.ok){pm.textContent='🟢 कार्ड लाइव हो गया';load();return}pm.textContent=q2&&q2.pay?'यह प्रीमियम/पेमेंट वाला डिज़ाइन है। ✏️ एडिट में साधारण डिज़ाइन चुनें, फिर लाइव करें।':'लाइव नहीं हुआ। ✏️ एडिट में नाम और 10 अंक का मोबाइल नंबर भरें, फिर दोबारा दबाएँ।'}):null,
           ab(z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें','',async function(){var em=prompt('ग्राहक की Gmail लिखें',z.email||'');if(!em)return;var e=await sb.rpc('studio_admin_handover_email',{p_design:z.design_id,p_email:em.trim()});if(e.error||!e.data||!e.data.ok){pm.textContent=e.data&&e.data.error==='email'?'Gmail सही नहीं है।':'नहीं हुआ';return}load()})].concat(M)),
@@ -750,6 +750,8 @@ function cardForUser(c){var em=c.email||'',mb=String(c.phone||'').replace(/\D/g,
   if(window.parent!==window){window.parent.postMessage({t:'adm-cardfor',email:em,mobile:mb,name:nm},location.origin);return}
   try{sessionStorage.setItem('lc_adm_stay','1')}catch(e){}
   location.href='/studio/#lcadm=cardfor&e='+encodeURIComponent(em)+'&m='+encodeURIComponent(mb)+'&n='+encodeURIComponent(nm)+'&r='+encodeURIComponent(c.id)}
+function editCard(id,uid){if(window.parent!==window){window.parent.postMessage({t:'adm-edit',id:id},location.origin);return}
+  try{sessionStorage.setItem('lc_adm_stay','1')}catch(e){}location.href='/studio/?edit='+encodeURIComponent(id)+(uid?'&r='+encodeURIComponent(uid):'')}
 function lcId(n){return 'LC'+('0000000'+String(n).replace(/\D/g,'')).slice(-7)}
 /* 24 Dec 2026: one page per user. Opens from the short list row, the top search, #u=<id> links and LCOpenUser(id) from other admin boxes.
    Hides the rest of the admin page while open (body.uview), starts at the top, phone back button returns to the same place in the list. */
@@ -836,7 +838,9 @@ async function cardsList(c,list,onN){
       h('div',{class:'k',text:(TYN[d.product_type]||'')+' · '+dt(d.updated_at)+(pub?' · '+url:'')}),
       pub?h('a',{class:'btn',text:'लाइव खोलें',href:url,target:'_blank',rel:'noopener'}):null,
       (pub&&d.product_type==='visiting')?(function(){var bx=h('div',{class:'k'});var b=h('button',{class:'btn',style:'background:#7a0a10;color:#fff',text:'🖨️ Print',onclick:function(){lcPrint([d],bx)}});var b2=h('button',{class:'btn',style:'background:#a50d14;color:#fff',text:'🏷️ QR स्टिकर प्रिंट',onclick:function(){lcSticker([d],bx)}});var w=h('span',{});w.appendChild(b);w.appendChild(b2);w.appendChild(bx);return w})():null,
-      h('button',{class:'btn',style:'background:#1d4ed8;color:#fff',text:'✏️ एडिट करें',onclick:function(){if(window.parent!==window)window.parent.postMessage({t:'adm-edit',id:d.id},location.origin);else location.href='/studio/?edit='+d.id}}),
+      h('button',{class:'btn',style:'background:#1d4ed8;color:#fff',text:'✏️ एडिट करें',onclick:function(){editCard(d.id,c.id)}}),
+      !pub?h('button',{class:'btn',style:'background:#16a34a;color:#fff',text:'🟢 लाइव करें',onclick:async function(ev){var b=ev.currentTarget;b.disabled=true;b.textContent='⏳…';var q2=null;try{await hoPub();q2=await LCQuickPub.publish(sb,d.id)}catch(e){}
+        if(q2&&q2.ok){window.__draw();return}b.disabled=false;b.textContent='🟢 लाइव करें';m.textContent=q2&&q2.pay?'यह प्रीमियम/पेमेंट वाला डिज़ाइन है। ✏️ एडिट में साधारण डिज़ाइन चुनें, फिर लाइव करें।':'लाइव नहीं हुआ। ✏️ एडिट में ज़रूरी जानकारी (नाम, 10 अंक का मोबाइल) भरें, फिर दोबारा दबाएँ।'}}):null,
       d.product_type==='visiting'?(function(){var on=!!(d.content_json&&d.content_json.style&&(d.content_json.style.site===true||d.content_json.style.site==='true'));
         var b=h('button',{class:'btn',style:on?'background:#14532d;color:#fff':'',text:on?'🌐 मिनी वेबसाइट: चालू ✅ (बंद करें)':'🌐 मिनी वेबसाइट: बंद (चालू करें)'});
         b.onclick=async function(){b.disabled=true;var cj=JSON.parse(JSON.stringify(d.content_json||{}));if(!cj.style||typeof cj.style!=='object')cj.style={};cj.style.site=!on;
@@ -1053,4 +1057,4 @@ function lcPitch(c){
 </script>
 <script src="/studio/lc-admfab.js?v=8" defer></script>
 <script>(function(){function g(){if(location.hash!=='#push')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}var n=0;(function t(){if(typeof window.lcPushSend==='function'){window.lcPushSend();return}if(++n<80)setTimeout(t,250)})()}g();addEventListener('hashchange',g)})();</script>
-<script src="/studio/app-update.js?v=10" defer></script></body></html>
+<script src="/studio/app-update.js?v=11" defer></script></body></html>
