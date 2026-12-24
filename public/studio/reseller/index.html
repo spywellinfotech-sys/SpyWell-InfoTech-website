@@ -47,7 +47,7 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 <script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261224rq"></script><script src="/studio/lc-quickpub.js"></script><script src="/studio/lc-need.js?v=3"></script>
 <script>
 (async function(){
-var VER='rs-1.0.3';
+var VER='rs-1.0.4';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -147,8 +147,8 @@ function draw(){
   var g=h('div',{class:'grid'});
   [[ME.customers,'ग्राहक'],[ME.cards_made,'कार्ड बनाए'],[(ME.pvc||0)+(ME.nfc||0),'कार्ड ऑर्डर'],[rs(ME.earned),'कुल कमीशन','big'],[rs(ME.paid),'मिल चुका'],[rs(ME.balance),'बाकी','due']].forEach(function(x){g.appendChild(h('div',{class:'st '+(x[2]||'')},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});
   app.appendChild(g);
-  var cm=h('div',{class:'c note'});cm.appendChild(h('b',{text:'💰 आपका कमीशन: हर PVC कार्ड पर '+rs(ME.comm_pvc)+' · हर NFC कार्ड पर '+rs(ME.comm_nfc)}));
-  cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा। इन्विटेशन, ग्रीटिंग, पता कार्ड और कार QR पर अभी कमीशन नहीं है, पर ये आपके नाम से गिने जाते हैं।'}));app.appendChild(cm);
+  var cm=h('div',{class:'c note'});cm.appendChild(h('b',{text:'💰 आपका कमीशन: हर PVC कार्ड पर '+rs(ME.comm_pvc)+' · हर NFC कार्ड पर '+rs(ME.comm_nfc)+' · इन्विटेशन पर शुल्क का '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'%'}));
+  cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा। आपके बनाए इन्विटेशन कार्ड का शुल्क मिलने पर उसका '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'% कमीशन, चाहे भुगतान आप करें या ग्राहक। ग्रीटिंग, पता कार्ड और कार QR पर कमीशन नहीं है, पर ये आपके नाम से गिने जाते हैं।'}));app.appendChild(cm);
   var ac=h('div',{class:'c'});ac.appendChild(h('h2',{text:'⚡ काम शुरू करें'}));
   ac.appendChild(h('button',{class:'btn',type:'button',text:'➕ ग्राहक का कार्ड बनाएँ',onclick:pickType}));
   ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'विज़िटिंग कार्ड, शादी/फ़ंक्शन इन्विटेशन, ग्रीटिंग/ऑफ़र, पता कार्ड और कार कॉल QR, सब यहीं से।'}));
@@ -195,7 +195,7 @@ async function goLive(z){var q=null;try{q=await LCQuickPub.publish(sb,z.design_i
 async function paySheet(z){var pr=0;try{var pi=await sb.rpc('studio_pub_info',{p_id:z.design_id});pr=(pi.data&&pi.data.price)||0}catch(e){}
   var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in',style:'text-align:center'});o.appendChild(b);
   b.appendChild(h('div',{style:'font-size:40px',text:'💌'}));b.appendChild(h('b',{style:'display:block;font-size:18px',text:'इन्विटेशन सेव हो गया'}));
-  b.appendChild(h('div',{class:'k',style:'margin-top:6px',text:(pr?occName(z.occ)+' इन्विटेशन लाइव करने का LiveCard शुल्क '+rs(pr)+' है। ':'इसे लाइव करने के लिए भुगतान चाहिए। ')+'आप अभी भुगतान करके लाइव कर सकते हैं, या ग्राहक को कार्ड दे दें: ग्राहक अपनी Gmail से लॉगिन करेगा तो कार्ड उसके खाते में चला जाएगा और वह भुगतान करके लाइव कर लेगा।'}));
+  b.appendChild(h('div',{class:'k',style:'margin-top:6px',text:(pr?occName(z.occ)+' इन्विटेशन लाइव करने का LiveCard शुल्क '+rs(pr)+' है। ':'इसे लाइव करने के लिए भुगतान चाहिए। ')+'आप अभी भुगतान करके लाइव कर सकते हैं, या ग्राहक को कार्ड दे दें: ग्राहक अपनी Gmail से लॉगिन करेगा तो कार्ड उसके खाते में चला जाएगा और वह भुगतान करके लाइव कर लेगा। भुगतान कोई भी करे, आपको शुल्क का '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'% कमीशन मिलेगा।'}));
   b.appendChild(h('a',{class:'btn',href:'/studio/editor/?v=20261129&id='+z.design_id+'#pub',text:pr?'💳 '+rs(pr)+' देकर लाइव करें':'💳 भुगतान करके लाइव करें'}));
   if(z.mobile)b.appendChild(h('button',{class:'btn wa',type:'button',text:'💬 ग्राहक को बताएँ',onclick:function(){wa(z.mobile,'नमस्ते '+(z.name||'')+' जी 🙏\nआपका '+occName(z.occ)+' इन्विटेशन कार्ड LiveCard पर तैयार है।\n'+(z.email?'livecard.in खोलें और '+z.email+' से Google लॉगिन करें, कार्ड आपके खाते में मिलेगा। वहीं से लाइव करके सबको भेज सकते हैं।':'अपना Gmail भेज दीजिए, कार्ड आपके खाते में डाल दूँगा।'))}}));
   b.appendChild(h('button',{class:'btn alt',type:'button',text:'बंद करें',onclick:function(){o.remove()}}));document.body.appendChild(o)}
@@ -229,7 +229,7 @@ function sheet(title,sub){var o=h('div',{class:'ov',onclick:function(e){if(e.tar
   b.appendChild(h('b',{style:'display:block;font-size:18px',text:title}));if(sub)b.appendChild(h('div',{class:'k',text:sub}));document.body.appendChild(o);return {o:o,b:b}}
 function pickType(){var S=sheet('➕ कार्ड का प्रकार चुनें','ग्राहक के लिए कौन सा कार्ड बनाना है?');var g=h('div',{class:'tyg'});S.b.appendChild(g);
   [['🪪','विज़िटिंग कार्ड','मिनी वेबसाइट के साथ। PVC / NFC पर कमीशन',function(){newCard()}],
-   ['💌','इन्विटेशन कार्ड','शादी, सगाई, जन्मदिन, पूजा, गृह प्रवेश…',function(){newInv()}],
+   ['💌','इन्विटेशन कार्ड','शादी, जन्मदिन, पूजा… शुल्क का '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'% कमीशन',function(){newInv()}],
    ['🎉','ग्रीटिंग / ऑफ़र','शुभकामना या दुकान के ऑफ़र की फ़ोटो',function(){toolForm('greeting')}],
    ['🏠','घर का पता कार्ड','पता फ़ोटो कार्ड की तरह',function(){toolForm('address')}],
    ['🏢','ऑफ़िस का पता कार्ड','दुकान / ऑफ़िस का पता फ़ोटो में',function(){toolForm('office')}],
@@ -286,12 +286,12 @@ function drawCust(b){
     if(z.mobile){row.appendChild(h('a',{class:'sb',href:'tel:+91'+String(z.mobile).replace(/\D/g,'').slice(-10),text:'📞 कॉल'}));row.appendChild(h('button',{class:'sb',type:'button',text:'💬 WhatsApp',onclick:function(){wa(String(z.mobile).replace(/\D/g,'').slice(-10),'नमस्ते '+(z.name||'')+' जी 🙏')}}))}
     it.appendChild(row);b.appendChild(it)})}
 function drawSales(b){
-  if(!L.sales.length){empty(b,'अभी कोई ऑर्डर नहीं। PVC/NFC कार्ड ऑर्डर होते ही यहाँ दिखेगा।');return}
+  if(!L.sales.length){empty(b,'अभी कोई ऑर्डर नहीं। PVC/NFC ऑर्डर या आपके बनाए इन्विटेशन का भुगतान होते ही यहाँ दिखेगा।');return}
   var S={pending:['⏳ भुगतान बाकी','tg-wait'],earned:['✅ कमीशन जुड़ा','tg-ok'],cancelled:['❌ रद्द','tg-no']};
   L.sales.forEach(function(z){var it=h('div',{class:'it'}),s=S[z.state]||S.pending;
-    it.appendChild(h('div',{class:'t1'},[h('b',{text:'ऑर्डर #'+z.order}),h('span',{class:'tag '+s[1],text:s[0]}),h('span',{class:'amt',text:(z.state==='cancelled'?'':'+')+rs(z.commission)})]));
-    var items=[];if(z.pvc)items.push('PVC × '+z.pvc);if(z.nfc)items.push('NFC × '+z.nfc);
-    it.appendChild(h('div',{class:'k',text:(z.self?'आपने ऑर्डर किया':'👤 '+z.cust)+(z.city?' ('+z.city+')':'')+' · '+items.join(', ')+' · ऑर्डर '+rs(z.sale)+' · '+dt(z.at)}));b.appendChild(it)})}
+    var IV=z.kind==='invitation';it.appendChild(h('div',{class:'t1'},[h('b',{text:IV?'💌 '+occName(z.occ)+' इन्विटेशन':'ऑर्डर #'+z.order}),h('span',{class:'tag '+s[1],text:s[0]}),h('span',{class:'amt',text:(z.state==='cancelled'?'':'+')+rs(z.commission)})]));
+    var items=[];if(z.pvc)items.push('PVC × '+z.pvc);if(z.nfc)items.push('NFC × '+z.nfc);if(IV)items.push('शुल्क');
+    it.appendChild(h('div',{class:'k',text:(IV?'👤 '+z.cust:z.self?'आपने ऑर्डर किया':'👤 '+z.cust)+(z.city?' ('+z.city+')':'')+' · '+items.join(', ')+' · ऑर्डर '+rs(z.sale)+' · '+dt(z.at)}));b.appendChild(it)})}
 function drawPay(b){
   b.appendChild(h('div',{class:'k',style:'margin-bottom:6px',text:'LiveCard ने आपको जो कमीशन दिया, वह यहाँ दर्ज होता है। कुल कमीशन '+rs(ME.earned)+' · मिल चुका '+rs(ME.paid)+' · बाकी '+rs(ME.balance)}));
   if(!L.payouts.length){empty(b,'अभी कोई भुगतान दर्ज नहीं हुआ।');return}
