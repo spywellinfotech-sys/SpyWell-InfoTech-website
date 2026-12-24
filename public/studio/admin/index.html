@@ -96,6 +96,12 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var KG=h('div',{class:'stats',style:'margin-top:0'}),XG=h('div',{class:'stats',style:'margin:0 0 10px'});app.appendChild(KG);MB.insertBefore(XG,QG.nextSibling);
   function sbx(g,v,t,fn){var d=h('div',{class:'stat'},[h('b',{text:String(v)}),h('span',{text:t})]);if(fn){d.style.cursor='pointer';d.onclick=fn}g.appendChild(d);return d}
   if(!st.error&&st.data){var S0=st.data,n0=function(k){return S0[k]==null?0:S0[k]};sbx(KG,n0('customers'),'ग्राहक');sbx(KG,n0('published'),'प्रकाशित');sbx(KG,n0('drafts'),'ड्राफ़्ट');sbx(XG,n0('invitations'),'इनविटेशन कार्ड');sbx(XG,n0('visiting'),'विज़िटिंग');sbx(XG,n0('ai_calls_7d'),'AI (7 दिन)')}
+  /* 24 Dec 2026 John: "Iski Counting Upar laga dena, Aaj naye user add hue" -> admin-made cards + today's new users on the top strip (refresh every minute) */
+  (function(){function go(){tab='cust';sel=null;window.__draw();setTimeout(function(){tabs.scrollIntoView({behavior:'smooth',block:'start'})},80)}
+    var sA=sbx(KG,'…','🛠️ एडमिन के बनाए',function(){ADF=true;NTD=false;go()}),sN=sbx(KG,'…','🆕 आज नए यूज़र',function(){NTD=true;ADF=false;go()});sN.querySelector('b').style.color='#16a34a';
+    function upd(f){if(document.hidden&&f!==1)return;sb.rpc('studio_admin_pending_cards',{p_days:0}).then(function(r){if(!r.error&&r.data)sA.querySelector('b').textContent=String(r.data.length)},function(){});
+      sb.rpc('studio_admin_customers',{p_search:''}).then(function(r){if(r.error||!r.data)return;var d0=istDay0();sN.querySelector('b').textContent=String(r.data.filter(function(c){return new Date(c.created_at).getTime()>=d0}).length)},function(){})}
+    upd(1);setInterval(upd,60000);document.addEventListener('visibilitychange',function(){upd()})})();
   var vc=await sb.rpc('studio_admin_view_counts');VC={};var tv=0,tc=0;(vc.data||[]).forEach(function(x){VC[x.design_id]=x;tv+=Number(x.views);tc+=Number(x.clicks)});
   if(!vc.error){sbx(KG,tv,'कार्ड व्यू');sbx(KG,tc,'बटन क्लिक');var dcn=await sb.rpc('studio_admin_dir_count');var dd=dcn&&dcn.data;if(dd)sbx(XG,dd.listed,'📒 डायरेक्टरी',function(){var q=grpOpen(/डायरेक्टरी, डोमेन/);if(q)q.scrollIntoView({behavior:'smooth',block:'start'})})}
   /* LiveCard app installs: each installed app sends a random id when it opens (counting started 15 Dec 2026) */
@@ -512,7 +518,7 @@ async function promoView(){
 var SVD=null;
 /* cards the admin made for customers who have not logged in yet (studio_handover, unclaimed). They belong to the admin account until claimed,
    so they are counted and listed as their own entries, not as the admin's cards. */
-var HOD=null,HOS={},ADF=false;
+var HOD=null,HOS={},ADF=false,NTD=false;function istDay0(){var t=new Date(Date.now()+198e5);t.setUTCHours(0,0,0,0);return t.getTime()-198e5}
 function hoSet(L){HOD=L||[];HOS={};HOD.forEach(function(z){HOS[z.design_id]=1})}
 function hoLoad(){return sb.rpc('studio_admin_pending_cards',{p_days:0}).then(function(r){hoSet(r.error?[]:(r.data||[]));return HOD}).catch(function(){hoSet([]);return HOD})}
 function hoPick(k,z){if(k==='all')return true;var r=(SVD||[]).filter(function(x){return x.id===z.design_id})[0];return r?svcPick(k,r):(k==='inv'?z.type==='invitation':k==='card'?z.type==='visiting':false)}
@@ -555,7 +561,8 @@ function custView(){
   if(!PQ){var pcb=h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px'});pcb.appendChild(h('span',{text:'📊 कार्ड % :',style:'font-size:13px;font-weight:800;color:#7a0a10'}));
     [['all','सभी'],['lt50','50% से कम'],['mid','50–99%'],['full','100%'],['none','कार्ड नहीं']].forEach(function(x){var on=PCF===x[0];pcb.appendChild(h('button',{type:'button',text:x[1],style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #d4141c;background:'+(on?'#d4141c':'#fff')+';color:'+(on?'#fff':'#b30e15'),onclick:function(){PCF=x[0];load()}}))});
     pcb.appendChild(h('button',{type:'button',id:'app-chip',text:'📱 ऐप वाले'+(APPM?' ('+Object.keys(APPM).length+')':''),style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #16a34a;background:'+(APF?'#16a34a':'#f0fdf4')+';color:'+(APF?'#fff':'#14532d'),onclick:function(){APF=!APF;window.__draw()}}));
-    pcb.appendChild(h('button',{type:'button',id:'adf-chip',text:'🛠️ एडमिन ने बनाए'+(HOD?' ('+HOD.length+')':''),style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #d97706;background:'+(ADF?'#d97706':'#fffbeb')+';color:'+(ADF?'#fff':'#92400e'),onclick:function(){ADF=!ADF;window.__draw()}}));
+    pcb.appendChild(h('button',{type:'button',id:'adf-chip',text:'🛠️ एडमिन ने बनाए'+(HOD?' ('+HOD.length+')':''),style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #d97706;background:'+(ADF?'#d97706':'#fffbeb')+';color:'+(ADF?'#fff':'#92400e'),onclick:function(){ADF=!ADF;if(ADF)NTD=false;window.__draw()}}));
+    pcb.appendChild(h('button',{type:'button',id:'ntd-chip',text:'🆕 आज नए',style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #16a34a;background:'+(NTD?'#16a34a':'#f0fdf4')+';color:'+(NTD?'#fff':'#14532d'),onclick:function(){NTD=!NTD;if(NTD)ADF=false;window.__draw()}}));
     var so=h('select',{style:'margin:0;width:auto;padding:5px 8px;font-size:12.5px;border-radius:10px'},[h('option',{value:'',text:'क्रम: पहले जैसा'}),h('option',{value:'asc',text:'कम % पहले'}),h('option',{value:'desc',text:'ज़्यादा % पहले'})]);so.value=PCS;so.onchange=function(){PCS=so.value;load()};pcb.appendChild(so);
     body.insertBefore(pcb,list)}
   async function load(){list.textContent='';list.appendChild(h('div',{class:'msg',text:'लोड हो रहा है…'}));
@@ -572,11 +579,16 @@ function custView(){
       if(PCF!=='all')PD=PD.filter(function(z){var o=PCX[z.design_id];if(PCF==='none')return !o;if(!o)return false;return PCF==='lt50'?o.pct<50:PCF==='mid'?o.pct>=50&&o.pct<100:o.pct>=100});
       if(PCS)PD=PD.slice().sort(function(a,b){var x=PCX[a.design_id]?PCX[a.design_id].pct:-1,y=PCX[b.design_id]?PCX[b.design_id].pct:-1;return PCS==='asc'?x-y:y-x})}
     if(!APPM)await appLoad();if(APF&&APPM){RD=RD.filter(function(c){return APPM[c.id]});PD=[]}var apc=document.getElementById('app-chip');if(apc&&APPM)apc.textContent='📱 ऐप वाले ('+Object.keys(APPM).length+')';
+    var d0=istDay0(),ntn=r.data.filter(function(c){return new Date(c.created_at).getTime()>=d0}).length,ntc=document.getElementById('ntd-chip');if(ntc)ntc.textContent='🆕 आज नए ('+ntn+')';
+    if(NTD){RD=RD.filter(function(c){return new Date(c.created_at).getTime()>=d0}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)});PD=[]}
     if(ADF)RD=[];
     var ac=document.getElementById('adf-chip');if(ac&&HOD)ac.textContent='🛠️ एडमिन ने बनाए ('+HOD.length+')';
-    var sm=SVCS.filter(function(z){return z[0]===SVF})[0];list.appendChild(h('div',{class:'k',text:(sm?sm[1]+' '+sm[2]+' · ':'')+(ADF?'🛠️ एडमिन के बनाए कार्ड: '+PD.length:'कुल '+RD.length+' ग्राहक'+(PD.length?' + '+PD.length+' एडमिन के बनाए कार्ड':'')),style:'margin:2px 2px 6px;font-weight:700'}));
+    var sm=SVCS.filter(function(z){return z[0]===SVF})[0];list.appendChild(h('div',{class:'k',text:(sm?sm[1]+' '+sm[2]+' · ':'')+(ADF?'🛠️ एडमिन के बनाए कार्ड: '+PD.length:NTD?'🆕 आज नए यूज़र: '+RD.length:'कुल '+RD.length+' ग्राहक'+(PD.length?' + '+PD.length+' एडमिन के बनाए कार्ड':'')),style:'margin:2px 2px 6px;font-weight:700'}));
     if(!RD.length&&!PD.length)list.appendChild(h('div',{class:'msg',text:'कोई ग्राहक नहीं मिला'}));
     /* cards the admin made for people who have no LiveCard account yet (they become real users when they log in with that Gmail) */
+    /* all admin-made cards sit inside one tile (tap to open), so customer cards stay easy to see; flat list only when the admin-cards filter is on */
+    var PL=list;if(PD.length&&!ADF){var gin=h('div');compact(gin,true);var ncl=PD.filter(function(z){return z.req&&z.req.length}).length,nlv=PD.filter(function(z){return z.status==='published'}).length;
+      list.appendChild(h('div',{class:'card',style:'border:2px solid #f59e0b;background:#fff4dc'},[h('b',{text:'🛠️ एडमिन के बनाए कार्ड ('+PD.length+')'}),ncl?h('span',{text:'🙋 '+ncl+' Claim माँगा',style:'font-size:12px;font-weight:800;color:#fff;background:#dc2626;border-radius:99px;padding:3px 9px;margin-right:6px'}):null,h('div',{class:'k',text:'🟢 लाइव '+nlv+' · 📝 ड्राफ़्ट '+(PD.length-nlv)+' · खोलने के लिए ऊपर टैप करें'}),gin]));PL=gin}
     PD.forEach(function(z){var mb=String(z.mobile||''),pm=h('div',{class:'k',style:'margin-top:6px'});
       function ab(t,st,fn){return h('button',{class:'btn',text:t,style:st||'',onclick:fn})}
       var RQ=(z.req||[]).map(function(m){var ph=String(m.phone||'').replace(/\D/g,'').slice(-10);return h('div',{style:'margin-top:8px;padding:8px 10px;border-radius:12px;background:#fee2e2;border:1px solid #fca5a5'},[
@@ -585,7 +597,7 @@ function custView(){
         h('div',{},[ph.length===10?h('a',{class:'btn',text:'📞 कॉल करके पूछें',href:'tel:+91'+ph}):null,
           ab('✅ इनके खाते में डालें','background:#16a34a;color:#fff',async function(){if(!confirm('पक्का? यह कार्ड '+(m.name||'')+' '+(m.email||'')+' के खाते में चला जाएगा। पहले कॉल करके पुष्टि कर लें।'))return;var e=await sb.rpc('studio_admin_handover_link',{p_design:z.design_id,p_user:m.id});if(e.error||!e.data||!e.data.ok){pm.textContent='नहीं हुआ';return}load()})])])});
       var M=(z.match||[]).map(function(m){return ab('🔗 '+(m.name||m.email||'यूज़र')+' के खाते में डालें','background:#1d4ed8;color:#fff',async function(){if(!confirm('यह कार्ड '+(m.name||'')+' '+(m.email||'')+' के खाते में डाल दें?'))return;var e=await sb.rpc('studio_admin_handover_link',{p_design:z.design_id,p_user:m.id});if(e.error||!e.data||!e.data.ok){pm.textContent='नहीं हुआ';return}load()})});
-      list.appendChild(h('div',{class:'card',style:'border:2px dashed #f59e0b;background:#fffbeb'},[
+      PL.appendChild(h('div',{class:'card',style:'border:2px dashed #f59e0b;background:#fffbeb'},[
         h('b',{text:'🛠️ '+(z.name||'(नाम नहीं)')}),
         h('div',{style:'margin-top:4px'},[(z.req&&z.req.length)?h('span',{text:'🙋 Claim माँगा',style:'font-size:12px;font-weight:800;color:#fff;background:#dc2626;border-radius:99px;padding:3px 9px;margin-right:6px'}):null,h('span',{text:'🛠️ एडमिन ने बनाया · ग्राहक के लॉगिन का इंतज़ार',style:'font-size:12px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:99px;padding:3px 9px'})]),
         PCX[z.design_id]?pcBadge(PCX[z.design_id],'📊 कार्ड'):null,
