@@ -496,7 +496,14 @@
     var SVT = o.isNew ? '🚀 सेव करें और कार्ड लाइव करें' : '✅ सेव करें';
     var sv = btn('display:block;width:100%;max-width:560px;margin:0 auto;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#16a34a,#0f7a37)', SVT);
     bar.appendChild(msg); bar.appendChild(sv); ov.appendChild(bar);
-    function close() { ov.remove(); document.documentElement.style.overflow = ''; }
+    /* 24 Dec 2026 (John: draft saved, then editing broke / jumped to home): the phone's back now closes this editor (asks first if
+       something is unsaved) instead of leaving the page; closing the editor takes its own history step back. */
+    var QP = false; try { history.pushState({ qe: 1 }, ''); QP = true; } catch (e) { }
+    window.__lcBackHooks = window.__lcBackHooks || []; var qHook = function () { return ov.isConnected; }; window.__lcBackHooks.push(qHook);
+    function onPop() { if (!ov.isConnected) return; if (dirty && !confirm(T('बदलाव सेव नहीं हुए। फिर भी बंद करें?'))) { try { history.pushState({ qe: 1 }, ''); } catch (e) { } return; } QP = false; close(); }
+    window.addEventListener('popstate', onPop);
+    function close() { ov.remove(); document.documentElement.style.overflow = ''; window.removeEventListener('popstate', onPop); var i = window.__lcBackHooks.indexOf(qHook); if (i >= 0) window.__lcBackHooks.splice(i, 1);
+      if (QP) { QP = false; try { if (history.state && history.state.qe) { window.__lcBackIgnore = true; history.back(); setTimeout(function () { window.__lcBackIgnore = false; }, 800); } } catch (e) { } } }
     bk.onclick = function () { if (dirty && !confirm(T('बदलाव सेव नहीं हुए। फिर भी बंद करें?'))) return; close(); };
     sv.onclick = async function () {
       msg.textContent = ''; var bad = null;
