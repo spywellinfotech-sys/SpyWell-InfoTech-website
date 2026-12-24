@@ -122,8 +122,12 @@ async function existing(email: string): Promise<boolean> {
 // Brevo /v3/account: plan[] items with creditsType "sendLimit" carry the sends left (free plan: per day)
 async function quota(key: string) {
   try {
-    const a = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": key, accept: "application/json" } });
-    if (!a.ok) return null;
+    const t0 = Date.now(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 15000);
+    let a: Response;
+    try { a = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": key, accept: "application/json" }, signal: ac.signal }); }
+    catch (e) { clearTimeout(tm); await sb.rpc("lc_health_set", { p_k: "brevo_quota", p_ok: false, p_detail: { left: null, error: String(e).slice(0, 120), ms: Date.now() - t0, at: new Date().toISOString() } }); return null; }
+    clearTimeout(tm);
+    if (!a.ok) { const tx = (await a.text()).slice(0, 160); await sb.rpc("lc_health_set", { p_k: "brevo_quota", p_ok: false, p_detail: { left: null, status: a.status, error: tx, ms: Date.now() - t0, at: new Date().toISOString() } }); return null; }
     const j: any = await a.json();
     const lim = (j.plan || []).filter((p: any) => p.creditsType === "sendLimit" && typeof p.credits === "number");
     const left = lim.length ? Math.min(...lim.map((p: any) => p.credits)) : null;
