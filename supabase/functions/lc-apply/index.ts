@@ -1,4 +1,4 @@
-// LiveCard job application form (24 Dec 2026). John: "Application Form bana do Website pe Ek", "URL DO MUJHE PEHLE www.livecard.in/apply".
+// LiveCard job application form (24 Dec 2026). Role: Sales Executive / Reseller / both ("Job pe Sales executive/Reseller"). John: "Application Form bana do Website pe Ek", "URL DO MUJHE PEHLE www.livecard.in/apply".
 // POST multipart/form-data from livecard.in/apply/ (no login): fields + optional resume (PDF/JPG/PNG/WEBP, max 5 MB).
 //  -> DB lc_hire_apply (checks + rate limits) -> resume to private bucket lc-hire-resumes -> admin push (lc_notify_admin 'job')
 //  -> one Brevo mail to admin@livecard.in (resume attached). If Brevo is nearly used up today (lc_brevo_low) the mail waits
@@ -32,6 +32,7 @@ function b64(b: Uint8Array) { let s = ""; for (let i = 0; i < b.length; i += 0x8
 
 async function brevoKey(): Promise<string> { const { data } = await sb.rpc("lc_pr_test_key"); return data ? String(data) : ""; }
 
+const ROLE: Record<string, string> = { sales_executive: "Sales Executive", reseller: "Reseller", both: "Sales Executive + Reseller" };
 const EXP: Record<string, string> = { fresher: "फ़्रेशर (नया)", lt1: "1 साल से कम", "1to3": "1–3 साल", gt3: "3 साल से ज़्यादा" };
 
 async function mailOne(id: number): Promise<string> {
@@ -48,8 +49,9 @@ async function mailOne(id: number): Promise<string> {
     if (f) { const u = new Uint8Array(await f.arrayBuffer()); attachment = [{ content: b64(u), name: `Resume-${String(a.name).replace(/[^\w\u0900-\u097F -]/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "applicant"}.${String(a.resume_path).split(".").pop()}` }]; resumeLine = "रिज़्यूमे इस मेल के साथ लगा है"; }
   }
   const mob = String(a.mobile);
+  const role = ROLE[a.role] || "Sales Executive";
   const rows: [string, string][] = [
-    ["नाम", a.name], ["मोबाइल", mob], ["ईमेल", a.email || "-"], ["शहर", a.city],
+    ["किसके लिए", role], ["नाम", a.name], ["मोबाइल", mob], ["ईमेल", a.email || "-"], ["शहर", a.city],
     ["अनुभव", EXP[a.experience] || a.experience || "-"], ["अभी का काम", a.current_work || "-"],
     ["टू-व्हीलर", a.two_wheeler === true ? "हाँ" : a.two_wheeler === false ? "नहीं" : "-"],
     ["भाषाएँ", (a.languages || []).join(", ") || "-"], ["क्यों चुनें", a.why || "-"], ["रिज़्यूमे", resumeLine], ["कहाँ से आया", a.source || "direct"],
@@ -57,7 +59,7 @@ async function mailOne(id: number): Promise<string> {
   const html = `<!doctype html><html><body style="margin:0;background:#f6f3f3;font-family:Arial,Helvetica,sans-serif;color:#222">
 <div style="max-width:520px;margin:0 auto;padding:20px 14px"><div style="background:#fff;border-radius:16px;padding:20px;border-top:5px solid #b3121b">
 <div style="font-size:20px;font-weight:800;color:#b3121b">LiveCard · नया नौकरी आवेदन</div>
-<div style="font-size:13px;color:#777;margin:2px 0 14px">Sales Executive · आवेदन #${a.id}${a.is_test ? " · TEST" : ""}</div>
+<div style="font-size:13px;color:#777;margin:2px 0 14px">${esc(role)} · आवेदन #${a.id}${a.is_test ? " · TEST" : ""}</div>
 <table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k, v]) => `<tr><td style="padding:7px 6px;border-top:1px solid #eee;color:#777;width:34%;vertical-align:top">${esc(k)}</td><td style="padding:7px 6px;border-top:1px solid #eee;font-weight:700">${esc(v)}</td></tr>`).join("")}</table>
 <div style="margin-top:16px"><a href="tel:+91${esc(mob)}" style="display:inline-block;background:#b3121b;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:11px 16px;margin:0 6px 6px 0">📞 कॉल करें</a>
 <a href="https://wa.me/91${esc(mob)}" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:11px 16px;margin:0 6px 6px 0">💬 WhatsApp</a>
@@ -68,7 +70,7 @@ async function mailOne(id: number): Promise<string> {
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST", headers: { "api-key": key, "Content-Type": "application/json", accept: "application/json" },
       body: JSON.stringify({ sender: FROM, to: [{ email: ADMIN }], replyTo: a.email ? { email: a.email, name: a.name } : FROM,
-        subject: `${a.is_test ? "[TEST] " : ""}नया आवेदन: Sales Executive – ${a.name}, ${a.city}`, htmlContent: html, textContent: text, tags: ["job-apply"], ...(attachment ? { attachment } : {}) }),
+        subject: `${a.is_test ? "[TEST] " : ""}नया आवेदन: ${role} – ${a.name}, ${a.city}`, htmlContent: html, textContent: text, tags: ["job-apply"], ...(attachment ? { attachment } : {}) }),
     });
     const t = await r.text();
     if (!r.ok) throw new Error("brevo " + r.status + " " + t.slice(0, 160));
@@ -109,7 +111,7 @@ Deno.serve(async (req) => {
   let langs: string[] = [];
   try { langs = JSON.parse(g("languages") || "[]"); } catch { langs = []; }
   let utm: any = null; try { utm = JSON.parse(g("utm") || "null"); } catch { utm = null; }
-  const p = { name: g("name"), mobile: g("mobile"), email: g("email"), city: g("city"), experience: g("experience"), current_work: g("current_work"),
+  const p = { role: g("role"), name: g("name"), mobile: g("mobile"), email: g("email"), city: g("city"), experience: g("experience"), current_work: g("current_work"),
     two_wheeler: g("two_wheeler"), languages: Array.isArray(langs) ? langs.map(String) : [], why: g("why"), source: g("source"), utm, is_test: g("test") === "lc-selftest" };
   const { data: r, error } = await sb.rpc("lc_hire_apply", { p, p_ip: ipOf(req) });
   if (error || !r) return json({ ok: false, error: "db" }, 500);

@@ -25,7 +25,7 @@ select,textarea{font:14px system-ui,sans-serif;border:1.5px solid #d6d9e0;border
 .share{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.share img{width:130px;height:130px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .lnk{font-weight:800;font-size:17px;color:var(--w);word-break:break-all}
 </style></head><body>
-<div class="top"><a href="/studio/admin/">←</a><b>🧑‍💼 नौकरी आवेदन</b></div>
+<div class="top"><a href="/studio/admin/">←</a><b>🧑‍💼 आवेदन · Sales Executive / Reseller</b></div>
 <div class="wrap">
 <div class="c"><div class="share"><img id="qr" alt="QR livecard.in/apply"><div style="flex:1;min-width:200px">
  <div class="k">पोस्टर और WhatsApp के लिए लिंक</div><div class="lnk">www.livecard.in/apply</div>
@@ -46,7 +46,7 @@ var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',P
 var list=document.getElementById('list'),tabs=document.getElementById('tabs');
 var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
 var a=await sb.rpc('studio_is_admin');if(a.data!==true){list.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
-var ST={new:'नया',called:'कॉल किया',selected:'चुना गया',rejected:'नहीं चुना'},EXP={fresher:'फ़्रेशर',lt1:'1 साल से कम','1to3':'1–3 साल',gt3:'3+ साल'};
+var RL={sales_executive:'Sales Executive',reseller:'Reseller',both:'Sales Executive + Reseller'},ST={new:'नया',called:'कॉल किया',selected:'चुना गया',rejected:'नहीं चुना'},EXP={fresher:'फ़्रेशर',lt1:'1 साल से कम','1to3':'1–3 साल',gt3:'3+ साल'};
 var L=[],F='all';
 async function load(){var r=await sb.rpc('lc_admin_hire_apps');if(r.error){list.innerHTML='<div class="c e">लिस्ट नहीं आई, पेज दोबारा खोलें।</div>';return}L=r.data||[];draw()}
 function when(t){var d=new Date(t);return d.toLocaleDateString('hi-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})}
@@ -61,10 +61,10 @@ function draw(){tabs.textContent='';
   var sv=h('button',{class:'b',text:'💾 नोट सेव',onclick:async function(){var r=await sb.rpc('lc_admin_hire_set',{p_id:x.id,p_status:null,p_note:note.value});sv.textContent=r.error?'❌ नहीं हुआ':'✅ सेव';x.admin_note=note.value}});
   var rsBtn=x.resume_path?h('button',{class:'b',text:'📄 रिज़्यूमे',onclick:async function(){var r=await sb.storage.from('lc-hire-resumes').createSignedUrl(x.resume_path,600);if(r.data&&r.data.signedUrl)window.open(r.data.signedUrl,'_blank');else alert('रिज़्यूमे नहीं खुला')}}):null;
   var del=h('button',{class:'b',text:'🗑 हटाएँ',onclick:async function(){if(!confirm(x.name+' का आवेदन हमेशा के लिए हटाएँ?'))return;var r=await sb.rpc('lc_admin_hire_del',{p_id:x.id});if(r.error){alert('नहीं हटा');return}if(r.data&&r.data.resume)await sb.storage.from('lc-hire-resumes').remove([r.data.resume]);L=L.filter(function(y){return y.id!==x.id});draw()}});
-  var wt='नमस्ते '+x.name+' जी, LiveCard से बात कर रहे हैं। आपने Sales Executive की नौकरी के लिए आवेदन किया था।';
+  var wt='नमस्ते '+x.name+' जी, LiveCard से बात कर रहे हैं। आपने '+(RL[x.role]||'Sales Executive')+' के लिए आवेदन किया था।';
   list.appendChild(h('div',{class:'c a'},[
    h('div',{style:'display:flex;gap:8px;align-items:flex-start'},[h('div',{style:'flex:1;min-width:0'},[h('h3',{text:x.name+(x.is_test?' (TEST)':'')}),h('div',{class:'m',text:'#'+x.id+' · '+x.city+' · '+when(x.created_at)+(x.source&&x.source!=='direct'?' · '+x.source:'')})]),h('span',{class:'st s-'+x.status,text:ST[x.status]})]),
-   h('dl',{},[h('dt',{text:'मोबाइल'}),h('dd',{text:mob}),h('dt',{text:'ईमेल'}),h('dd',{text:x.email||'-'}),h('dt',{text:'अनुभव'}),h('dd',{text:EXP[x.experience]||x.experience||'-'}),
+   h('dl',{},[h('dt',{text:'किसके लिए'}),h('dd',{text:RL[x.role]||'Sales Executive'}),h('dt',{text:'मोबाइल'}),h('dd',{text:mob}),h('dt',{text:'ईमेल'}),h('dd',{text:x.email||'-'}),h('dt',{text:'अनुभव'}),h('dd',{text:EXP[x.experience]||x.experience||'-'}),
     h('dt',{text:'अभी का काम'}),h('dd',{text:x.current_work||'-'}),h('dt',{text:'टू-व्हीलर'}),h('dd',{text:x.two_wheeler===true?'हाँ':x.two_wheeler===false?'नहीं':'-'}),
     h('dt',{text:'भाषाएँ'}),h('dd',{text:(x.languages||[]).join(', ')||'-'}),h('dt',{text:'क्यों चुनें'}),h('dd',{text:x.why||'-'}),
     h('dt',{text:'मेल'}),h('dd',{text:x.mail_state==='sent'?'✅ admin@livecard.in पर गया':x.mail_state==='wait'?'⏳ थोड़ी देर में जाएगा':'-'})]),

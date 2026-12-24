@@ -32,7 +32,7 @@
     { id: 'users', ic: '👥', t: 'यूज़र और लीड', c: '#92400e,#d97706', items: [
       ['🙋', 'लीड बॉक्स', '#leads', 'leads'],
       ['📝', 'नई लीड जोड़ें', '/studio/#lcadm=newlead'],
-      ['🧑‍💼', 'आवेदन · नौकरी (livecard.in/apply)', '/studio/hire/', 'hire'],
+      ['🧑‍💼', 'आवेदन · Sales Executive / Reseller', '/studio/hire/', 'hire'],
       ['🔍', 'यूज़र खोजें · पूरा डेटा एक पेज पर', 'tool:search'],
       ['👥', 'सभी ग्राहक', '#cust'],
       ['🆕', 'आज नए यूज़र', '#newtoday'],
