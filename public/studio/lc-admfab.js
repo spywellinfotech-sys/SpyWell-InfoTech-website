@@ -7,7 +7,7 @@
   if (window.__lcAdmFab) return; window.__lcAdmFab = 1;
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
   // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me"): the menu is the shared grouped list in lc-admmenu.js
-  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=3'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=4'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
   needMenu(function () { });
   var P = location.pathname, ON_PANEL = /^\/studio\/admin\/?$/.test(P), ON_LAND = /^\/admin\/?$/.test(P);
   var NATIVE_ADM = false; try { NATIVE_ADM = !!(window.ViNative && window.ViNative.isAdminApp && window.ViNative.isAdminApp()); } catch (e) { }

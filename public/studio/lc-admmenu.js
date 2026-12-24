@@ -130,7 +130,7 @@
     if (o.search !== false) { S = el('input'); S.className = 'lcg-s'; S.type = 'search'; S.placeholder = '🔍 कौन सा काम? लिखकर ढूँढें (जैसे: प्रिंटर, लीड)'; root.appendChild(S); }
     var none = el('div', '', 'ऐसा कोई काम नहीं मिला।'); none.className = 'lcg-x'; none.hidden = true; root.appendChild(none);
     /* 24 Dec 2026: typed text may be a person: one row opens the user search with it */
-    var uq = el('button'); uq.type = 'button'; uq.className = 'lcg-it'; uq.hidden = true; uq.style.cssText = 'border:1.5px solid #d97706;border-radius:12px;margin:6px 0;background:#fffbeb';
+    var uq = el('button'); uq.type = 'button'; uq.className = 'lcg-it'; uq.style.cssText = 'display:none;border:1.5px solid #d97706;border-radius:12px;margin:6px 0;background:#fffbeb';
     var uqL = el('span'); uqL.className = 'l'; uq.appendChild(el('span', '', '👤')).className = 'i'; uq.appendChild(uqL); uq.appendChild(el('span', '', '›')).className = 'r'; root.appendChild(uq);
     uq.onclick = function () { var q = S ? S.value.trim() : ''; if (o.onPick) o.onPick(['👤', '', '#find=' + q]); var w = topWin(); if (w.__admFind && /^\/studio\/admin\/?$/.test(w.location.pathname)) { w.__admFind(q); return; } w.location.href = '/studio/admin/#find=' + encodeURIComponent(q); };
     var G = {};
@@ -166,7 +166,7 @@
         g.items.forEach(function (it) { var ok = !q || it.s.indexOf(q) >= 0; it.e.style.display = ok ? '' : 'none'; if (ok) hit++; });
         g.pn.style.display = q ? 'none' : ''; g.w.style.display = hit ? '' : 'none'; if (hit) any = true; sync(gg.id);
       });
-      none.hidden = any; uq.hidden = !q; if (q) uqL.textContent = 'यूज़र में खोजें: "' + (S.value.trim()) + '"';
+      none.hidden = any; uq.style.display = q ? '' : 'none'; if (q) uqL.textContent = 'यूज़र में खोजें: "' + (S.value.trim()) + '"';
     }
     if (S) S.oninput = filter;
     GROUPS.forEach(function (g) { sync(g.id); });
