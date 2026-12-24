@@ -161,6 +161,8 @@
     if (window.__lcNeedOn || !sb || !user) return; window.__lcNeedOn = true;
     try {
       if (window.__lcAdm === true) return;
+      /* 24 Dec 2026 (John: "Mere account se Popup hata do"): owner / admin / test accounts get no popup from here */
+      try { var ex = await sb.rpc('lc_popup_exempt_me'); if (ex && ex.data === true) return; } catch (e) { }
       var r = await sb.rpc('lc_my_card_todo'); if (r.error || !Array.isArray(r.data)) return;
       /* 24 Dec 2026: a new account that never made a card (Google login straight from the app, no questions before) gets the same
          required questions, and the card is made from them (LC9999878 joined with 0 cards) */
