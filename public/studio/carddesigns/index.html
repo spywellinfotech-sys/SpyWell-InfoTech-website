@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>कार्ड डिज़ाइन PDF (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<!-- John 24 Dec 2026: "Sab Visiting Cards ka ek Design pdf Mail kar admin ko", "Ye admin panel se bhi hona chahiye kaam", "Jo sab ki nhi selected ki".
+     Pick cards (or all) -> one A4 PDF with their PVC design -> mail to admin@livecard.in (PDF attached) or download. Built by lc-print {action:'catalog'}. -->
+<style>
+:root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 120px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700}.ok{color:var(--g);font-weight:700}
+input[type=search]{width:100%;padding:10px 12px;border:1.5px solid #d6d9e0;border-radius:12px;font:15px system-ui,sans-serif}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.chip{border:1.5px solid #f1c4c6;background:#fff;color:var(--w);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13.5px;cursor:pointer}
+.it{display:flex;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--line);cursor:pointer}.it:first-child{border-top:0}
+.it input{width:22px;height:22px;accent-color:#d4141c;flex:none}.it b{display:block;font-size:15px}.it span{display:block;font-size:12.5px;color:var(--mut)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.dock .in{max-width:760px;margin:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dock .n{flex:1;min-width:120px;font-weight:800}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14.5px;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;cursor:pointer}
+.btn.alt{background:#fff;color:var(--w);border:1.5px solid var(--w)}.btn[disabled]{opacity:.5}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">←</a><b>📄 कार्ड डिज़ाइन PDF</b></div>
+<div class="wrap" id="app"><div class="c k">लोड हो रहा है…</div></div>
+<div class="dock" id="dock" hidden><div class="in"><span class="n" id="cnt">0 चुने</span>
+<button class="btn" id="mail">📧 admin@livecard.in पर मेल करें</button><button class="btn alt" id="dl">⬇️ PDF डाउनलोड</button></div><div class="in"><span class="k" id="msg"></span></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',PK='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',app=document.getElementById('app');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',PK,{auth:{storageKey:'spywell-studio-auth'}});
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
+async function call(body){var t=(await sb.auth.getSession()).data.session.access_token;return fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:PK},body:JSON.stringify(body)})}
+var L=[],SEL={},Q='';
+try{var r=await call({action:'catalog_list'});var j=await r.json();L=(j&&j.cards)||[]}catch(e){}
+if(!L.length){app.innerHTML='<div class="c e">कार्ड की लिस्ट नहीं आई, थोड़ी देर बाद पेज दोबारा खोलें।</div>';return}
+L.reverse(); // newest first
+var dock=document.getElementById('dock'),cnt=document.getElementById('cnt'),msg=document.getElementById('msg'),bM=document.getElementById('mail'),bD=document.getElementById('dl');dock.hidden=false;
+var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड का डिज़ाइन चाहिए उन्हें चुनें। एक PDF बनेगी: पहले पेज पर कार्ड का आगे-पीछे का हिस्सा, फिर हर पेज पर 9 कार्ड (नाम, QR, लिंक, LiveCard ID)।'})]);
+var q=h('input',{type:'search',placeholder:'नाम, LC ID या बिज़नेस से खोजें'});q.oninput=function(){Q=q.value.trim().toLowerCase();draw()};head.appendChild(h('div',{style:'margin-top:10px'},[q]));
+var bar=h('div',{class:'bar'});
+bar.appendChild(h('button',{class:'chip',text:'✅ सब चुनें',onclick:function(){vis().forEach(function(c){SEL[c.slug]=1});draw()}}));
+bar.appendChild(h('button',{class:'chip',text:'✖ सब हटाएँ',onclick:function(){SEL={};draw()}}));
+bar.appendChild(h('span',{class:'k',text:'कुल '+L.length+' लाइव कार्ड'}));head.appendChild(bar);
+var list=h('div',{class:'c'});app.textContent='';app.appendChild(head);app.appendChild(list);
+function vis(){return L.filter(function(c){return !Q||(c.name+' '+c.code+' '+(c.business||'')).toLowerCase().indexOf(Q)>=0})}
+function chosen(){return L.filter(function(c){return SEL[c.slug]})}
+function draw(){list.textContent='';var v=vis();
+  if(!v.length)list.appendChild(h('div',{class:'k',text:'कोई कार्ड नहीं मिला'}));
+  v.forEach(function(c){var cb=h('input',{type:'checkbox'});cb.checked=!!SEL[c.slug];
+    var row=h('label',{class:'it'},[cb,h('div',{style:'flex:1;min-width:0'},[h('b',{text:c.name}),h('span',{text:[c.code,c.business].filter(Boolean).join(' · ')})])]);
+    cb.onchange=function(){if(cb.checked)SEL[c.slug]=1;else delete SEL[c.slug];upd()};list.appendChild(row)});
+  upd()}
+function upd(){var n=chosen().length;cnt.textContent=n?n+' कार्ड चुने':'कोई कार्ड नहीं चुना';bM.disabled=bD.disabled=!n}
+function busy(on,t){bM.disabled=bD.disabled=on||!chosen().length;msg.className='k';msg.textContent=t||''}
+bM.onclick=async function(){var c=chosen();if(!c.length)return;busy(true,'⏳ '+c.length+' कार्ड की PDF बन रही है और मेल जा रहा है…');
+  try{var r=await call({action:'catalog',mode:'mail',slugs:c.map(function(x){return x.slug})});var j=await r.json();
+    if(j&&j.ok){busy(false);msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड की PDF '+j.to+' पर भेज दी ('+(j.size/1048576).toFixed(1)+' MB)'}
+    else{busy(false);msg.className='e';msg.textContent=j&&j.error==='nokey'?'मेल सेटअप (Brevo) बाकी है, "आपसे चाहिए" पेज देखें। PDF डाउनलोड कर सकते हैं।':'मेल नहीं गया'+(j&&j.detail?' ('+String(j.detail).slice(0,120)+')':'')+'। PDF डाउनलोड कर सकते हैं।'}}
+  catch(e){busy(false);msg.className='e';msg.textContent='नेटवर्क दिक्कत, दोबारा दबाएँ।'}};
+bD.onclick=async function(){var c=chosen();if(!c.length)return;busy(true,'⏳ PDF बन रही है…');
+  try{var r=await call({action:'catalog',mode:'pdf',slugs:c.map(function(x){return x.slug})});
+    if(!r.ok||(r.headers.get('content-type')||'').indexOf('pdf')<0)throw 0;
+    var bl=await r.blob(),cd=r.headers.get('content-disposition')||'',m=/filename="([^"]+)"/.exec(cd),nm=m?m[1]:'LiveCard-card-designs.pdf';
+    if(window.ViNative&&window.ViNative.saveFile){var fr=new FileReader();fr.onload=function(){try{var u=window.ViNative.saveFile(String(fr.result).split(',')[1],nm,'application/pdf');if(u&&window.ViNative.shareFile)window.ViNative.shareFile(u,'application/pdf')}catch(e){}};fr.readAsDataURL(bl)}
+    else{var u=URL.createObjectURL(bl),x=h('a',{href:u,download:nm});document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+    busy(false);msg.className='ok';msg.textContent='✅ '+nm+' डाउनलोड हो गई'}
+  catch(e){busy(false);msg.className='e';msg.textContent='PDF नहीं बनी, दोबारा दबाएँ।'}};
+draw();
+})();
+</script></body></html>

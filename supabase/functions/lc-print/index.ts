@@ -9,11 +9,15 @@
 //   {action:'send', job}   from the DB (x-lc-key) or the admin (JWT): mail the printer (address + order page + 3 links).
 //   {action:'test'}        admin (JWT): sample mail (sample card, no customer data) to the admin's own login email.
 //   {action:'selftest'}    x-lc-key: builds the 3 sample PDFs, sends nothing.
+//   {action:'catalog_list'} admin: all live visiting cards (for the picker on /studio/carddesigns/).
+//   {action:'catalog', slugs?:[], mode:'mail'|'pdf'} admin (or x-lc-key): one A4 PDF with the PVC design of the chosen cards (all if none),
+//                          mailed to admin@livecard.in with the PDF attached (mode mail) or returned for download (mode pdf).
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
+import { PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
 import * as hb from "npm:harfbuzzjs@1.6.4";
 import { buildCardPdf, buildLabelPdf, buildQrPdf } from "./card.ts";
+import { buildCatalogPdf } from "./catalog.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -44,13 +48,63 @@ async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolea
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
   return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, lcid, ...part });
 }
+// A card still titled "नया विज़िटिंग कार्ड" (the editor's default title) prints the person's name from the card instead.
+const PLACEHOLDER = /^(नया\s*)?(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i;
+const cardName = (title: unknown, name: unknown) => { const t = String(title || "").trim(), n = String(name || "").trim(); return (!t || PLACEHOLDER.test(t)) ? (n || "LiveCard") : t; };
 function cardsOf(p: any): Card[] | null {
   const c = p.card; if (!c || !c.slug) return null;
-  const url = SITE + "/v/" + c.slug, out: Card[] = [];
-  if (p.job.pvc > 0) out.push({ title: c.title, url, link: url, nfc: false });
-  if (p.job.nfc > 0) out.push({ title: c.title, url, link: url, nfc: true });
-  return out.length ? out : [{ title: c.title, url, link: url, nfc: false }];
+  const url = SITE + "/v/" + c.slug, out: Card[] = [], title = cardName(c.title, c.name);
+  if (p.job.pvc > 0) out.push({ title, url, link: url, nfc: false });
+  if (p.job.nfc > 0) out.push({ title, url, link: url, nfc: true });
+  return out.length ? out : [{ title, url, link: url, nfc: false }];
 }
+
+// ---- card designs PDF (John 24 Dec 2026: "Sab Visiting Cards ka ek Design pdf Mail kar admin ko", "Jo sab ki nhi selected ki")
+async function liveCards() {
+  const { data, error } = await sb.from("studio_designs").select("slug,lc_code,title,content_json,published_at,user_id")
+    .eq("product_type", "visiting").eq("status", "published").order("published_at", { ascending: true });
+  if (error) throw new Error("cards " + error.message);
+  return (data || []).filter((d: any) => d.slug).map((d: any) => {
+    const f = (d.content_json && d.content_json.fields) || {}, code = String(d.lc_code || d.slug).toUpperCase();
+    return { slug: d.slug, code, lcid: code.split("-")[0], name: cardName(d.title, f.name), business: String(f.business || "").trim(),
+      url: SITE + "/v/" + d.slug, pub: d.published_at };
+  });
+}
+async function makeCatalog(list: any[]) {
+  const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
+  const when = new Date().toLocaleDateString("hi-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
+  return await buildCatalogPdf({ PDFDocument, rgb, qrcode, hb, ops: { pushGraphicsState, popGraphicsState, rectangle, clip, endPath } }, { front, back, fontXB, fontB, cards: list, when });
+}
+async function catalog(b: any) {
+  const all = await liveCards(), want = Array.isArray(b.slugs) ? new Set(b.slugs.map((x: unknown) => String(x))) : null;
+  const list = want ? all.filter((c) => want.has(c.slug)) : all;
+  if (!list.length) return { error: "none" };
+  const t0 = Date.now(), bytes = await makeCatalog(list);
+  const day = new Date(Date.now() + 19800000).toISOString().slice(0, 10), name = `LiveCard-card-designs-${list.length}-${day}.pdf`;
+  if (b.mode === "pdf") return { pdf: bytes, name, n: list.length };
+  const { data: c } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
+  const { data: k } = await sb.rpc("lc_pr_test_key");
+  if (!k) return { error: "nokey", n: list.length };
+  const to = String(c?.admin_email || "admin@livecard.in").trim();
+  const rows = list.map((x, i) => `<tr><td style="padding:3px 8px 3px 0;color:#666">${i + 1}.</td><td style="padding:3px 8px 3px 0"><b>${esc(x.name)}</b></td><td style="padding:3px 8px 3px 0;color:#666">${esc(x.code)}</td><td style="padding:3px 0;color:#666">${esc(x.business)}</td></tr>`).join("");
+  const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
+<h2 style="color:#d4141c;margin:0 0 6px">📄 विज़िटिंग कार्ड डिज़ाइन PDF · ${list.length} कार्ड</h2>
+<p style="margin:0 0 12px">PDF इस मेल के साथ लगी है (${(bytes.length / 1048576).toFixed(1)} MB)। पहले पेज पर कार्ड का आगे और पीछे का हिस्सा असली साइज़ में है, फिर हर पेज पर 9 कार्ड।</p>
+<table style="border-collapse:collapse;font-size:13px;margin:0 0 12px">${rows}</table>
+<p style="color:#999;font-size:12px">LiveCard.in · एडमिन पैनल से भेजा गया</p></div>`;
+  const text = `LiveCard विज़िटिंग कार्ड डिज़ाइन PDF: ${list.length} कार्ड (PDF साथ में)
+
+` + list.map((x, i) => `${i + 1}. ${x.name} · ${x.code}${x.business ? " · " + x.business : ""}`).join("
+");
+  await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to, toName: "LiveCard Admin",
+    subject: `LiveCard विज़िटिंग कार्ड डिज़ाइन · ${list.length} कार्ड · ${day}`, html, text, files: [{ name, bytes }] });
+  return { ok: true, n: list.length, to, size: bytes.length, ms: Date.now() - t0, name };
+}
+const catalogResp = async (b: any) => {
+  const r: any = await catalog(b);
+  if (r.pdf) return new Response(r.pdf, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${r.name}"`, "Cache-Control": "no-store" } });
+  return json(r);
+};
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 
 // John: "Pdf File Name User ID ke name se print honi chahiye" ("LC9999999 wali") and "Pdf ke sath size bhi tag karo":
@@ -260,6 +314,7 @@ Deno.serve(async (req) => {
         sizes.push((await makeLabel("LC0000000", { id: 1, name: "सुरेश कुमार", mobile: "9000000000", addr: "मकान 12, नई बस्ती", city: "Saharanpur", state: "UP", pin: "247001" }, { pvc: 1, nfc: 0 })).length);
         return json({ ok: true, sizes, ms: Date.now() - t0 });
       }
+      if (b.action === "catalog") return await catalogResp(b);
       return json({ error: "action" }, 400);
     }
     const me = await who(req);
@@ -267,6 +322,14 @@ Deno.serve(async (req) => {
     if (b.action === "send") {
       if (!me.admin || !job) return json({ error: "denied" }, 403);
       return json(await send(job, !!b.force));
+    }
+    if (b.action === "catalog_list") {
+      if (!me.admin) return json({ error: "denied" }, 403);
+      return json({ ok: true, cards: (await liveCards()).map(({ slug, code, name, business, pub }) => ({ slug, code, name, business, pub })) });
+    }
+    if (b.action === "catalog") {
+      if (!me.admin) return json({ error: "denied" }, 403);
+      return await catalogResp(b);
     }
     if (b.action === "brevo") { // admin setup page: is the Brevo key valid, sender verified, livecard.in authenticated, any printer blocklisted? (the key itself never leaves)
       if (!me.admin) return json({ error: "denied" }, 403);
