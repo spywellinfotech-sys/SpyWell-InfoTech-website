@@ -54,11 +54,16 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
       s.push({ k: 'c1_phone', q: _t('संपर्क के लिए मोबाइल नंबर?'), h: _t('10 अंक'), t: 'tel', skip: 1 });
       return s;
     }
-    // a new card asks only 3 things (like opening an account); the rest can be added later from the editor
+    // 24 Dec 2026 (John): "Naya user jab Card banata hai to us se puri details lo" - a new card asks every card detail, each one required
+    // (mini website / portfolio details come later from their own popup). Email is asked after login only when the account has none.
     if (quick && !site) return [
       { k: 'name', q: _t('आपका नाम क्या है?'), h: _t('जैसे: विनीत कुमार'), t: 'text', req: 1 },
       { k: 'mobile', q: _t('आपका मोबाइल नंबर?'), h: _t('10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे'), t: 'tel', req: 1 },
-      { k: 'business', q: _t('दुकान / व्यवसाय का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', skip: 1 }
+      { k: 'business', q: _t('दुकान / व्यवसाय का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', req: 1 },
+      { k: 'designation', q: _t('आपका पद या काम?'), h: _t('जैसे: प्रोपराइटर, डॉक्टर, इलेक्ट्रीशियन'), t: 'text', req: 1 },
+      { k: 'dealsin', q: _t('आप किस चीज़ का काम करते हैं?'), h: _t('जैसे: CCTV, सॉफ़्टवेयर, कंप्यूटर'), t: 'text', req: 1 },
+      { k: 'city', q: _t('आप किस शहर में हैं?'), h: _t('जैसे: सहारनपुर'), t: 'text', req: 1 },
+      { k: 'address', q: _t('दुकान / ऑफ़िस का पूरा पता?'), h: _t('गली, मोहल्ला, शहर'), t: 'area', req: 1 }
     ];
     return [
       { k: 'name', q: _t('आपका नाम क्या है?'), h: _t('जैसे: विनीत कुमार'), t: 'text', req: 1 },
@@ -106,7 +111,7 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
       var INV = A.type === 'invitation';
       shell(_t(INV ? 'क्या आपके पास छपा हुआ इनविटेशन कार्ड है?' : 'क्या आपके पास पहले से विज़िटिंग कार्ड है?'), _t(INV ? 'कार्ड (या उसकी फ़ोटो/PDF की तस्वीर) हो तो AI नाम, तारीख, समय, स्थल सब भर देगा।' : 'काग़ज़ वाला कार्ड हो तो उसकी फ़ोटो से AI सारी जानकारी भर देगा।'));
       choice(_t('📷 हाँ, कार्ड है — फ़ोटो से भरें'), _t(INV ? 'AI नाम, तारीख, समय, स्थल अपने आप भर देगा' : 'AI नाम, मोबाइल, दुकान, पता अपने आप भर देगा'), function () { close(); try { window.lcScanCard(A.type); } catch (e) { } });
-      choice(_t('✍️ नहीं, ख़ुद भरूँगा'), _t(INV ? 'कुछ आसान सवाल' : 'सिर्फ़ 3 आसान सवाल'), function () { if (INV) pickOcc(); else begin(); });
+      choice(_t('✍️ नहीं, ख़ुद भरूँगा'), _t(INV ? 'कुछ आसान सवाल' : '7 आसान सवाल, 1 मिनट'), function () { if (INV) pickOcc(); else begin(); });
       var b = el('div', 'wz-nv'), bk = el('button', 'wz-bk', _t('← पीछे')); bk.type = 'button'; bk.onclick = pickKind; b.appendChild(bk); box.appendChild(b);
     }
     function pickOcc() {
@@ -162,7 +167,13 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
     function finish() {
       if (A.type === 'visiting' && A.fields.mobile && !A.fields.whatsapp) A.fields.whatsapp = A.fields.mobile;
       if (mode === 'fill') { close(); if (o.done) o.done(A.fields); return; }
-      try { localStorage.setItem(KEY, JSON.stringify({ type: A.type, occ: A.occ, site: A.site, fields: A.fields, t: Date.now() })); } catch (e) { }
+      var tok = ''; try { tok = localStorage.getItem('lc_wz_tok') || ''; } catch (e) { }
+      if (!/^[a-z0-9]{16,40}$/.test(tok)) { tok = ''; for (var q = 0; q < 24; q++) tok += 'abcdefghijklmnopqrstuvwxyz0123456789'.charAt(Math.floor(Math.random() * 36)); }
+      var W = { type: A.type, occ: A.occ, site: A.site, fields: A.fields, t: Date.now(), tok: tok };
+      try { localStorage.setItem(KEY, JSON.stringify(W)); localStorage.setItem('lc_wz_tok', tok); localStorage.setItem('lc_wz_tok_t', String(Date.now())); } catch (e) { }
+      /* 24 Dec 2026: the answers are also kept on the server before login, so the card reaches the account even if this
+         browser's storage is lost (in-app browser -> Chrome, app <-> browser, login hours later). lc_wz_claim takes it after login. */
+      try { fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_wz_save', { method: 'POST', keepalive: true, headers: { apikey: 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_tok: tok, p_d: W }) }).catch(function () { }); } catch (e) { }
       shell(_t('🎉 बहुत बढ़िया!'), _t('आपका कार्ड बन रहा है…'));
       if (window.SWWZ_RUN) { close(); window.SWWZ_RUN(); } else location.href = '/studio/?wz=1';
     }

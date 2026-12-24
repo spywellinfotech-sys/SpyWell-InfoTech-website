@@ -21,6 +21,16 @@
   };
   var SKIP = { industry: 1, industry_other: 1, sms: 1 };
   var REQ = { visiting: { name: 1, mobile: 1 }, invitation: { bride: 1 } };
+  /* 24 Dec 2026 (John: "Mobile no. Email. Address mandatory fields honi chahiye", "jo or fields bhi ho mandatory vo bhi dekh lena"):
+     for users and resellers a visiting card also needs business, designation, deals-in, city, address and email
+     (professional cards: no business / deals-in). The super admin making a card for a customer is not held to this. */
+  var REQ_MORE = { business: 1, designation: 1, dealsin: 1, city: 1, address: 1, email: 1 };
+  function lcReq(type, k, kind) {
+    if (REQ[type] && lcReq(type, k, (typeof curKind !== 'undefined' ? curKind : ''))) return 1;
+    if (type !== 'visiting' || window.__lcAdm === true || !REQ_MORE[k]) return 0;
+    if ((kind === 'portfolio' || kind === 'student') && (k === 'business' || k === 'dealsin')) return 0;
+    return 1;
+  }
   var MAINPH = { visiting: ['photo', 'logo'], invitation: ['couple'] };
   var CROP = { photo: 1, couple: 1, bride: 1, groom: 1 };
   /* colour themes: bg / text / accent */
@@ -377,7 +387,7 @@
     }
     function field(k, c) {
       if (k === 'hours') return hoursField(k, c);
-      var f = FL[k]; if (!f || inputs[k]) return; var req = REQ[type][k], lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px');
+      var f = FL[k]; if (!f || inputs[k]) return; var req = lcReq(type, k, (typeof curKind !== 'undefined' ? curKind : '')), lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px');
       if (req) lab.appendChild(el('span', 'color:#d4141c', '⭐ '));
       lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
       var inp = f[2] === 'area' ? el('textarea') : el('input');
@@ -494,7 +504,7 @@
         var v = inputs[k].value.trim(), f = FL[k];
         if (f[2] === 'tel' && v) { v = v.replace(/\D/g, ''); if (v.length > 10 && /^91/.test(v)) v = v.slice(-10); if (k !== 'pin' && v.length !== 10 && !bad) bad = [k, 'मोबाइल नंबर 10 अंकों का होना चाहिए।']; }
         if (f[2] === 'land' && v) { v = v.replace(/[^\d+\-\s()]/g, '').replace(/\s+/g, ' ').trim(); if (!(R().V && R().V.land ? R().V.land(v) : /^\d{10,11}$/.test(v.replace(/\D/g, ''))) && !bad) bad = [k, 'ऑफ़िस नंबर STD कोड के साथ लिखें, जैसे 0132-2712345']; }
-        if (REQ[type][k] && !v && !bad) bad = [k, 'यह जानकारी ज़रूरी है।'];
+        if (lcReq(type, k, (typeof curKind !== 'undefined' ? curKind : '')) && !v && !bad) bad = [k, 'यह जानकारी ज़रूरी है।'];
         if (k === 'upi' && v) { v = v.replace(/\s+/g, '').toLowerCase(); if (!/^[a-z0-9._-]{2,50}@[a-z][a-z0-9.-]{1,30}$/.test(v) && !bad) bad = [k, 'UPI ID सही नहीं है। ऐसे लिखें: naam@okicici']; }
         if (v) C.fields[k] = v; else delete C.fields[k];
       });

@@ -41,7 +41,7 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 <div class="top"><a href="/studio/" id="back">←</a><b>🤝 रीसेलर पैनल</b></div>
 <div class="wrap" id="app"><div class="c k" style="text-align:center">खुल रहा है…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
-<script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261220alt"></script><script src="/studio/lc-quickpub.js"></script>
+<script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261224n"></script><script src="/studio/lc-quickpub.js"></script><script src="/studio/lc-need.js?v=1"></script>
 <script>
 (async function(){
 var VER='rs-1.0.2';
@@ -187,15 +187,20 @@ function doneSheet(z){var url=cardUrl(z.slug);var o=h('div',{class:'ov',onclick:
 function newCard(){var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in'});o.appendChild(b);
   b.appendChild(h('b',{style:'display:block;font-size:18px',text:'➕ ग्राहक का कार्ड बनाएँ'}));b.appendChild(h('div',{class:'k',text:'ग्राहक की जानकारी भरें, फिर फ़ोटो और बाकी जानकारी।'}));
   function f(l,ph,mode,mx){b.appendChild(h('label',{text:l}));var i=h('input',{placeholder:ph,inputmode:mode,maxlength:mx});b.appendChild(i);return i}
-  var nm=f('⭐ ग्राहक का नाम','',null,80),mb=f('⭐ ग्राहक का मोबाइल नंबर','98765 43210','numeric',10),em=f('ग्राहक की Gmail (हो तो)','name@gmail.com','email',120);
+  var nm=f('⭐ ग्राहक का नाम','',null,80),mb=f('⭐ ग्राहक का मोबाइल नंबर','98765 43210','numeric',10),em=f('⭐ ग्राहक का ईमेल (Gmail)','name@gmail.com','email',120);
   var er=h('div',{class:'e'});b.appendChild(er);
   var go=h('button',{class:'btn',type:'button',text:'➡️ आगे: फ़ोटो और जानकारी भरें'});b.appendChild(go);
   go.onclick=async function(){er.textContent='';var m=mb.value.replace(/\D/g,'').slice(-10),e=em.value.trim().toLowerCase(),n=nm.value.trim();
-    if(!n){er.textContent='नाम लिखें।';return}if(!/^[6-9]\d{9}$/.test(m)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें।';return}if(e&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='Gmail सही नहीं है, ठीक करें या खाली छोड़ दें।';return}
+    if(!n){er.textContent='नाम लिखें।';return}if(!/^[6-9]\d{9}$/.test(m)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें।';return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='ग्राहक का सही ईमेल (Gmail) लिखें। यह ज़रूरी है।';return}
     go.disabled=true;go.textContent='⏳ बन रहा है…';var r=await sb.rpc('lc_rs_card_for',{p_email:e,p_mobile:m,p_name:n});go.disabled=false;go.textContent='➡️ आगे: फ़ोटो और जानकारी भरें';
     if(r.error||!r.data||!r.data.ok){er.textContent={dup:'इस नंबर का कार्ड आप पहले बना चुके हैं। नीचे "बनाए कार्ड" में देखें।',limit:'आज के लिए सीमा पूरी हो गई (40 कार्ड)।',email:'सही Gmail डालें।',mobile:'सही मोबाइल नंबर डालें।',notrs:'आपका रीसेलर खाता चालू नहीं है।'}[r.data&&r.data.error]||'कार्ड नहीं बन पाया। दोबारा कोशिश करें।';return}
-    o.remove();var z={design_id:r.data.id,name:n,mobile:m,email:e||null};TAB='cards';
-    LCQuickEdit.open(sb,r.data.id,{isNew:true,done:function(){goLive(z)}});load()};
+    o.remove();var z={design_id:r.data.id,name:n,mobile:m,email:e||null};TAB='cards';load();
+    /* 24 Dec 2026 (John: "Yehi form reseller ke panel pe bhi hona chahiye card banane ka, sab details dali jaye"): the same required
+       card questions as for users (business, work, deals in, city, address, photo by camera or gallery), then the card goes live */
+    if(window.LCNeed){var uid=(await sb.auth.getUser()).data.user.id;LCNeed.stepper(['business','designation','dealsin','city','address','pic'],{name:n,mobile:m,email:e},{cust:1,closable:1,head:'ग्राहक का कार्ड',
+      intro:'🪪 '+n+' जी के कार्ड की बाकी जानकारी भरें। सब खाने ज़रूरी हैं।',photo:function(fl){return LCNeed.upload(sb,uid,r.data.id,fl)},
+      done:async function(F,pic){var ok=await LCNeed.fill(sb,r.data.id,F,pic);if(ok){goLive(z)}return ok},cancel:function(){toast('📝 कार्ड ड्राफ़्ट में है। "✏️ एडिट" से बाकी जानकारी भरें।');load()}});return}
+    LCQuickEdit.open(sb,r.data.id,{isNew:true,done:function(){goLive(z)}})};
   document.body.appendChild(o);setTimeout(function(){nm.focus()},50)}
 function drawCust(b){
   if(!L.customers.length){empty(b,'अभी कोई ग्राहक नहीं। अपना लिंक भेजें या ग्राहक का कार्ड बनाकर उसे भेजें।');return}
