@@ -190,14 +190,14 @@ async function catStatus(token: string) {
   return { ok: true, status: j.status, n: j.n, parts: j.parts, done: j.done, mail: j.mail, mail_state: j.mail_state, size: j.size, err: j.status === "failed" ? j.err : null,
     url: j.status === "done" ? `${SITE}/p/?cj=${j.token}` : null };
 }
-async function catFile(token: string): Promise<Response> {
+async function catFile(token: string, inline = false): Promise<Response> {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
   const { data: j } = await sb.from("lc_catalog_jobs").select("token,n,status,created_at").eq("token", t).maybeSingle();
   if (!j || t.length < 32 || j.status !== "done" || Date.now() - new Date(j.created_at).getTime() > 7 * 86400000) return page("यह लिंक अब नहीं चलता। एडमिन पैनल से PDF दोबारा बनाएँ।", 404);
   const { data: blob } = await sb.storage.from(BUCKET).download(`catalog/${j.token}/final.pdf`);
   if (!blob) return page("फ़ाइल नहीं मिली। एडमिन पैनल से PDF दोबारा बनाएँ।", 404);
   const day = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
-  return new Response(await blob.arrayBuffer(), { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="LiveCard-card-designs-${j.n}-${day}.pdf"`, "Cache-Control": "no-store" } });
+  return new Response(await blob.arrayBuffer(), { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="LiveCard-card-designs-${j.n}-${day}.pdf"`, "Cache-Control": "no-store" } });
 }
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 
@@ -353,7 +353,7 @@ function page(msg: string, st = 200) {
   return new Response(msg, { status: st, headers: { ...cors, "Content-Type": "text/plain; charset=utf-8" } });
 }
 async function download(u: URL): Promise<Response> {
-  if (u.searchParams.get("cj")) return await catFile(u.searchParams.get("cj") || "");
+  if (u.searchParams.get("cj")) return await catFile(u.searchParams.get("cj") || "", u.searchParams.get("view") === "1");
   if (u.searchParams.get("catalog") === "sample") { // demo card designs (no customer data), for checks
     const names = [["Ramesh Kumar", "Sales Manager", "Shree Ganesh Traders", "Hardware & Paints"], ["सुरेश कुमार प्रधान", "प्रधान", "ग्राम पंचायत तहारपुर", ""], ["Dr. Neha Verma", "MBBS, MD", "Verma Clinic", "Child Care"], ["Priya Sharma", "Makeup Artist", "Tanvi Makeover", "Bridal Makeup"], ["Mohd. Imran", "Owner", "Imran Mobile Point", "Mobiles & Repair"], ["Vikas Dhiman", "Director", "Dhiman Handicrafts Pvt Ltd", "Wooden Handicrafts"]];
     const n = Math.min(6, Math.max(1, +(u.searchParams.get("n") || 6)));
