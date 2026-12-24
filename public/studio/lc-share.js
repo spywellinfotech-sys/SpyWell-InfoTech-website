@@ -1,4 +1,5 @@
-/* LiveCard: free users share their card 5 times to keep using LiveCard free (Dec 17 2026).
+/* 24 Dec 2026: no full-screen lock any more (John: not on login, new or old user); home banner only.
+   LiveCard: free users share their card 5 times to keep using LiveCard free (Dec 17 2026).
    Rule (John): a real share counts (app left for 5s+), link opened or not; FB share = 5. Paid users are exempt.
    - Banner with progress on studio home and app home while shares are short.
    - Dec 19 2026 (later): lock page made simple: one line, big WhatsApp button, 2/5 count.
@@ -154,7 +155,7 @@
   // ---- banner ----
   function banner() {
     var old = document.getElementById('lc-sharebar');
-    if (!(HOME || APPHOME) || !active() || ST.locked || !ST.slug) { if (old) old.remove(); return }
+    if (!(HOME || APPHOME) || !active() || !ST.slug) { if (old) old.remove(); return }
     var c = old || el('div'); c.id = 'lc-sharebar'; c.className = HOME ? 'card' : '';
     c.style.cssText = 'margin:0 0 10px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#8b1a2b,#d4141c);color:#fff;font:15px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;box-shadow:0 6px 18px rgba(139,26,43,.25)';
     c.textContent = '';
@@ -211,14 +212,17 @@
 
   function apply() {
     banner();
+    // 24 Dec 2026 John: "Jo Fb or whatsApp pe share karne ka lock lagta hai, vo login karte hi nahi aana chahiye,
+    // chahe user purana ho ya naya". The full-screen lock never opens by itself (not on login, not on app open),
+    // for new and old users; the server also always says locked=false. Only the small home banner asks for the share.
+    if (ST) ST.locked = false;
     var ov = document.getElementById('lc-sharelock');
-    if (active() && ST.locked && !PLANMODE) sheet(true)
-    else if (ov && (ov.getAttribute('data-lock') === '1' || !active() || ST.done)) ov.remove();
+    if (ov) ov.remove();
     // 19 Dec 2026 John: "Naye user ko bhi share karne ka gate aa rha hai ... isliye naye user nahi ban rahe".
     // New users in their first days (grace) get no full-screen sheet at all, only the small home banner
     // once their card is published, so sign-up -> make card -> publish -> use is never covered.
   }
-  function set(st) { var was = ST && ST.locked; ST = st; save(st); apply(); if (was && st && !st.locked && st.done && grp()) toast(st.daily ? '🎉 धन्यवाद! आज के लिए LiveCard चालू है।' : '🎉 धन्यवाद! LiveCard चालू है।') }
+  function set(st) { var was = ST && ST.locked; if (st) st.locked = false; ST = st; save(st); apply(); if (was && st && !st.locked && st.done && grp()) toast(st.daily ? '🎉 धन्यवाद! आज के लिए LiveCard चालू है।' : '🎉 धन्यवाद! LiveCard चालू है।') }
 
   async function owner() {
     try {
