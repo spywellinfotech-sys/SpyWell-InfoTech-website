@@ -288,7 +288,7 @@ export async function buildVisitingPdf(lib, a) {
   function back(C, c, pal, variant) {
     const dark = variant % 2 === 0;
     C.rect(0, 0, W, H, dark ? pal.p : pal.l);
-    if (dark) { C.circle(-8, H + 8, 30, pal.a); C.circle(-8, H + 8, 23, pal.p); } else { C.rect(0, 0, W, 3, pal.p); C.rect(0, H - 3, W, 3, pal.p); }
+    if (dark) { C.circle(-8, -8, 30, pal.a); C.circle(-8, -8, 24, pal.p); } else { C.rect(0, 0, W, 3, pal.p); C.rect(0, H - 3, W, 3, pal.p); }
     C.rrect(W - 35, 7, 29, 36, 2.6, WHITE);
     C.qr(c.url, W - 32.5, 9.5, 24, '#111111');
     C.text('xb', 'स्कैन करें · Scan Me', W - 35, 39.8, 6.2, pal.p, 'c', 29);
