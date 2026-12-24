@@ -6,27 +6,9 @@
 (function () {
   if (window.__lcAdmFab) return; window.__lcAdmFab = 1;
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
-  var G = [
-    ['बनाएँ और जोड़ें', [
-      ['🪪', 'यूज़र का नया कार्ड बनाएँ', '/studio/#lcadm=cardfor', 'cardfor'],
-      ['🙋', 'नई लीड जोड़ें', '/studio/#lcadm=newlead', 'newlead'],
-      ['🤝', 'रीसेलर जोड़ें', '/studio/admin/#resellers-add', 'rs'],
-      ['🧾', 'ऑफ़लाइन PVC / NFC ऑर्डर', null, 'offline'],
-      ['🏭', 'प्रिंटर वेंडर जोड़ें', '/studio/printers/']]],
-    ['खोजें और देखें', [
-      ['🔍', 'यूज़र / कार्ड खोजें', null, 'search'],
-      ['📊', 'आज का हिसाब', null, 'today'],
-      ['📱', 'ऐप वाले यूज़र · टेस्टर बनाएँ', null, 'appusers'],
-      ['📥', 'लीड बॉक्स', '/studio/#lcadm=leads', 'leads'],
-      ['💳', 'PVC / NFC ऑर्डर', '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf']]],
-    ['भेजें और शेयर करें', [
-      ['✉️', 'किसी को इनवाइट भेजें', '/studio/#lcadm=invite', 'invite'],
-      ['📱', 'किसी कार्ड का QR और शेयर लिंक', null, 'cardqr'],
-      ['💬', 'अधूरे कार्ड · WhatsApp रिमाइंडर', '/studio/waremind/'],
-      ['🔔', 'सबको ऐप नोटिफ़िकेशन भेजें', '/studio/admin/#push', 'push']]],
-    ['प्रिंट', [
-      ['🖨️', 'Print Card (QR PDF)', '/studio/printcard/']]]
-  ];
+  // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me"): the menu is the shared grouped list in lc-admmenu.js
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=1'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+  needMenu(function () { });
   var P = location.pathname, ON_PANEL = /^\/studio\/admin\/?$/.test(P), ON_LAND = /^\/admin\/?$/.test(P);
   var NATIVE_ADM = false; try { NATIVE_ADM = !!(window.ViNative && window.ViNative.isAdminApp && window.ViNative.isAdminApp()); } catch (e) { }
   try { sessionStorage.setItem('lc_ctx', 'admin'); } catch (e) { }
@@ -229,6 +211,7 @@
   }
   window.lcAppUsers = toolAppUsers;
   var TOOLS = { search: toolSearch, today: toolToday, cardqr: toolCardQR, offline: toolOffline, appusers: toolAppUsers };
+  window.LCAdmTools = TOOLS;
 
   /* ---------- the + menu ---------- */
   var ov = null;
@@ -238,16 +221,11 @@
     ov = el('div', 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45)');
     ov.onclick = function (e) { if (e.target === ov) close(); };
     var p = el('div', 'position:absolute;right:12px;bottom:94px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 116px);overflow:auto;background:#fff;border-radius:20px;padding:6px 8px 10px;box-shadow:0 10px 30px rgba(0,0,0,.3);font:15px system-ui,sans-serif');
-    G.forEach(function (g) {
-      p.appendChild(el('div', 'padding:10px 8px 4px;font-weight:800;font-size:12.5px;letter-spacing:.3px;color:#b5121b', g[0]));
-      g[1].forEach(function (a) {
-        var b = el('button', 'display:flex;align-items:center;gap:12px;width:100%;margin:0;min-height:52px;padding:8px 8px;border:0;border-radius:12px;background:#fff;color:#222;text-align:left;font:700 15.5px system-ui,sans-serif;cursor:pointer');
-        b.type = 'button';
-        b.appendChild(el('span', 'width:38px;height:38px;flex:none;border-radius:11px;background:#fdecec;display:flex;align-items:center;justify-content:center;font-size:20px', a[0]));
-        b.appendChild(el('span', '', a[1]));
-        b.onclick = function () { close(); if (TOOLS[a[3]]) TOOLS[a[3]](); else go(a); };
-        p.appendChild(b);
-      });
+    p.appendChild(el('div', 'padding:10px 6px 8px;font-weight:800;font-size:16px;color:#7a0a10', '🛡️ एडमिन के सब काम'));
+    var box = el('div'); p.appendChild(box);
+    needMenu(function () {
+      if (!window.LCAdmMenu) { box.appendChild(el('div', 'padding:10px;color:#b00020', 'मेन्यू नहीं खुला, पेज रिफ़्रेश करें।')); return; }
+      LCAdmMenu.render(box, { key: 'fab', onPick: function () { close(); } });
     });
     ov.appendChild(p); document.body.appendChild(ov); fab.textContent = '×';
   }

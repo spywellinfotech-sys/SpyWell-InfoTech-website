@@ -29,35 +29,10 @@
     })();
   }
   function goAdmin(h) { location.href = '/studio/admin/' + (h || ''); }
-  var TOOLS = [
-    ['कार्ड', [
-      ['🛠️', 'ग्राहक का कार्ड बनाएँ', '#0f172a,#334155', function () { goHome('cardfor'); }],
-      ['✉️', 'किसी को इनवाइट करें', '#14532d,#16a34a', function () { goHome('invite'); }],
-      ['💬', 'अधूरे कार्ड · WhatsApp रिमाइंडर', '#0b6b32,#1ea952', '/studio/waremind/'],
-      ['📧', 'अधूरे कार्ड · रिमाइंडर ईमेल', '#7a0a10,#d4141c', '/studio/mailremind/'],
-      ['🎨', 'टेम्पलेट (चालू/बंद · कीमत)', '#be185d,#f472b6', function () { goAdmin('#more'); }]]],
-    ['लीड और ग्राहक', [
-      ['🙋', 'लीड बॉक्स', '#b45309,#f59e0b', function () { goHome('leads'); }],
-      ['👥', 'एडमिन पैनल · सभी ग्राहक', '#8b1a2b,#b3283c', function () { goAdmin(''); }],
-      ['📊', 'पूरी इनसाइट्स · लाइव विज़िटर', '#1a56db,#0b2f80', '/studio/siteins/']]],
-    ['ऑर्डर और पैसा', [
-      ['💳', 'Smart Card ऑर्डर (QR / NFC)', '#0f172a,#1d4ed8', '/studio/smartorders/'],
-      ['💰', 'कमाई', '#065f46,#059669', function () { goAdmin(''); }],
-      ['🤝', 'रीसेलर पैनल · खोज', '#134e4a,#0f766e', function () { goAdmin('#resellers'); }],
-      ['⚙️', 'आपसे चाहिए', '#b45309,#d97706', '/studio/setup/'],
-      ['🏭', 'प्रिंटर वेंडर · प्रिंट ऑर्डर', '#7a0a10,#b91c1c', '/studio/printers/'],
-      ['📄', 'कार्ड डिज़ाइन PDF', '#b91c1c,#d4141c', '/studio/carddesigns/'],
-      ['💳', 'Razorpay · स्टोर पेमेंट', '#0b2a6f,#2563eb', '/studio/razorpay/'],
-      ['🧾', 'सर्विस चार्ज और कीमतें', '#0e5a6b,#1a8a9e', function () { goAdmin('#more'); }]]],
-    ['ऐप और प्रचार', [
-      ['🔔', 'ऐप नोटिफ़िकेशन', '#9a3412,#f97316', '/studio/pushkey/'],
-      ['🧪', 'Play टेस्टर लिस्ट', '#14532d,#16a34a', function () { goAdmin('#more'); }],
-      ['📣', 'प्रमोशन (पेज · फ़ोटो · वीडियो)', '#c2410c,#fb923c', function () { goAdmin('#more'); }],
-      ['🖨️', 'Print Card (QR PDF)', '#7a0a10,#d4141c', '/studio/printcard/'],
-      ['📲', 'LiveCard NFC', '#1e1b4b,#4338ca', '/studio/nfc/'],
-      ['🧰', 'और टूल्स (AI, प्लान, सेटिंग)', '#334155,#64748b', function () { goAdmin('#more'); }]]]
-  ];
-
+  // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me", "Related Groups me lagao sab functions"):
+  // the tool list is the shared grouped list in lc-admmenu.js (same as the admin panel, the + button and /admin/)
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=1'; sc.onload = cb; sc.onerror = cb; (document.head || document.documentElement).appendChild(sc); }
+  var hotC = 0;
   var tab, ov, pan, statBox, badge, open = false;
   function build() {
     if (tab) return;
@@ -96,14 +71,12 @@
     bd.appendChild(el('h4', 'margin-top:4px', '📊 आज की इनसाइट्स'));
     statBox = el('div'); statBox.className = 'kp'; bd.appendChild(statBox);
     var nt = el('div'); nt.className = 'nt'; nt.id = 'lc-dock-at'; bd.appendChild(nt);
-    TOOLS.forEach(function (g) {
-      bd.appendChild(el('h4', '', g[0]));
-      var tg = el('div'); tg.className = 'tg'; bd.appendChild(tg);
-      g[1].forEach(function (x) {
-        var lk = typeof x[3] === 'string', t = el(lk ? 'a' : 'button', 'background:linear-gradient(135deg,' + x[2] + ')');
-        t.className = 't'; if (lk) t.href = x[3]; else { t.type = 'button'; t.onclick = function () { show(false); x[3](); }; }
-        t.appendChild(el('i', '', x[0])); t.appendChild(el('span', 'flex:1;min-width:0', x[1])); tg.appendChild(t);
-      });
+    bd.appendChild(el('h4', '', '🛡️ एडमिन के सब काम'));
+    var mb = el('div'); bd.appendChild(mb);
+    needMenu(function () {
+      if (!window.LCAdmMenu) { mb.appendChild(el('div', 'padding:8px;color:#b00020;font-size:13px', 'लिस्ट नहीं खुली, पेज रिफ़्रेश करें।')); return; }
+      LCAdmMenu.render(mb, { key: 'dock', onPick: function () { show(false); } });
+      LCAdmMenu.onCounts(function (c) { hotC = LCAdmMenu.total(c); setBadge(); });
     });
     document.body.appendChild(pan);
     // Android back button / gesture closes the panel first
@@ -121,12 +94,14 @@
     var ins = function () { location.href = '/studio/siteins/'; }, adm = function () { goAdmin(''); };
     tile(d.visitors_today, 'आज विज़िटर', 0, ins); tile(d.visits_today, 'आज विज़िट', 0, ins); tile(d.online, 'अभी ऑनलाइन', 0, ins);
     tile(d.card_views_today, 'आज कार्ड व्यू', 0, ins); tile(d.shares_today, 'आज शेयर', 0, ins); tile(d.app_today, 'आज ऐप खुला', 0, ins);
-    tile(d.users_today, 'आज नए यूज़र', 0, adm); tile(d.cards_today, 'आज नए कार्ड', 0, adm); tile(d.leads_new, 'नई लीड', 1, function () { goHome('leads'); });
+    tile(d.users_today, 'आज नए यूज़र', 0, function () { goAdmin('#newtoday'); }); tile(d.cards_today, 'आज नए कार्ड', 0, adm); tile(d.leads_new, 'नई लीड', 1, function () { goAdmin('#leads'); });
     tile(d.users, 'कुल यूज़र', 0, adm); tile(d.live_cards, 'लाइव कार्ड', 0, adm); tile(d.drafts, 'अधूरे (ड्राफ़्ट)', 0, function () { location.href = '/studio/waremind/'; });
-    if (d.store_new) tile(d.store_new, 'नए स्टोर ऑर्डर', 1, adm);
+    if (d.store_new) tile(d.store_new, 'नए स्टोर ऑर्डर', 1, function () { location.href = '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf'; });
     var at = document.getElementById('lc-dock-at'); if (at) at.textContent = 'अभी अपडेट हुआ: ' + new Date().toLocaleTimeString('hi-IN', { hour: 'numeric', minute: '2-digit' });
-    var hot = (+d.leads_new || 0) + (+d.store_new || 0); badge.textContent = hot > 99 ? '99+' : String(hot); badge.style.display = hot ? 'block' : 'none';
+    lastHot = (+d.leads_new || 0) + (+d.store_new || 0); setBadge();
   }
+  var lastHot = 0;
+  function setBadge() { if (!badge) return; var hot = Math.max(lastHot, hotC); badge.textContent = hot > 99 ? '99+' : String(hot); badge.style.display = hot ? 'block' : 'none'; }
   function loadStats() {
     if (!statBox) return;
     if (!statBox.firstChild) statBox.appendChild(el('div', 'grid-column:1/-1;padding:10px;color:#888;font-size:13px', 'लोड हो रहा है…'));

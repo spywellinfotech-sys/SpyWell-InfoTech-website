@@ -15,7 +15,7 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);fo
 <div class="top"><b><img src="/dyname/logo.webp" alt="LiveCard" width="30" height="30" style="background:#fff;border-radius:50%;padding:2px;vertical-align:middle;margin-right:8px">LiveCard · एडमिन</b><button type="button" id="rfa" aria-label="रिफ़्रेश" title="रिफ़्रेश" style="width:38px;height:38px;min-height:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button><a href="/studio/#me">👤 User मोड</a></div>
 <div class="wrap" id="app"><div class="msg">लोड हो रहा है…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
-<script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261220alt"></script><script src="/studio/lc-rs-admin.js?v=4"></script><script src="/studio/lc-earn-admin.js?v=2"></script>
+<script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261220alt"></script><script src="/studio/lc-rs-admin.js?v=4"></script><script src="/studio/lc-earn-admin.js?v=2"></script><script src="/studio/lc-admmenu.js?v=1"></script>
 <script>
 (function(){
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
@@ -37,18 +37,20 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var a=await sb.rpc('studio_is_admin');
   if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।',true);return}
   var st=await sb.rpc('studio_admin_stats');app.textContent='';
+  /* 24 Dec 2026 John: "Admin ke Sab Function organise kar do Groups me", "Related Groups me lagao sab functions": every function now sits in one of 6 groups (lc-admmenu.js, same list as the + button, side panel and /admin/). Red warnings stay on top in ALR. */
+  var ALR=h('div',{id:'adm-alerts'});
   /* 17 Dec 2026 clean-up: daily numbers on top; rarely used tools folded into one "और टूल्स" box (closed by default). Nothing removed. */
   var MW=h('div',{id:'adm-more',style:'margin:12px 0 4px;border-radius:16px;overflow:hidden;border:1.5px solid #cbd5e1;background:#fff'}),MB=h('div',{style:'padding:10px 10px 12px;background:#f8fafc'}),mOpen=false;try{mOpen=localStorage.getItem('lc_adm_more')==='1'}catch(e){}
   var mAr=h('span',{style:'font-size:14px;flex:none'}),mHd=h('div',{style:'display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;background:linear-gradient(135deg,#334155,#64748b);color:#fff'},[h('span',{text:'🧰',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'और टूल्स',style:'display:block;font-size:16px'}),h('span',{text:'AI बैलेंस · Help चैट · स्टोर · प्रिंट · NFC · नोटिफिकेशन · टेम्पलेट · प्लान और सेटिंग',style:'display:block;font-size:11.5px;opacity:.9;line-height:1.3'})]),mAr]);
-  function mSync(){MB.hidden=!mOpen;mAr.textContent=mOpen?'▲':'▼'}window.__admMore=function(v){mOpen=!!v;mSync();try{localStorage.setItem('lc_adm_more',mOpen?'1':'0')}catch(e){}};mHd.onclick=function(){window.__admMore(!mOpen)};mSync();MW.appendChild(mHd);MW.appendChild(MB);app.appendChild(MW);if(/#more/.test(location.hash)){window.__admMore(true);setTimeout(function(){try{MW.scrollIntoView({block:'start'})}catch(e){}},600)}/* 21 Dec 2026: app admin side panel opens और टूल्स */
+  function mSync(){MB.hidden=!mOpen;mAr.textContent=mOpen?'▲':'▼'}window.__admMore=function(v){mOpen=!!v;mSync();try{localStorage.setItem('lc_adm_more',mOpen?'1':'0')}catch(e){}};mHd.onclick=function(){window.__admMore(!mOpen)};mSync();MW.appendChild(mHd);MW.appendChild(MB);app.appendChild(MW);if(/#more/.test(location.hash)){window.__admMore(true);setTimeout(function(){try{(document.getElementById('adm-groups')||MW).scrollIntoView({block:'start'})}catch(e){}},600)}/* 21 Dec 2026: app admin side panel opens और टूल्स */
   /* 20 Dec 2026 John: reseller commission control on the admin panel itself (lc-rs-admin.js) */
   /* 20 Dec 2026 John: "Admin panel me kamai nhi dikh rha" -> earnings box on top (lc-earn-admin.js) */
   try{var ERB=h('div');app.insertBefore(ERB,MW);if(window.LCEarnAdmin)LCEarnAdmin.mount(sb,ERB)}catch(e){}
   try{var RSB=h('div');app.insertBefore(RSB,MW);if(window.LCRsAdmin)LCRsAdmin.mount(sb,RSB)}catch(e){}
   var QG=h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px'});MB.appendChild(QG);
   function qt(ic,t,bg,fn){var lk=typeof fn==='string',d=h(lk?'a':'div',{style:'cursor:pointer;border-radius:12px;padding:10px;color:#fff;display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;font-weight:800;font-size:13.5px;line-height:1.25;background:linear-gradient(135deg,'+bg+')'},[h('span',{text:ic,style:'font-size:20px;flex:none'}),h('span',{text:t,style:'flex:1;min-width:0'})]);if(lk)d.href=fn;else d.onclick=fn;QG.appendChild(d);return d}
-  function grpOpen(re){var q=[].filter.call(document.querySelectorAll('.gh'),function(x){return re.test(x.textContent)})[0];if(!q)return null;if(q.nextElementSibling&&q.nextElementSibling.hidden)q.click();return q}
-  var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')app.insertBefore(aiTop,MW)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
+  function grpOpen(re){var q=[].filter.call(document.querySelectorAll('.gh'),function(x){return re.test(x.textContent)})[0];if(!q)return null;try{var MM=window.__admM,gq=MM&&MM.groupOf(q);if(gq)MM.open(gq)}catch(e){}if(q.nextElementSibling&&q.nextElementSibling.hidden)q.click();return q}
+  var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')ALR.appendChild(aiTop)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
   qt('💳','Smart Card ऑर्डर (QR / NFC)','#0f172a,#1d4ed8','/studio/smartorders/');
   qt('🏭','प्रिंटर वेंडर (PVC/NFC छपाई ऑर्डर)','#7a0a10,#b91c1c','/studio/printers/');
   qt('📄','कार्ड डिज़ाइन PDF (चुने कार्ड मेल/डाउनलोड)','#b91c1c,#d4141c','/studio/carddesigns/');
@@ -57,9 +59,8 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   qt('💬','अधूरे कार्ड · WhatsApp रिमाइंडर','#0b6b32,#1ea952','/studio/waremind/');
   /* 22 Dec 2026 John: "Admin panel me lagao is page ka link" -> printers page always visible on top */
   /* John: "Mere se jo details chahiye uska alag ek page bana ke le lo" -> top button to the checklist page */
-  try{var SU=h('a',{href:'/studio/setup/',style:'display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;color:#1f2430;text-decoration:none;background:#fff8e6;border:2px solid #f0d58a'},[h('span',{text:'⚙️',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'आपसे चाहिए',style:'display:block;font-size:15.5px'}),h('span',{text:'Brevo key, प्रिंटर, वापसी पता, रेट: जो भी सिस्टम को आपसे चाहिए',style:'display:block;font-size:12px;color:#6b7280'})]),h('span',{text:'›',style:'font-size:22px'})]);app.insertBefore(SU,MW);
-    sb.rpc('lc_admin_setup').then(function(r){var d=r&&r.data;if(!d)return;var R=d.ret||{},n=[!!d.key,!!d.printer,!!(R.name&&R.addr&&R.phone),d.rate_pvc>0&&d.rate_nfc>0].filter(function(x){return !x}).length;var red=(d.alerts||[]).filter(function(x){return x.lvl==='red'}).length;var b=SU.querySelector('b');if(b)b.textContent=red?'⚠️ '+red+' ज़रूरी चेतावनी · देखें':(n?'आपसे चाहिए · '+n+' बाकी':'आपसे चाहिए · ✓ सब पूरा');if(n||red){SU.style.borderColor='#d4141c'}if(red){SU.style.background='#fdecec'}})}catch(e){}
-  try{app.insertBefore(h('a',{href:'/studio/printers/',style:'display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#7a0a10,#b91c1c)'},[h('span',{text:'🏭',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'प्रिंटर वेंडर · प्रिंट ऑर्डर',style:'display:block;font-size:15.5px'}),h('span',{text:'प्रिंटर जोड़ें, ऑर्डर सौंपें, कमाई और भुगतान, मेल सेटिंग',style:'display:block;font-size:12px;opacity:.92'})]),h('span',{text:'›',style:'font-size:22px'})]),MW)}catch(e){}
+  try{var SU=h('a',{href:'/studio/setup/',style:'display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;color:#1f2430;text-decoration:none;background:#fff8e6;border:2px solid #f0d58a'},[h('span',{text:'⚙️',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'आपसे चाहिए',style:'display:block;font-size:15.5px'}),h('span',{text:'Brevo key, प्रिंटर, वापसी पता, रेट: जो भी सिस्टम को आपसे चाहिए',style:'display:block;font-size:12px;color:#6b7280'})]),h('span',{text:'›',style:'font-size:22px'})]);SU.style.display='none';app.insertBefore(SU,MW);
+    sb.rpc('lc_admin_setup').then(function(r){var d=r&&r.data;if(!d)return;var R=d.ret||{},n=[!!d.key,!!d.printer,!!(R.name&&R.addr&&R.phone),d.rate_pvc>0&&d.rate_nfc>0].filter(function(x){return !x}).length;var red=(d.alerts||[]).filter(function(x){return x.lvl==='red'}).length;var b=SU.querySelector('b');if(b)b.textContent=red?'⚠️ '+red+' ज़रूरी चेतावनी · देखें':(n?'आपसे चाहिए · '+n+' बाकी':'आपसे चाहिए · ✓ सब पूरा');if(n||red){SU.style.borderColor='#d4141c';SU.style.display='flex'}if(red){SU.style.background='#fdecec'}})}catch(e){}
   /* 22 Dec 2026 (John: system foolproof): warning when a paid PVC/NFC order has not reached a printer (read-only, sends nothing) */
   try{var paBox=h('div',{hidden:true,style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff4e5;border:2px solid #f59e0b;color:#7c2d12'});app.insertBefore(paBox,MW);
     sb.rpc('lc_admin_print_alerts').then(function(r){var d=r&&r.data;if(!d||!d.n)return;var WHY={nojob:'किसी प्रिंटर को नहीं सौंपा',noprinter:'किसी प्रिंटर को नहीं सौंपा',nomail:'प्रिंटर को मेल नहीं गया',waiting:'प्रिंटर ने 24 घंटे से खोला नहीं'};
@@ -71,10 +72,9 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
       paBox.appendChild(h('a',{href:'/studio/printers/',text:'🏭 प्रिंटर पेज पर ऑर्डर सौंपें ›',style:'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:12px;background:#b91c1c;color:#fff;font-weight:800;text-decoration:none'}));
       paBox.hidden=false},function(){})}catch(e){}
   /* 21 Dec 2026 John: WhatsApp reminder for incomplete cards, also visible on top (not hidden in और टूल्स) */
-  try{app.insertBefore(h('a',{href:'/studio/waremind/',style:'display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:12px 14px;border-radius:16px;color:#fff;text-decoration:none;background:linear-gradient(135deg,#0b6b32,#1ea952)'},[h('span',{text:'💬',style:'font-size:22px'}),h('div',{style:'flex:1;min-width:0'},[h('b',{text:'अधूरे कार्ड · WhatsApp रिमाइंडर',style:'display:block;font-size:15.5px'}),h('span',{text:'एक टैप में लिखा हुआ मैसेज, आप खुद भेजें',style:'display:block;font-size:12px;opacity:.92'})]),h('span',{text:'›',style:'font-size:22px'})]),MW)}catch(e){}
   qt('🔔','ऐप नोटिफ़िकेशन (Firebase)','#9a3412,#f97316','/studio/pushkey/');
   /* 18 Dec 2026: Play Store closed-testing tester list (LiveCard users' emails). Play has no API for email lists, so admin copies new ones into Play Console. */
-  (function(){var tb=h('div',{hidden:true,style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #86efac'});MB.insertBefore(tb,QG.nextSibling);
+  (function(){var tb=h('div',{id:'lc-testers',hidden:true,style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #86efac'});MB.insertBefore(tb,QG.nextSibling);
     function cp(txt,msg){function ok(){msg.className='k';msg.textContent='✅ कॉपी हो गया। अब Play Console में पेस्ट करें।'}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fb()});else fb();function fb(){var t=h('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){msg.className='e';msg.textContent='कॉपी नहीं हुआ।'}t.remove()}}
     async function draw(){tb.textContent='…';var r=await sb.rpc('lc_admin_play_testers');tb.textContent='';if(r.error||!r.data){tb.appendChild(h('div',{class:'e',text:'लिस्ट नहीं खुली।'}));return}
       var L=r.data.list||[],mk=r.data.mark?new Date(r.data.mark):null,N=L.filter(function(x){return !mk||new Date(x.at)>mk});
@@ -91,7 +91,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
       tb.appendChild(h('div',{style:'font-size:12px;color:#555;margin-top:8px;line-height:1.5',text:'कैसे जोड़ें: Play Console › LiveCard › Test and release › Closed testing › Testers › "testers" लिस्ट खोलें › ईमेल पेस्ट करके Enter › Save changes › नीचे Save। फिर यहाँ "✅ Play में जोड़ दिए" दबाएँ। हफ़्ते में एक बार काफ़ी है।'}));
       tb.appendChild(h('div',{style:'font-size:12px;color:#555;margin-top:4px',text:'टेस्टर जुड़ने का लिंक: play.google.com/apps/testing/com.spywell.vicard'}))}
     qt('📱','ऐप वाले यूज़र · टेस्टर बनाएँ','#14532d,#22c55e',function(){if(window.lcAppUsers)window.lcAppUsers()});
-    qt('🧪','Play टेस्टर लिस्ट','#14532d,#16a34a',function(){tb.hidden=!tb.hidden;if(!tb.hidden){draw().catch(function(){});tb.scrollIntoView({behavior:'smooth',block:'start'})}})})();
+    window.__admTesters=function(){tb.hidden=false;draw().catch(function(){});if(window.__admReveal)window.__admReveal(tb)};qt('🧪','Play टेस्टर लिस्ट','#14532d,#16a34a',function(){tb.hidden=!tb.hidden;if(!tb.hidden){draw().catch(function(){});tb.scrollIntoView({behavior:'smooth',block:'start'})}})})();
   qt('💳','Razorpay · स्टोर पेमेंट','#0b2a6f,#2563eb','/studio/razorpay/');
   qt('💰','सर्विस चार्जेज़ और कीमतें','#0e5a6b,#1a8a9e',function(){window.__admMore(true);grpOpen(/पैसा, AI टोकन/);var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();setTimeout(function(){hd.scrollIntoView({behavior:'smooth',block:'start'})},60)}});
   var KG=h('div',{class:'stats',style:'margin-top:0'}),XG=h('div',{class:'stats',style:'margin:0 0 10px'});app.appendChild(KG);MB.insertBefore(XG,QG.nextSibling);
@@ -106,7 +106,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var vc=await sb.rpc('studio_admin_view_counts');VC={};var tv=0,tc=0;(vc.data||[]).forEach(function(x){VC[x.design_id]=x;tv+=Number(x.views);tc+=Number(x.clicks)});
   if(!vc.error){sbx(KG,tv,'कार्ड व्यू');sbx(KG,tc,'बटन क्लिक');var dcn=await sb.rpc('studio_admin_dir_count');var dd=dcn&&dcn.data;if(dd)sbx(XG,dd.listed,'📒 डायरेक्टरी',function(){var q=grpOpen(/डायरेक्टरी, डोमेन/);if(q)q.scrollIntoView({behavior:'smooth',block:'start'})})}
   /* LiveCard app installs: each installed app sends a random id when it opens (counting started 15 Dec 2026) */
-  (function(){var box=h('div',{style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #f3c4c6'});MB.appendChild(box);
+  (function(){var box=h('div',{id:'lc-apps',style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff;border:1.5px solid #f3c4c6'});MB.appendChild(box);
     Promise.all([sb.rpc('lc_admin_app_stats'),fetch('/app/v.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})]).then(function(z){var r=z[0],lat=z[1]&&z[1].v?+z[1].v:0;if(r.error||!r.data){box.remove();return}var d=r.data;sbx(KG,d.month||0,'📱 ऐप चालू (30 दिन)');
       box.appendChild(h('b',{text:'📱 LiveCard ऐप इंस्टॉल',style:'display:block;font-size:16px;color:#b3121a;margin-bottom:8px'}));
       var onLat=0,old=0;(d.vers||[]).forEach(function(x){if(lat&&x.v>=lat)onLat+=x.n;else old+=x.n});
@@ -114,8 +114,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
       if(lat)box.appendChild(h('div',{style:'font-size:13px;margin-top:6px',text:'✅ नए वर्ज़न 1.0.'+lat+' पर: '+onLat+'   ·   ⏳ पुराने वर्ज़न पर: '+old}));
       box.appendChild(h('div',{style:'font-size:12px;color:#777;margin-top:4px',text:'गिनती 15 दिसंबर 2026 से शुरू हुई है। हर फ़ोन तब गिना जाता है जब उसमें ऐप खुलता है।'}))}).catch(function(){box.remove()})})();
   /* account deletion requests made in the app (Google Play rule): delete within 7 days, then mark done */
-  (function(){sb.rpc('lc_admin_delete_requests').then(function(r){var L=(r&&r.data)||[];var P=L.filter(function(x){return x.status==='pending'});if(r.error||!P.length)return;var box=h('div',{style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff7f7;border:2px solid #d4141c'});box.appendChild(h('b',{text:'🗑️ खाता हटाने के अनुरोध: '+P.length,style:'display:block;font-size:16px;color:#b3121a'}));box.appendChild(h('div',{style:'font-size:12px;color:#666;margin:2px 0 8px',text:'Google Play के नियम से: अनुरोध के 7 दिन के अंदर ग्राहक का खाता और डेटा हटाएँ, फिर "हो गया" दबाएँ।'}));P.forEach(function(x){var d=Math.floor((Date.now()-new Date(x.at))/864e5);var row=h('div',{style:'display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f3d0d1;font-size:14px'});row.appendChild(h('div',{style:'flex:1;min-width:0'},[h('b',{text:x.email||x.user_id}),h('div',{style:'font-size:12px;color:#777',text:d+' दिन पहले · '+x.cards+' कार्ड'+(x.reason?' · '+x.reason:'')})]));var ok=h('button',{text:'✓ हो गया',style:'width:auto;margin:0;padding:6px 10px;min-height:0;font-size:13px'});ok.onclick=async function(){if(!confirm('क्या इस ग्राहक का डेटा हटा दिया गया है?'))return;var q=await sb.rpc('lc_admin_delete_request_mark',{p_id:x.id,p_status:'done'});if(!q.error)row.remove()};row.appendChild(ok);box.appendChild(row)});app.insertBefore(box,app.children[1]||null)}).catch(function(){})})();
-  (function(){var a=h('a',{href:'/studio/siteins/',target:'_top',style:'display:flex;align-items:center;gap:10px;margin:10px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#1a56db,#0b2f80);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 6px 16px rgba(26,86,219,.3)'},[h('span',{text:'📈',style:'font-size:24px'}),h('span',{style:'flex:1',text:'livecard.in इनसाइट्स और एनालिटिक्स'}),h('span',{text:'›',style:'font-size:22px'})]);a.style.margin='0 0 12px';app.insertBefore(a,app.firstChild)})();
+  (function(){sb.rpc('lc_admin_delete_requests').then(function(r){var L=(r&&r.data)||[];var P=L.filter(function(x){return x.status==='pending'});if(r.error||!P.length)return;var box=h('div',{id:'lc-delreq',style:'margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#fff7f7;border:2px solid #d4141c'});box.appendChild(h('b',{text:'🗑️ खाता हटाने के अनुरोध: '+P.length,style:'display:block;font-size:16px;color:#b3121a'}));box.appendChild(h('div',{style:'font-size:12px;color:#666;margin:2px 0 8px',text:'Google Play के नियम से: अनुरोध के 7 दिन के अंदर ग्राहक का खाता और डेटा हटाएँ, फिर "हो गया" दबाएँ।'}));P.forEach(function(x){var d=Math.floor((Date.now()-new Date(x.at))/864e5);var row=h('div',{style:'display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f3d0d1;font-size:14px'});row.appendChild(h('div',{style:'flex:1;min-width:0'},[h('b',{text:x.email||x.user_id}),h('div',{style:'font-size:12px;color:#777',text:d+' दिन पहले · '+x.cards+' कार्ड'+(x.reason?' · '+x.reason:'')})]));var ok=h('button',{text:'✓ हो गया',style:'width:auto;margin:0;padding:6px 10px;min-height:0;font-size:13px'});ok.onclick=async function(){if(!confirm('क्या इस ग्राहक का डेटा हटा दिया गया है?'))return;var q=await sb.rpc('lc_admin_delete_request_mark',{p_id:x.id,p_status:'done'});if(!q.error)row.remove()};row.appendChild(ok);box.appendChild(row)});ALR.appendChild(box)}).catch(function(){})})();
   /* Leads: livecard.in/lead (social posts, 21 Dec 2026) + livecard.in/free (Instagram bio) + card-banwaiye requests, newest first, call/WhatsApp; status new -> contacted -> done */
   (function(){if(FOCUS)return;var box=h('div',{id:'lc-leads',style:'margin:0 0 10px;padding:10px 14px;border-radius:16px;background:#fff;border:2px solid #f59e0b'});app.insertBefore(box,app.children[1]||null);
     var SRCN={instagram:'📸 Instagram',facebook:'📘 Facebook',youtube:'▶️ YouTube',google:'🔎 Google',whatsapp:'💬 WhatsApp',messenger:'💬 Messenger',audience_network:'📱 Meta ऐप्स',direct:'🔗 सीधा लिंक','card-banwaiye':'🪪 कार्ड बनवाइए पेज'};
@@ -177,12 +176,43 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
     window.lcPushSend=pb.onclick;qt('🔔','सबको नोटिफिकेशन भेजें','#065f46,#16a34a',pb.onclick)})();
   qt('🎨','टेम्पलेट (चालू/बंद · कीमत)','#be185d,#f472b6',function(){tab='tpl';sel=null;window.__draw();setTimeout(function(){tabs.scrollIntoView({behavior:'smooth',block:'start'})},80)});
   qt('📣','प्रमोशन (पेज · फ़ोटो · वीडियो)','#c2410c,#fb923c',function(){tab='promo';sel=null;window.__draw();setTimeout(function(){tabs.scrollIntoView({behavior:'smooth',block:'start'})},80)});
-  app.appendChild(MW);if(FOCUS)app.textContent='';tabs=h('div');app.appendChild(tabs);body=h('div');app.appendChild(body);tab=(['cust','tpl','promo'].indexOf(ST.tab)>=0?ST.tab:'cust');SVF=ST.f||'all';sel=tab==='cust'?(ST.s||null):null;if(FOCUS){tab='cust';sel=null;SVF='all'}
+  /* 24 Dec 2026: grouped layout. Top: numbers strip, then warnings, then the 6 groups (each with its own boxes inside), then the customer list. */
+  var MNU=h('div',{id:'adm-groups',style:'margin:10px 0 4px'});var M=null;try{if(window.LCAdmMenu)M=LCAdmMenu.render(MNU,{key:'panel'})}catch(e){M=null}
+  if(M){window.__admM=M;var gp=function(id,x){if(x){var P=M.panel(id);if(P)P.appendChild(x)}},gpar=function(b){return b&&b.parentNode&&b.parentNode.classList&&b.parentNode.classList.contains('grp')?b.parentNode:null};
+    gp('orders',stTop);gp('cards',gpar(gL));gp('cards',gpar(g3));
+    gp('users',document.getElementById('lc-leads'));gp('users',document.getElementById('lc-testers'));gp('users',document.getElementById('lc-apps'));
+    gp('money',ERB);gp('money',RSB);gp('money',gpar(g1));gp('money',gpar(gW));
+    gp('setup',XG);gp('setup',aiTop.parentNode===MB?aiTop:null);gp('setup',hpTop);gp('setup',gpar(g2));gp('setup',gpar(g4));
+    ALR.appendChild(SU);var pa=paBox;if(pa)ALR.appendChild(pa);
+    window.__admMore=function(v){if(v)M.open('setup')};
+    MW.remove();app.insertBefore(KG,app.firstChild);app.insertBefore(ALR,KG.nextSibling);app.insertBefore(MNU,ALR.nextSibling);
+  }else app.appendChild(MW);
+  if(FOCUS)app.textContent='';tabs=h('div');app.appendChild(tabs);body=h('div');app.appendChild(body);tab=(['cust','tpl','promo'].indexOf(ST.tab)>=0?ST.tab:'cust');SVF=ST.f||'all';sel=tab==='cust'?(ST.s||null):null;if(FOCUS){tab='cust';sel=null;SVF='all'}
   function draw(){tabs.textContent='';body.textContent='';saveSt();
     if(tab==='cust'){if(sel){cardsView();return}if(!/[?&]q=/.test(location.search))filterBar();custView();return}
     tabs.appendChild(h('button',{class:'btn',text:'← ग्राहक',style:'margin:12px 0 0',onclick:function(){tab='cust';sel=null;draw()}}));
     if(tab==='tpl')tplView();else if(tab==='promo')promoView()}
-  window.__draw=draw;draw();if(ST.y){[400,1200,2500].forEach(function(t){setTimeout(function(){if(Math.abs(window.scrollY-ST.y)>40)window.scrollTo(0,ST.y)},t)})}
+  window.__draw=draw;draw();
+  /* menu actions on this page: /studio/admin/#leads, #tpl, #svc, #g-links, #t-search ... (same links from the + button, side panel and /admin/) */
+  (function(){function rev(x){if(!x)return false;var MM=window.__admM,gq=MM&&MM.groupOf(x);if(gq)MM.open(gq);setTimeout(function(){try{x.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},120);return true}window.__admReveal=rev;
+    function toTab(t,f){tab=t;sel=null;if(f)f();draw();setTimeout(function(){try{tabs.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},80)}
+    var GR={'g-links':/लिंक व्यू रिपोर्ट/,'g-dir':/डायरेक्टरी, डोमेन/,'g-money':/पैसा, AI टोकन/,'g-reward':/लिंक व्यू इनाम/,'g-ai':/AI सहायक/,'g-log':/एडमिन लॉग/};
+    function act(k){var q;
+      if(k==='tpl'||k==='promo'||k==='cust')return toTab(k);
+      if(k==='adminmade')return toTab('cust',function(){ADF=true;NTD=false});
+      if(k==='newtoday')return toTab('cust',function(){NTD=true;ADF=false});
+      if(GR[k]){q=grpOpen(GR[k]);if(q)rev(q.parentNode);return}
+      if(k==='svc'){q=grpOpen(GR['g-money']);var hd=document.querySelector('.svcw .svc');if(hd){var b=hd.children[2];if(b&&b.hidden&&hd.firstChild)hd.firstChild.click();rev(hd)}return}
+      if(k==='testers'&&window.__admTesters)return window.__admTesters();
+      var ID={leads:'lc-leads',apps:'lc-apps',delreq:'lc-delreq'};
+      if(ID[k]){if(!rev(document.getElementById(ID[k])))alert(k==='delreq'?'अभी खाता हटाने का कोई अनुरोध नहीं है।':'यह अभी नहीं खुल पाया, पेज रिफ़्रेश करें।');return}
+      if(k==='store')return rev(stTop);if(k==='ai')return rev(aiTop);if(k==='earn')return rev(ERB);
+      if(k==='resellers'||k==='resellers-add')return rev(RSB);
+      if(k==='more')return rev(MNU);
+      if(/^grp-/.test(k)&&window.__admM){window.__admM.open(k.slice(4));return rev(MNU.querySelector('[data-g="'+k.slice(4)+'"]'))}
+      if(/^t-/.test(k)){var n=0;(function t(){var T=window.LCAdmTools;if(T&&T[k.slice(2)]){T[k.slice(2)]();return}if(++n<60)setTimeout(t,250)})();return}}
+    function hc(){var k=location.hash.slice(1);if(!k||k==='push')return;if(k!=='resellers'&&k!=='resellers-add'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}setTimeout(function(){act(k)},k==='resellers'||k==='resellers-add'?400:0)}
+    hc();addEventListener('hashchange',hc)})();if(ST.y){[400,1200,2500].forEach(function(t){setTimeout(function(){if(Math.abs(window.scrollY-ST.y)>40)window.scrollTo(0,ST.y)},t)})}
   setInterval(function(){if(document.hidden)return;var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
     var busy=false;Array.prototype.forEach.call(document.querySelectorAll('#app input,#app textarea'),function(i){if((i.type==='file'&&i.files&&i.files.length)||(/^(text|search|url|number|tel|email|password|)$/.test(i.type)&&i.value))busy=true});
     Array.prototype.forEach.call(document.querySelectorAll('#app video'),function(v){if(!v.paused)busy=true});if(busy)return;saveSt();location.reload()},90000);
@@ -935,6 +965,6 @@ function lcPitch(c){
   return hi+'आपका LiveCard लाइव है 🎉 इसका पूरा फ़ायदा उठाइए:\n\n⭐ Google रिव्यू QR: काउंटर पर लगाइए, रिव्यू बढ़ाइए\n🎬 फ़्री प्रमोशन वीडियो: स्टेटस पर लगाइए\n📇 Mini CRM: ग्राहकों का फ़ॉलो-अप कभी न भूलें\n💌 शादी, जन्मदिन के डिजिटल निमंत्रण कार्ड\n\n👉 https://livecard.in/studio/'+free+end;
 }
 </script>
-<script src="/studio/lc-admfab.js" defer></script>
+<script src="/studio/lc-admfab.js?v=3" defer></script>
 <script>(function(){function g(){if(location.hash!=='#push')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}var n=0;(function t(){if(typeof window.lcPushSend==='function'){window.lcPushSend();return}if(++n<80)setTimeout(t,250)})()}g();addEventListener('hashchange',g)})();</script>
 <script src="/studio/app-update.js?v=7" defer></script></body></html>
