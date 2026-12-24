@@ -82,6 +82,7 @@ async function catalog(b: any) {
   const t0 = Date.now(), bytes = await makeCatalog(list);
   const day = new Date(Date.now() + 19800000).toISOString().slice(0, 10), name = `LiveCard-card-designs-${list.length}-${day}.pdf`;
   if (b.mode === "pdf") return { pdf: bytes, name, n: list.length };
+  if (b.mode === "dry") return { ok: true, n: list.length, size: bytes.length, ms: Date.now() - t0 };
   const { data: c } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
   const { data: k } = await sb.rpc("lc_pr_test_key");
   if (!k) return { error: "nokey", n: list.length };
