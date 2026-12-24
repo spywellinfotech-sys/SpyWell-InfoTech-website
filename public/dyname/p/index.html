@@ -13,12 +13,12 @@ a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radi
 (function(){
   var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',q=new URLSearchParams(location.search);
   var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1',cj=(q.get('cj')||'').replace(/[^a-f0-9]/g,'');
-  if(cj.length>=32)f='designs'; /* 24 Dec 2026: card designs PDF from the admin page / admin mail */
-  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)',designs:'विज़िटिंग कार्ड डिज़ाइन PDF'};
+  if(cj.length>=32){window.addEventListener('load',function(){designs(cj)});return} /* 24 Dec 2026: card designs (one PDF per card) from the admin page / admin mail */
+  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)'};
   var t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
-  if(!LB[f]||(!s&&d.length<32&&f!=='designs')){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
+  if(!LB[f]||(!s&&d.length<32)){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
   document.title=LB[f]+' · LiveCard';t.textContent=LB[f]+' बन रहा है…';
-  var src=f==='designs'?FN+'?cj='+cj:FN+'?'+(s?'sample=1':'d='+d)+'&f='+f,url=null,name='LiveCard-'+f+'.pdf';
+  var src=FN+'?'+(s?'sample=1':'d='+d)+'&f='+f,url=null,name='LiveCard-'+f+'.pdf';
   function save(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
   function fail(msg){sp.hidden=true;t.textContent='फ़ाइल नहीं बन पाई';m.className='e';m.textContent=msg;x.textContent='';var b=document.createElement('button');b.textContent='🔄 दोबारा कोशिश करें';b.onclick=function(){location.reload()};x.appendChild(b)}
   fetch(src).then(function(r){
@@ -33,4 +33,34 @@ a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radi
     save();
   }).catch(function(e){fail(String(e&&e.message||e).slice(0,200)||'थोड़ी देर बाद दोबारा खोलें।')});
 })();
-</script></body></html>
+</script>
+<script>
+/* 24 Dec 2026 John: "mera matlab alag alag copy se tha", "Physical card ka Purana Design hi thik hai": one PDF per card (original PVC design),
+   each file on its own button + all files in one ZIP (built here in the browser). */
+function designs(cj){
+  var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
+  document.title='विज़िटिंग कार्ड डिज़ाइन · LiveCard';t.textContent='विज़िटिंग कार्ड डिज़ाइन';m.textContent='लिस्ट आ रही है…';
+  function el(tg,a,tx){var e=document.createElement(tg);for(var k in a)e.setAttribute(k,a[k]);if(tx)e.textContent=tx;return e}
+  function b64(u8){var s='',n=0x8000;for(var i=0;i<u8.length;i+=n)s+=String.fromCharCode.apply(null,u8.subarray(i,i+n));return btoa(s)}
+  function saveBytes(u8,name,mime){
+    if(window.ViNative&&ViNative.saveFile){try{var u=ViNative.saveFile(b64(u8),name,mime);if(u&&ViNative.shareFile)ViNative.shareFile(u,mime);return}catch(e){}}
+    var url=URL.createObjectURL(new Blob([u8],{type:mime})),a=el('a',{href:url,download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000)}
+  function get(c){return fetch(FN+'?cj='+cj+'&s='+encodeURIComponent(c.slug)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})}
+  fetch(FN+'?cj='+cj+'&list=1').then(function(r){if(!r.ok)throw new Error('old');return r.json()}).then(function(d){
+    sp.hidden=true;var L=d.cards||[];m.textContent=L.length+' कार्ड · हर कार्ड की अलग PDF · असली PVC डिज़ाइन, असली साइज़, आगे + पीछे, 300 dpi';
+    var zb=el('button',{},'🗜️ सब '+L.length+' PDF एक ZIP में डाउनलोड करें'),zm=el('p',{class:'k'});x.appendChild(zb);x.appendChild(zm);
+    zb.onclick=function(){zb.disabled=true;var files={},i=0;
+      function next(){if(i>=L.length){zm.textContent='🗜️ ZIP बन रही है…';setTimeout(function(){var z=fflate.zipSync(files,{level:0});saveBytes(z,'LiveCard-card-designs-'+L.length+'.zip','application/zip');zm.textContent='✓ ZIP डाउनलोड हो गई';zb.disabled=false},30);return}
+        zm.textContent='⏳ '+(i+1)+'/'+L.length+' बन रही है: '+L[i].name;
+        get(L[i]).then(function(u8){files[L[i].file]=[u8,{level:0}];i++;next()}).catch(function(){zm.textContent='एक फ़ाइल नहीं बनी, दोबारा दबाएँ।';zb.disabled=false})}
+      next()};
+    var box=el('div',{style:'text-align:left;margin-top:14px'});x.appendChild(box);
+    L.forEach(function(c,i){var row=el('div',{style:'display:flex;align-items:center;gap:8px;border-top:1px solid #f1d1d3;padding:8px 0'});
+      row.appendChild(el('div',{style:'flex:1;min-width:0;font-size:14px'},(i+1)+'. '+c.name+' · '+c.code));
+      var b=el('button',{style:'width:auto;margin:0;padding:8px 12px;font-size:13px'},'⬇️ PDF');
+      b.onclick=function(){b.disabled=true;b.textContent='⏳';get(c).then(function(u8){saveBytes(u8,c.file,'application/pdf');b.textContent='✓ PDF';b.disabled=false}).catch(function(){b.textContent='दोबारा';b.disabled=false})};
+      row.appendChild(b);box.appendChild(row)});
+  }).catch(function(){sp.hidden=true;t.textContent='लिंक नहीं चल रहा';m.className='e';m.textContent='यह लिंक पुराना हो गया है (7 दिन)। एडमिन पैनल से दोबारा बनाएँ।'});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script></body></html>
