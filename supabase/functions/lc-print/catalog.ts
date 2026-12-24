@@ -36,26 +36,31 @@ export async function buildCatalogPdf(lib, a) {
     gcache.set(d, out); return out;
   }
   const f2 = (v) => Math.round(v * 100) / 100;
+  const gp = { x: 0, y: 0 };
+  // raw PDF operators per page, attached as one extra (compressed) content stream after pdf-lib's own drawing on that page
+  const rawBuf = new Map();
+  const raw = (page, str) => { const l = rawBuf.get(page); if (l) l.push(str); else rawBuf.set(page, [str]); };
   // text with its baseline at yb (pt, from page top), left x; align c/r inside w
   function text(page, k, t, x, yb, s, color, align, w) {
     t = String(t || ''); if (!t) return;
     const sh = shape(k, t), tw = sh.adv * s, sc = s / sh.upem;
     const ox = align === 'r' ? x + w - tw : align === 'c' ? x + (w - tw) / 2 : x;
-    const o = [ops.pushGraphicsState(), ops.setFillingRgbColor(color.red, color.green, color.blue)];
-    const X = (gx, px) => f2(ox + (gx + px) * sc), Y = (gy, py) => f2(A4H - (yb - (gy + py) * sc));
+    const X = (gx, px) => (ox + (gx + px) * sc).toFixed(2), Y = (gy, py) => (A4H - (yb - (gy + py) * sc)).toFixed(2);
+    let o = `q ${color.red.toFixed(3)} ${color.green.toFixed(3)} ${color.blue.toFixed(3)} rg\n`;
     for (const g of sh.gl) {
       if (!g.d) continue;
-      for (const c of gparse(g.d)) {
-        const a = c;
-        if (a[0] === 'M') o.push(ops.moveTo(X(g.x, a[1]), Y(g.y, a[2])));
-        else if (a[0] === 'L') o.push(ops.lineTo(X(g.x, a[1]), Y(g.y, a[2])));
-        else if (a[0] === 'Q') o.push(ops.appendQuadraticCurve(X(g.x, a[1]), Y(g.y, a[2]), X(g.x, a[3]), Y(g.y, a[4])));
-        else if (a[0] === 'C') o.push(ops.appendBezierCurve(X(g.x, a[1]), Y(g.y, a[2]), X(g.x, a[3]), Y(g.y, a[4]), X(g.x, a[5]), Y(g.y, a[6])));
-        else if (a[0] === 'Z') o.push(ops.closePath());
+      for (const a of gparse(g.d)) {
+        if (a[0] === 'M') o += `${X(g.x, a[1])} ${Y(g.y, a[2])} m\n`;
+        else if (a[0] === 'L') o += `${X(g.x, a[1])} ${Y(g.y, a[2])} l\n`;
+        else if (a[0] === 'Q') { // quadratic -> cubic (PDF has no quadratic curves); current point kept in cx/cy (font units)
+          const x1 = a[1], y1 = a[2], x2 = a[3], y2 = a[4];
+          o += `${X(g.x, gp.x + 2 / 3 * (x1 - gp.x))} ${Y(g.y, gp.y + 2 / 3 * (y1 - gp.y))} ${X(g.x, x2 + 2 / 3 * (x1 - x2))} ${Y(g.y, y2 + 2 / 3 * (y1 - y2))} ${X(g.x, x2)} ${Y(g.y, y2)} c\n`;
+        } else if (a[0] === 'C') o += `${X(g.x, a[1])} ${Y(g.y, a[2])} ${X(g.x, a[3])} ${Y(g.y, a[4])} ${X(g.x, a[5])} ${Y(g.y, a[6])} c\n`;
+        else if (a[0] === 'Z') o += 'h\n';
+        if (a[0] === 'M' || a[0] === 'L') { gp.x = a[1]; gp.y = a[2]; } else if (a[0] === 'Q') { gp.x = a[3]; gp.y = a[4]; } else if (a[0] === 'C') { gp.x = a[5]; gp.y = a[6]; }
       }
     }
-    o.push(ops.fill(), ops.popGraphicsState());
-    page.pushOperators(...o);
+    raw(page, o + 'f Q\n');
   }
   const clipOn = (page, x, yTop, w, h) => page.pushOperators(ops.pushGraphicsState(), ops.rectangle(x, A4H - yTop - h, w, h), ops.clip(), ops.endPath());
   const clipOff = (page) => page.pushOperators(ops.popGraphicsState());
@@ -73,16 +78,16 @@ export async function buildCatalogPdf(lib, a) {
     center('xb', c.name, 224, 440, 50, wine);
     const q = qrcode(0, 'M'); q.addData(String(c.url)); q.make();
     const n = q.getModuleCount(), qs = 292, cell = qs / n, x0 = W / 2 - qs / 2, y0 = 541 - qs / 2;
-    const o = [ops.pushGraphicsState(), ops.setFillingRgbColor(0, 0, 0)];
+    let o = 'q 0 0 0 rg\n';
     for (let r = 0; r < n; r++) {
       let cs = -1;
       for (let cc = 0; cc <= n; cc++) {
         const dark = cc < n && q.isDark(r, cc);
         if (dark && cs < 0) cs = cc;
-        if (!dark && cs >= 0) { const x = X(x0 + cs * cell), w = (cc - cs) * cell * S + 0.02, h = cell * S + 0.02, y = A4H - T(y0 + r * cell) - h; o.push(ops.rectangle(f2(x), f2(y), f2(w), f2(h))); cs = -1; }
+        if (!dark && cs >= 0) { const x = X(x0 + cs * cell), w = (cc - cs) * cell * S + 0.02, h = cell * S + 0.02, y = A4H - T(y0 + r * cell) - h; o += `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re\n`; cs = -1; }
       }
     }
-    o.push(ops.fill(), ops.popGraphicsState()); page.pushOperators(...o);
+    raw(page, o + 'f Q\n');
     center('b', String(c.url).replace(/^https?:\/\//, ''), 757, 370, 31, hex('#333333'));
     if (c.lcid && /^LC\d{7}$/.test(c.lcid)) { const sz = 22, w = shape('xb', c.lcid).adv * sz; center('xb', c.lcid, 880, 200, sz, rgb(0, 0, 0), 44 + w / 2); }
     clipOff(page);
@@ -133,5 +138,6 @@ export async function buildCatalogPdf(lib, a) {
     });
     text(pg, 'b', 'LiveCard.in · admin@livecard.in', 24, A4H - 16, 8.5, mut, 'l', 0);
   }
+  for (const [page, parts] of rawBuf) page.node.addContentStream(doc.context.register(doc.context.flateStream(parts.join(''))));
   return await doc.save();
 }
