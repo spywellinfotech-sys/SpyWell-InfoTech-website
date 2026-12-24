@@ -16,12 +16,27 @@ export async function buildCatalogPdf(lib, a) {
   const red = hex('#d4141c'), wine = hex('#7a0a10'), ink = hex('#1f2430'), mut = hex('#6b7280'), line = hex('#e5e7eb'), white = rgb(1, 1, 1);
   const hbf = {}; for (const k of ['xb', 'b']) { const face = new hb.Face(new hb.Blob(k === 'xb' ? a.fontXB : a.fontB)); hbf[k] = { font: new hb.Font(face), upem: face.upem || 1000 }; }
   const memo = new Map();
+  // shape by script runs: HarfBuzz guesses one script per buffer, so "QR, कार्ड लिंक" in one buffer would leave the Hindi unshaped
+  const DEV = /[\u0900-\u097F\uA8E0-\uA8FF\u1CD0-\u1CFF\u200C\u200D]/, NEUTRAL = /[\s.,:;·\-–—()\/&'"!?0-9×+]/;
+  function runs(txt) {
+    const out = []; let cur = '', dev = null;
+    for (const ch of Array.from(txt)) {
+      const d = DEV.test(ch) ? true : NEUTRAL.test(ch) ? null : false;
+      if (d === null || dev === null || d === dev) { cur += ch; if (d !== null) dev = d; }
+      else { out.push(cur); cur = ch; dev = d; }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
   function shape(k, txt) {
     const key = k + '\u0000' + txt; if (memo.has(key)) return memo.get(key);
-    const f = hbf[k], buf = new hb.Buffer(); buf.addText(txt); buf.guessSegmentProperties(); hb.shape(f.font, buf);
-    const inf = buf.getGlyphInfos(), pos = buf.getGlyphPositions(); let adv = 0; const gl = [];
-    inf.forEach((g, i) => { gl.push({ d: f.font.glyphToPath(g.codepoint), x: adv + pos[i].xOffset, y: pos[i].yOffset }); adv += pos[i].xAdvance; });
-    if (buf.destroy) buf.destroy();
+    const f = hbf[k]; let adv = 0; const gl = [];
+    for (const part of runs(txt)) {
+      const buf = new hb.Buffer(); buf.addText(part); buf.guessSegmentProperties(); hb.shape(f.font, buf);
+      const inf = buf.getGlyphInfos(), pos = buf.getGlyphPositions();
+      inf.forEach((g, i) => { gl.push({ d: f.font.glyphToPath(g.codepoint), x: adv + pos[i].xOffset, y: pos[i].yOffset }); adv += pos[i].xAdvance; });
+      if (buf.destroy) buf.destroy();
+    }
     const r = { adv: adv / f.upem, gl, upem: f.upem }; memo.set(key, r); return r;
   }
   const width = (k, t, s) => shape(k, String(t || '')).adv * s;
