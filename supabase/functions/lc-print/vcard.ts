@@ -298,8 +298,8 @@ export async function buildVisitingPdf(lib, a) {
     const tl = c.tagline || c.dealsin || 'मेरा डिजिटल विज़िटिंग कार्ड';
     C.text('b', tl, 4, 39.2, C.fit('b', tl, 6, 44), sub);
     const ln = String(c.url).replace(/^https?:\/\//, '');
-    C.text('xb', ln, 4, 46.5, C.fit('xb', ln, 6.4, 44), ink);
-    C.text('b', 'LiveCard ID: ' + c.lcid, 4, 50.5, 5.4, sub);
+    C.text('xb', ln, 4, 45, C.fit('xb', ln, 6.4, 44), ink);
+    C.text('b', 'LiveCard ID: ' + c.lcid, 4, 48.9, 5.4, sub);
   }
 
   // ---------- pages ----------
@@ -320,7 +320,9 @@ export async function buildVisitingPdf(lib, a) {
   const list = a.cards || [];
   for (let i = 0; i < list.length; i++) {
     const c = { ...list[i] }; c.photo = await emb(c.photo); c.logo = await emb(c.logo);
-    const h = hash(c.code || c.url), pal = PAL[h % PAL.length], tpl = Math.floor(h / PAL.length) % T.length;
+    // design from the LiveCard number, so neighbouring cards differ and a card always gets the same design
+    const num = parseInt(String(c.code || '').replace(/^LC/i, '').split('-')[0], 10), suf = parseInt(String(c.code || '').split('-')[1] || '0', 10) || 0;
+    const h = Number.isFinite(num) ? num + suf * 3 : hash(c.url), tpl = h % T.length, pal = PAL[(h * 7 + 3) % PAL.length];
     const P = newPage(), L = canvas(P, 0, 0, 1, 1);
     L.rect(0, 0, A4W, 40, pal.p);
     const no = (a.startIndex || 0) + i + 1;
@@ -333,7 +335,7 @@ export async function buildVisitingPdf(lib, a) {
     L.rrect(ox + 2, y1 + 3, CW, CH, 10, '#e5e7eb'); L.rrect(ox + 2, y2 + 3, CW, CH, 10, '#e5e7eb');
     const F = canvas(P, ox, y1, MM * Z, Z), B = canvas(P, ox, y2, MM * Z, Z);
     F.clipBegin(0, 0, W, H, 3); T[tpl](F, c, pal); F.clipEnd(); F.rrect(0, 0, W, H, 3, '#d1d5db', true, 0.15);
-    B.clipBegin(0, 0, W, H, 3); back(B, c, pal, h >>> 7); B.clipEnd(); B.rrect(0, 0, W, H, 3, '#d1d5db', true, 0.15);
+    B.clipBegin(0, 0, W, H, 3); back(B, c, pal, Math.floor(h / T.length)); B.clipEnd(); B.rrect(0, 0, W, H, 3, '#d1d5db', true, 0.15);
     const info = [c.url.replace(/^https?:\/\//, ''), 'साइज़ 85 × 54 mm (यहाँ 2× बड़ा)'].join('   ·   ');
     L.text('b', info, 0, A4H - 26, L.fit('b', info, 9.5, A4W - 60), '#6b7280', 'c', A4W);
   }
