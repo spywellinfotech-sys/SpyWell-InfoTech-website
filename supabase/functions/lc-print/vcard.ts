@@ -251,10 +251,12 @@ export async function buildVisitingPdf(lib, a) {
       let y2 = y + 6.6;
       if (c.desig) { C.text('b', c.desig, 6, y2, C.fit('b', c.desig, 6.6, W - 12), pal.a, 'c', W - 12); y2 += 4.3; }
       if (c.business) { C.text('xb', c.business, 6, y2, C.fit('xb', c.business, 7.6, W - 12), pal.t, 'c', W - 12); y2 += 4.6; }
+      if (c.dealsin && y2 < H - 17) C.text('b', c.dealsin, 10, y2, C.fit('b', c.dealsin, 5.6, W - 20), pal.a, 'c', W - 20);
       const l1 = [phone(c.mobile), c.email].filter(Boolean).join('   ·   ');
-      C.text('b', l1, 8, H - 9.2, C.fit('b', l1, 6.2, W - 16), pal.t, 'c', W - 16);
       const l2 = [c.addr, c.web].filter(Boolean).join('  ·  ');
-      if (l2) C.text('b', l2, 10, H - 5, C.fit('b', l2, 5.4, W - 20), pal.t, 'c', W - 20);
+      const L = C.lines('b', l2, 5.6, W - 34, 2, 4.8), base = H - 4.6 - (L.ls.length ? (L.ls.length - 1) * L.pt * 0.42 : 0);
+      C.text('b', l1, 12, base - (L.ls.length ? 4.4 : 0), C.fit('b', l1, 6.4, W - 24), pal.t, 'c', W - 24);
+      L.ls.forEach((l, i) => C.text('b', l, 17, base + i * L.pt * 0.42, L.pt, pal.t, 'c', W - 34));
     },
     // 4: dark
     function (C, c, pal) {
@@ -294,11 +296,11 @@ export async function buildVisitingPdf(lib, a) {
     C.text('xb', 'स्कैन करें · Scan Me', W - 35, 39.8, 6.2, pal.p, 'c', 29);
     const ink = dark ? WHITE : pal.t, sub = dark ? pal.g : pal.a;
     if (badge) { C.circle(16, 17, 10.6, WHITE); C.image(badge, 6.2, 7.2, 19.6, 19.6, 'circle', 50); }
-    C.text('xb', c.business || c.name, 4, 34.5, C.fit('xb', c.business || c.name, 9, 44), ink);
-    const tl = c.tagline || c.dealsin || 'मेरा डिजिटल विज़िटिंग कार्ड';
-    C.text('b', tl, 4, 39.2, C.fit('b', tl, 6, 44), sub);
+    C.text('xb', c.business || c.name, 4, 34.5, C.fit('xb', c.business || c.name, 9, 43), ink);
+    const tl = c.tagline || c.dealsin || 'मेरा डिजिटल विज़िटिंग कार्ड', TL = C.lines('b', tl, 6, 43, 2, 4.8);
+    TL.ls.forEach((l, i) => C.text('b', l, 4, 39 + i * TL.pt * 0.4, TL.pt, sub));
     const ln = String(c.url).replace(/^https?:\/\//, '');
-    C.text('xb', ln, 4, 45, C.fit('xb', ln, 6.4, 44), ink);
+    C.text('xb', ln, 4, 45.2, C.fit('xb', ln, 6.4, 43), ink);
     C.text('b', 'LiveCard ID: ' + c.lcid, 4, 48.9, 5.4, sub);
   }
 

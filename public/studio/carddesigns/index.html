@@ -40,7 +40,7 @@ try{var r=await call({action:'catalog_list'});var j=await r.json();L=(j&&j.cards
 if(!L.length){app.innerHTML='<div class="c e">कार्ड की लिस्ट नहीं आई, थोड़ी देर बाद पेज दोबारा खोलें।</div>';return}
 L.reverse(); // newest first
 var dock=document.getElementById('dock'),cnt=document.getElementById('cnt'),msg=document.getElementById('msg'),bM=document.getElementById('mail'),bD=document.getElementById('dl');dock.hidden=false;
-var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड का डिज़ाइन चाहिए उन्हें चुनें। एक PDF बनेगी: पहले पेज पर कार्ड का आगे-पीछे का हिस्सा, फिर हर पेज पर 9 कार्ड (नाम, QR, लिंक, LiveCard ID)।'})]);
+var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड का डिज़ाइन चाहिए उन्हें चुनें। एक PDF बनेगी: हर कार्ड का अपना डिज़ाइन, हर पेज पर एक कार्ड (आगे: नाम, बिज़नेस, फ़ोटो/लोगो, फ़ोन, पता · पीछे: QR, लिंक, LiveCard ID)। 70 कार्ड में करीब एक मिनट लगता है।'})]);
 var q=h('input',{type:'search',placeholder:'नाम, LC ID या बिज़नेस से खोजें'});q.oninput=function(){Q=q.value.trim().toLowerCase();draw()};head.appendChild(h('div',{style:'margin-top:10px'},[q]));
 var bar=h('div',{class:'bar'});
 bar.appendChild(h('button',{class:'chip',text:'✅ सब चुनें',onclick:function(){vis().forEach(function(c){SEL[c.slug]=1});draw()}}));
@@ -57,19 +57,31 @@ function draw(){list.textContent='';var v=vis();
   upd()}
 function upd(){var n=chosen().length;cnt.textContent=n?n+' कार्ड चुने':'कोई कार्ड नहीं चुना';bM.disabled=bD.disabled=!n}
 function busy(on,t){bM.disabled=bD.disabled=on||!chosen().length;msg.className='k';msg.textContent=t||''}
-bM.onclick=async function(){var c=chosen();if(!c.length)return;busy(true,'⏳ '+c.length+' कार्ड की PDF बन रही है और मेल जा रहा है…');
-  try{var r=await call({action:'catalog',mode:'mail',slugs:c.map(function(x){return x.slug})});var j=await r.json();
-    if(j&&j.ok){busy(false);msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड की PDF '+j.to+' पर भेज दी ('+(j.size/1048576).toFixed(1)+' MB)'}
-    else{busy(false);msg.className='e';msg.textContent=j&&j.error==='nokey'?'मेल सेटअप (Brevo) बाकी है, "आपसे चाहिए" पेज देखें। PDF डाउनलोड कर सकते हैं।':'मेल नहीं गया'+(j&&j.detail?' ('+String(j.detail).slice(0,120)+')':'')+'। PDF डाउनलोड कर सकते हैं।'}}
-  catch(e){busy(false);msg.className='e';msg.textContent='नेटवर्क दिक्कत, दोबारा दबाएँ।'}};
-bD.onclick=async function(){var c=chosen();if(!c.length)return;busy(true,'⏳ PDF बन रही है…');
-  try{var r=await call({action:'catalog',mode:'pdf',slugs:c.map(function(x){return x.slug})});
-    if(!r.ok||(r.headers.get('content-type')||'').indexOf('pdf')<0)throw 0;
-    var bl=await r.blob(),cd=r.headers.get('content-disposition')||'',m=/filename="([^"]+)"/.exec(cd),nm=m?m[1]:'LiveCard-card-designs.pdf';
-    if(window.ViNative&&window.ViNative.saveFile){var fr=new FileReader();fr.onload=function(){try{var u=window.ViNative.saveFile(String(fr.result).split(',')[1],nm,'application/pdf');if(u&&window.ViNative.shareFile)window.ViNative.shareFile(u,'application/pdf')}catch(e){}};fr.readAsDataURL(bl)}
-    else{var u=URL.createObjectURL(bl),x=h('a',{href:u,download:nm});document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
-    busy(false);msg.className='ok';msg.textContent='✅ '+nm+' डाउनलोड हो गई'}
-  catch(e){busy(false);msg.className='e';msg.textContent='PDF नहीं बनी, दोबारा दबाएँ।'}};
+async function run(mode){var c=chosen();if(!c.length)return;
+  busy(true,'⏳ '+c.length+' कार्ड की PDF बन रही है…');
+  try{var r=await call({action:'catalog',mode:mode,slugs:c.map(function(x){return x.slug})});var j=await r.json();
+    if(!j||!j.ok){busy(false);msg.className='e';msg.textContent='PDF शुरू नहीं हुई, दोबारा दबाएँ।';return}
+    var tok=j.job,t0=Date.now();
+    while(true){await new Promise(function(res){setTimeout(res,3000)});
+      var st=await (await call({action:'catalog_status',job:tok})).json();
+      if(!st||st.error){if(Date.now()-t0>300000){busy(false);msg.className='e';msg.textContent='PDF नहीं बन पाई, दोबारा दबाएँ।';return}continue}
+      if(st.status==='failed'){busy(false);msg.className='e';msg.textContent='PDF नहीं बन पाई, दोबारा दबाएँ।';return}
+      if(st.status!=='done'){msg.textContent='⏳ PDF बन रही है… '+Math.min(st.n,st.done*6)+'/'+st.n+' कार्ड';if(Date.now()-t0>600000){busy(false);msg.className='e';msg.textContent='बहुत देर लग रही है, थोड़ी देर बाद दोबारा दबाएँ।';return}continue}
+      if(mode==='mail'){
+        if(!st.mail_state){msg.textContent='📧 मेल जा रहा है…';if(Date.now()-t0<600000)continue}
+        busy(false);
+        if(st.mail_state==='sent'){msg.className='ok';msg.textContent='✅ '+st.n+' कार्ड की PDF admin@livecard.in पर भेज दी ('+(st.size/1048576).toFixed(1)+' MB)'}
+        else if(st.mail_state==='link'){msg.className='ok';msg.textContent='✅ फ़ाइल बड़ी थी, admin@livecard.in पर डाउनलोड लिंक भेजा'}
+        else{msg.className='e';msg.textContent='मेल नहीं गया। PDF डाउनलोड कर सकते हैं।'}
+        addDl(st.url);return}
+      busy(false);msg.className='ok';msg.textContent='✅ PDF तैयार ('+(st.size/1048576).toFixed(1)+' MB)';addDl(st.url);save(tok);return}
+  }catch(e){busy(false);msg.className='e';msg.textContent='नेटवर्क दिक्कत, दोबारा दबाएँ।'}}
+function addDl(url){if(!url)return;var old=document.getElementById('dlk');if(old)old.remove();var a=h('a',{id:'dlk',href:url,target:'_blank',text:'⬇️ PDF खोलें / डाउनलोड करें',style:'display:inline-block;margin-top:6px;font-weight:800;color:#d4141c'});msg.parentNode.appendChild(a)}
+async function save(tok){try{var r=await fetch(FN+'?cj='+tok);if(!r.ok)return;var bl=await r.blob(),cd=r.headers.get('content-disposition')||'',m=/filename="([^"]+)"/.exec(cd),nm=m?m[1]:'LiveCard-card-designs.pdf';
+  if(window.ViNative&&window.ViNative.saveFile){var fr=new FileReader();fr.onload=function(){try{var u=window.ViNative.saveFile(String(fr.result).split(',')[1],nm,'application/pdf');if(u&&window.ViNative.shareFile)window.ViNative.shareFile(u,'application/pdf')}catch(e){}};fr.readAsDataURL(bl)}
+  else{var u=URL.createObjectURL(bl),x=h('a',{href:u,download:nm});document.body.appendChild(x);x.click();x.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}}catch(e){}}
+bM.onclick=function(){run('mail')};
+bD.onclick=function(){run('pdf')};
 draw();
 })();
 </script></body></html>
