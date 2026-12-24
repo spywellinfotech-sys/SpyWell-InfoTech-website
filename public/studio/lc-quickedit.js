@@ -26,7 +26,7 @@
      (professional cards: no business / deals-in). The super admin making a card for a customer is not held to this. */
   var REQ_MORE = { business: 1, designation: 1, dealsin: 1, city: 1, address: 1, email: 1 };
   function lcReq(type, k, kind) {
-    if (REQ[type] && lcReq(type, k, (typeof curKind !== 'undefined' ? curKind : ''))) return 1;
+    if (REQ[type] && REQ[type][k]) return 1;
     if (type !== 'visiting' || window.__lcAdm === true || !REQ_MORE[k]) return 0;
     if ((kind === 'portfolio' || kind === 'student') && (k === 'business' || k === 'dealsin')) return 0;
     return 1;
