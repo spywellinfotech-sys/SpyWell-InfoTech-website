@@ -44,7 +44,7 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 <script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261220alt"></script><script src="/studio/lc-quickpub.js"></script>
 <script>
 (async function(){
-var VER='rs-1.0.1';
+var VER='rs-1.0.2';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -59,7 +59,7 @@ function vid(){var c=h('div',{class:'c',style:'text-align:center'});c.appendChil
   var box=h('div',{class:'yt'}),bt=h('button',{type:'button','aria-label':'वीडियो चलाएँ'});
   var im=h('img',{src:'https://i.ytimg.com/vi/'+YT+'/hqdefault.jpg',alt:'LiveCard रीसेलर वीडियो',loading:'lazy',decoding:'async'});im.onerror=function(){im.remove()};
   bt.appendChild(im);bt.appendChild(h('span',{class:'pl'}));bt.appendChild(h('span',{class:'tp',text:'▶ वीडियो चलाएँ'}));box.appendChild(bt);
-  bt.onclick=function(){var f=h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+YT+'?autoplay=1&rel=0&playsinline=1&modestbranding=1',title:'LiveCard रीसेलर वीडियो',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'});box.textContent='';box.appendChild(f)};
+  bt.onclick=function(){var f=h('iframe',{src:'https://www.youtube.com/embed/'+YT+'?autoplay=1&rel=0&playsinline=1&modestbranding=1',title:'LiveCard रीसेलर वीडियो',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'});box.textContent='';box.appendChild(f)};
   c.appendChild(box);c.appendChild(h('a',{href:'https://www.youtube.com/shorts/'+YT,target:'_blank',rel:'noopener',class:'sb',style:'margin-top:10px',text:'YouTube पर देखें ↗'}));return c}
 if(!window.supabase){app.innerHTML='<div class="c e">लोड नहीं हो पाया। इंटरनेट जाँचकर दोबारा खोलें।</div>';return}
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
