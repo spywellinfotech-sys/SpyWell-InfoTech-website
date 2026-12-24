@@ -92,10 +92,7 @@ async function catalog(b: any) {
 <p style="margin:0 0 12px">PDF इस मेल के साथ लगी है (${(bytes.length / 1048576).toFixed(1)} MB)। पहले पेज पर कार्ड का आगे और पीछे का हिस्सा असली साइज़ में है, फिर हर पेज पर 9 कार्ड।</p>
 <table style="border-collapse:collapse;font-size:13px;margin:0 0 12px">${rows}</table>
 <p style="color:#999;font-size:12px">LiveCard.in · एडमिन पैनल से भेजा गया</p></div>`;
-  const text = `LiveCard विज़िटिंग कार्ड डिज़ाइन PDF: ${list.length} कार्ड (PDF साथ में)
-
-` + list.map((x, i) => `${i + 1}. ${x.name} · ${x.code}${x.business ? " · " + x.business : ""}`).join("
-");
+  const text = `LiveCard विज़िटिंग कार्ड डिज़ाइन PDF: ${list.length} कार्ड (PDF साथ में)\n\n` + list.map((x, i) => `${i + 1}. ${x.name} · ${x.code}${x.business ? " · " + x.business : ""}`).join("\n");
   await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to, toName: "LiveCard Admin",
     subject: `LiveCard विज़िटिंग कार्ड डिज़ाइन · ${list.length} कार्ड · ${day}`, html, text, files: [{ name, bytes }] });
   return { ok: true, n: list.length, to, size: bytes.length, ms: Date.now() - t0, name };
