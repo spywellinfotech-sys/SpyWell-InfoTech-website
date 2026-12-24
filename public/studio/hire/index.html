@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>नौकरी आवेदन (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<!-- John 24 Dec 2026: "Application Form bana do Website pe Ek" (Sales Executive poster). Applications from livecard.in/apply/ (edge fn lc-apply).
+     Admin: list, call / WhatsApp, resume (private bucket lc-hire-resumes, signed link), status new/called/selected/rejected, note, delete; share link + QR. -->
+<style>
+:root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:760px;margin:auto;padding:12px 12px 60px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:12px 0}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid #f1c4c6;background:#fff;color:var(--w);border-radius:999px;padding:7px 12px;font-weight:800;font-size:13.5px;cursor:pointer}
+.tab.on{background:var(--r);color:#fff;border-color:var(--r)}
+.a h3{margin:0;font-size:16px}.a .m{font-size:13px;color:var(--mut);margin-top:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.b{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-block;background:#fff;color:var(--w);border:1.5px solid #f1c4c6}
+.b.call{background:var(--r);color:#fff;border-color:var(--r)}.b.wa{background:var(--g);color:#fff;border-color:var(--g)}
+.st{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.s-new{background:#fee2e2;color:#991b1b}.s-called{background:#fef3c7;color:#92400e}.s-selected{background:#dcfce7;color:#166534}.s-rejected{background:#e5e7eb;color:#374151}
+dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:10px 0 0;font-size:14px}dt{color:var(--mut)}dd{margin:0;font-weight:600;word-break:break-word}
+select,textarea{font:14px system-ui,sans-serif;border:1.5px solid #d6d9e0;border-radius:10px;padding:8px}textarea{width:100%;min-height:44px}
+.share{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.share img{width:130px;height:130px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.lnk{font-weight:800;font-size:17px;color:var(--w);word-break:break-all}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">←</a><b>🧑‍💼 नौकरी आवेदन</b></div>
+<div class="wrap">
+<div class="c"><div class="share"><img id="qr" alt="QR livecard.in/apply"><div style="flex:1;min-width:200px">
+ <div class="k">पोस्टर और WhatsApp के लिए लिंक</div><div class="lnk">www.livecard.in/apply</div>
+ <div class="row"><button class="b" id="cp">📋 लिंक कॉपी</button><a class="b" id="dq" download="LiveCard-apply-QR.png">⬇️ QR डाउनलोड</a><a class="b" href="/apply/" target="_blank">👀 फ़ॉर्म देखें</a></div>
+ <div class="k" style="margin-top:6px">हर आवेदन admin@livecard.in पर मेल से भी आता है (रिज़्यूमे साथ में)।</div></div></div></div>
+<div class="c"><div class="tabs" id="tabs"></div></div>
+<div id="list"><div class="c k">लोड हो रहा है…</div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/qr.js"></script>
+<script>
+(async function(){
+var PK='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',URL_='https://livecard.in/apply/?src=qr';
+try{var cv=document.createElement('canvas');window.StudioQR.draw(cv,URL_,800,'H');var u=cv.toDataURL('image/png');document.getElementById('qr').src=u;document.getElementById('dq').href=u}catch(e){}
+document.getElementById('cp').onclick=function(){var t='https://www.livecard.in/apply';(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){document.getElementById('cp').textContent='✅ कॉपी हो गया'}).catch(function(){prompt('लिंक',t)})};
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',PK,{auth:{storageKey:'spywell-studio-auth'}});
+var list=document.getElementById('list'),tabs=document.getElementById('tabs');
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){list.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
+var ST={new:'नया',called:'कॉल किया',selected:'चुना गया',rejected:'नहीं चुना'},EXP={fresher:'फ़्रेशर',lt1:'1 साल से कम','1to3':'1–3 साल',gt3:'3+ साल'};
+var L=[],F='all';
+async function load(){var r=await sb.rpc('lc_admin_hire_apps');if(r.error){list.innerHTML='<div class="c e">लिस्ट नहीं आई, पेज दोबारा खोलें।</div>';return}L=r.data||[];draw()}
+function when(t){var d=new Date(t);return d.toLocaleDateString('hi-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})}
+function draw(){tabs.textContent='';
+ [['all','सभी'],['new','नए'],['called','कॉल किया'],['selected','चुने गए'],['rejected','नहीं चुने']].forEach(function(t){var n=t[0]==='all'?L.length:L.filter(function(x){return x.status===t[0]}).length;
+  tabs.appendChild(h('button',{class:'tab'+(F===t[0]?' on':''),text:t[1]+' ('+n+')',onclick:function(){F=t[0];draw()}}))});
+ list.textContent='';var v=L.filter(function(x){return F==='all'||x.status===F});
+ if(!v.length){list.appendChild(h('div',{class:'c k',text:L.length?'इसमें कोई आवेदन नहीं।':'अभी कोई आवेदन नहीं आया। पोस्टर पर www.livecard.in/apply लिंक या ऊपर का QR लगाएँ।'}));return}
+ v.forEach(function(x){var mob=x.mobile,sel=h('select',{},Object.keys(ST).map(function(k){var o=h('option',{value:k,text:ST[k]});if(k===x.status)o.selected=true;return o}));
+  var note=h('textarea',{placeholder:'नोट (जैसे: सोमवार को इंटरव्यू)'});note.value=x.admin_note||'';
+  sel.onchange=async function(){var r=await sb.rpc('lc_admin_hire_set',{p_id:x.id,p_status:sel.value,p_note:null});if(!r.error){x.status=sel.value;draw()}else alert('नहीं बदला')};
+  var sv=h('button',{class:'b',text:'💾 नोट सेव',onclick:async function(){var r=await sb.rpc('lc_admin_hire_set',{p_id:x.id,p_status:null,p_note:note.value});sv.textContent=r.error?'❌ नहीं हुआ':'✅ सेव';x.admin_note=note.value}});
+  var rsBtn=x.resume_path?h('button',{class:'b',text:'📄 रिज़्यूमे',onclick:async function(){var r=await sb.storage.from('lc-hire-resumes').createSignedUrl(x.resume_path,600);if(r.data&&r.data.signedUrl)window.open(r.data.signedUrl,'_blank');else alert('रिज़्यूमे नहीं खुला')}}):null;
+  var del=h('button',{class:'b',text:'🗑 हटाएँ',onclick:async function(){if(!confirm(x.name+' का आवेदन हमेशा के लिए हटाएँ?'))return;var r=await sb.rpc('lc_admin_hire_del',{p_id:x.id});if(r.error){alert('नहीं हटा');return}if(r.data&&r.data.resume)await sb.storage.from('lc-hire-resumes').remove([r.data.resume]);L=L.filter(function(y){return y.id!==x.id});draw()}});
+  var wt='नमस्ते '+x.name+' जी, LiveCard से बात कर रहे हैं। आपने Sales Executive की नौकरी के लिए आवेदन किया था।';
+  list.appendChild(h('div',{class:'c a'},[
+   h('div',{style:'display:flex;gap:8px;align-items:flex-start'},[h('div',{style:'flex:1;min-width:0'},[h('h3',{text:x.name+(x.is_test?' (TEST)':'')}),h('div',{class:'m',text:'#'+x.id+' · '+x.city+' · '+when(x.created_at)+(x.source&&x.source!=='direct'?' · '+x.source:'')})]),h('span',{class:'st s-'+x.status,text:ST[x.status]})]),
+   h('dl',{},[h('dt',{text:'मोबाइल'}),h('dd',{text:mob}),h('dt',{text:'ईमेल'}),h('dd',{text:x.email||'-'}),h('dt',{text:'अनुभव'}),h('dd',{text:EXP[x.experience]||x.experience||'-'}),
+    h('dt',{text:'अभी का काम'}),h('dd',{text:x.current_work||'-'}),h('dt',{text:'टू-व्हीलर'}),h('dd',{text:x.two_wheeler===true?'हाँ':x.two_wheeler===false?'नहीं':'-'}),
+    h('dt',{text:'भाषाएँ'}),h('dd',{text:(x.languages||[]).join(', ')||'-'}),h('dt',{text:'क्यों चुनें'}),h('dd',{text:x.why||'-'}),
+    h('dt',{text:'मेल'}),h('dd',{text:x.mail_state==='sent'?'✅ admin@livecard.in पर गया':x.mail_state==='wait'?'⏳ थोड़ी देर में जाएगा':'-'})]),
+   h('div',{class:'row'},[h('a',{class:'b call',href:'tel:+91'+mob,text:'📞 कॉल'}),h('a',{class:'b wa',href:'https://wa.me/91'+mob+'?text='+encodeURIComponent(wt),target:'_blank',text:'💬 WhatsApp'}),rsBtn,sel]),
+   h('div',{style:'margin-top:8px'},[note]),h('div',{class:'row'},[sv,del])]))})}
+load();
+})();
+</script></body></html>

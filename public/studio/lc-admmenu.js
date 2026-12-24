@@ -32,6 +32,7 @@
     { id: 'users', ic: '👥', t: 'यूज़र और लीड', c: '#92400e,#d97706', items: [
       ['🙋', 'लीड बॉक्स', '#leads', 'leads'],
       ['📝', 'नई लीड जोड़ें', '/studio/#lcadm=newlead'],
+      ['🧑‍💼', 'आवेदन · नौकरी (livecard.in/apply)', '/studio/hire/', 'hire'],
       ['🔍', 'यूज़र खोजें · पूरा डेटा एक पेज पर', 'tool:search'],
       ['👥', 'सभी ग्राहक', '#cust'],
       ['🆕', 'आज नए यूज़र', '#newtoday'],
@@ -99,11 +100,12 @@
     P.push(rpc('lc_admin_dock').then(function (d) { if (d) { c.leads = +d.leads_new || 0; c.orders = +d.store_new || 0; } }).catch(function () { }));
     P.push(rpc('lc_admin_print_alerts').then(function (d) { if (d) c.print = +d.n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_setup').then(function (d) { if (!d) return; var R = d.ret || {}; c.setup = (d.alerts || []).filter(function (x) { return x.lvl === 'red'; }).length + [!!d.key, !!d.printer, !!(R.name && R.addr && R.phone), d.rate_pvc > 0 && d.rate_nfc > 0].filter(function (x) { return !x; }).length; }).catch(function () { }));
+    P.push(rpc('lc_admin_hire_apps_new').then(function (n) { c.hire = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_delete_requests').then(function (L) { if (L) c.del = L.filter(function (x) { return x.status === 'pending'; }).length; }).catch(function () { }));
     loading = Promise.all(P).then(function () { loading = null; cnt = c; try { sessionStorage.setItem(CK, JSON.stringify({ ts: Date.now(), c: c })); } catch (e) { } subs.forEach(function (f) { try { f(c); } catch (e) { } }); return c; });
     return loading;
   }
-  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del'].forEach(function (k) { n += +c[k] || 0; }); return n; }
+  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire'].forEach(function (k) { n += +c[k] || 0; }); return n; }
   setInterval(function () { if (subs.length && !document.hidden) counts(true); }, 60000);
 
   /* ---------- look ---------- */
