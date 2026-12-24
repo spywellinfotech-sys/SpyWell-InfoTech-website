@@ -13,7 +13,7 @@
 //   {action:'catalog', slugs?:[], mode:'mail'|'pdf'} admin (or x-lc-key): one A4 PDF with the PVC design of the chosen cards (all if none),
 //                          mailed to admin@livecard.in with the PDF attached (mode mail) or returned for download (mode pdf).
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } from "npm:pdf-lib@1.17.1";
+import { PDFDocument, rgb, pushGraphicsState, popGraphicsState, rectangle, clip, endPath, fill, moveTo, lineTo, appendBezierCurve, appendQuadraticCurve, closePath, setFillingRgbColor } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
 import * as hb from "npm:harfbuzzjs@1.6.4";
 import { buildCardPdf, buildLabelPdf, buildQrPdf } from "./card.ts";
@@ -71,9 +71,9 @@ async function liveCards() {
   });
 }
 async function makeCatalog(list: any[]) {
-  const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
+  const [front, back, fontXB, fontB] = await Promise.all(["cat-front.jpg", "cat-back.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
   const when = new Date().toLocaleDateString("hi-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
-  return await buildCatalogPdf({ PDFDocument, rgb, qrcode, hb, ops: { pushGraphicsState, popGraphicsState, rectangle, clip, endPath } }, { front, back, fontXB, fontB, cards: list, when });
+  return await buildCatalogPdf({ PDFDocument, rgb, qrcode, hb, ops: { pushGraphicsState, popGraphicsState, rectangle, clip, endPath, fill, moveTo, lineTo, appendBezierCurve, appendQuadraticCurve, closePath, setFillingRgbColor } }, { front, back, fontXB, fontB, cards: list, when });
 }
 async function catalog(b: any) {
   const all = await liveCards(), want = Array.isArray(b.slugs) ? new Set(b.slugs.map((x: unknown) => String(x))) : null;

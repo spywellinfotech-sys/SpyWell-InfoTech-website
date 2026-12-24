@@ -26,14 +26,36 @@ export async function buildCatalogPdf(lib, a) {
   }
   const width = (k, t, s) => shape(k, String(t || '')).adv * s;
   const fit = (k, t, s, w, min = 5) => { while (s > min && width(k, t, s) > w) s -= 0.25; return s; };
+  // Glyph outlines parsed once per glyph into numbers (font units), then written as raw PDF path operators
+  // (pdf-lib's drawSvgPath parser is too slow for 70+ cards inside the edge function's CPU limit).
+  const gcache = new Map();
+  function gparse(d) {
+    if (gcache.has(d)) return gcache.get(d);
+    const out = [], re = /([MLQCZ])|(-?[\d.]+(?:e-?\d+)?)/g; let m, cur = null;
+    while ((m = re.exec(d))) { if (m[1]) { cur = [m[1]]; out.push(cur); } else if (cur) cur.push(+m[2]); }
+    gcache.set(d, out); return out;
+  }
+  const f2 = (v) => Math.round(v * 100) / 100;
   // text with its baseline at yb (pt, from page top), left x; align c/r inside w
   function text(page, k, t, x, yb, s, color, align, w) {
     t = String(t || ''); if (!t) return;
     const sh = shape(k, t), tw = sh.adv * s, sc = s / sh.upem;
     const ox = align === 'r' ? x + w - tw : align === 'c' ? x + (w - tw) / 2 : x;
-    let d = '';
-    for (const g of sh.gl) { if (!g.d) continue; d += g.d.replace(/(-?[\d.]+(?:e-?\d+)?)[ ,](-?[\d.]+(?:e-?\d+)?)/g, (_, px, py) => (ox + (g.x + +px) * sc).toFixed(2) + ' ' + (yb - (g.y + +py) * sc).toFixed(2)) + ' '; }
-    if (d) page.drawSvgPath(d, { x: 0, y: A4H, color, borderWidth: 0 });
+    const o = [ops.pushGraphicsState(), ops.setFillingRgbColor(color.red, color.green, color.blue)];
+    const X = (gx, px) => f2(ox + (gx + px) * sc), Y = (gy, py) => f2(A4H - (yb - (gy + py) * sc));
+    for (const g of sh.gl) {
+      if (!g.d) continue;
+      for (const c of gparse(g.d)) {
+        const a = c;
+        if (a[0] === 'M') o.push(ops.moveTo(X(g.x, a[1]), Y(g.y, a[2])));
+        else if (a[0] === 'L') o.push(ops.lineTo(X(g.x, a[1]), Y(g.y, a[2])));
+        else if (a[0] === 'Q') o.push(ops.appendQuadraticCurve(X(g.x, a[1]), Y(g.y, a[2]), X(g.x, a[3]), Y(g.y, a[4])));
+        else if (a[0] === 'C') o.push(ops.appendBezierCurve(X(g.x, a[1]), Y(g.y, a[2]), X(g.x, a[3]), Y(g.y, a[4]), X(g.x, a[5]), Y(g.y, a[6])));
+        else if (a[0] === 'Z') o.push(ops.closePath());
+      }
+    }
+    o.push(ops.fill(), ops.popGraphicsState());
+    page.pushOperators(...o);
   }
   const clipOn = (page, x, yTop, w, h) => page.pushOperators(ops.pushGraphicsState(), ops.rectangle(x, A4H - yTop - h, w, h), ops.clip(), ops.endPath());
   const clipOff = (page) => page.pushOperators(ops.popGraphicsState());
@@ -51,16 +73,16 @@ export async function buildCatalogPdf(lib, a) {
     center('xb', c.name, 224, 440, 50, wine);
     const q = qrcode(0, 'M'); q.addData(String(c.url)); q.make();
     const n = q.getModuleCount(), qs = 292, cell = qs / n, x0 = W / 2 - qs / 2, y0 = 541 - qs / 2;
-    let d = '';
+    const o = [ops.pushGraphicsState(), ops.setFillingRgbColor(0, 0, 0)];
     for (let r = 0; r < n; r++) {
       let cs = -1;
       for (let cc = 0; cc <= n; cc++) {
         const dark = cc < n && q.isDark(r, cc);
         if (dark && cs < 0) cs = cc;
-        if (!dark && cs >= 0) { const x = X(x0 + cs * cell), y = T(y0 + r * cell), w = (cc - cs) * cell * S + 0.02, h = cell * S + 0.02; d += `M${x.toFixed(2)} ${y.toFixed(2)}h${w.toFixed(2)}v${h.toFixed(2)}h${(-w).toFixed(2)}Z`; cs = -1; }
+        if (!dark && cs >= 0) { const x = X(x0 + cs * cell), w = (cc - cs) * cell * S + 0.02, h = cell * S + 0.02, y = A4H - T(y0 + r * cell) - h; o.push(ops.rectangle(f2(x), f2(y), f2(w), f2(h))); cs = -1; }
       }
     }
-    if (d) page.drawSvgPath(d, { x: 0, y: A4H, color: rgb(0, 0, 0), borderWidth: 0 });
+    o.push(ops.fill(), ops.popGraphicsState()); page.pushOperators(...o);
     center('b', String(c.url).replace(/^https?:\/\//, ''), 757, 370, 31, hex('#333333'));
     if (c.lcid && /^LC\d{7}$/.test(c.lcid)) { const sz = 22, w = shape('xb', c.lcid).adv * sz; center('xb', c.lcid, 880, 200, sz, rgb(0, 0, 0), 44 + w / 2); }
     clipOff(page);
