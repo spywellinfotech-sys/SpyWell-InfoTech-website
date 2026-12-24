@@ -12,12 +12,13 @@ a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radi
    printers get livecard.in/p/?d=<token>&f=front|back|both|address; this page fetches the file (built on click) and saves it with its LC-ID name. */
 (function(){
   var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',q=new URLSearchParams(location.search);
-  var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1';
-  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)'};
+  var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1',cj=(q.get('cj')||'').replace(/[^a-f0-9]/g,'');
+  if(cj.length>=32)f='designs'; /* 24 Dec 2026: card designs PDF from the admin page / admin mail */
+  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)',designs:'विज़िटिंग कार्ड डिज़ाइन PDF'};
   var t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
-  if(!LB[f]||(!s&&d.length<32)){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
+  if(!LB[f]||(!s&&d.length<32&&f!=='designs')){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
   document.title=LB[f]+' · LiveCard';t.textContent=LB[f]+' बन रहा है…';
-  var src=FN+'?'+(s?'sample=1':'d='+d)+'&f='+f,url=null,name='LiveCard-'+f+'.pdf';
+  var src=f==='designs'?FN+'?cj='+cj:FN+'?'+(s?'sample=1':'d='+d)+'&f='+f,url=null,name='LiveCard-'+f+'.pdf';
   function save(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
   function fail(msg){sp.hidden=true;t.textContent='फ़ाइल नहीं बन पाई';m.className='e';m.textContent=msg;x.textContent='';var b=document.createElement('button');b.textContent='🔄 दोबारा कोशिश करें';b.onclick=function(){location.reload()};x.appendChild(b)}
   fetch(src).then(function(r){
