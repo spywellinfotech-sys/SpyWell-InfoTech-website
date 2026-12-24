@@ -36,7 +36,6 @@ export async function buildCatalogPdf(lib, a) {
     gcache.set(d, out); return out;
   }
   const f2 = (v) => Math.round(v * 100) / 100;
-  const gp = { x: 0, y: 0 };
   // raw PDF operators per page, attached as one extra (compressed) content stream after pdf-lib's own drawing on that page
   const rawBuf = new Map();
   const raw = (page, str) => { const l = rawBuf.get(page); if (l) l.push(str); else rawBuf.set(page, [str]); };
@@ -45,22 +44,33 @@ export async function buildCatalogPdf(lib, a) {
     t = String(t || ''); if (!t) return;
     const sh = shape(k, t), tw = sh.adv * s, sc = s / sh.upem;
     const ox = align === 'r' ? x + w - tw : align === 'c' ? x + (w - tw) / 2 : x;
-    const X = (gx, px) => (ox + (gx + px) * sc).toFixed(2), Y = (gy, py) => (A4H - (yb - (gy + py) * sc)).toFixed(2);
     let o = `q ${color.red.toFixed(3)} ${color.green.toFixed(3)} ${color.blue.toFixed(3)} rg\n`;
+    const k2 = sc.toFixed(5), base = A4H - yb;
     for (const g of sh.gl) {
       if (!g.d) continue;
-      for (const a of gparse(g.d)) {
-        if (a[0] === 'M') o += `${X(g.x, a[1])} ${Y(g.y, a[2])} m\n`;
-        else if (a[0] === 'L') o += `${X(g.x, a[1])} ${Y(g.y, a[2])} l\n`;
-        else if (a[0] === 'Q') { // quadratic -> cubic (PDF has no quadratic curves); current point kept in cx/cy (font units)
-          const x1 = a[1], y1 = a[2], x2 = a[3], y2 = a[4];
-          o += `${X(g.x, gp.x + 2 / 3 * (x1 - gp.x))} ${Y(g.y, gp.y + 2 / 3 * (y1 - gp.y))} ${X(g.x, x2 + 2 / 3 * (x1 - x2))} ${Y(g.y, y2 + 2 / 3 * (y1 - y2))} ${X(g.x, x2)} ${Y(g.y, y2)} c\n`;
-        } else if (a[0] === 'C') o += `${X(g.x, a[1])} ${Y(g.y, a[2])} ${X(g.x, a[3])} ${Y(g.y, a[4])} ${X(g.x, a[5])} ${Y(g.y, a[6])} c\n`;
-        else if (a[0] === 'Z') o += 'h\n';
-        if (a[0] === 'M' || a[0] === 'L') { gp.x = a[1]; gp.y = a[2]; } else if (a[0] === 'Q') { gp.x = a[3]; gp.y = a[4]; } else if (a[0] === 'C') { gp.x = a[5]; gp.y = a[6]; }
-      }
+      o += `q ${k2} 0 0 ${k2} ${(ox + g.x * sc).toFixed(2)} ${(base + g.y * sc).toFixed(2)} cm ${glyphUse(page, g.d)} Do Q\n`;
     }
-    raw(page, o + 'f Q\n');
+    raw(page, o + 'Q\n');
+  }
+  // each glyph outline is written once as a Form XObject (font units) and reused everywhere: keeps the PDF small
+  const gref = new Map(), pageNames = new Map();
+  function glyphUse(page, d) {
+    let ref = gref.get(d);
+    if (!ref) {
+      let o = '', cx = 0, cy = 0;
+      for (const a of gparse(d)) {
+        if (a[0] === 'M') { o += `${a[1]} ${a[2]} m\n`; cx = a[1]; cy = a[2]; }
+        else if (a[0] === 'L') { o += `${a[1]} ${a[2]} l\n`; cx = a[1]; cy = a[2]; }
+        else if (a[0] === 'Q') { const [, x1, y1, x2, y2] = a; o += `${(cx + 2 / 3 * (x1 - cx)).toFixed(1)} ${(cy + 2 / 3 * (y1 - cy)).toFixed(1)} ${(x2 + 2 / 3 * (x1 - x2)).toFixed(1)} ${(y2 + 2 / 3 * (y1 - y2)).toFixed(1)} ${x2} ${y2} c\n`; cx = x2; cy = y2; }
+        else if (a[0] === 'C') { o += `${a[1]} ${a[2]} ${a[3]} ${a[4]} ${a[5]} ${a[6]} c\n`; cx = a[5]; cy = a[6]; }
+        else if (a[0] === 'Z') o += 'h\n';
+      }
+      ref = doc.context.register(doc.context.flateStream(o + 'f\n', { Type: 'XObject', Subtype: 'Form', BBox: [-2000, -2000, 4000, 4000] }));
+      gref.set(d, ref);
+    }
+    let pm = pageNames.get(page); if (!pm) { pm = new Map(); pageNames.set(page, pm); }
+    let nm = pm.get(d); if (!nm) { nm = String(page.node.newXObject('G', ref)); pm.set(d, nm); }
+    return nm;
   }
   const clipOn = (page, x, yTop, w, h) => page.pushOperators(ops.pushGraphicsState(), ops.rectangle(x, A4H - yTop - h, w, h), ops.clip(), ops.endPath());
   const clipOff = (page) => page.pushOperators(ops.popGraphicsState());
