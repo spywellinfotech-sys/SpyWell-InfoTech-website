@@ -32,7 +32,7 @@
     { id: 'users', ic: '👥', t: 'यूज़र और लीड', c: '#92400e,#d97706', items: [
       ['🙋', 'लीड बॉक्स', '#leads', 'leads'],
       ['📝', 'नई लीड जोड़ें', '/studio/#lcadm=newlead'],
-      ['🔍', 'यूज़र / कार्ड खोजें', 'tool:search'],
+      ['🔍', 'यूज़र खोजें · पूरा डेटा एक पेज पर', 'tool:search'],
       ['👥', 'सभी ग्राहक', '#cust'],
       ['🆕', 'आज नए यूज़र', '#newtoday'],
       ['✉️', 'किसी को इनवाइट भेजें', '/studio/#lcadm=invite'],
@@ -129,6 +129,10 @@
     var S = null;
     if (o.search !== false) { S = el('input'); S.className = 'lcg-s'; S.type = 'search'; S.placeholder = '🔍 कौन सा काम? लिखकर ढूँढें (जैसे: प्रिंटर, लीड)'; root.appendChild(S); }
     var none = el('div', '', 'ऐसा कोई काम नहीं मिला।'); none.className = 'lcg-x'; none.hidden = true; root.appendChild(none);
+    /* 24 Dec 2026: typed text may be a person: one row opens the user search with it */
+    var uq = el('button'); uq.type = 'button'; uq.className = 'lcg-it'; uq.hidden = true; uq.style.cssText = 'border:1.5px solid #d97706;border-radius:12px;margin:6px 0;background:#fffbeb';
+    var uqL = el('span'); uqL.className = 'l'; uq.appendChild(el('span', '', '👤')).className = 'i'; uq.appendChild(uqL); uq.appendChild(el('span', '', '›')).className = 'r'; root.appendChild(uq);
+    uq.onclick = function () { var q = S ? S.value.trim() : ''; if (o.onPick) o.onPick(['👤', '', '#find=' + q]); var w = topWin(); if (w.__admFind && /^\/studio\/admin\/?$/.test(w.location.pathname)) { w.__admFind(q); return; } w.location.href = '/studio/admin/#find=' + encodeURIComponent(q); };
     var G = {};
     GROUPS.forEach(function (g) {
       var w = el('div'); w.className = 'lcg-g'; w.dataset.g = g.id;
@@ -162,7 +166,7 @@
         g.items.forEach(function (it) { var ok = !q || it.s.indexOf(q) >= 0; it.e.style.display = ok ? '' : 'none'; if (ok) hit++; });
         g.pn.style.display = q ? 'none' : ''; g.w.style.display = hit ? '' : 'none'; if (hit) any = true; sync(gg.id);
       });
-      none.hidden = any;
+      none.hidden = any; uq.hidden = !q; if (q) uqL.textContent = 'यूज़र में खोजें: "' + (S.value.trim()) + '"';
     }
     if (S) S.oninput = filter;
     GROUPS.forEach(function (g) { sync(g.id); });

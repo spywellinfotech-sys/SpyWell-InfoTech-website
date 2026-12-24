@@ -7,7 +7,7 @@
   if (window.__lcAdmFab) return; window.__lcAdmFab = 1;
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
   // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me"): the menu is the shared grouped list in lc-admmenu.js
-  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=2'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=3'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
   needMenu(function () { });
   var P = location.pathname, ON_PANEL = /^\/studio\/admin\/?$/.test(P), ON_LAND = /^\/admin\/?$/.test(P);
   var NATIVE_ADM = false; try { NATIVE_ADM = !!(window.ViNative && window.ViNative.isAdminApp && window.ViNative.isAdminApp()); } catch (e) { }
@@ -47,12 +47,28 @@
   function bigBtn(t, bg, fn) { var b = el('button', 'display:block;width:100%;margin:10px 0 0;min-height:0;padding:14px;border:0;border-radius:14px;background:' + bg + ';color:#fff;font:800 16px system-ui,sans-serif;cursor:pointer', t); b.type = 'button'; b.onclick = fn; return b; }
   function note(box, t, bad) { var d = el('div', 'margin-top:10px;font-size:14px;color:' + (bad ? '#b00020' : '#555'), t); box.appendChild(d); return d; }
 
+  /* 24 Dec 2026: open one user's full admin page (same page from every admin place) */
+  function openU(c) { var w = window; try { if (window.parent !== window && window.top.location.origin === location.origin) w = window.top; } catch (e) { }
+    if (w.LCOpenUser && /^\/studio\/admin\/?$/.test(w.location.pathname)) { w.LCOpenUser(c); return; } w.location.href = '/studio/admin/#u=' + encodeURIComponent(c.id); }
+  window.LCAdmOpenUser = openU;
   function toolSearch() {
-    var s = sheet('🔍 यूज़र / कार्ड खोजें'), i = input('नाम, मोबाइल, ईमेल या LC9999999');
-    s.box.appendChild(i);
-    var f = function () { var v = i.value.trim(); if (!v) { i.focus(); return; } location.href = '/studio/admin/?q=' + encodeURIComponent(v); };
-    i.onkeydown = function (e) { if (e.key === 'Enter') f(); };
-    s.box.appendChild(bigBtn('खोजें', '#d4141c', f)); setTimeout(function () { i.focus(); }, 150);
+    /* 24 Dec 2026: results right here; one tap opens that user's full page (cards, orders, leads, login) */
+    var s = sheet('🔍 यूज़र खोजें'), i = input('नाम, मोबाइल, ईमेल या LC9999999'), res = el('div', 'margin-top:8px;max-height:60vh;overflow:auto'), tm, seq = 0, L = [];
+    s.box.appendChild(i); s.box.appendChild(res);
+    function lcid(n) { return 'LC' + ('0000000' + String(n).replace(/\D/g, '')).slice(-7); }
+    function open(c) { s.close(); openU(c); }
+    function find() { var v = i.value.trim(), my = ++seq; res.textContent = ''; L = []; if (v.length < 2) return; note(res, 'खोज रहे हैं…');
+      rpc('studio_admin_customers', { p_search: v }).then(function (d) { if (my !== seq) return; res.textContent = ''; L = (d || []).slice(0, 12);
+        if (!L.length) { note(res, 'कोई यूज़र नहीं मिला।'); return; }
+        L.forEach(function (c) { var b = el('button', 'display:block;width:100%;text-align:left;margin:0 0 6px;min-height:0;padding:10px 12px;border-radius:12px;border:1.5px solid #f1c4c6;background:#fff;cursor:pointer'); b.type = 'button';
+          b.appendChild(el('b', 'display:block;font-size:15px;color:#1f2430', (c.full_name || '(नाम नहीं)') + '  ›'));
+          b.appendChild(el('span', 'display:block;font-size:12.5px;color:#6b7280;word-break:break-all', [c.user_no ? lcid(c.user_no) : '', c.phone, c.email].filter(Boolean).join(' · ')));
+          b.appendChild(el('span', 'display:block;font-size:12px;color:#6b7280', 'कार्ड ' + c.designs + ' · प्रकाशित ' + c.published));
+          b.onclick = function () { open(c); }; res.appendChild(b); });
+      }).catch(function () { if (my === seq) { res.textContent = ''; note(res, 'खोज नहीं हुई, फिर कोशिश करें।'); } }); }
+    i.oninput = function () { clearTimeout(tm); tm = setTimeout(find, 300); };
+    i.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); if (L.length === 1) open(L[0]); else { clearTimeout(tm); find(); } } };
+    setTimeout(function () { i.focus(); }, 150);
   }
 
   function toolToday() {
@@ -191,7 +207,7 @@
       note(B, 'इन्हें Google ग्रुप या Play Console की टेस्टर लिस्ट में चिपका दें। "टेस्टर बनाएँ" से WhatsApp पर तैयार मैसेज खुलता है, भेजते आप खुद हैं।');
       L.forEach(function (x) {
         var c = el('div', 'border:1.5px solid #eee;border-radius:14px;padding:10px 12px;margin-top:8px');
-        c.appendChild(el('b', 'display:block;font-size:15px', x.full_name || '(नाम नहीं)'));
+        var nb = c.appendChild(el('b', 'display:block;font-size:15px;cursor:pointer;color:#7a0a10', (x.full_name || '(नाम नहीं)') + '  › पूरा डेटा')); if (x.id) nb.onclick = function () { s.close(); openU(x); };
         var d = x.last_seen ? new Date(x.last_seen).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }) : '';
         c.appendChild(el('div', 'font-size:13px;color:#555', [x.user_no ? 'LC' + ('0000000' + x.user_no).slice(-7) : '', x.phone, x.email].filter(Boolean).join(' · ')));
         c.appendChild(el('div', 'font-size:12.5px;color:#14532d;font-weight:700;margin-top:2px', '📱 ' + (x.ver ? 'ऐप 1.0.' + x.ver : 'ऐप') + (d ? ' · आख़िरी बार ' + d : '') + (x.opens ? ' · ' + x.opens + ' बार खोला' : '')));

@@ -31,7 +31,7 @@
   function goAdmin(h) { location.href = '/studio/admin/' + (h || ''); }
   // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me", "Related Groups me lagao sab functions"):
   // the tool list is the shared grouped list in lc-admmenu.js (same as the admin panel, the + button and /admin/)
-  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=2'; sc.onload = cb; sc.onerror = cb; (document.head || document.documentElement).appendChild(sc); }
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=3'; sc.onload = cb; sc.onerror = cb; (document.head || document.documentElement).appendChild(sc); }
   var hotC = 0;
   var tab, ov, pan, statBox, badge, open = false;
   function build() {

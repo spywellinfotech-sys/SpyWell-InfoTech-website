@@ -103,4 +103,4 @@ $('a-go').onclick=async function(){var e=$('a-err'),o=$('a-ok');e.textContent=''
   try{var p=await sb.from('studio_profiles').select('full_name,phone,card_json').eq('id',ME.id).maybeSingle(),pd=p.data||{},cj=pd.card_json||{};$('a-name').value=cj.name||pd.full_name||'';$('a-mob').value=String(cj.mobile||pd.phone||'').replace(/\D/g,'').slice(-10);$('a-city').value=cj.city||''}catch(e){}
   browse()})();
 })();
-</script><script src="/studio/app-update.js?v=7" defer></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script></body></html>
+</script><script src="/studio/app-update.js?v=8" defer></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script></body></html>
