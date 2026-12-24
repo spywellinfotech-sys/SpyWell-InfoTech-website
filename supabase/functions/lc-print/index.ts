@@ -260,6 +260,11 @@ function page(msg: string, st = 200) {
   return new Response(msg, { status: st, headers: { ...cors, "Content-Type": "text/plain; charset=utf-8" } });
 }
 async function download(u: URL): Promise<Response> {
+  if (u.searchParams.get("catalog") === "sample") { // demo card designs PDF (no customer data), for checks
+    const demo = ["Ramesh Kumar", "सुरेश कुमार प्रधान", "Shree Ganesh Traders & Sons Pvt Ltd", "Priya Sharma", "LiveCard.in", "Amit", "Dr. Neha Verma", "Mohd. Imran", "Sunita Devi", "Vikas Dhiman"]
+      .map((n, i) => ({ slug: "livecard", code: "LC000000" + i, lcid: "LC000000" + i, name: n, business: i % 3 ? "Demo Business" : "", url: SITE + "/v/livecard" }));
+    return new Response(await makeCatalog(demo), { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": 'inline; filename="LiveCard-card-designs-sample.pdf"', "Cache-Control": "no-store" } });
+  }
   const f = u.searchParams.get("f") || "both", part = PARTS.find((x) => x.k === f);
   if (!KIND[f]) return page("Wrong link", 400);
   let cards: Card[] | null = null, id = "LiveCard", order: any = null, job: any = null;
