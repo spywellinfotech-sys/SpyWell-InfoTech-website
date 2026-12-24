@@ -51,7 +51,9 @@ body.vw .top,body.vw h1,body.vw .wrap>.k,body.vw .wrap>.card:not(#outc){display:
 <script src="/studio/qr.js"></script>
 <script>
 (function(){
-var TM=location.search.match(/[?&]t=(office[0-9]*)/),OF=!!TM,KEY=TM?TM[1]:'home',LSK=OF?'vc_addr_'+KEY:'vc_addr',IC=OF?'🏢':'🏠',NM=OF?'ऑफ़िस का पता':'घर का पता',BIG=OF?'OFFICE ADDRESS':'HOME ADDRESS',TIT=OF?'🏢 मेरे ऑफ़िस का पता':'🏠 मेरे घर का पता';
+/* 24 Dec 2026: ?rs=1&n=&m= = reseller makes this card for a customer: nothing is read from or saved to the reseller's own address */
+var ARS=/[?&]rs=1(&|$)/.test(location.search),AQ=new URLSearchParams(location.search);
+var TM=location.search.match(/[?&]t=(office[0-9]*)/),OF=!!TM,KEY=TM?TM[1]:'home',LSK=(ARS?'vc_addr_rs_':'')+(OF?'vc_addr_'+KEY:'vc_addr'),IC=OF?'🏢':'🏠',NM=OF?'ऑफ़िस का पता':'घर का पता',BIG=OF?'OFFICE ADDRESS':'HOME ADDRESS',TIT=OF?'🏢 मेरे ऑफ़िस का पता':'🏠 मेरे घर का पता';
 function wk(pc,h){var o=Object.assign({},pc);o[KEY]=h;return o}
 var STAMP=new Image();STAMP.src='/studio/livecard-stamp-t.png';
 var $=function(i){return document.getElementById(i)},F=['co','name','mob','addr','land','city','state','pin','map'],cv=document.createElement('canvas'),blob=null;
@@ -147,7 +149,12 @@ if(OF){$('a-cowrap').hidden=false;$('a-nml').textContent='संपर्क व
 if(/[?&]view=1/.test(location.search))document.body.classList.add('vw');
 F.forEach(function(k){$('a-'+k).oninput=function(){draw()}});
 (async function(){
-  var d={},sb=null,u=null,pcj={};try{d=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){}
+  var d={},sb=null,u=null,pcj={};
+  if(ARS){d={name:(AQ.get('n')||'').slice(0,60),mob:(AQ.get('m')||'').replace(/\D/g,'').slice(-10)};try{localStorage.removeItem(LSK)}catch(e){}
+    $('b-store').hidden=true;try{var tl=document.querySelector('.top a');tl.href='/studio/reseller/';tl.textContent='← रीसेलर पैनल'}catch(e){}
+    try{document.querySelector('h1').textContent='ग्राहक का '+NM+' कार्ड';document.querySelector('.wrap>.k').textContent='ग्राहक का पता भरें, फिर फ़ोटो सेव करें या ग्राहक को भेजें। यह आपके खाते में सेव नहीं होता।'}catch(e){}
+    F.forEach(function(k){if(d[k])$('a-'+k).value=d[k]});draw();return}
+  try{d=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){}
   try{if(window.supabase){sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
     var s=await sb.auth.getSession();u=s.data&&s.data.session&&s.data.session.user;
     if(u){var p=await sb.from('studio_profiles').select('full_name,phone,card_json').eq('id',u.id).maybeSingle(),pd=p.data||{};pcj=pd.card_json||{};

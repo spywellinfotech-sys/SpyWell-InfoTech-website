@@ -36,6 +36,9 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 .yt .pl{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:#ED1C24;box-shadow:0 4px 16px rgba(0,0,0,.35)}.yt .pl:after{content:'';position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
 .yt .tp{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-weight:800;font-size:14.5px;text-align:center}
 .ver{text-align:center;color:#9aa;font-size:11px;margin-top:18px}
+.tyg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.ty{border:1.5px solid #cdeee9;background:#f0fdfa;border-radius:14px;padding:12px 10px;text-align:left;cursor:pointer;color:var(--ink);font:inherit}.ty b{display:block;font-size:15px}.ty span{display:block;font-size:12px;color:var(--mut);margin-top:2px}.ty i{font-style:normal;font-size:26px;display:block;line-height:1.1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{border:1.5px solid #cdeee9;background:#fff;color:#134e4a;border-radius:999px;padding:7px 11px;font-weight:800;font-size:13px;cursor:pointer}.chips button.on{background:var(--t);color:#fff;border-color:var(--t)}
+.minis{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.mini{width:106px;border:2px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;padding:0;margin:0;text-align:left;color:var(--ink)}.mini .box{height:152px;overflow:hidden}.mini .in2{width:360px;transform:scale(.2861);transform-origin:0 0;pointer-events:none}.mini .cap{font-size:11px;padding:3px 5px;line-height:1.25;border-top:1px solid var(--line)}
 </style></head>
 <body>
 <div class="top"><a href="/studio/" id="back">←</a><b>🤝 रीसेलर पैनल</b></div>
@@ -44,7 +47,7 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 <script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261224rq"></script><script src="/studio/lc-quickpub.js"></script><script src="/studio/lc-need.js?v=3"></script>
 <script>
 (async function(){
-var VER='rs-1.0.2';
+var VER='rs-1.0.3';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -145,9 +148,10 @@ function draw(){
   [[ME.customers,'ग्राहक'],[ME.cards_made,'कार्ड बनाए'],[(ME.pvc||0)+(ME.nfc||0),'कार्ड ऑर्डर'],[rs(ME.earned),'कुल कमीशन','big'],[rs(ME.paid),'मिल चुका'],[rs(ME.balance),'बाकी','due']].forEach(function(x){g.appendChild(h('div',{class:'st '+(x[2]||'')},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});
   app.appendChild(g);
   var cm=h('div',{class:'c note'});cm.appendChild(h('b',{text:'💰 आपका कमीशन: हर PVC कार्ड पर '+rs(ME.comm_pvc)+' · हर NFC कार्ड पर '+rs(ME.comm_nfc)}));
-  cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा।'}));app.appendChild(cm);
+  cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा। इन्विटेशन, ग्रीटिंग, पता कार्ड और कार QR पर अभी कमीशन नहीं है, पर ये आपके नाम से गिने जाते हैं।'}));app.appendChild(cm);
   var ac=h('div',{class:'c'});ac.appendChild(h('h2',{text:'⚡ काम शुरू करें'}));
-  ac.appendChild(h('button',{class:'btn',type:'button',text:'➕ ग्राहक का कार्ड बनाएँ',onclick:newCard}));
+  ac.appendChild(h('button',{class:'btn',type:'button',text:'➕ ग्राहक का कार्ड बनाएँ',onclick:pickType}));
+  ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'विज़िटिंग कार्ड, शादी/फ़ंक्शन इन्विटेशन, ग्रीटिंग/ऑफ़र, पता कार्ड और कार कॉल QR, सब यहीं से।'}));
   ac.appendChild(h('a',{class:'btn red',href:'/store/?rs='+ME.code+'#cart',text:'💳 PVC / NFC कार्ड ऑर्डर करें'}));
   ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'ऑर्डर करते समय "कार्ड चुनें" में ग्राहक का कार्ड चुनें। आपके लिंक से जुड़े ग्राहक खुद ऑर्डर करें तो भी कमीशन आपको मिलेगा।'}));
   ac.appendChild(h('button',{class:'btn alt',type:'button',text:'🛒 स्टोर लिंक ग्राहक को भेजें',onclick:function(){wa('','नमस्ते 🙏\nLiveCard PVC (₹699) और NFC (₹1199) स्मार्ट कार्ड यहाँ से मँगाएँ:\n'+storeLink())}}));
@@ -160,29 +164,46 @@ function draw(){
   app.appendChild(h('div',{class:'ver',text:VER}));
 }
 function empty(b,t){b.appendChild(h('div',{class:'k',style:'text-align:center;padding:12px',text:t}))}
-function cardUrl(slug){return 'https://livecard.in/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC')}
-function custMsg(z,url){return 'नमस्ते '+(z.name||'')+' जी 🙏\nआपका डिजिटल विज़िटिंग कार्ड LiveCard पर तैयार है:\n'+url+'\n\n'+(z.email?'इसमें कुछ भी बदलना हो तो livecard.in खोलें और इसी Gmail से Google लॉगिन करें: '+z.email+'\nकार्ड अपने आप आपके खाते में आ जाएगा। 🎉':'इसमें कुछ भी बदलना हो तो मुझे बताइए। अपना Gmail भेज देंगे तो कार्ड आपके अपने खाते में आ जाएगा। 🎉')+'\n\nPVC / NFC स्मार्ट कार्ड चाहिए तो मुझसे संपर्क करें।'}
+function cardUrl(slug,type){return type==='invitation'?'https://livecard.in/inv/'+String(slug||''):'https://livecard.in/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC')}
+var RN=window.StudioRender||{};function occName(k){var O=RN.OCCASIONS||{};return (O[k||'wedding']||O.wedding||{name:'फ़ंक्शन'}).name}
+function tyName(z){return z.type==='invitation'?'💌 '+occName(z.occ)+' इन्विटेशन':'🪪 विज़िटिंग कार्ड'}
+function custMsg(z,url){return 'नमस्ते '+(z.name||'')+' जी 🙏\n'+(z.type==='invitation'?'आपका डिजिटल '+occName(z.occ)+' इन्विटेशन कार्ड LiveCard पर तैयार है:\n':'आपका डिजिटल विज़िटिंग कार्ड LiveCard पर तैयार है:\n')+url+'\n\n'+(z.email?'इसमें कुछ भी बदलना हो तो livecard.in खोलें और इसी Gmail से Google लॉगिन करें: '+z.email+'\nकार्ड अपने आप आपके खाते में आ जाएगा। 🎉':'इसमें कुछ भी बदलना हो तो मुझे बताइए। अपना Gmail भेज देंगे तो कार्ड आपके अपने खाते में आ जाएगा। 🎉')+'\n\nPVC / NFC स्मार्ट कार्ड चाहिए तो मुझसे संपर्क करें।'}
 function drawCards(b){
-  if(!L.cards.length){empty(b,'अभी कोई कार्ड नहीं बनाया। "➕ ग्राहक का कार्ड बनाएँ" दबाएँ।');return}
+  if(!L.cards.length&&!(L.tools||[]).length){empty(b,'अभी कोई कार्ड नहीं बनाया। "➕ ग्राहक का कार्ड बनाएँ" दबाएँ।');return}
   L.cards.forEach(function(z){var it=h('div',{class:'it'});var live=z.status==='published'&&z.slug;
-    it.appendChild(h('div',{class:'t1'},[h('b',{text:z.name||z.title||'-'}),h('span',{class:'tag '+(live?'tg-ok':'tg-wait'),text:live?'🟢 लाइव':'📝 ड्राफ़्ट'}),h('span',{class:'tag '+(z.claimed_at?'tg-b':'tg-wait'),text:z.claimed_at?'✅ ग्राहक के खाते में':'⏳ ग्राहक के लॉगिन का इंतज़ार'})]));
+    it.appendChild(h('div',{class:'t1'},[h('b',{text:z.name||z.title||'-'}),h('span',{class:'tag tg-b',text:tyName(z)}),h('span',{class:'tag '+(live?'tg-ok':'tg-wait'),text:live?'🟢 लाइव':'📝 ड्राफ़्ट'}),h('span',{class:'tag '+(z.claimed_at?'tg-b':'tg-wait'),text:z.claimed_at?'✅ ग्राहक के खाते में':'⏳ ग्राहक के लॉगिन का इंतज़ार'})]));
     it.appendChild(h('div',{class:'k',text:(z.mobile?'📞 '+z.mobile:'')+(z.email?' · 📧 '+z.email:' · 📧 Gmail नहीं')+' · '+dt(z.at)}));
     var row=h('div');
     if(!z.claimed_at){row.appendChild(h('button',{class:'sb',type:'button',text:'✏️ एडिट',onclick:function(){LCQuickEdit.open(sb,z.design_id,{done:function(){goLive(z)}})}}));
       if(!live)row.appendChild(h('button',{class:'sb',type:'button',text:'🟢 लाइव करें',onclick:function(){goLive(z)}}));
       row.appendChild(h('button',{class:'sb',type:'button',text:z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें',onclick:async function(){var em=prompt('ग्राहक की Gmail लिखें',z.email||'');if(!em)return;var r=await sb.rpc('lc_rs_card_email',{p_design:z.design_id,p_email:em.trim()});
         if(r.error||!r.data||!r.data.ok){alert(r.data&&r.data.error==='email'?'Gmail सही नहीं है।':'नहीं हो पाया।');return}toast(r.data.moved?'✅ कार्ड ग्राहक के खाते में चला गया':'✅ Gmail जुड़ गया');load()}}))}
-    if(live){row.appendChild(h('a',{class:'sb',href:cardUrl(z.slug),target:'_blank',text:'👁 देखें'}));
-      row.appendChild(h('button',{class:'sb',type:'button',text:'💬 ग्राहक को भेजें',onclick:function(){wa(z.mobile,custMsg(z,cardUrl(z.slug)))}}))}
-    it.appendChild(row);b.appendChild(it)})}
+    if(live){row.appendChild(h('a',{class:'sb',href:cardUrl(z.slug,z.type),target:'_blank',text:'👁 देखें'}));
+      row.appendChild(h('button',{class:'sb',type:'button',text:'💬 ग्राहक को भेजें',onclick:function(){wa(z.mobile,custMsg(z,cardUrl(z.slug,z.type)))}}))}
+    it.appendChild(row);b.appendChild(it)});
+  var T=L.tools||[];if(!T.length)return;
+  b.appendChild(h('h2',{style:'margin-top:14px',text:'📸 फ़ोटो कार्ड और लिंक ('+T.length+')'}));
+  T.forEach(function(z){var k=TOOLS[z.kind]||{n:z.kind,i:'📸'};var it=h('div',{class:'it'});
+    it.appendChild(h('div',{class:'t1'},[h('b',{text:z.name||'-'}),h('span',{class:'tag tg-b',text:k.i+' '+k.n})]));
+    it.appendChild(h('div',{class:'k',text:(z.mobile?'📞 '+z.mobile+' · ':'')+dt(z.at)}));
+    it.appendChild(h('div',{},[h('button',{class:'sb',type:'button',text:z.kind==='carqr'?'💬 लिंक फिर भेजें':'🔁 फिर से बनाएँ',onclick:function(){openTool(z.kind,z.name,z.mobile)}})]));b.appendChild(it)})}
 async function goLive(z){var q=null;try{q=await LCQuickPub.publish(sb,z.design_id)}catch(e){}
   if(q&&q.ok){toast('🟢 कार्ड लाइव हो गया');await load();doneSheet(Object.assign({},z,{slug:q.slug}));return}
-  alert(q&&q.pay?'यह डिज़ाइन पेमेंट वाला है। "✏️ एडिट" में साधारण डिज़ाइन चुनें, फिर लाइव करें।':'कार्ड लाइव नहीं हुआ। "✏️ एडिट" खोलकर नाम और 10 अंक का मोबाइल नंबर भरें, फिर दोबारा "🟢 लाइव करें" दबाएँ।')}
-function doneSheet(z){var url=cardUrl(z.slug);var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in',style:'text-align:center'});o.appendChild(b);
+  if(q&&q.pay&&z.type==='invitation'){paySheet(z);return}
+  alert(q&&q.pay?'यह डिज़ाइन पेमेंट वाला है। "✏️ एडिट" में साधारण डिज़ाइन चुनें, फिर लाइव करें।':(z.type==='invitation'?'इन्विटेशन लाइव नहीं हुआ। "✏️ एडिट" खोलकर मुख्य नाम भरें, फिर दोबारा "🟢 लाइव करें" दबाएँ।':'कार्ड लाइव नहीं हुआ। "✏️ एडिट" खोलकर नाम और 10 अंक का मोबाइल नंबर भरें, फिर दोबारा "🟢 लाइव करें" दबाएँ।'))}
+/* invitation cards have a LiveCard publish fee per function (set by admin); the reseller can pay it in the normal pay page, or leave the card for the customer */
+async function paySheet(z){var pr=0;try{var pi=await sb.rpc('studio_pub_info',{p_id:z.design_id});pr=(pi.data&&pi.data.price)||0}catch(e){}
+  var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in',style:'text-align:center'});o.appendChild(b);
+  b.appendChild(h('div',{style:'font-size:40px',text:'💌'}));b.appendChild(h('b',{style:'display:block;font-size:18px',text:'इन्विटेशन सेव हो गया'}));
+  b.appendChild(h('div',{class:'k',style:'margin-top:6px',text:(pr?occName(z.occ)+' इन्विटेशन लाइव करने का LiveCard शुल्क '+rs(pr)+' है। ':'इसे लाइव करने के लिए भुगतान चाहिए। ')+'आप अभी भुगतान करके लाइव कर सकते हैं, या ग्राहक को कार्ड दे दें: ग्राहक अपनी Gmail से लॉगिन करेगा तो कार्ड उसके खाते में चला जाएगा और वह भुगतान करके लाइव कर लेगा।'}));
+  b.appendChild(h('a',{class:'btn',href:'/studio/editor/?v=20261129&id='+z.design_id+'#pub',text:pr?'💳 '+rs(pr)+' देकर लाइव करें':'💳 भुगतान करके लाइव करें'}));
+  if(z.mobile)b.appendChild(h('button',{class:'btn wa',type:'button',text:'💬 ग्राहक को बताएँ',onclick:function(){wa(z.mobile,'नमस्ते '+(z.name||'')+' जी 🙏\nआपका '+occName(z.occ)+' इन्विटेशन कार्ड LiveCard पर तैयार है।\n'+(z.email?'livecard.in खोलें और '+z.email+' से Google लॉगिन करें, कार्ड आपके खाते में मिलेगा। वहीं से लाइव करके सबको भेज सकते हैं।':'अपना Gmail भेज दीजिए, कार्ड आपके खाते में डाल दूँगा।'))}}));
+  b.appendChild(h('button',{class:'btn alt',type:'button',text:'बंद करें',onclick:function(){o.remove()}}));document.body.appendChild(o)}
+function doneSheet(z){var url=cardUrl(z.slug,z.type);var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in',style:'text-align:center'});o.appendChild(b);
   b.appendChild(h('div',{style:'font-size:40px',text:'🎉'}));b.appendChild(h('b',{style:'display:block;font-size:18px',text:'ग्राहक का कार्ड लाइव हो गया!'}));b.appendChild(h('div',{class:'k',style:'word-break:break-all',text:url}));
   b.appendChild(h('div',{class:'k',style:'margin-top:6px',text:z.email?'ग्राहक जब '+z.email+' से Google लॉगिन करेगा, कार्ड उसके खाते में चला जाएगा और वह आपका ग्राहक बन जाएगा।':'Gmail नहीं दिया, कार्ड अभी आपके पास रहेगा। Gmail मिलने पर "📧 Gmail जोड़ें" दबाएँ।'}));
   if(z.mobile)b.appendChild(h('button',{class:'btn wa',type:'button',text:'💬 ग्राहक को WhatsApp करें',onclick:function(){wa(z.mobile,custMsg(z,url))}}));
-  b.appendChild(h('a',{class:'btn red',href:'/store/?rs='+ME.code+'#cart',text:'💳 इस कार्ड का PVC / NFC ऑर्डर करें'}));
+  if(z.type!=='invitation')b.appendChild(h('a',{class:'btn red',href:'/store/?rs='+ME.code+'#cart',text:'💳 इस कार्ड का PVC / NFC ऑर्डर करें'}));
   b.appendChild(h('button',{class:'btn alt',type:'button',text:'बंद करें',onclick:function(){o.remove()}}));document.body.appendChild(o)}
 function newCard(){var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in'});o.appendChild(b);
   b.appendChild(h('b',{style:'display:block;font-size:18px',text:'➕ ग्राहक का कार्ड बनाएँ'}));b.appendChild(h('div',{class:'k',text:'ग्राहक की जानकारी भरें, फिर फ़ोटो और बाकी जानकारी।'}));
@@ -194,7 +215,7 @@ function newCard(){var o=h('div',{class:'ov',onclick:function(e){if(e.target===o
     if(!n){er.textContent='नाम लिखें।';return}if(!/^[6-9]\d{9}$/.test(m)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें।';return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='ग्राहक का सही ईमेल (Gmail) लिखें। यह ज़रूरी है।';return}
     go.disabled=true;go.textContent='⏳ बन रहा है…';var r=await sb.rpc('lc_rs_card_for',{p_email:e,p_mobile:m,p_name:n});go.disabled=false;go.textContent='➡️ आगे: फ़ोटो और जानकारी भरें';
     if(r.error||!r.data||!r.data.ok){er.textContent={dup:'इस नंबर का कार्ड आप पहले बना चुके हैं। नीचे "बनाए कार्ड" में देखें।',limit:'आज के लिए सीमा पूरी हो गई (40 कार्ड)।',email:'सही Gmail डालें।',mobile:'सही मोबाइल नंबर डालें।',notrs:'आपका रीसेलर खाता चालू नहीं है।'}[r.data&&r.data.error]||'कार्ड नहीं बन पाया। दोबारा कोशिश करें।';return}
-    o.remove();var z={design_id:r.data.id,name:n,mobile:m,email:e||null};TAB='cards';load();
+    o.remove();var z={design_id:r.data.id,name:n,mobile:m,email:e||null,type:'visiting'};TAB='cards';load();
     /* 24 Dec 2026 (John: "Yehi form reseller ke panel pe bhi hona chahiye card banane ka, sab details dali jaye"): the same required
        card questions as for users (business, work, deals in, city, address, photo by camera or gallery), then the card goes live */
     if(window.LCNeed){var uid=(await sb.auth.getUser()).data.user.id;LCNeed.stepper(['business','designation','dealsin','city','address','pic'],{name:n,mobile:m,email:e},{cust:1,closable:1,head:'ग्राहक का कार्ड',
@@ -202,6 +223,60 @@ function newCard(){var o=h('div',{class:'ov',onclick:function(e){if(e.target===o
       done:async function(F,pic){var ok=await LCNeed.fill(sb,r.data.id,F,pic);if(ok){goLive(z)}return ok},cancel:function(){toast('📝 कार्ड ड्राफ़्ट में है। "✏️ एडिट" से बाकी जानकारी भरें।');load()}});return}
     LCQuickEdit.open(sb,r.data.id,{isNew:true,done:function(){goLive(z)}})};
   document.body.appendChild(o);setTimeout(function(){nm.focus()},50)}
+/* ---------- 24 Dec 2026 (John: "Reseller Invitation card or anya card bhi bana sake", "Har tarah ke card"): pick the card type first ---------- */
+var TOOLS={greeting:{n:'ग्रीटिंग / ऑफ़र फ़ोटो',i:'🎉'},address:{n:'घर का पता कार्ड',i:'🏠'},office:{n:'ऑफ़िस का पता कार्ड',i:'🏢'},carqr:{n:'कार कॉल QR लिंक',i:'🚗'}};
+function sheet(title,sub){var o=h('div',{class:'ov',onclick:function(e){if(e.target===o)o.remove()}}),b=h('div',{class:'in'});o.appendChild(b);
+  b.appendChild(h('b',{style:'display:block;font-size:18px',text:title}));if(sub)b.appendChild(h('div',{class:'k',text:sub}));document.body.appendChild(o);return {o:o,b:b}}
+function pickType(){var S=sheet('➕ कार्ड का प्रकार चुनें','ग्राहक के लिए कौन सा कार्ड बनाना है?');var g=h('div',{class:'tyg'});S.b.appendChild(g);
+  [['🪪','विज़िटिंग कार्ड','मिनी वेबसाइट के साथ। PVC / NFC पर कमीशन',function(){newCard()}],
+   ['💌','इन्विटेशन कार्ड','शादी, सगाई, जन्मदिन, पूजा, गृह प्रवेश…',function(){newInv()}],
+   ['🎉','ग्रीटिंग / ऑफ़र','शुभकामना या दुकान के ऑफ़र की फ़ोटो',function(){toolForm('greeting')}],
+   ['🏠','घर का पता कार्ड','पता फ़ोटो कार्ड की तरह',function(){toolForm('address')}],
+   ['🏢','ऑफ़िस का पता कार्ड','दुकान / ऑफ़िस का पता फ़ोटो में',function(){toolForm('office')}],
+   ['🚗','कार कॉल QR','ग्राहक को लिंक भेजें, वह खुद बनाएगा',function(){toolForm('carqr')}]].forEach(function(x){
+    g.appendChild(h('button',{class:'ty',type:'button',onclick:function(){S.o.remove();x[3]()}},[h('i',{text:x[0]}),h('b',{text:x[1]}),h('span',{text:x[2]})]))});
+  S.b.appendChild(h('button',{class:'btn alt',type:'button',text:'बंद करें',onclick:function(){S.o.remove()}}))}
+function custFields(b,opt){opt=opt||{};function f(l,ph,mode,mx,v){b.appendChild(h('label',{text:l}));var i=h('input',{placeholder:ph,inputmode:mode,maxlength:mx});if(v)i.value=v;b.appendChild(i);return i}
+  var r={nm:f('⭐ ग्राहक का नाम','',null,80,opt.n),mb:f('⭐ ग्राहक का मोबाइल नंबर','98765 43210','numeric',10,opt.m)};if(opt.email)r.em=f('⭐ ग्राहक का ईमेल (Gmail)','name@gmail.com','email',120);
+  r.check=function(er){var m=r.mb.value.replace(/\D/g,'').slice(-10),n=r.nm.value.trim(),e=r.em?r.em.value.trim().toLowerCase():'';
+    if(!n){er.textContent='नाम लिखें।';return null}if(!/^[6-9]\d{9}$/.test(m)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें।';return null}
+    if(r.em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){er.textContent='ग्राहक का सही ईमेल (Gmail) लिखें। यह ज़रूरी है।';return null}return {n:n,m:m,e:e}};return r}
+var ITPL=null;async function invTpl(){if(ITPL)return ITPL;var t=await sb.from('studio_templates').select('id,product_type,name,config,sort,tno').eq('active',true).eq('product_type','invitation').order('sort',{ascending:true});ITPL=(t&&t.data)||[];return ITPL}
+async function newInv(){if(DEMO){toast('डेमो में कार्ड नहीं बनता');return}
+  var S=sheet('💌 ग्राहक का इन्विटेशन कार्ड','ग्राहक की जानकारी भरें और फ़ंक्शन चुनें।'),b=S.b;var F=custFields(b,{email:1});
+  b.appendChild(h('label',{text:'⭐ कौन सा फ़ंक्शन?'}));var ch=h('div',{class:'chips'});b.appendChild(ch);ch.appendChild(h('span',{class:'k',text:'⏳ लोड हो रहा है…'}));
+  var OCC='';var T=await invTpl();ch.textContent='';var O=RN.OCCASIONS||{};
+  Object.keys(O).forEach(function(k){var n=T.filter(function(t){return ((t.config&&t.config.occasion)||'wedding')===k}).length;if(!n)return;
+    var bt=h('button',{type:'button',text:O[k].name,onclick:function(){OCC=k;[].forEach.call(ch.children,function(c){c.className=''});bt.className='on'}});ch.appendChild(bt)});
+  var er=h('div',{class:'e'});b.appendChild(er);
+  var go=h('button',{class:'btn',type:'button',text:'➡️ आगे: डिज़ाइन चुनें'});b.appendChild(go);
+  go.onclick=function(){er.textContent='';var v=F.check(er);if(!v)return;if(!OCC){er.textContent='फ़ंक्शन चुनें (जैसे विवाह, जन्मदिन)।';return}S.o.remove();invPick(v,OCC)};
+  setTimeout(function(){F.nm.focus()},50)}
+function invPick(v,OCC){var S=sheet('💌 '+occName(OCC)+' · डिज़ाइन चुनें','जो डिज़ाइन पसंद हो उस पर टैप करें। बाद में "✏️ एडिट" से जानकारी बदल सकते हैं।'),b=S.b;
+  var er=h('div',{class:'e'});b.appendChild(er);var g=h('div',{class:'minis'});b.appendChild(g);
+  (ITPL||[]).filter(function(t){return ((t.config&&t.config.occasion)||'wedding')===OCC}).forEach(function(t){
+    var bt=h('button',{class:'mini',type:'button'});var box=h('div',{class:'box'}),inn=h('div',{class:'in2'});try{RN.render(inn,'invitation',t.config,{},{demo:true})}catch(e){}box.appendChild(inn);bt.appendChild(box);
+    bt.appendChild(h('div',{class:'cap',text:(t.tno?'№'+t.tno+' · ':'')+t.name}));
+    bt.onclick=async function(){if(bt.disabled)return;bt.disabled=true;er.textContent='⏳ कार्ड बन रहा है…';
+      var r=await sb.rpc('lc_rs_card_for',{p_email:v.e,p_mobile:v.m,p_name:v.n,p_type:'invitation',p_tpl:t.id});bt.disabled=false;
+      if(r.error||!r.data||!r.data.ok){er.textContent={dup:'इस ग्राहक का यही डिज़ाइन पहले से ड्राफ़्ट में है। नीचे "बनाए कार्ड" में "✏️ एडिट" दबाएँ।',limit:'आज के लिए सीमा पूरी हो गई (40 कार्ड)।',email:'सही Gmail डालें।',mobile:'सही मोबाइल नंबर डालें।',notrs:'आपका रीसेलर खाता चालू नहीं है।'}[r.data&&r.data.error]||'कार्ड नहीं बन पाया। दोबारा कोशिश करें।';return}
+      var id=r.data.id;try{await sb.from('studio_designs').update({title:('नया '+occName(OCC)+' कार्ड · '+v.n).slice(0,120)}).eq('id',id)}catch(e){}
+      S.o.remove();var z={design_id:id,name:v.n,mobile:v.m,email:v.e||null,type:'invitation',occ:OCC};TAB='cards';load();
+      LCQuickEdit.open(sb,id,{isNew:true,done:function(){goLive(z)}})};
+    g.appendChild(bt)});
+  if(!g.children.length)g.appendChild(h('div',{class:'k',text:'इस फ़ंक्शन का कोई डिज़ाइन अभी नहीं है।'}));
+  b.appendChild(h('button',{class:'btn alt',type:'button',text:'← वापस',onclick:function(){S.o.remove();newInv()}}))}
+/* photo cards (greeting / address) are made on their own pages in "for a customer" mode; the car QR is the customer's own, so the reseller sends a link with the reseller code */
+function toolForm(kind){if(DEMO){toast('डेमो में कार्ड नहीं बनता');return}var k=TOOLS[kind];
+  var S=sheet(k.i+' '+k.n,kind==='carqr'?'कार कॉल QR ग्राहक के अपने खाते से बनता है (कॉल उसी के नंबर पर आती है)। ग्राहक को लिंक भेजें, वह लॉगिन करके बना लेगा और आपका ग्राहक गिना जाएगा।':'ग्राहक का नाम और मोबाइल भरें, फिर फ़ोटो कार्ड बनाकर ग्राहक को भेजें या सेव करें।'),b=S.b;
+  var F=custFields(b,{});var er=h('div',{class:'e'});b.appendChild(er);
+  var go=h('button',{class:'btn',type:'button',text:kind==='carqr'?'💬 ग्राहक को WhatsApp पर लिंक भेजें':'➡️ आगे: कार्ड बनाएँ'});b.appendChild(go);
+  go.onclick=async function(){er.textContent='';var v=F.check(er);if(!v)return;S.o.remove();openTool(kind,v.n,v.m)};setTimeout(function(){F.nm.focus()},50)}
+async function openTool(kind,n,m){try{var r=await sb.rpc('lc_rs_tool_log',{p_kind:kind,p_name:n,p_mobile:m});if(r.data&&r.data.error==='limit'){alert('आज के लिए सीमा पूरी हो गई।');return}}catch(e){}
+  var q='rs=1&n='+encodeURIComponent(n)+'&m='+encodeURIComponent(m);
+  if(kind==='carqr'){wa(m,'नमस्ते '+n+' जी 🙏\nअपनी गाड़ी के लिए कॉल QR स्टिकर बनाइए। गाड़ी कहीं गलत जगह खड़ी हो तो कोई भी QR स्कैन करके आपको सीधे कॉल कर सकेगा:\nhttps://livecard.in/studio/carqr/?rs='+ME.code+'\n\nलिंक खोलें, Google से लॉगिन करें और QR बना लें।');load();return}
+  if(kind==='greeting'){var c=(L.cards||[]).filter(function(z){return z.type!=='invitation'&&String(z.mobile||'')===m&&!z.claimed_at})[0];location.href='/studio/greeting/?'+q+(c?'&d='+c.design_id:'');return}
+  location.href='/studio/address/?'+q+(kind==='office'?'&t=office':'')}
 function drawCust(b){
   if(!L.customers.length){empty(b,'अभी कोई ग्राहक नहीं। अपना लिंक भेजें या ग्राहक का कार्ड बनाकर उसे भेजें।');return}
   var VIA={link:'🔗 आपके लिंक से',card:'🪪 आपके बनाए कार्ड से',admin:'👤 एडमिन ने जोड़ा'};

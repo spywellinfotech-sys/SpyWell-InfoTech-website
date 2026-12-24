@@ -153,7 +153,9 @@ $('b-fb').onclick=async function(){var btn=this,u='';btn.disabled=true;$('g-err'
   var fb='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);
   if(w&&!w.closed)w.location.href=fb;else location.href=fb;
   $('g-ok').textContent='✓ Facebook खुल रहा है — वहाँ "Post" दबाइए। फ़ोटो वाली पोस्ट के लिए "⬇ सेव" से फ़ोटो लेकर Facebook पर डालें।'};
-$('g-mk').onclick=function(){if(window.parent&&window.parent!==window)window.parent.history.back();else location.href='/studio/'};
+/* 24 Dec 2026: reseller panel opens this page for a customer (?rs=1&n=name&m=mobile[&d=card id]) */
+var GQ=new URLSearchParams(location.search),GRS=GQ.get('rs')==='1';
+$('g-mk').onclick=function(){if(GRS){location.href='/studio/reseller/';return}if(window.parent&&window.parent!==window)window.parent.history.back();else location.href='/studio/'};
 if(/[?&]view=1/.test(location.search))document.body.classList.add('vw');
 (async function(){
   var sb=window.GSB=supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}}),ss=await sb.auth.getSession(),u=ss.data&&ss.data.session&&ss.data.session.user;
@@ -168,11 +170,11 @@ if(/[?&]view=1/.test(location.search))document.body.classList.add('vw');
   $('g-sv').onclick=async function(){var t=$('g-msg').value.trim().slice(0,200),m=$('g-svm');if(!t){m.textContent='पहले संदेश लिखें।';return}if(MY.indexOf(t)>=0){m.textContent='यह संदेश पहले से सेव है।';return}if(MY.length>=20){m.textContent='20 संदेश हो गए। पहले कोई हटाएँ (✕)।';return}
     MY.unshift(t);var r=await persist();if(r.error){MY.shift();m.textContent='सेव नहीं हो पाया। दोबारा कोशिश करें।';return}m.textContent='✅ आपका संदेश सेव हो गया';myDraw();setTimeout(function(){m.textContent=''},2500)};
   myDraw();
-  var d=await sb.from('studio_designs').select('slug,content_json').eq('user_id',u.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(1);
-  var dd=(d.data||[])[0];
-  var f=(dd&&dd.content_json&&dd.content_json.fields)||{};
+  var d,dd,f;if(GRS){var did=(GQ.get('d')||'').replace(/[^0-9a-f-]/gi,'');d=did?await sb.from('studio_designs').select('slug,status,content_json').eq('id',did).limit(1):{data:[]};dd=(d.data||[])[0];if(dd&&dd.status!=='published')dd.slug=null;f=Object.assign({name:(GQ.get('n')||'').slice(0,80),mobile:(GQ.get('m')||'').replace(/\D/g,'').slice(-10)},(dd&&dd.content_json&&dd.content_json.fields)||{});cj={};pd={};
+    try{var hb=document.createElement('div');hb.textContent='🤝 ग्राहक के लिए ग्रीटिंग / ऑफ़र: '+(f.name||'');hb.style.cssText='background:#0f766e;color:#fff;padding:9px 14px;text-align:center;font-weight:700;font-size:14px';document.body.insertBefore(hb,document.body.firstChild)}catch(e){}}
+  else{d=await sb.from('studio_designs').select('slug,content_json').eq('user_id',u.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(1);dd=(d.data||[])[0];f=(dd&&dd.content_json&&dd.content_json.fields)||{}}
   $('g-name').value=f.name||cj.name||pd.full_name||'';$('g-biz').value=f.business||cj.business||'';$('g-mob').value=String(f.mobile||cj.mobile||pd.phone||'').replace(/\D/g,'').slice(-10);
-  S.link=f.miniweb||(dd?'livecard.in/v/'+String(dd.slug||'').replace(/^lc(?=\d{7})/,'LC'):'livecard.in');
+  S.link=f.miniweb||(dd&&dd.slug?'livecard.in/v/'+String(dd.slug||'').replace(/^lc(?=\d{7})/,'LC'):'livecard.in');
   var im0=(dd&&dd.content_json&&dd.content_json.images)||{},pu=(im0.photo&&im0.photo.url)||(im0.logo&&im0.logo.url)||'';
   if(/^(https?:\/\/|data:image\/)/.test(pu)){S.pu=/^data:/.test(pu)?'':pu;var pi=new Image();if(!/^data:/.test(pu))pi.crossOrigin='anonymous';pi.onload=function(){S.photo=pi;$('g-phx').hidden=false;$('g-ph').textContent='🖼 फ़ोटो बदलें';draw()};pi.src=pu}
   $('main').hidden=false;$('g-msg').value=OC[0].m[0];build();draw()
