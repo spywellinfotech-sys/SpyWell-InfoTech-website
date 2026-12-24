@@ -70,8 +70,10 @@ async function liveCards() {
       url: SITE + "/v/" + d.slug, pub: d.published_at };
   });
 }
-async function makeCatalog(list: any[]) {
-  const [front, back, fontXB, fontB] = await Promise.all(["cat-front.jpg", "cat-back.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
+const TINY_JPG = Uint8Array.from(atob("/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAMAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAwT/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCoAGsf/9k="), (c) => c.charCodeAt(0));
+async function makeCatalog(list: any[], noimg = false) {
+  let [front, back, fontXB, fontB] = await Promise.all(["cat-front.jpg", "cat-back.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
+  if (noimg) { front = TINY_JPG; back = TINY_JPG; }
   const when = new Date().toLocaleDateString("hi-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
   return await buildCatalogPdf({ PDFDocument, rgb, qrcode, hb, ops: { pushGraphicsState, popGraphicsState, rectangle, clip, endPath, fill, moveTo, lineTo, appendBezierCurve, appendQuadraticCurve, closePath, setFillingRgbColor } }, { front, back, fontXB, fontB, cards: list, when });
 }
@@ -79,9 +81,10 @@ async function catalog(b: any) {
   const all = await liveCards(), want = Array.isArray(b.slugs) ? new Set(b.slugs.map((x: unknown) => String(x))) : null;
   const list = want ? all.filter((c) => want.has(c.slug)) : all;
   if (!list.length) return { error: "none" };
-  const t0 = Date.now(), bytes = await makeCatalog(list);
+  const t0 = Date.now(), bytes = await makeCatalog(list, b.mode === "b64" && !!b.noimg);
   const day = new Date(Date.now() + 19800000).toISOString().slice(0, 10), name = `LiveCard-card-designs-${list.length}-${day}.pdf`;
   if (b.mode === "pdf") return { pdf: bytes, name, n: list.length };
+  if (b.mode === "b64") return { ok: true, n: list.length, b64: b64(bytes) }; // x-lc-key only (checks)
   if (b.mode === "dry") return { ok: true, n: list.length, size: bytes.length, ms: Date.now() - t0 };
   const { data: c } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
   const { data: k } = await sb.rpc("lc_pr_test_key");
