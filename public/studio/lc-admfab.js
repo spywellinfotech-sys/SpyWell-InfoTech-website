@@ -246,7 +246,7 @@
 
   /* ---------- the + menu ---------- */
   var ov = null;
-  function close() { if (ov) { ov.remove(); ov = null; } fab.textContent = fab.__hdr ? '➕' : '+'; }
+  function close() { if (ov) { ov.remove(); ov = null; } fab.textContent = '+'; }
   function openMenu() {
     if (ov) { close(); return; }
     ov = el('div', 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45)');
@@ -259,7 +259,7 @@
       LCAdmMenu.render(box, { key: 'fab', onPick: function () { close(); } });
     });
     if (fab.__hdr) { var tb = Math.round(fab.getBoundingClientRect().bottom + 8); p.style.top = tb + 'px'; p.style.bottom = 'auto'; p.style.maxHeight = 'calc(100vh - ' + (tb + 12) + 'px)'; }
-    ov.appendChild(p); document.body.appendChild(ov); fab.textContent = fab.__hdr ? '✕' : '×';
+    ov.appendChild(p); document.body.appendChild(ov); fab.textContent = '×';
   }
   var fab = el('button', 'position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:9999;width:62px;height:62px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#e11d27,#b5121b);color:#fff;font:400 38px/62px system-ui,sans-serif;box-shadow:0 6px 18px rgba(181,18,27,.45);cursor:pointer', '+');
   fab.type = 'button'; fab.setAttribute('aria-label', 'एडमिन के जल्दी काम'); fab.onclick = openMenu;
@@ -272,7 +272,7 @@
   }
   function add() {
     if (ON_LAND) return; // the /admin/ page itself shows the full grouped list
-    var hb = hdrBtn('lc-adm-fab-h', '➕', 'एडमिन के सब काम', 3);
+    var hb = hdrBtn('lc-adm-fab-h', '+', 'एडमिन के सब काम', 3); if (hb) hb.style.font = '400 28px/1 system-ui,sans-serif';
     if (hb) { if (NATIVE_ADM) { hb.remove(); return; } // Admin app: the 🛡️ side panel button in the bar has the same list
       hb.__hdr = 1; hb.onclick = openMenu; fab = hb; return; }
     document.body.appendChild(fab); if (back && !document.querySelector('a[href="/studio/admin/"]')) document.body.appendChild(back); }
