@@ -64,7 +64,7 @@ function cardsOf(p: any): Card[] | null {
 // then "Sab ke alag alag Design hone chahiye, inme Quality achhi nahi hai"): one A4 page per card, each card its own design
 // (vcard.ts). Built as a job in parts (edge CPU limit): lc_catalog_jobs + parts in Storage lc-print-jobs/catalog/<token>/.
 const BUCKET = "lc-print-jobs";
-const imgUrl = (u: string, w: number) => String(u || "").includes("/storage/v1/object/public/") ? String(u).replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") + `?width=${w}&quality=82&resize=contain` : String(u || "");
+const imgUrl = (u: string, w: number) => String(u || "").includes("/storage/v1/object/public/") ? String(u).replace("/storage/v1/object/public/", "/storage/v1/render/image/public/") + `?width=${w}&quality=78&resize=contain` : String(u || "");
 function cardRow(d: any) {
   const f = (d.content_json && d.content_json.fields) || {}, im = (d.content_json && d.content_json.images) || {};
   const code = String(d.lc_code || d.slug).toUpperCase(), name = cardName(d.title, f.name);
@@ -100,13 +100,13 @@ async function fetchImg(u: string, w: number) {
 async function makeVisiting(list: any[], opt: { cover?: boolean; total?: number; startIndex?: number } = {}) {
   const [fontXB, fontB, badge] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "lc-badge.jpg"].map(asset));
   const cards = await Promise.all(list.map(async (c) => {
-    const [photo, logo] = await Promise.all([fetchImg(c.photoUrl, 700), fetchImg(c.logoUrl, 500)]);
+    const [photo, logo] = await Promise.all([fetchImg(c.photoUrl, 480), fetchImg(c.logoUrl, 400)]);
     return { ...c, photo: photo ? { ...photo, pos: c.photoPos } : null, logo };
   }));
   const when = new Date().toLocaleDateString("hi-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
   return await buildVisitingPdf({ PDFDocument, hb, qrcode }, { fontXB, fontB, badge, cards, cover: !!opt.cover, total: opt.total || list.length, startIndex: opt.startIndex || 0, when });
 }
-const CHUNK = 6;
+const CHUNK = 10;
 async function catStart(b: any, uid: string | null) {
   const all = await liveCards(), want = Array.isArray(b.slugs) ? new Set(b.slugs.map((x: unknown) => String(x))) : null;
   const list = want ? all.filter((c) => want.has(c.slug)) : all;
