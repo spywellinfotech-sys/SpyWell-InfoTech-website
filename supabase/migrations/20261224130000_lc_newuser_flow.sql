@@ -249,3 +249,16 @@ begin
     execute src;
   end if;
 end $do$;
+
+-- (applied separately as lc_health_public_newuser) outside watchdog also sees the new-user test
+CREATE OR REPLACE FUNCTION public.lc_health_public()
+ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public'
+AS $function$
+  select jsonb_build_object(
+    'sweep_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'sweep'),
+    'flow_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'flow'),
+    'flow_ok', (select ok from lc_health where k = 'flow'),
+    'rzp_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'rzp_sync'),
+    'newuser_ok', (select ok from lc_health where k = 'newuser'),
+    'newuser_min', (select round(extract(epoch from now() - at) / 60) from lc_health where k = 'newuser'),
+    'cron_ok', (select bool_and(active) from cron.job where jobname in ('lc-print-retry','lc-flow-selftest','lc-rzp-sync','lc-smoke-pull','lc-newuser-selftest'))) $function$;

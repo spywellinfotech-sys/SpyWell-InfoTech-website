@@ -175,6 +175,7 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
          browser's storage is lost (in-app browser -> Chrome, app <-> browser, login hours later). lc_wz_claim takes it after login. */
       try { fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_wz_save', { method: 'POST', keepalive: true, headers: { apikey: 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_tok: tok, p_d: W }) }).catch(function () { }); } catch (e) { }
       shell(_t('🎉 बहुत बढ़िया!'), _t('आपका कार्ड बन रहा है…'));
+      try { window.dispatchEvent(new Event('lc-wz-done')); } catch (e) { }
       if (window.SWWZ_RUN) { close(); window.SWWZ_RUN(); } else location.href = '/studio/?wz=1';
     }
 

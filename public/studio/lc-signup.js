@@ -31,6 +31,8 @@
     var tip = document.createElement('div'); tip.className = 'k'; tip.style.cssText = 'margin-top:10px;font-size:12.5px;text-align:center';
     tip.textContent = tx('🔒 हम आपके Google खाते से सिर्फ़ नाम और ईमेल लेते हैं।', '🔒 We only take your name and email from Google.'); var eb = $('li-err'); if (eb) eb.parentNode.insertBefore(tip, eb.nextSibling);
     new MutationObserver(function () { if (!f.hidden) head() }).observe(f, { attributes: true, attributeFilter: ['hidden'] });
+    /* 24 Dec 2026: a visitor who just finished the card questions on this page sees at once that the card is ready to save */
+    window.addEventListener('lc-wz-done', function () { setTimeout(function () { head(); try { if (!f.hidden) f.scrollIntoView({ block: 'start' }) } catch (e) { } }, 50) });
   }
   /* count Google taps (the Google button is drawn inside an iframe, so watch for focus moving into it) */
   var gb = $('g-btn'); if (gb) gb.addEventListener('click', function () { hit('/studio/#google-tap') }, true);
