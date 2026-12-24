@@ -201,7 +201,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var LSY=null;
   function closeUser(){if(!sel)return;sel=null;window.__uvId=null;document.body.classList.remove('uview');window.__lsy=LSY;LSY=null;draw()}
   var PUSHED=false;window.__closeUserBtn=function(){if(PUSHED&&history.state&&history.state.lcu){PUSHED=false;history.back()}else{try{if(history.state&&history.state.lcu)history.replaceState(null,'')}catch(e){}closeUser()}};
-  window.addEventListener('popstate',function(){PUSHED=false;if(sel&&tab==='cust')closeUser()});
+  window.addEventListener('popstate',function(){if(history.state&&history.state.lcu){PUSHED=true;return}PUSHED=false;if(sel&&tab==='cust')closeUser()});
   /* 24 Dec 2026: in the app, appback.js sent every back to the LiveCard home; while a user page is open, back only closes it */
   window.__lcBackHooks=window.__lcBackHooks||[];window.__lcBackHooks.push(function(){return !!(sel&&tab==='cust')});
   try{if(!/[?&]embed=1/.test(location.search))sessionStorage.removeItem('lc_adm_stay')}catch(e){}
@@ -754,6 +754,8 @@ function cardForUser(c){var em=c.email||'',mb=String(c.phone||'').replace(/\D/g,
   try{sessionStorage.setItem('lc_adm_stay','1')}catch(e){}
   location.href='/studio/#lcadm=cardfor&e='+encodeURIComponent(em)+'&m='+encodeURIComponent(mb)+'&n='+encodeURIComponent(nm)+'&r='+encodeURIComponent(c.id)}
 function editCard(id,uid){if(window.parent!==window){window.parent.postMessage({t:'adm-edit',id:id},location.origin);return}
+  /* 24 Dec 2026 (John: 'Edit ke button click karne se home pe jata hai'): the card editor now opens right here on the admin page, no trip to the LiveCard home */
+  if(window.LCQuickEdit&&id){try{LCQuickEdit.open(sb,id,{done:function(){try{window.__draw&&window.__draw()}catch(e){}}});return}catch(e){}}
   try{sessionStorage.setItem('lc_adm_stay','1')}catch(e){}location.href='/studio/?edit='+encodeURIComponent(id)+(uid?'&r='+encodeURIComponent(uid):'')}
 function lcId(n){return 'LC'+('0000000'+String(n).replace(/\D/g,'')).slice(-7)}
 /* 24 Dec 2026: one page per user. Opens from the short list row, the top search, #u=<id> links and LCOpenUser(id) from other admin boxes.

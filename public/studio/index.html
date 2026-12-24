@@ -2273,7 +2273,7 @@ async function dash(user){
     else if(cq&&cq.error)cm=TR('कार्ड अभी नहीं जुड़ पाया। थोड़ी देर बाद दोबारा कोशिश करें।')+WA;
     if(cm)setTimeout(function(){if(cd.state==='claimed'||cd.state==='mine'){try{lcToast(cm)}catch(e){alert(cm)}}else alert(cm)},1400)}}}catch(e){}
   try{window.lcPushInit&&lcPushInit(sb)}catch(e){}
-  await loadList();
+  try{await loadList()}catch(e){}
   try{var qu=new URLSearchParams(location.search),qe=qu.get('edit'),qph=qu.get('tab')==='photo',qr=qu.get('r');if(qe&&window.LCQuickEdit){history.replaceState(null,'',location.pathname);LCQuickEdit.open(sb,qe,{photo:qph,done:function(){if(qr&&/^[0-9a-f-]{36}$/.test(qr)){setTimeout(function(){location.href='/studio/admin/#u='+qr},350);return}try{loadList()}catch(e){}}})}}catch(e){}/* 24 Dec 2026: r = admin came from that user's page, go back there after saving */
   /* 24 Dec 2026 (John: "login ke baad uske profile me koi data nahi milta"): the profile, address tile and saved list load
      also right after a new card is made (they were skipped before), and a card saved on the server before login is taken
