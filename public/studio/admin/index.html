@@ -765,7 +765,6 @@ async function userView(){
   var CRM={};(R[6]||[]).forEach(function(x){CRM[x.user_id]=x.balance});
   var uc=userCard(c,{EX:R[1]||{},PTS:R[2]||{},US:R[3]||{},PRM:R[4]||{},JOBM:R[5],CRM:CRM,reload:function(){window.__draw()}});pB.appendChild(uc);
   var ex=h('div',{class:'card'});function ln(t){ex.appendChild(h('div',{class:'k',text:t,style:'color:#2b1a14'}))}
-  if(u.last_in)ln('🔑 आख़िरी लॉगिन: '+dtt(u.last_in));
   (I.devices||[]).forEach(function(d){ln('📱 ऐप 1.0.'+(d.ver||'?')+' · पहली बार '+dt(d.first)+' · आख़िरी बार '+dtt(d.last)+' · '+(d.opens||0)+' बार खोला')});
   if(!(I.devices||[]).length)ln('📱 ऐप में अभी नहीं दिखा (सिर्फ़ वेब)');
   if(I.reseller)ln('🤝 यह रीसेलर है: '+(I.reseller.code||'')+(I.reseller.active?' · चालू':' · बंद'));
