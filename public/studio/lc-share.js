@@ -263,6 +263,6 @@
     setInterval(function () { if (UID && ST && ST.locked && grp() && !document.hidden) load() }, 20000);
     window.addEventListener('storage', function (e) { if (e.key === 'spywell-studio-auth') { var u = uid(); if (u !== UID) { UID = u; ST = null; apply(); if (u) load() } } });
   }
-  window.LCShare = { status: function () { return ST }, refresh: function () { return load(true) }, shareWA: shareWA, shareOther: shareOther, link: function () { return link() }, message: function () { return msg() } };
+  window.LCShare = { status: function () { return ST }, refresh: function () { return load(true) }, shareWA: shareWA, shareFB: shareFB, shareOther: shareOther, due: function () { return active() }, link: function () { return link() }, message: function () { return msg() } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

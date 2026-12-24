@@ -1,4 +1,5 @@
-/* LiveCard: "buy your PVC / NFC card" popup each time the app starts (John, 19 Dec 2026:
+/* 24 Dec 2026: this popup also carries the daily WhatsApp / Facebook share (one popup, no separate share screen).
+   LiveCard: "buy your PVC / NFC card" popup each time the app starts (John, 19 Dec 2026:
    "Free user ko card purchase karne ka popup ana chahiye app start hote hi").
    Who sees it: signed-in free users inside the LiveCard app (not plan payers, not PVC/NFC
    buyers: lc_share_status().exempt, which comes from lc_user_paid).
@@ -41,7 +42,7 @@
   function blocked() { return !!document.querySelector('#lc-mobgate,#lc-sharelock,#lc-upd,#lc-buycard') }
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e }
 
-  function show() {
+  function show(st) {
     if (document.getElementById('lc-buycard')) return; mark();
     var o = el('div', 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,10,12,.62);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch');
     o.id = 'lc-buycard';
@@ -70,7 +71,24 @@
     buy.href = '/store/';
     var later = el('button', 'display:block;width:100%;margin-top:8px;border:0;background:none;color:#777;font-size:14.5px;font-weight:700;padding:10px;cursor:pointer', 'बाद में');
     later.type = 'button';
-    b.appendChild(buy); b.appendChild(later);
+    b.appendChild(buy);
+    // 24 Dec 2026 John: "Ye jo purchase Card wala option hai is pe hi share karne ka Option laga sakte hai. Alag alag popup nahi
+    // chalane padenge". The daily WhatsApp / Facebook share sits inside this one popup (no separate share screen). Shown only while
+    // today's share is still due (lc_share_status: on, not paid, not done); a share counts when the user comes back (lc-share.js).
+    var LS = window.LCShare, due = !!(LS && LS.shareWA && LS.shareFB && (PREVIEW || (st && st.on && !st.exempt && !st.done)));
+    if (due) {
+      var sh = el('div', 'margin-top:14px;padding-top:12px;border-top:1px dashed #e5c9cb;text-align:center');
+      sh.appendChild(el('div', 'font-size:14.5px;font-weight:800;color:#3a2a26', '📢 फ़्री इस्तेमाल के लिए आज अपना कार्ड शेयर करें'));
+      sh.appendChild(el('div', 'font-size:12.5px;color:#777;margin-top:2px', 'रोज़ एक बार, भेजकर वापस आएँ।'));
+      var row = el('div', 'display:flex;gap:8px;margin-top:10px');
+      var wa = el('button', 'flex:1;margin:0;min-height:0;border:0;border-radius:12px;background:#25d366;color:#fff;font:800 15px system-ui,"Noto Sans Devanagari",sans-serif;padding:12px 6px;cursor:pointer', '📲 WhatsApp ग्रुप');
+      var fb = el('button', 'flex:1;margin:0;min-height:0;border:0;border-radius:12px;background:#1877f2;color:#fff;font:800 15px system-ui,"Noto Sans Devanagari",sans-serif;padding:12px 6px;cursor:pointer', '📘 Facebook');
+      wa.type = 'button'; fb.type = 'button';
+      wa.onclick = function () { try { if (window.gtag) window.gtag('event', 'lc_buycard_share', { via: 'wa' }) } catch (e) { } close(); LS.shareWA() };
+      fb.onclick = function () { try { if (window.gtag) window.gtag('event', 'lc_buycard_share', { via: 'fb' }) } catch (e) { } close(); LS.shareFB() };
+      row.appendChild(wa); row.appendChild(fb); sh.appendChild(row); b.appendChild(sh);
+    }
+    b.appendChild(later);
     c.appendChild(x); c.appendChild(pic); c.appendChild(b); o.appendChild(c);
     function close() { c.style.opacity = '0'; c.style.transform = 'translateY(16px) scale(.97)'; setTimeout(function () { o.remove() }, 200) }
     x.onclick = close; later.onclick = close;
@@ -91,7 +109,7 @@
     if (st.grace_until && new Date(st.grace_until) > new Date()) return 'new'; // first 3 days after sign-up (John 19 Dec)
     if (!st.slug) return 'nocard';                      // still making the first card
     if (blocked() || shown()) return 'wait';
-    show(); return 'shown';
+    show(st); return 'shown';
   }
   var RUN = false, HID = 0;
   function start() {
