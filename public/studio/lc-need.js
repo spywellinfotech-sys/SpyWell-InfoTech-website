@@ -161,7 +161,10 @@
     if (window.__lcNeedOn || !sb || !user) return; window.__lcNeedOn = true;
     try {
       if (window.__lcAdm === true) return;
-      var r = await sb.rpc('lc_my_card_todo'); if (r.error || !Array.isArray(r.data) || !r.data.length) return;
+      var r = await sb.rpc('lc_my_card_todo'); if (r.error || !Array.isArray(r.data)) return;
+      /* 24 Dec 2026: a new account that never made a card (Google login straight from the app, no questions before) gets the same
+         required questions, and the card is made from them (LC9999878 joined with 0 cards) */
+      if (!r.data.length) { var cn = await sb.from('studio_designs').select('id', { count: 'exact', head: true }).eq('user_id', user.id); if (cn.error || cn.count > 0) return; await waitFree(); return await create(sb, user); }
       var L = r.data, c = L.filter(function (x) { return x.missing && x.missing.length })[0];
       if (!c) { window.__lcNeedOn = false; return mini(sb, user, L[0]) }
       await waitFree();
@@ -181,6 +184,35 @@
       });
       try { window.lcHit && lcHit('/studio/#need-open') } catch (e) { }
     } finally { if (!document.getElementById('lc-need')) window.__lcNeedOn = false; else watchDone() }
+  }
+  async function create(sb, user) {
+    if (document.getElementById('lc-need')) return;
+    var p = await sb.from('studio_profiles').select('full_name,phone').eq('id', user.id).maybeSingle(), pd = p.data || {}, m = user.user_metadata || {};
+    var F = { name: String(pd.full_name || m.full_name || m.name || '').slice(0, 60), mobile: /^[6-9]\d{9}$/.test(pd.phone || '') ? pd.phone : '', email: validEmail(user.email || '') ? user.email : '' };
+    var keys = ORDER.filter(function (k) { return k === 'pic' || !(k === 'mobile' ? validMob(F.mobile) : k === 'email' ? validEmail(F.email) : String(F[k] || '').trim()) });
+    if (keys.indexOf('name') < 0) keys.unshift('name');   // let them check the name Google gave
+    stepper(keys, F, {
+      intro: '🪪 अपना फ़्री डिजिटल विज़िटिंग कार्ड बनाएँ। ' + keys.length + ' आसान सवाल, 1 मिनट।',
+      photo: function (f) { return upload(sb, user.id, 'new', f) },
+      done: async function (F2, pic) {
+        var t = await sb.from('studio_templates').select('id').eq('active', true).eq('product_type', 'visiting').order('sort', { ascending: true }).limit(1);
+        var tid = t.data && t.data[0] && t.data[0].id; if (!tid) return false;
+        var f2 = Object.assign({}, F2); if (f2.mobile && !f2.whatsapp) f2.whatsapp = f2.mobile;
+        var cj = { fields: f2, images: {} }; if (pic) cj.images.photo = { url: pic, size: 0, pos: 50 };
+        var ttl; try { ttl = StudioRender.title('visiting', cj) } catch (e) { ttl = f2.name || 'विज़िटिंग कार्ड' }
+        var ins = await sb.from('studio_designs').insert({ user_id: user.id, template_id: tid, product_type: 'visiting', title: String(ttl).slice(0, 120), content_json: cj }).select('id').single();
+        if (ins.error || !ins.data) return false;
+        try { var up = {}; if (!pd.full_name && f2.name) up.full_name = f2.name.slice(0, 80); if (!/^[6-9]\d{9}$/.test(pd.phone || '') && f2.mobile) up.phone = f2.mobile; if (Object.keys(up).length) await sb.from('studio_profiles').update(up).eq('id', user.id) } catch (e) { }
+        try { window.lcHit && lcHit('/studio/#need-made') } catch (e) { }
+        try { localStorage.setItem('lc_mw_after_' + ins.data.id, String(Date.now())) } catch (e) { }
+        var ok = false; try { if (window.LCQuickPub) { var q = await LCQuickPub.publish(sb, ins.data.id); if (q && q.ok) { LCQuickPub.sheet(q); ok = true } } } catch (e) { }
+        if (!ok) { try { window.lcToast ? lcToast(T('🎉 आपका कार्ड बन गया!')) : alert(T('🎉 आपका कार्ड बन गया!')) } catch (e) { } }
+        try { window.loadList && loadList() } catch (e) { } try { window.pfLoad && pfLoad() } catch (e) { }
+        return true;
+      },
+      logout: async function () { try { await sb.auth.signOut() } catch (e) { } location.reload() }
+    });
+    try { window.lcHit && lcHit('/studio/#need-new') } catch (e) { }
   }
   function watchDone() { var t = setInterval(function () { if (!document.getElementById('lc-need')) { clearInterval(t); window.__lcNeedOn = false } }, 1000) }
   async function saveCard(sb, user, id, F, pic) {
