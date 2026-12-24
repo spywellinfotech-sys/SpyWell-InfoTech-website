@@ -107,11 +107,11 @@
   setInterval(function () { if (subs.length && !document.hidden) counts(true); }, 60000);
 
   /* ---------- look ---------- */
-  var CSS = '.lcg{font-family:Hind,Poppins,system-ui,sans-serif;color:#1f2430}.lcg *{box-sizing:border-box}' +
+  var CSS = '.lcg{min-width:0;max-width:100%;font-family:Hind,Poppins,system-ui,sans-serif;color:#1f2430}.lcg *{box-sizing:border-box}' +
     '.lcg-s{display:block;width:100%;margin:0 0 8px;padding:11px 12px;border:1.5px solid #e8c9cb;border-radius:12px;font:15px system-ui,sans-serif;background:#fff;color:#1f2430}' +
     '.lcg-g{border-radius:14px;overflow:hidden;margin:0 0 8px;background:#fff;border:1px solid #eadfd4}' +
     '.lcg-h{display:flex;align-items:center;gap:10px;width:100%;margin:0;min-height:0;padding:11px 12px;border:0;color:#fff;text-align:left;cursor:pointer;font:inherit}' +
-    '.lcg-h .i{font-size:21px;flex:none;width:28px;text-align:center}.lcg-h .tt{flex:1;min-width:0}.lcg-h b{display:block;font-size:15.5px;line-height:1.25}.lcg-h small{display:block;font-size:11.5px;opacity:.88;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '.lcg-h .i{font-size:21px;flex:none;width:28px;text-align:center}.lcg-h .tt{flex:1 1 0;width:0;min-width:0}.lcg-h b{display:block;font-size:15.5px;line-height:1.25}.lcg-h small{display:block;font-size:11.5px;opacity:.88;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.lcg-h .a{flex:none;font-size:13px}.lcg-n{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#facc15;color:#111;font:800 12.5px/22px system-ui,sans-serif;text-align:center}' +
     '.lcg-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px;padding:6px}.lcg-b[hidden]{display:none}' +
     '.lcg-it{display:flex;align-items:center;gap:10px;width:100%;margin:0;min-height:48px;padding:7px 8px;border:0;border-radius:11px;background:#fff;color:#1f2430;text-align:left;text-decoration:none;font:700 14.5px/1.3 system-ui,sans-serif;cursor:pointer}' +

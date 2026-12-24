@@ -1,8 +1,8 @@
 <!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LiveCard Admin</title><meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="/admin/admin.webmanifest"><link rel="icon" href="/admin/icon-192.png"><link rel="apple-touch-icon" href="/admin/icon-192.png"><meta name="theme-color" content="#b5121b">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff5f5;font:16px system-ui,sans-serif;color:#222}
-.b{max-width:560px;width:100%;padding:28px 22px;text-align:center}.b img{width:110px;height:110px;border-radius:24px;box-shadow:0 8px 24px rgba(181,18,27,.25)}
+<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff5f5;font:16px system-ui,sans-serif;color:#222}
+.b{max-width:560px;width:100%;min-width:0;padding:28px 22px;text-align:center}.b img{width:110px;height:110px;border-radius:24px;box-shadow:0 8px 24px rgba(181,18,27,.25)}
 h1{font-size:22px;margin:16px 0 6px}p{color:#666;margin:0 0 20px;font-size:14px}a,button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:14px;font:800 16px system-ui,sans-serif;margin:10px 0;cursor:pointer;text-decoration:none}
 .p{background:#d4141c;color:#fff}.s{background:#fff;color:#d4141c;border:2px solid #d4141c}</style></head><body><div class="b">
 <img src="/admin/icon-192.png" alt=""><h1>LiveCard Admin</h1><p>सिर्फ़ एडमिन के लिए। यूज़र वाला LiveCard अलग है।</p>
@@ -15,5 +15,5 @@ if(st)location.replace('/studio/admin/');
 var dp=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;document.getElementById('ins').hidden=false});
 document.getElementById('ins').onclick=function(){if(dp){dp.prompt();dp=null;this.hidden=true}};
 </script>
-<script src="/studio/lc-admmenu.js?v=1"></script><script>/* 24 Dec 2026 John: "Admin ke Sab Function organise kar do Groups me": same grouped list as the admin panel */try{LCAdmMenu.render(document.getElementById("grp"),{key:"land"})}catch(e){}</script>
-<script src="/studio/lc-admfab.js?v=3" defer></script></body></html>
+<script src="/studio/lc-admmenu.js?v=2"></script><script>/* 24 Dec 2026 John: "Admin ke Sab Function organise kar do Groups me": same grouped list as the admin panel */try{LCAdmMenu.render(document.getElementById("grp"),{key:"land"})}catch(e){}</script>
+<script src="/studio/lc-admfab.js?v=4" defer></script></body></html>

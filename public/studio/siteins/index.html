@@ -128,4 +128,4 @@ async function load(){$('out').innerHTML='<div class="muted" style="padding:30px
 function seg(){$('seg').innerHTML='';[[1,'आज'],[7,'7 दिन'],[30,'30 दिन'],[90,'90 दिन'],[365,'1 साल']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[1];if(x[0]===D)b.className='on';b.onclick=function(){D=x[0];seg();load()};$('seg').appendChild(b)})}
 (async function(){try{sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}seg();load();live();setInterval(function(){if(!document.hidden)live()},20000)}catch(e){$('out').innerHTML='<div class="err">लोड नहीं हो पाया।</div>'}})();
 })();
-</script><script src="/studio/app-update.js?v=7" defer></script><script src="/studio/lc-admfab.js?v=3" defer></script></body></html>
+</script><script src="/studio/app-update.js?v=7" defer></script><script src="/studio/lc-admfab.js?v=4" defer></script></body></html>
