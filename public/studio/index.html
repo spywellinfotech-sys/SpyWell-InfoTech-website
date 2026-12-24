@@ -1260,6 +1260,8 @@ function lcHaveCard(manual,kind){var INV=kind==='invitation';if(!(window.lcScanC
 function T2(h){try{return window.I18N&&I18N.tr?(I18N.tr(h,I18N.lang)||h):h}catch(e){return h}}
 /* the start-up code can run this 2-3 times at once after a fresh sign-in; one run only, and the pending wizard data is taken before the insert (made 2 cards for one user on 15 Dec) */
 window.SWWZ_RUN=async function(){if(window.__swwzBusy)return true;var w=window.SWWizard&&SWWizard.pending();if(!w||!ME||!TPL.length)return false;
+  /* 24 Dec 2026: the super admin (and the shared test browser) never gets a card made silently from leftover wizard answers */
+  if(window.__lcAdm===true){var _fw=(w.fields&&(w.fields.name||w.fields.business))||'';if(!confirm('इस जानकारी से अपने खाते में नया कार्ड बनाएँ?\n\n'+_fw)){SWWizard.clear();try{localStorage.removeItem('lc_wz_tok')}catch(e){}return false}}
   window.__swwzBusy=true;try{SWWizard.clear();
   try{var mb0=w.fields&&String(w.fields.mobile||'').replace(/\D/g,'').slice(-10);{var since=new Date(Date.now()-(mb0?10:2)*60000).toISOString();var ex=await sb.from('studio_designs').select('id,status,slug,lc_code').eq('user_id',ME.id).eq('product_type',w.type).gte('created_at',since).order('created_at',{ascending:true}).limit(5);var hit=(ex.data||[])[0];if(hit){try{loadList()}catch(e){}if(hit.status!=='published'&&window.LCQuickPub){var q0=await LCQuickPub.publish(sb,hit.id);if(q0&&q0.ok){LCQuickPub.sheet(q0);return true}}return false}}}catch(e){}
   /* 24 Dec 2026: the server made / makes the card from the copy saved before login (same card, never a second one) */
@@ -2277,7 +2279,7 @@ async function dash(user){
      also right after a new card is made (they were skipped before), and a card saved on the server before login is taken
      even when this browser lost the wizard answers. */
   var _wzMade=false;try{if(window.SWWizard&&SWWizard.pending())_wzMade=await window.SWWZ_RUN()}catch(e){}
-  if(!_wzMade){try{var _tk=localStorage.getItem('lc_wz_tok')||'',_tt=+localStorage.getItem('lc_wz_tok_t')||0;if(_tk&&Date.now()-_tt>14*864e5){localStorage.removeItem('lc_wz_tok');_tk=''}
+  if(!_wzMade&&window.__lcAdm!==true){try{var _tk=localStorage.getItem('lc_wz_tok')||'',_tt=+localStorage.getItem('lc_wz_tok_t')||0;if(_tk&&Date.now()-_tt>14*864e5){localStorage.removeItem('lc_wz_tok');_tk=''}
     var _cl=await sb.rpc('lc_wz_claim',{p_tok:/^[a-z0-9]{16,40}$/.test(_tk)?_tk:null}),_cd=(_cl&&_cl.data)||{};if(_cd.state&&_cd.state!=='anon'&&_tk)localStorage.removeItem('lc_wz_tok');
     if(_cd.state==='made'&&_cd.id){await loadList();try{if(window.LCQuickPub){var _q=await LCQuickPub.publish(sb,_cd.id);if(_q&&_q.ok){LCQuickPub.sheet(_q);loadList()}}}catch(e){}try{lcToast('🎉 आपका कार्ड आपके खाते में आ गया।')}catch(e){}}}catch(e){}}
   else{try{await loadList()}catch(e){}}
