@@ -11,6 +11,10 @@
 //   {action:'recover', email, redirect?}                password reset link (silent if the email is unknown)
 //   {action:'signup', email, password, data?, redirect?} classic email+password sign-up: confirmation link
 //   {action:'health'}  x-lc-key (hourly from the DB): Brevo key/sender + Auth admin API + recent sends -> lc_health 'otp_mail'
+//   {action:'quota'}   x-lc-key (every 15 min from the DB): Brevo sends left today -> lc_health 'brevo_quota'
+// John 23 Dec 2026: "Jab tak 300 mail daily se upar honge tab tak Paid plan ke payment ho jayegi": the free plan sends 300 a day.
+// When fewer than 50 are left the setup page / Admin app show a red alert; when fewer than 30 are left, printer, order and
+// reminder mails wait (DB lc_brevo_low) so the last ones stay for login codes, which always go.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -115,6 +119,20 @@ async function existing(email: string): Promise<boolean> {
   return !!data;
 }
 
+// Brevo /v3/account: plan[] items with creditsType "sendLimit" carry the sends left (free plan: per day)
+async function quota(key: string) {
+  try {
+    const a = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": key, accept: "application/json" } });
+    if (!a.ok) return null;
+    const j: any = await a.json();
+    const lim = (j.plan || []).filter((p: any) => p.creditsType === "sendLimit" && typeof p.credits === "number");
+    const left = lim.length ? Math.min(...lim.map((p: any) => p.credits)) : null;
+    const det = { left, plan: (j.plan || []).map((p: any) => p.type).join(","), at: new Date().toISOString() };
+    await sb.rpc("lc_health_set", { p_k: "brevo_quota", p_ok: left === null || left >= 50, p_detail: det });
+    return det;
+  } catch { return null; }
+}
+
 async function health() {
   const st: any = { at: new Date().toISOString() };
   const key = await brevoKey();
@@ -123,6 +141,7 @@ async function health() {
     try {
       const a = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": key, accept: "application/json" } });
       st.valid = a.ok;
+      st.quota = await quota(key);
       const s = await fetch("https://api.brevo.com/v3/senders", { headers: { "api-key": key, accept: "application/json" } });
       const sj: any = s.ok ? await s.json() : null;
       const snd = sj && (sj.senders || []).find((x: any) => String(x.email).toLowerCase() === FROM.email);
@@ -169,6 +188,12 @@ Deno.serve(async (req) => {
       if (!c || !req.headers.get("x-lc-key") || c.fn_key !== req.headers.get("x-lc-key")) return json({ error: "denied" }, 403);
       return json(await health());
     }
+    if (action === "quota") {
+      const { data: c } = await sb.from("lc_print_cfg").select("fn_key").eq("id", 1).maybeSingle();
+      if (!c || !req.headers.get("x-lc-key") || c.fn_key !== req.headers.get("x-lc-key")) return json({ error: "denied" }, 403);
+      const k = await brevoKey();
+      return json({ ok: true, quota: k ? await quota(k) : null });
+    }
     const email = String(b.email || "").trim().toLowerCase();
     const ip = ipOf(req);
     if (!EMAIL_RE.test(email) || email.endsWith("@mobile.livecard.in")) { await log({ email: email.slice(0, 200), ip, kind: action, ok: false, err: "bad_email" }); return json({ ok: false, code: "bad_email" }, 400); }
@@ -191,6 +216,7 @@ Deno.serve(async (req) => {
       try { mid = await brevoSend(key, email, m.subject, m.html, m.text, isNew ? "signup-code" : "login-code"); }
       catch (e) { await log({ email, ip, kind: "send", ok: false, err: String(e).slice(0, 180) }); return json({ ok: false, code: "fallback" }, 502); }
       await log({ email, ip, kind: isNew ? "signup" : "login", ok: true, msg_id: mid });
+      await quota(key);
       return json({ ok: true, isNew });
     }
 

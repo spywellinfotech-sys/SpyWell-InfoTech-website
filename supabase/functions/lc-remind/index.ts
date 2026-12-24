@@ -178,6 +178,7 @@ Deno.serve(async (req) => {
     if (!c.pass) { await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: { error: "no_smtp_pass" } }).eq("id", 1); return json({ code: "no_smtp_pass" }, 503); }
     // customers only get mail after a test mail to the admin worked with this password
     if (!c.ok) { await sb.from("lc_mail_cfg").update({ last_run_at: new Date().toISOString(), last_run_res: { error: "no_test" } }).eq("id", 1); return json({ code: "no_test" }, 503); }
+    { const { data: low } = await sb.rpc("lc_brevo_low"); if (low === true) return json({ code: "brevo_low" }); } // keep the last Brevo sends of the day for login codes
     const n = Math.min(await room(), Math.max(Number(b.limit) || 0, 0));
     if (n <= 0) return json({ code: "wait" });
     const { data } = await sb.rpc("lc_remind_due", { p_limit: n });
@@ -221,6 +222,7 @@ Deno.serve(async (req) => {
       return json({ test: out });
     }
     if (b.mode === "send") {
+      { const { data: low } = await sb.rpc("lc_brevo_low"); if (low === true) return json({ code: "brevo_low" }); }
       const n = Math.min(Math.max(Number(b.limit) || 2, 1), await room());
       if (n <= 0) return json({ code: "wait" });
       const { data } = await sb.rpc("lc_tester_due", { p_limit: n });

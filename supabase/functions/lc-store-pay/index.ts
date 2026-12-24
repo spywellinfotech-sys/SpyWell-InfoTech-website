@@ -48,6 +48,9 @@ async function mailOrder(id: number) {
     const { data: bk } = await sb.rpc("lc_pr_test_key");
     const brevoKey = bk ? String(bk) : "";
     if (!brevoKey) { try { await sb.rpc("lc_notify_admin", { p_kind: "alert", p_title: "⚠️ ऑर्डर #" + id + " की मेल नहीं गई: Brevo key नहीं है", p_body: "सेटअप पेज पर Brevo API key डालें", p_url: "/studio/setup/" }); } catch { /* ignore */ } return; }
+    // Brevo free plan nearly used up today: keep the last sends for login codes (John: paid plan before 300/day)
+    const { data: low } = await sb.rpc("lc_brevo_low");
+    if (low === true) { try { await sb.rpc("lc_notify_admin", { p_kind: "alert", p_title: "⚠️ ऑर्डर #" + id + " की मेल रोकी: आज की Brevo मेल लगभग खत्म", p_body: "Brevo का पेड प्लान लें", p_url: "/studio/setup/" }); } catch { /* ignore */ } return; }
     const ADMIN = "admin@livecard.in";
     const items = (o.items || []).map((i: any) => `${i.name} × ${i.q} = ₹${i.price * i.q}`);
     const f = o.card?.fields || {}, link = o.card?.slug ? `https://livecard.in/v/${encodeURIComponent(o.card.slug)}` : "";
