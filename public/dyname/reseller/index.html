@@ -23,6 +23,12 @@ h2{font-size:21px;margin:28px 0 10px;color:var(--t)}
 .photo{width:100%;max-width:520px;display:block;margin:12px auto;border-radius:16px}
 details{background:#fff;border:1px solid #d9ecea;border-radius:12px;padding:10px 14px;margin:8px 0}summary{font-weight:800;cursor:pointer}
 .cta{text-align:center;margin:28px 0}
+.vbox{text-align:center;margin:22px 0 6px}.vbox h2{margin:0 0 4px}.vbox p{margin:0 0 10px;color:var(--m);font-size:14.5px}
+.yt{position:relative;width:100%;max-width:320px;margin:0 auto;border-radius:18px;overflow:hidden;background:#0b1f1d;box-shadow:0 10px 28px rgba(15,118,110,.25)}.yt:before{content:'';display:block;padding-top:177.78%}
+.yt>*{position:absolute;inset:0;width:100%;height:100%;border:0}.yt button{padding:0;margin:0;background:linear-gradient(160deg,#134e4a,#0b1f1d);cursor:pointer}.yt img{width:100%;height:100%;object-fit:cover;display:block}
+.yt .pl{position:absolute;left:50%;top:50%;width:72px;height:52px;margin:-26px 0 0 -36px;border-radius:14px;background:#ED1C24;box-shadow:0 4px 16px rgba(0,0,0,.35)}.yt .pl:after{content:'';position:absolute;left:29px;top:15px;border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+.yt .tp{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-weight:800;font-size:15px}
+.ytl{display:inline-block;margin-top:8px;font-size:13.5px;color:var(--t);font-weight:700}
 footer{text-align:center;color:var(--m);font-size:13px;padding:20px}footer a{color:var(--t)}
 </style></head><body>
 <header><img src="/dyname/logo.webp" width="34" height="34" alt="LiveCard"><a href="/">LiveCard</a><a class="sp" href="/studio/">Login</a></header>
@@ -32,6 +38,12 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:20px}footer a{col
 <p>अपने शहर में दुकानदारों और बिज़नेस वालों के डिजिटल विज़िटिंग कार्ड बनाइए, PVC और NFC स्मार्ट कार्ड बनाइए और हर कार्ड पर कमीशन कमाइए।<br><small>Become a LiveCard reseller: make digital visiting cards and smart cards for businesses in your city and earn commission on every card.</small></p>
 <a class="btn" href="/studio/reseller/">📝 रीसेलर फ़ॉर्म भरें</a><a class="btn g" href="https://wa.me/919837900303?text=Hi%2C%20I%20want%20to%20become%20a%20LiveCard%20reseller." target="_blank" rel="noopener">💬 WhatsApp</a>
 </div>
+<section class="vbox" id="video">
+<h2>📺 वीडियो देखकर समझें</h2>
+<p>LiveCard रीसेलर कैसे बनें और कैसे काम करें, इस छोटे वीडियो में देखें।</p>
+<div class="yt" data-yt="RmAEK8LCmss"><button type="button" aria-label="वीडियो चलाएँ"><img src="https://i.ytimg.com/vi/RmAEK8LCmss/hqdefault.jpg" alt="LiveCard रीसेलर वीडियो" loading="lazy" decoding="async" onerror="this.remove()"><span class="pl"></span><span class="tp">▶ वीडियो चलाएँ</span></button></div>
+<a class="ytl" href="https://www.youtube.com/shorts/RmAEK8LCmss" target="_blank" rel="noopener">YouTube पर देखें ↗</a>
+</section>
 <h2>रीसेलर को क्या मिलता है</h2>
 <div class="grid">
 <div class="c"><span>🔗</span><b>अपना कोड और लिंक</b><p>जो भी आपके लिंक से LiveCard पर जुड़ेगा, वह आपका ग्राहक बनेगा।</p></div>
@@ -56,5 +68,6 @@ footer{text-align:center;color:var(--m);font-size:13px;padding:20px}footer a{col
 <div class="cta"><a class="btn" style="background:var(--t);color:#fff" href="/studio/reseller/">🚀 अभी रीसेलर बनें</a></div>
 </main>
 <footer><a href="/">LiveCard.in</a> · <a href="/dyname/store/">Store</a> · <a href="/dyname/terms/">Terms</a> · <a href="/dyname/privacy/">Privacy</a><br>© LiveCard by SpyWell InfoTech</footer>
+<script>document.querySelectorAll('.yt[data-yt]').forEach(function(b){b.querySelector('button').onclick=function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0&playsinline=1&modestbranding=1';f.title='LiveCard रीसेलर वीडियो';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';f.setAttribute('allowfullscreen','');f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');b.textContent='';b.appendChild(f)}})</script>
 <script src="/studio/lc-reseller.js?v=2" defer></script><script src="/dyname/lc-t.js" defer></script>
 </body></html>

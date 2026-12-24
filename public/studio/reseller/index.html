@@ -31,6 +31,10 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 .tabs{display:flex;gap:6px;overflow:auto;margin:4px 0 0}.tabs button{flex:none;border:1.5px solid #cdeee9;background:#fff;color:#134e4a;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13.5px}.tabs button.on{background:var(--t);color:#fff;border-color:var(--t)}
 .ov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .ov .in{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.yt{position:relative;width:100%;max-width:300px;margin:10px auto 0;border-radius:16px;overflow:hidden;background:#0b1f1d;box-shadow:0 8px 22px rgba(15,118,110,.22)}.yt:before{content:'';display:block;padding-top:177.78%}
+.yt>*{position:absolute;inset:0;width:100%;height:100%;border:0}.yt button{padding:0;margin:0;background:linear-gradient(160deg,#134e4a,#0b1f1d);cursor:pointer}.yt img{width:100%;height:100%;object-fit:cover;display:block}
+.yt .pl{position:absolute;left:50%;top:50%;width:68px;height:48px;margin:-24px 0 0 -34px;border-radius:14px;background:#ED1C24;box-shadow:0 4px 16px rgba(0,0,0,.35)}.yt .pl:after{content:'';position:absolute;left:27px;top:14px;border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
+.yt .tp{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-weight:800;font-size:14.5px;text-align:center}
 .ver{text-align:center;color:#9aa;font-size:11px;margin-top:18px}
 </style></head>
 <body>
@@ -40,7 +44,7 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 <script src="/studio/render.js?v=20261223hi"></script><script src="/studio/lc-quickedit.js?v=20261220alt"></script><script src="/studio/lc-quickpub.js"></script>
 <script>
 (async function(){
-var VER='rs-1.0.0';
+var VER='rs-1.0.1';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -48,6 +52,15 @@ function dt(s){try{return new Date(s).toLocaleDateString('hi-IN',{day:'numeric',
 function toast(t){var d=h('div',{text:t,style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;z-index:400;font-weight:700;max-width:90vw'});document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 function copy(t){function ok(){toast('✅ कॉपी हो गया')}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){var x=h('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');ok()}catch(e){}x.remove()}}
 function wa(num,txt){window.open('https://wa.me/'+(num?'91'+num:'')+'?text='+encodeURIComponent(txt),'_blank')}
+/* reseller guide video (YouTube Short), shown to people who are not resellers yet; loads YouTube only on tap */
+var YT='RmAEK8LCmss';
+function vid(){var c=h('div',{class:'c',style:'text-align:center'});c.appendChild(h('h2',{text:'📺 वीडियो देखकर समझें'}));
+  c.appendChild(h('div',{class:'k',text:'LiveCard रीसेलर कैसे बनें और कैसे काम करें, इस छोटे वीडियो में देखें।'}));
+  var box=h('div',{class:'yt'}),bt=h('button',{type:'button','aria-label':'वीडियो चलाएँ'});
+  var im=h('img',{src:'https://i.ytimg.com/vi/'+YT+'/hqdefault.jpg',alt:'LiveCard रीसेलर वीडियो',loading:'lazy',decoding:'async'});im.onerror=function(){im.remove()};
+  bt.appendChild(im);bt.appendChild(h('span',{class:'pl'}));bt.appendChild(h('span',{class:'tp',text:'▶ वीडियो चलाएँ'}));box.appendChild(bt);
+  bt.onclick=function(){var f=h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+YT+'?autoplay=1&rel=0&playsinline=1&modestbranding=1',title:'LiveCard रीसेलर वीडियो',allow:'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen',allowfullscreen:'',referrerpolicy:'strict-origin-when-cross-origin'});box.textContent='';box.appendChild(f)};
+  c.appendChild(box);c.appendChild(h('a',{href:'https://www.youtube.com/shorts/'+YT,target:'_blank',rel:'noopener',class:'sb',style:'margin-top:10px',text:'YouTube पर देखें ↗'}));return c}
 if(!window.supabase){app.innerHTML='<div class="c e">लोड नहीं हो पाया। इंटरनेट जाँचकर दोबारा खोलें।</div>';return}
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
 /* ?demo=1 shows the panel with sample data (no login, nothing saved) so the look can be checked */
@@ -69,7 +82,7 @@ if(INV&&!DEMO){app.textContent='';var ic=h('div',{class:'c hero',style:'text-ali
   else if(I.state!=='open'){ic.appendChild(h('b',{style:'display:block;font-size:18px',text:I.state==='used'?'यह इनवाइट लिंक पहले ही इस्तेमाल हो चुका है।':I.state==='expired'?'यह इनवाइट लिंक अब काम नहीं करता।':'यह इनवाइट लिंक सही नहीं है।'}));
     ic.appendChild(h('div',{style:'margin-top:6px',text:'नया लिंक पाने के लिए LiveCard से बात करें।'}));ic.appendChild(h('a',{class:'btn',style:'background:#fff;color:#0f766e',href:'https://wa.me/919837900303?text='+encodeURIComponent('नमस्ते, मेरा LiveCard रीसेलर इनवाइट लिंक काम नहीं कर रहा।'),target:'_blank',text:'💬 WhatsApp करें'}));return}
   else{ic.appendChild(h('b',{style:'display:block;font-size:19px',text:'नमस्ते '+(I.name||'')+' जी 🙏'}));ic.appendChild(h('div',{style:'margin-top:6px',text:'आपको LiveCard रीसेलर बनने का न्योता मिला है। रीसेलर बनकर आप अपने शहर में डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बनाकर हर कार्ड पर कमीशन कमा सकते हैं।'}));
-    var ier=h('div',{style:'margin-top:8px;font-weight:800'});
+    app.appendChild(vid());var ier=h('div',{style:'margin-top:8px;font-weight:800'});
     if(!USER){ic.appendChild(h('button',{class:'btn',type:'button',style:'background:#fff;color:#0f766e',text:'🔐 लॉग इन करें और रीसेलर बनें',onclick:function(){try{localStorage.setItem('lc_rs_inv',INV)}catch(e){}location.href='/studio/'}}));ic.appendChild(h('div',{style:'margin-top:6px;font-size:13px;opacity:.9',text:'लॉग इन के बाद आप इसी पेज पर वापस आएँगे।'}));return}
     var ib=h('button',{class:'btn',type:'button',style:'background:#fff;color:#0f766e',text:'✅ रीसेलर बनें'});ic.appendChild(ib);ic.appendChild(ier);
     await new Promise(function(done){ib.onclick=async function(){ib.disabled=true;var a=await sb.rpc('lc_rs_invite_accept',{p_token:INV});ib.disabled=false;
@@ -77,7 +90,7 @@ if(INV&&!DEMO){app.textContent='';var ic=h('div',{class:'c hero',style:'text-ali
       try{localStorage.removeItem('lc_rs_inv');history.replaceState(null,'',location.pathname)}catch(e){}toast('🎉 आप LiveCard रीसेलर बन गए!');INV='';done()}});
   }
 }
-if(!USER){app.textContent='';var c0=h('div',{class:'c',style:'text-align:center'});c0.appendChild(h('div',{style:'font-size:44px',text:'🤝'}));c0.appendChild(h('b',{text:'रीसेलर पैनल के लिए लॉगिन करें'}));c0.appendChild(h('a',{class:'btn',href:'/studio/',text:'लॉगिन करें'}));app.appendChild(c0);return}
+if(!USER){app.textContent='';var c0=h('div',{class:'c',style:'text-align:center'});c0.appendChild(h('div',{style:'font-size:44px',text:'🤝'}));c0.appendChild(h('b',{text:'रीसेलर पैनल के लिए लॉगिन करें'}));c0.appendChild(h('a',{class:'btn',href:'/studio/',text:'लॉगिन करें'}));app.appendChild(c0);app.appendChild(vid());return}
 var ME=null,L=null,TAB='cards';try{TAB=sessionStorage.getItem('lc_rs_tab')||'cards'}catch(e){}
 
 async function load(){
@@ -92,7 +105,7 @@ async function applyPage(off){
   app.textContent='';
   var q=await sb.rpc('lc_rs_my_request');var R=q&&q.data;
   var c=h('div',{class:'c hero'});c.appendChild(h('div',{class:'nm',text:'🤝 LiveCard रीसेलर बनें'}));
-  c.appendChild(h('div',{style:'margin-top:6px;font-size:14px',text:'अपने इलाके में दुकानदारों और बिज़नेस वालों के डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बनाइए और हर कार्ड पर कमीशन कमाइए।'}));app.appendChild(c);
+  c.appendChild(h('div',{style:'margin-top:6px;font-size:14px',text:'अपने इलाके में दुकानदारों और बिज़नेस वालों के डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बनाइए और हर कार्ड पर कमीशन कमाइए।'}));app.appendChild(c);if(!off)app.appendChild(vid());
   var b=h('div',{class:'c'});
   [['🪪','ग्राहकों के कार्ड बनाएँ','आपके पैनल से, उनके नाम और नंबर से'],['🔗','अपना कोड और लिंक','जो भी आपके लिंक से जुड़ेगा, आपका ग्राहक बनेगा'],['💳','PVC ₹699 · NFC ₹1199','हर कार्ड का कमीशन आपके पैनल में दिखेगा'],['💸','भुगतान','कमीशन LiveCard की तरफ़ से आपको दिया जाएगा']].forEach(function(x){
     b.appendChild(h('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},[h('span',{text:x[0],style:'font-size:24px'}),h('div',{},[h('b',{text:x[1],style:'display:block'}),h('span',{class:'k',text:x[2]})])]))});
