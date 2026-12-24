@@ -63,4 +63,4 @@ function draw(D){app.textContent='';
 (async function(){var s=await sb.auth.getSession();if(!s.data.session){location.replace('/studio/');return}
   var a=await sb.rpc('studio_is_admin');if(a.error||a.data!==true){say('इस पेज को खोलने की अनुमति नहीं है।',true);return}load()})();
 })();
-</script><script src="/studio/lc-admfab.js?v=6" defer></script></body></html>
+</script><script src="/studio/lc-admfab.js?v=7" defer></script></body></html>

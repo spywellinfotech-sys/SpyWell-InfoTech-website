@@ -6,6 +6,21 @@
   try { if (window.top !== window) return; } catch (e) { return; }
   if (window.__lcDock) return; window.__lcDock = 1;
   if (/[?&]embed=1/.test(location.search)) return;
+  // 24 Dec 2026 (John: "Ye Functions ki placement header palet pe bana do"): on admin pages with a top bar, admin buttons sit in the bar, not over the page
+  function hdrSlot() {
+    try {
+      var s = document.getElementById('lc-hacts'); if (s) return s;
+      var t = document.querySelector('body>.top'); if (!t) return null;
+      var cs = getComputedStyle(t); if (cs.display === 'none' || !/sticky|fixed/.test(cs.position)) return null;
+      if (!document.getElementById('lc-hacts-css')) { var st = document.createElement('style'); st.id = 'lc-hacts-css'; st.textContent = '#lc-hacts{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}body>.top>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-hb{position:relative;flex:none;width:38px;height:38px;min-height:0;max-width:38px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.25);font:19px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none}.lc-hb>i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#facc15;color:#111;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;display:none}@media(max-width:380px){.lc-hb{width:34px;height:34px;max-width:34px;font-size:17px}#lc-hacts{gap:4px}}'; (document.head || document.documentElement).appendChild(st); }
+      s = document.createElement('div'); s.id = 'lc-hacts'; var r = t.querySelector('#rfa'); if (r && r.parentNode === t) t.insertBefore(s, r); else t.appendChild(s); return s;
+    } catch (e) { return null; }
+  }
+  function hdrBtn(id, ic, lbl, order) {
+    var s = hdrSlot(); if (!s) return null;
+    var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'lc-hb'; b.title = lbl; b.setAttribute('aria-label', lbl); b.textContent = ic; b.style.order = order;
+    var n = document.createElement('i'); b.appendChild(n); b.__badge = n; s.appendChild(b); return b;
+  }
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
   var P = location.pathname, HOME = /^\/studio\/?$/.test(P);
 
@@ -48,6 +63,9 @@
       '#lc-dock-p .tg{display:grid;grid-template-columns:1fr 1fr;gap:7px}#lc-dock-p .t{display:flex;align-items:center;gap:7px;padding:10px 9px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800;font-size:13px;line-height:1.25;min-width:0;border:0;text-align:left;margin:0;min-height:0;width:auto}#lc-dock-p .t i{font-style:normal;font-size:19px;flex:none}' +
       '#lc-dock-p .nt{font-size:11.5px;color:#888;margin:6px 2px 0}';
     document.head.appendChild(st);
+    var hb = hdrBtn('lc-dock-hb', '🛡️', 'एडमिन पैनल · आज की गिनती और सब काम', 2);
+    if (hb) { tab = hb; tab.__hdr = 1; badge = hb.__badge; hb.onclick = function () { show(true); }; }
+    else {
     tab = el('div'); tab.id = 'lc-dock-tab'; tab.setAttribute('role', 'button'); tab.setAttribute('aria-label', 'एडमिन पैनल');
     tab.appendChild(el('span', 'font-size:15px', '🛡️')); var tv = el('span', '', 'एडमिन'); tv.className = 'v'; tab.appendChild(tv);
     badge = el('b'); tab.appendChild(badge);
@@ -60,6 +78,7 @@
     tab.addEventListener('pointerup', function () { if (!down) return; down = false; if (moved) { var pc = Math.round(tab.getBoundingClientRect().top / innerHeight * 100); tab.style.top = pc + '%'; try { localStorage.setItem('lc_dock_y', String(pc)); } catch (x) { } } else show(true); });
     tab.addEventListener('pointercancel', function () { down = false; });
     document.body.appendChild(tab);
+    }
 
     ov = el('div'); ov.id = 'lc-dock-ov'; ov.onclick = function () { show(false); }; document.body.appendChild(ov);
     pan = el('div'); pan.id = 'lc-dock-p';
@@ -84,7 +103,7 @@
   }
   function show(v, fromBack) {
     if (v === open) return; open = v;
-    ov.classList.toggle('on', v); pan.classList.toggle('on', v); tab.style.display = v ? 'none' : 'flex';
+    ov.classList.toggle('on', v); pan.classList.toggle('on', v); if (!tab.__hdr) tab.style.display = v ? 'none' : 'flex';
     if (v) { try { history.pushState({ lcDock: 1 }, ''); } catch (e) { } loadStats(); }
     else if (!fromBack) { try { if (history.state && history.state.lcDock) history.back(); } catch (e) { } }
   }
@@ -139,6 +158,6 @@
     }
     return false;
   }
-  setInterval(function () { if (!tab || open) return; tab.style.display = covered() ? 'none' : 'flex'; }, 600);
+  setInterval(function () { if (!tab || open || tab.__hdr) return; tab.style.display = covered() ? 'none' : 'flex'; }, 600);
   if (document.body) setTimeout(start, 400); else document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 400); });
 })();

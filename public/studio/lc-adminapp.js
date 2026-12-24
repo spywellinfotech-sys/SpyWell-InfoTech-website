@@ -16,6 +16,21 @@
   function tok() { try { var j = JSON.parse(localStorage.getItem(SK) || 'null'); return (j && (j.access_token || (j.currentSession && j.currentSession.access_token))) || ''; } catch (e) { return ''; } }
   function stay() { try { return sessionStorage.getItem('lc_adm_stay') === '1'; } catch (e) { return false; } }
   function setStay(v) { try { if (v) sessionStorage.setItem('lc_adm_stay', '1'); else sessionStorage.removeItem('lc_adm_stay'); } catch (e) { } }
+  // 24 Dec 2026 (John: "Ye Functions ki placement header palet pe bana do"): on admin pages with a top bar, admin buttons sit in the bar, not over the page
+  function hdrSlot() {
+    try {
+      var s = document.getElementById('lc-hacts'); if (s) return s;
+      var t = document.querySelector('body>.top'); if (!t) return null;
+      var cs = getComputedStyle(t); if (cs.display === 'none' || !/sticky|fixed/.test(cs.position)) return null;
+      if (!document.getElementById('lc-hacts-css')) { var st = document.createElement('style'); st.id = 'lc-hacts-css'; st.textContent = '#lc-hacts{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}body>.top>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-hb{position:relative;flex:none;width:38px;height:38px;min-height:0;max-width:38px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.25);font:19px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none}.lc-hb>i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#facc15;color:#111;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;display:none}@media(max-width:380px){.lc-hb{width:34px;height:34px;max-width:34px;font-size:17px}#lc-hacts{gap:4px}}'; (document.head || document.documentElement).appendChild(st); }
+      s = document.createElement('div'); s.id = 'lc-hacts'; var r = t.querySelector('#rfa'); if (r && r.parentNode === t) t.insertBefore(s, r); else t.appendChild(s); return s;
+    } catch (e) { return null; }
+  }
+  function hdrBtn(id, ic, lbl, order) {
+    var s = hdrSlot(); if (!s) return null;
+    var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'lc-hb'; b.title = lbl; b.setAttribute('aria-label', lbl); b.textContent = ic; b.style.order = order;
+    var n = document.createElement('i'); b.appendChild(n); b.__badge = n; s.appendChild(b); return b;
+  }
 
   function loginUi() {
     var g = document.getElementById('g-btn'), em = document.getElementById('li-em');
@@ -55,7 +70,7 @@
   // notification bell with per-type on/off (lc-admbell.js)
   function bell() {
     if (window.__lcBell || document.getElementById('lc-admbell-js')) return;
-    var b = document.createElement('script'); b.id = 'lc-admbell-js'; b.src = '/studio/lc-admbell.js?v=1'; b.defer = true;
+    var b = document.createElement('script'); b.id = 'lc-admbell-js'; b.src = '/studio/lc-admbell.js?v=2'; b.defer = true;
     (document.head || document.documentElement).appendChild(b);
   }
   function pushReg(t) {
@@ -97,8 +112,16 @@
   }
 
   function pill() {
-    if (document.getElementById('lc-adm-pill') || !isAdm || !tok()) return;
+    if (document.getElementById('lc-adm-pill') || document.getElementById('lc-adm-pill-h') || !isAdm || !tok()) return;
     if (isHome && !stay()) return; // about to move to the admin panel
+    var go = function () { if (isAdminPage) { setStay(true); location.href = '/studio/'; } else { setStay(false); location.href = ADMIN; } };
+    if (hdrSlot()) {
+      // page has a top bar: admin sub-pages already have their own back link; the admin panel gets a home icon in the bar
+      if (!isAdminPage) return;
+      var hb = hdrBtn('lc-adm-pill-h', '🏠', 'LiveCard होम (यूज़र वाला)', 4); if (!hb) return; hb.onclick = go;
+      var um = document.querySelector('body>.top a[href="/studio/#me"]'); if (um) um.style.display = 'none'; // same job as the home icon
+      return;
+    }
     var b = document.createElement('button'); b.id = 'lc-adm-pill'; b.type = 'button';
     b.textContent = isAdminPage ? '🏠 LiveCard' : '🛡️ एडमिन पैनल';
     b.style.cssText = 'position:fixed;left:10px;right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:2147483000;width:auto;max-width:max-content;min-height:0;height:auto;margin:0;padding:8px 13px;border:0;border-radius:999px;background:#111827;color:#fde047;font:700 13px system-ui,sans-serif;line-height:1.2;box-shadow:0 3px 10px rgba(0,0,0,.35);opacity:.92';

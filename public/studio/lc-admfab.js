@@ -9,6 +9,21 @@
   // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me"): the menu is the shared grouped list in lc-admmenu.js
   function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=4'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
   needMenu(function () { });
+  // 24 Dec 2026 (John: "Ye Functions ki placement header palet pe bana do"): on admin pages with a top bar, admin buttons sit in the bar, not over the page
+  function hdrSlot() {
+    try {
+      var s = document.getElementById('lc-hacts'); if (s) return s;
+      var t = document.querySelector('body>.top'); if (!t) return null;
+      var cs = getComputedStyle(t); if (cs.display === 'none' || !/sticky|fixed/.test(cs.position)) return null;
+      if (!document.getElementById('lc-hacts-css')) { var st = document.createElement('style'); st.id = 'lc-hacts-css'; st.textContent = '#lc-hacts{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}body>.top>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc-hb{position:relative;flex:none;width:38px;height:38px;min-height:0;max-width:38px;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.25);font:19px/1 system-ui,sans-serif;cursor:pointer;text-decoration:none}.lc-hb>i{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#facc15;color:#111;font:800 11px/18px system-ui,sans-serif;font-style:normal;text-align:center;display:none}@media(max-width:380px){.lc-hb{width:34px;height:34px;max-width:34px;font-size:17px}#lc-hacts{gap:4px}}'; (document.head || document.documentElement).appendChild(st); }
+      s = document.createElement('div'); s.id = 'lc-hacts'; var r = t.querySelector('#rfa'); if (r && r.parentNode === t) t.insertBefore(s, r); else t.appendChild(s); return s;
+    } catch (e) { return null; }
+  }
+  function hdrBtn(id, ic, lbl, order) {
+    var s = hdrSlot(); if (!s) return null;
+    var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'lc-hb'; b.title = lbl; b.setAttribute('aria-label', lbl); b.textContent = ic; b.style.order = order;
+    var n = document.createElement('i'); b.appendChild(n); b.__badge = n; s.appendChild(b); return b;
+  }
   var P = location.pathname, ON_PANEL = /^\/studio\/admin\/?$/.test(P), ON_LAND = /^\/admin\/?$/.test(P);
   var NATIVE_ADM = false; try { NATIVE_ADM = !!(window.ViNative && window.ViNative.isAdminApp && window.ViNative.isAdminApp()); } catch (e) { }
   try { sessionStorage.setItem('lc_ctx', 'admin'); } catch (e) { }
@@ -231,7 +246,7 @@
 
   /* ---------- the + menu ---------- */
   var ov = null;
-  function close() { if (ov) { ov.remove(); ov = null; } fab.textContent = '+'; }
+  function close() { if (ov) { ov.remove(); ov = null; } fab.textContent = fab.__hdr ? '➕' : '+'; }
   function openMenu() {
     if (ov) { close(); return; }
     ov = el('div', 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45)');
@@ -243,7 +258,8 @@
       if (!window.LCAdmMenu) { box.appendChild(el('div', 'padding:10px;color:#b00020', 'मेन्यू नहीं खुला, पेज रिफ़्रेश करें।')); return; }
       LCAdmMenu.render(box, { key: 'fab', onPick: function () { close(); } });
     });
-    ov.appendChild(p); document.body.appendChild(ov); fab.textContent = '×';
+    if (fab.__hdr) { var tb = Math.round(fab.getBoundingClientRect().bottom + 8); p.style.top = tb + 'px'; p.style.bottom = 'auto'; p.style.maxHeight = 'calc(100vh - ' + (tb + 12) + 'px)'; }
+    ov.appendChild(p); document.body.appendChild(ov); fab.textContent = fab.__hdr ? '✕' : '×';
   }
   var fab = el('button', 'position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);z-index:9999;width:62px;height:62px;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#e11d27,#b5121b);color:#fff;font:400 38px/62px system-ui,sans-serif;box-shadow:0 6px 18px rgba(181,18,27,.45);cursor:pointer', '+');
   fab.type = 'button'; fab.setAttribute('aria-label', 'एडमिन के जल्दी काम'); fab.onclick = openMenu;
@@ -254,6 +270,11 @@
     back = el('a', 'position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);z-index:9997;padding:11px 15px;border-radius:999px;background:#111827;color:#fde047;font:800 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.35)', '‹ एडमिन पैनल');
     back.href = '/studio/admin/';
   }
-  function add() { document.body.appendChild(fab); if (back && !document.querySelector('a[href="/studio/admin/"]')) document.body.appendChild(back); }
+  function add() {
+    if (ON_LAND) return; // the /admin/ page itself shows the full grouped list
+    var hb = hdrBtn('lc-adm-fab-h', '➕', 'एडमिन के सब काम', 3);
+    if (hb) { if (NATIVE_ADM) { hb.remove(); return; } // Admin app: the 🛡️ side panel button in the bar has the same list
+      hb.__hdr = 1; hb.onclick = openMenu; fab = hb; return; }
+    document.body.appendChild(fab); if (back && !document.querySelector('a[href="/studio/admin/"]')) document.body.appendChild(back); }
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();

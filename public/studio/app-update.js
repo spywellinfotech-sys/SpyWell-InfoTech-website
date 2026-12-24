@@ -8,9 +8,9 @@
   var PLAY = false; try { PLAY = !!(NV.isPlay && NV.isPlay()); } catch (e) { }
   // LiveCard Admin (separate admin APK): its own APK + version file, and the admin-only shell
   var ADM = false; try { ADM = !!(NV.isAdminApp && NV.isAdminApp()); } catch (e) { }
-  if (ADM) { var as = document.createElement('script'); as.src = '/studio/lc-adminapp.js'; (document.head || document.documentElement).appendChild(as); }
+  if (ADM) { var as = document.createElement('script'); as.src = '/studio/lc-adminapp.js?v=2'; (document.head || document.documentElement).appendChild(as); }
   // admin side panel: only in the LiveCard Admin app (22 Dec 2026: the user app stays simple, no admin tools)
-  if (ADM) (function () { var ds = document.createElement('script'); ds.src = '/studio/lc-admdock.js?v=6'; ds.defer = true; (document.head || document.documentElement).appendChild(ds); })();
+  if (ADM) (function () { var ds = document.createElement('script'); ds.src = '/studio/lc-admdock.js?v=7'; ds.defer = true; (document.head || document.documentElement).appendChild(ds); })();
   var VJ = ADM ? 'https://livecard.in/app/admin-v.json' : 'https://livecard.in/app/v.json', APKN = ADM ? 'LiveCard-Admin.apk' : 'LiveCard.apk';
   var VJ_GH = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/admin-v.json', APK_GH_ADM = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/LiveCard-Admin.apk';
   var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = 'https://livecard.in/app/';
