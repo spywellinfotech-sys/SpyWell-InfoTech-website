@@ -173,7 +173,7 @@
     head(b, 'यह लिंक किसी दूसरे ऐप के अंदर खुला है');
     el('div', 'nt', 'WhatsApp, Facebook या Instagram के अंदर Google Play वाले कदम ठीक नहीं चलते। पहले यह पेज Chrome में खोलें।', b);
     var s = el('div', 'st on', null, b);
-    btn(s, '🌐 Chrome में खोलें', 'intent://' + location.host + location.pathname + location.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href.split('#')[0] + '#getapp') + ';end', '#1d4ed8', src, 'chrome');
+    btn(s, '🌐 Chrome में खोलें', 'intent://' + location.host + location.pathname + (location.search ? location.search + '&' : '?') + 'getapp=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href.split('#')[0] + '#getapp') + ';end', '#1d4ed8', src, 'chrome');
     el('div', 'tx', 'Chrome खुलने पर "ऐप डाउनलोड" फिर दबाएँ।', s);
     var d = el('details', null, null, s); el('summary', null, 'यहाँ अटक गए?', d);
     ['बटन से Chrome न खुले तो ऊपर दाईं ओर ⋮ मेनू दबाएँ और "Open in Chrome" या "ब्राउज़र में खोलें" चुनें।', 'या नीचे "सीधे APK डाउनलोड करें" दबाएँ।'].forEach(function (h) { el('p', null, '• ' + h, d); });
@@ -213,7 +213,7 @@
   try {
     if (!inApp() && dev() === 'android') {
       setTimeout(function () { cfg(); state(); }, 1500);
-      if (location.hash === '#getapp') setTimeout(function () { open({ src: 'hash' }); }, 600);
+      if (location.hash === '#getapp' || q('getapp') === '1') setTimeout(function () { open({ src: 'hash' }); }, 600);
     }
   } catch (e) { }
 })();
