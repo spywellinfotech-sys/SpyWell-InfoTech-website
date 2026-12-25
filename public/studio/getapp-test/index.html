@@ -1,0 +1,28 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>LiveCard ऐप डाउनलोड (टेस्ट)</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#fff5f5;color:#1a1212}.w{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:18px;color:#b3121a;margin:6px 0}p{font-size:13.5px;color:#555;line-height:1.5}
+.r{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.r a,.r button{font:700 13px system-ui;padding:8px 11px;border-radius:99px;border:1px solid #f4c4c6;background:#fff;color:#b3121a;text-decoration:none}
+.r a.on{background:#b3121a;color:#fff}
+.e{background:#fff;border:1px solid #f1d5d5;border-radius:14px;padding:12px;margin:10px 0}.e small{display:block;color:#888;font-size:12px;margin-bottom:6px}
+.btn{display:inline-block;padding:11px 16px;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;text-decoration:none;border:0;font-size:15px}
+.o{background:#fff;color:#8b1a2b;border:1.5px solid #8b1a2b}</style></head>
+<body><div class="w">
+<h1>🧪 नया "ऐप डाउनलोड" रास्ता (टेस्ट पेज)</h1>
+<p>यह पेज किसी बटन से जुड़ा नहीं है, लोग इसे नहीं देखते। नीचे हर जगह का बटन दबाकर देखें कि क्या खुलेगा।</p>
+<div class="r" id="dv"><a href="?lcdev=android">Android</a><a href="?lcdev=ios">iPhone</a><a href="?lcdev=desktop">कंप्यूटर</a><button type="button" id="rs">कदमों के ✓ हटाएँ</button></div>
+<div class="e"><small>होम पेज livecard.in (नीचे "Need help?" वाला बटन)</small><a class="btn o" href="/app/LiveCard.apk" data-lc-getapp="home">📲 Download Android app</a></div>
+<div class="e"><small>स्टूडियो ऊपर की पट्टी</small><a href="/app/LiveCard.apk" data-lc-getapp="studio-banner" style="color:#b3121a;font-weight:700">📲 ऐप डाउनलोड करें</a></div>
+<div class="e"><small>स्टूडियो "ऐप डाउनलोड" बटन</small><button class="btn" type="button" data-lc-getapp="studio-btn">📲 ऐप डाउनलोड</button></div>
+<div class="e"><small>किसी का कार्ड खोलने पर नीचे</small><a href="/app/LiveCard.apk" data-lc-getapp="card" style="display:inline-block;padding:10px 16px;border-radius:22px;background:#111;color:#fff;font-weight:700;text-decoration:none">📲 LiveCard ऐप डाउनलोड करें (फ़्री)</a></div>
+<div class="e"><small>लॉगिन के बाद वाला पेज</small><a class="btn o" href="/app/LiveCard.apk" data-lc-getapp="appauth">📲 LiveCard ऐप डाउनलोड करें</a></div>
+<div class="e"><small>पॉइंट्स (वॉलेट) पेज</small><a class="btn" href="/app/LiveCard.apk" data-lc-getapp="wallet">ऐप डाउनलोड करें</a></div>
+<p style="font-size:12px;color:#999">लोड हुआ: lc-getapp.js · डिवाइस: <b id="dn"></b></p>
+</div>
+<script src="/studio/lc-getapp.js?v=1"></script>
+<script>
+var d=LCGetApp.dev();document.getElementById('dn').textContent=d;
+[].forEach.call(document.querySelectorAll('#dv a'),function(a){if(a.getAttribute('href')==='?lcdev='+d)a.className='on'});
+document.getElementById('rs').onclick=function(){['lc_ga_s1','lc_ga_s2','lc_ga_s3'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});alert('✓ हटा दिए')};
+// keep the chosen device on every button
+if(new URLSearchParams(location.search).get('open')==='1')setTimeout(function(){LCGetApp.open({src:'test',force:1})},300);
+</script></body></html>
