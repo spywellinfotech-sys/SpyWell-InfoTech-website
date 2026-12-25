@@ -5,14 +5,14 @@
 // John: "Har mail me 3 design attach" / "Ya mail me download link" / "Design printer ke click karte hi bane":
 // the mail carries private links; each click builds the design fresh from the live card (nothing is stored).
 // Calls:
-//   GET ?d=<job token>&f=front|back|stand|wall|address (|both)   download one file (built now). First download marks the job "received".
+//   GET ?d=<job token>&f=front|back|stand|wall|address|sticker (|both)   download one file (built now). First download marks the job "received".
 //   {action:'send', job}   from the DB (x-lc-key) or the admin (JWT): mail the printer (address + order page + 3 links).
 //   {action:'test'}        admin (JWT): sample mail (sample card, no customer data) to the admin's own login email.
 //   {action:'selftest'}    x-lc-key: builds the 3 sample PDFs, sends nothing.
 //   {action:'catalog_list'} admin: all live visiting cards (for the picker on /studio/carddesigns/).
 //   {action:'catalog', slugs?:[], mode:'mail'|'pdf'} admin (or x-lc-key): a separate PDF per chosen card (original PVC design), download page
 //                          livecard.in/p/?cj=<token> (each file + ZIP, 7 days); mode mail also mails admin@livecard.in (PDFs attached up to ~10 cards, else the link).
-//   GET ?cj=<token>&list=1 = the cards of that link;  GET ?cj=<token>&s=<slug> = that card's PDF, built now.
+//   GET ?cj=<token>&list=1 = the cards of that link;  GET ?cj=<token>&s=<slug> = that card's PDF, built now (&k=sticker = its mobile back sticker).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
@@ -130,7 +130,7 @@ async function catMail(j: any, list: any[], url: string): Promise<string> {
     const rows = list.map((x, i) => `<tr><td style="padding:2px 8px 2px 0;color:#666">${i + 1}.</td><td style="padding:2px 8px 2px 0"><b>${esc(x.name)}</b></td><td style="padding:2px 0;color:#666">${esc(x.code)}</td></tr>`).join("");
     const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:600px">
 <h2 style="color:#d4141c;margin:0 0 6px">📄 विज़िटिंग कार्ड डिज़ाइन · ${list.length} कार्ड</h2>
-<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें।"}</p>
+<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें।"} डाउनलोड पेज पर हर कार्ड का 📱 मोबाइल स्टिकर (48×76 mm) भी है।</p>
 <p style="margin:0 0 12px"><a href="${esc(url)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">⬇️ सब PDF डाउनलोड करें</a></p>
 <table style="border-collapse:collapse;font-size:13px;margin:0 0 12px">${rows}</table>
 <p style="color:#999;font-size:12px">लिंक 7 दिन चलेगा · LiveCard.in · एडमिन पैनल से बनी</p></div>`;
@@ -157,7 +157,7 @@ function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < 
 
 // John: "Pdf File Name User ID ke name se print honi chahiye" ("LC9999999 wali") and "Pdf ke sath size bhi tag karo":
 // Address button green text on light green (John: "user ka pata white fonts me likha hai ye green me kar do Dikhta nahi").
-// 1. Pvc card Front 2. pvc card back 3. qr table stand 3*4 4. QR wall sticker 4*6 5. User Address (now 4*3, "4*6 Size bada hai")
+// 1. Pvc card Front 2. pvc card back 3. qr table stand 3*4 4. QR wall sticker 4*6 5. User Address (now 4*3, "4*6 Size bada hai") 6. mobile back sticker
 const KIND: Record<string, { file: string; label: string }> = {
   front: { file: "pvc-front-85x54mm", label: "1. PVC कार्ड Front · 85×54 mm" },
   back: { file: "pvc-back-85x54mm", label: "2. PVC कार्ड Back · 85×54 mm" },
@@ -363,7 +363,7 @@ Deno.serve(async (req) => {
         await sb.rpc("lc_health_set", { p_k: "brevo", p_ok: ok, p_detail: st });
         return json({ ok: true, healthy: ok });
       }
-      if (b.action === "selftest") { // health check: builds the 3 sample PDFs, sends nothing
+      if (b.action === "selftest") { // health check: builds the sample PDFs (incl. the mobile sticker), sends nothing
         const t0 = Date.now(), tc = [{ title: "सुरेश कुमार प्रधान", url: SITE + "/v/livecard", link: SITE + "/v/livecard", nfc: true }], sizes: number[] = [];
         for (const x of PARTS) sizes.push((await makePdf(tc, x as any, "LC0000000")).length);
         sizes.push((await makeQr(tc[0], "LC0000000", 3, 4)).length, (await makeQr(tc[0], "LC0000000", 4, 6)).length);
