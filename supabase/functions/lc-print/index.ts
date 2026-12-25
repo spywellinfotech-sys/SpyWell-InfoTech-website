@@ -54,8 +54,9 @@ async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolea
 // 1.5 x 2 inch each, 2 side by side on one sheet (2 mm bleed each), the design John approved ("ठीक है"): card.ts buildMobileStickerPdf.
 // "Alag alag 2 Sticker ho": sticker 1 plain design, sticker 2 original card design (sticker-front-bleed.jpg).
 async function stickerPdf(c: Card, lcid: string): Promise<Uint8Array> {
-  const [fontXB, fontB, logo, art] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png", "sticker-front-bleed.jpg"].map(asset));
-  return await buildMobileStickerPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, art, title: c.title, url: c.url, lcid, n: 2 });
+  // John 25 Dec 2026 (photo of both stickers): "Mobile stickers dono Same hone chahiye", "1st jaise": both stickers = sticker 1 (plain design), no card art
+  const [fontXB, fontB, logo] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png"].map(asset));
+  return await buildMobileStickerPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, title: c.title, url: c.url, lcid, n: 2 });
 }
 async function makeSticker(cards: Card[], lcid = ""): Promise<Uint8Array> {
   return await stickerPdf(cards[0], lcid);
