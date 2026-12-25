@@ -25,7 +25,7 @@ function inApp(box){
   var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',q=new URLSearchParams(location.search);
   var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1',cj=(q.get('cj')||'').replace(/[^a-f0-9]/g,'');
   if(cj.length>=32){window.addEventListener('load',function(){designs(cj)});return} /* 24 Dec 2026: card designs (one PDF per card) from the admin page / admin mail */
-  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)',sticker:'2 मोबाइल स्टिकर (1.5×2 इंच)'};
+  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)',sticker:'2 मोबाइल स्टिकर (1.5×2 इंच)',zip:'सब 6 प्रिंट फ़ाइलें (एक ZIP)'};
   var t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
   if(!LB[f]||(!s&&d.length<32)){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
   document.title=LB[f]+' · LiveCard';t.textContent=LB[f]+' बन रहा है…';
@@ -71,8 +71,10 @@ function designs(cj){
       b.onclick=function(){b.textContent='⏳';zip([c],b,c.code+'-print-files.zip',false,function(ok){b.textContent=ok?'✓ 6 फ़ाइलें':'दोबारा'})};
       if(L.length>3)row.appendChild(b);box.appendChild(row);
       /* 25 Dec 2026 John: "Download nhi ho rhe": each file is a plain link (the server sends it as a download), works in phone browsers */
+      /* 25 Dec 2026 John: "Sirf File 1 download hoti hai": phone Chrome blocks a 2nd download on one page, so each file opens in its own tab, and one ZIP has all 6 */
       var fl=el('div',{style:'display:flex;flex-direction:column;gap:8px;padding:0 0 10px'});
-      (c.files||[]).forEach(function(f,fi){var lb=(K[fi]&&K[fi].label)||f.name,a=el('a',{class:'btn',href:FN+'?cj='+cj+'&s='+encodeURIComponent(c.slug)+'&k='+f.k,style:'margin:0;text-align:left;background:#fff;color:#d4141c;border:2px solid #f1c4c6;font-size:15px'},'⬇️ '+lb);
+      fl.appendChild(el('a',{class:'btn',href:FN+'?cj='+cj+'&s='+encodeURIComponent(c.slug)+'&k=zip',style:'margin:0'},'🗜️ सब 6 फ़ाइलें एक ZIP में (एक बार में)'));
+      (c.files||[]).forEach(function(f,fi){var lb=(K[fi]&&K[fi].label)||f.name,a=el('a',{class:'btn',target:'_blank',rel:'noopener',href:FN+'?cj='+cj+'&s='+encodeURIComponent(c.slug)+'&k='+f.k,style:'margin:0;text-align:left;background:#fff;color:#d4141c;border:2px solid #f1c4c6;font-size:15px'},'⬇️ '+lb);
         fl.appendChild(a)});
       if(L.length<=3)box.appendChild(fl);else{var dt=el('details',{style:'padding:0 0 6px'});dt.appendChild(el('summary',{style:'font-size:13px;color:#d4141c;cursor:pointer'},'फ़ाइलें एक-एक करके'));dt.appendChild(fl);box.appendChild(dt)}});
   }).catch(function(){sp.hidden=true;t.textContent='लिंक नहीं चल रहा';m.className='e';m.textContent='यह लिंक पुराना हो गया है (7 दिन)। एडमिन पैनल से दोबारा बनाएँ।'});

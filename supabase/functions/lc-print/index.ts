@@ -17,6 +17,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
 import * as hb from "npm:harfbuzzjs@1.6.4";
+import { zipSync } from "npm:fflate@0.8.2";
 import { buildCardPdf, buildLabelPdf, buildQrPdf, buildMobileStickerPdf } from "./card.ts";
 
 const cors = {
@@ -187,6 +188,18 @@ async function testCard(slug: string) {
     return { ok: true, to, url };
   } catch (e) { return { error: "failed", detail: String((e as Error)?.message || e).slice(0, 300) }; }
 }
+// John 25 Dec 2026: "Sirf File 1 download hoti hai": phone Chrome blocks a 2nd download on the same page, so all 6 files also come
+// as ONE zip (one download). Each file is built in its own call to this function (edge CPU limit), the zip only stores them.
+async function zipOf(urls: { url: string; name: string }[], zipName: string): Promise<Response> {
+  const got = await Promise.all(urls.map(async (x) => {
+    for (let i = 0; i < 2; i++) { const r = await fetch(x.url); if (r.ok) return [x.name, new Uint8Array(await r.arrayBuffer())] as const; }
+    throw new Error("file " + x.name);
+  }));
+  const files: Record<string, [Uint8Array, { level: 0 }]> = {};
+  for (const [n, b] of got) files[n] = [b, { level: 0 }];
+  return new Response(zipSync(files), { headers: { ...cors, "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${zipName}"`, "Cache-Control": "no-store" } });
+}
+const SELF = () => Deno.env.get("SUPABASE_URL") + "/functions/v1/lc-print";
 async function catFile(token: string, slug: string | null, list: boolean, inline = false, kind = ""): Promise<Response> {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
   const { data: j } = await sb.from("lc_catalog_jobs").select("token,slugs,n,created_at").eq("token", t).maybeSingle();
@@ -196,6 +209,7 @@ async function catFile(token: string, slug: string | null, list: boolean, inline
     cards: cards.map((c: any) => ({ slug: c.slug, code: c.code, name: c.name, file: fileName(c), sfile: stickerName(c), files: CAT_KINDS.map((k) => ({ k, name: catName(c, k) })) })) });
   const c = cards.find((x: any) => x.slug === slug);
   if (!c) return page("यह कार्ड इस लिंक में नहीं है।", 404);
+  if (kind === "zip") return await zipOf(CAT_KINDS.map((k) => ({ url: `${SELF()}?cj=${t}&s=${encodeURIComponent(c.slug)}&k=${k}`, name: catName(c, k) })), `${c.code}-print-files.zip`);
   const k = CAT_KINDS.includes(kind) ? kind : "", bytes = await catKindFile(c, k);
   return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${k ? catName(c, k) : fileName(c)}"`, "Cache-Control": "no-store" } });
 }
@@ -362,6 +376,14 @@ async function download(u: URL): Promise<Response> {
     return new Response(st ? await stickerFile(demo) : await cardFile(demo), { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${st ? stickerName(demo) : fileName(demo)}"`, "Cache-Control": "no-store" } });
   }
   const f = u.searchParams.get("f") || "both", part = PARTS.find((x) => x.k === f);
+  if (f === "zip") { // all 6 printer files in one download
+    const sample = u.searchParams.get("sample") === "1", tok = (u.searchParams.get("d") || "").replace(/[^a-f0-9]/g, "");
+    if (!sample && tok.length < 32) return page("Wrong link", 400);
+    let id = "LC0000000";
+    if (!sample) { const { data: p } = await sb.rpc("lc_pr_dl", { p_token: tok }); if (!p) return page("यह लिंक अब नहीं चलता (ऑर्डर रद्द या पुराना)। LiveCard से संपर्क करें: admin@livecard.in", 404); id = p.lcid || "LiveCard"; }
+    const base = sample ? "sample=1" : "d=" + tok;
+    return await zipOf(KINDS.map((k) => ({ url: `${SELF()}?${base}&f=${k}`, name: fname(id, k) })), `${String(id).replace(/[^A-Za-z0-9-]/g, "") || "LiveCard"}-print-files.zip`);
+  }
   if (!KIND[f]) return page("Wrong link", 400);
   let cards: Card[] | null = null, id = "LiveCard", order: any = null, job: any = null;
   if (u.searchParams.get("sample") === "1") { // sample for the admin's test mail (no customer data)
