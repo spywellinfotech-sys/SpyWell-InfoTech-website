@@ -40,7 +40,7 @@ try{var r=await call({action:'catalog_list'});var j=await r.json();L=(j&&j.cards
 if(!L.length){app.innerHTML='<div class="c e">कार्ड की लिस्ट नहीं आई, थोड़ी देर बाद पेज दोबारा खोलें।</div>';return}
 L.reverse(); // newest first
 var dock=document.getElementById('dock'),cnt=document.getElementById('cnt'),msg=document.getElementById('msg'),bM=document.getElementById('mail'),bD=document.getElementById('dl');dock.hidden=false;
-var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड का डिज़ाइन चाहिए उन्हें चुनें। हर चुने कार्ड की अलग PDF बनेगी: LiveCard का असली PVC डिज़ाइन, असली साइज़, आगे + पीछे, 300 dpi। फ़ाइल का नाम LC ID और नाम से। सब एक ZIP में भी मिलेंगी।'})]);
+var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड का डिज़ाइन चाहिए उन्हें चुनें। हर चुने कार्ड की अलग PDF बनेगी: LiveCard का असली PVC डिज़ाइन, असली साइज़, आगे + पीछे, 300 dpi। साथ में हर कार्ड का 📱 मोबाइल के पीछे वाला छोटा स्टिकर (48×76 mm) भी डाउनलोड पेज पर मिलेगा। फ़ाइल का नाम LC ID और नाम से। सब एक ZIP में भी मिलेंगी।'})]);
 var q=h('input',{type:'search',placeholder:'नाम, LC ID या बिज़नेस से खोजें'});q.oninput=function(){Q=q.value.trim().toLowerCase();draw()};head.appendChild(h('div',{style:'margin-top:10px'},[q]));
 var bar=h('div',{class:'bar'});
 bar.appendChild(h('button',{class:'chip',text:'✅ सब चुनें',onclick:function(){vis().forEach(function(c){SEL[c.slug]=1});draw()}}));

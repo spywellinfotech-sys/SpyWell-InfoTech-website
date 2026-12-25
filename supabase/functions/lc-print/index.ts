@@ -44,9 +44,15 @@ async function asset(name: string): Promise<Uint8Array> {
 type Card = { title: string; url: string; link: string; nfc: boolean };
 // 3 files per order (John: "Har mail me 3 design attach"): front only, back only, and both sides in one file
 const PARTS = [{ k: "front", noBack: true, label: "front" }, { k: "back", noFront: true, label: "back" }, { k: "both", label: "front-back" }] as const;
-async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolean } = {}, lcid = ""): Promise<Uint8Array> {
+async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolean } = {}, lcid = "", extra: Record<string, unknown> = {}): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
-  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, lcid, ...part });
+  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, lcid, ...part, ...extra });
+}
+// John 25 Dec 2026: "Include a small size sticker for mobile back panel" (photo of the sticker on his phone): the PVC front design
+// (logo, name, "Visiting Card नहीं, अब LiveCard", QR + LC-ID link, stamp) scaled to 48 x 76 mm with bleed, front only, no NFC mark.
+const STICKER_MM = 48;
+async function makeSticker(cards: Card[], lcid = ""): Promise<Uint8Array> {
+  return await makePdf(cards.slice(0, 1).map((c) => ({ ...c, nfc: false })), { noBack: true }, lcid, { mm: STICKER_MM });
 }
 // A card still titled "नया विज़िटिंग कार्ड" (the editor's default title) prints the person's name from the card instead.
 const PLACEHOLDER = /^(नया\s*)?(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i;
@@ -84,6 +90,11 @@ async function liveCards() {
 // one separate PDF per card, original LiveCard PVC design (card.ts, same as the printer files), real size with 2 mm bleed, front + back,
 // art at 300 dpi (card-front-300.jpg / card-back-300.jpg), text and QR vector. Named <LC ID>-<name>.pdf. Built on click (nothing stored).
 const fileName = (c: any) => `${c.code}-${String(c.name || "").normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "LiveCard"}.pdf`;
+const stickerName = (c: any) => fileName(c).replace(/\.pdf$/, "-mobile-sticker-48x76mm.pdf");
+async function stickerFile(c: any): Promise<Uint8Array> {
+  const [front, fontXB, fontB] = await Promise.all(["card-front-300.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
+  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back: null, noBack: true, fontXB, fontB, cards: [{ title: c.name, url: c.url, link: c.url, nfc: false }], lcid: c.lcid, mm: STICKER_MM });
+}
 async function cardFile(c: any): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-300.jpg", "card-back-300.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
   return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards: [{ title: c.name, url: c.url, link: c.url, nfc: false }], lcid: c.lcid });
@@ -131,16 +142,16 @@ async function catMail(j: any, list: any[], url: string): Promise<string> {
     return st;
   } catch (e) { await upd({ mail_state: "failed", mail_err: String((e as Error)?.message || e).slice(0, 300) }); return "failed"; }
 }
-async function catFile(token: string, slug: string | null, list: boolean, inline = false): Promise<Response> {
+async function catFile(token: string, slug: string | null, list: boolean, inline = false, kind = ""): Promise<Response> {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
   const { data: j } = await sb.from("lc_catalog_jobs").select("token,slugs,n,created_at").eq("token", t).maybeSingle();
   if (!j || t.length < 32 || Date.now() - new Date(j.created_at).getTime() > 7 * 86400000) return page("यह लिंक अब नहीं चलता। एडमिन पैनल से दोबारा बनाएँ।", 404);
   const cards = await jobCards(j);
-  if (list) return json({ ok: true, n: cards.length, cards: cards.map((c: any) => ({ slug: c.slug, code: c.code, name: c.name, file: fileName(c) })) });
+  if (list) return json({ ok: true, n: cards.length, cards: cards.map((c: any) => ({ slug: c.slug, code: c.code, name: c.name, file: fileName(c), sfile: stickerName(c) })) });
   const c = cards.find((x: any) => x.slug === slug);
   if (!c) return page("यह कार्ड इस लिंक में नहीं है।", 404);
-  const bytes = await cardFile(c);
-  return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${fileName(c)}"`, "Cache-Control": "no-store" } });
+  const st = kind === "sticker", bytes = st ? await stickerFile(c) : await cardFile(c);
+  return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${st ? stickerName(c) : fileName(c)}"`, "Cache-Control": "no-store" } });
 }
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 
@@ -153,9 +164,10 @@ const KIND: Record<string, { file: string; label: string }> = {
   stand: { file: "qr-table-stand-3x4in", label: "3. QR टेबल स्टैंड · 3×4 इंच" },
   wall: { file: "qr-wall-sticker-4x6in", label: "4. QR दीवार स्टिकर · 4×6 इंच" },
   address: { file: "address-4x3in", label: "5. यूज़र का पता · 4×3 इंच" },
+  sticker: { file: "mobile-sticker-48x76mm", label: "6. मोबाइल बैक स्टिकर · 48×76 mm" },
   both: { file: "pvc-front-back-85x54mm", label: "PVC कार्ड Front + Back · 85×54 mm" }, // older links only
 };
-const KINDS = ["front", "back", "stand", "wall", "address"];
+const KINDS = ["front", "back", "stand", "wall", "address", "sticker"];
 const fname = (id: unknown, k: string) => `${String(id || "LiveCard").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40) || "LiveCard"}-${(KIND[k] || KIND.both).file}.pdf`;
 // John: "Link hide kar do" / "Supabase ke link dikhte hai direct link lagao": printers only see livecard.in links (livecard.in/p/ fetches the file)
 const DL = SITE + "/p/";
@@ -210,7 +222,7 @@ async function brevoState(key: string) {
 }
 
 // John: "Printer ko mail me printer Dashboard ka link mile vo vahi se sab manage kar sake" / "Ye sab task usko Uske dashboard me milna chahiye":
-// the mail only announces the order and opens the printer's private dashboard (address, 5 files, NFC, status, shipping, weekly account are all there).
+// the mail only announces the order and opens the printer's private dashboard (address, 6 files incl. the mobile back sticker, NFC, status, shipping, weekly account are all there).
 function mailBody(p: any, hasPdf: boolean, _links: unknown[] = [], page = "") {
   const o = p.order, j = p.job, dash = p.printer?.dash ? `${SITE}/studio/printer/?p=${p.printer.dash}${j?.id ? "&o=" + j.id : ""}` : (page || `${SITE}/studio/printer/`);
   const what = [j.pvc ? `PVC कार्ड × ${j.pvc}` : "", j.nfc ? `NFC कार्ड × ${j.nfc}` : ""].filter(Boolean).join(" + ") || "कार्ड";
@@ -219,11 +231,12 @@ function mailBody(p: any, hasPdf: boolean, _links: unknown[] = [], page = "") {
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:560px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${esc(o.id)}${p.lcid ? " · " + esc(p.lcid) : ""}</h2>
 <p style="margin:0 0 10px;font-size:17px"><b>${esc(what)}</b>${where ? ` · ${esc(where)}` : ""}</p>
-<p style="margin:0 0 14px">इस ऑर्डर का सारा काम आपके डैशबोर्ड में है: ग्राहक का पता, 5 प्रिंट फ़ाइलें (साइज़ के साथ)${j.nfc ? ", NFC लिखना" : ""}, स्टेटस और शिपिंग डिटेल (कूरियर, ट्रैकिंग नंबर, कूरियर खर्च)। आपका हफ़्तेवार हिसाब भी वहीं है।${hasPdf ? "" : " इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में डैशबोर्ड पर आएगा।"}</p>
+<p style="margin:0 0 14px">इस ऑर्डर का सारा काम आपके डैशबोर्ड में है: ग्राहक का पता, 6 प्रिंट फ़ाइलें (साइज़ के साथ, मोबाइल के पीछे वाला छोटा स्टिकर भी)${j.nfc ? ", NFC लिखना" : ""}, स्टेटस और शिपिंग डिटेल (कूरियर, ट्रैकिंग नंबर, कूरियर खर्च)। आपका हफ़्तेवार हिसाब भी वहीं है।${hasPdf ? "" : " इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में डैशबोर्ड पर आएगा।"}</p>
+<p style="margin:0 0 14px;background:#fff3f3;border:1px solid #f1c4c6;border-radius:10px;padding:9px 12px">📱 <b>मोबाइल के पीछे वाला स्टिकर भी साथ भेजें</b> (48×76 mm, फ़ाइल नं. 6)</p>
 <p style="margin:0 0 14px"><a href="${esc(dash)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:13px 22px;border-radius:12px">📋 मेरा प्रिंटर डैशबोर्ड खोलें</a></p>
 <p style="color:#666;font-size:13px;margin:0 0 6px">यह लिंक सिर्फ़ आपके लिए है, किसी और को न भेजें। भुगतान हर हफ़्ते होता है।</p>
 <p style="color:#999;font-size:12px">LiveCard.in · admin@livecard.in</p></div>`;
-  const text = `LiveCard print order #${o.id}${p.lcid ? " " + p.lcid : ""}\n${what}${where ? " · " + where : ""}\n\nसब कुछ आपके डैशबोर्ड में है (पता, फ़ाइलें, स्टेटस, शिपिंग, हिसाब):\n${dash}\n\nLiveCard.in · admin@livecard.in`;
+  const text = `LiveCard print order #${o.id}${p.lcid ? " " + p.lcid : ""}\n${what}${where ? " · " + where : ""}\n\nसब कुछ आपके डैशबोर्ड में है (पता, फ़ाइलें, स्टेटस, शिपिंग, हिसाब)। मोबाइल के पीछे वाला स्टिकर भी साथ भेजें:\n${dash}\n\nLiveCard.in · admin@livecard.in`;
   return { subject, html, text };
 }
 
@@ -296,10 +309,11 @@ function page(msg: string, st = 200) {
   return new Response(msg, { status: st, headers: { ...cors, "Content-Type": "text/plain; charset=utf-8" } });
 }
 async function download(u: URL): Promise<Response> {
-  if (u.searchParams.get("cj")) return await catFile(u.searchParams.get("cj") || "", u.searchParams.get("s"), u.searchParams.get("list") === "1", u.searchParams.get("view") === "1");
+  if (u.searchParams.get("cj")) return await catFile(u.searchParams.get("cj") || "", u.searchParams.get("s"), u.searchParams.get("list") === "1", u.searchParams.get("view") === "1", u.searchParams.get("k") || "");
   if (u.searchParams.get("catalog") === "sample") { // demo per-card file (no customer data), for checks
     const demo = { slug: "livecard", code: "LC0000000", lcid: "LC0000000", name: "Ramesh Kumar", url: SITE + "/v/livecard" };
-    return new Response(await cardFile(demo), { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${fileName(demo)}"`, "Cache-Control": "no-store" } });
+    const st = u.searchParams.get("k") === "sticker";
+    return new Response(st ? await stickerFile(demo) : await cardFile(demo), { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${st ? stickerName(demo) : fileName(demo)}"`, "Cache-Control": "no-store" } });
   }
   const f = u.searchParams.get("f") || "both", part = PARTS.find((x) => x.k === f);
   if (!KIND[f]) return page("Wrong link", 400);
@@ -315,7 +329,7 @@ async function download(u: URL): Promise<Response> {
     cards = cardsOf(p); id = p.lcid; order = p.order; job = p.job;
     if (!cards && f !== "address") return page("इस ऑर्डर का कार्ड अभी चुना नहीं गया है। LiveCard से संपर्क करें: admin@livecard.in", 409);
   }
-  const bytes = f === "address" ? await makeLabel(id, order, job) : f === "stand" ? await makeQr(cards![0], id, 3, 4) : f === "wall" ? await makeQr(cards![0], id, 4, 6) : await makePdf(cards!, part as any, id), name = fname(id, f);
+  const bytes = f === "address" ? await makeLabel(id, order, job) : f === "sticker" ? await makeSticker(cards!, id) : f === "stand" ? await makeQr(cards![0], id, 3, 4) : f === "wall" ? await makeQr(cards![0], id, 4, 6) : await makePdf(cards!, part as any, id), name = fname(id, f);
   return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename="${name}"`, "Cache-Control": "no-store" } });
 }
 
@@ -354,6 +368,7 @@ Deno.serve(async (req) => {
         for (const x of PARTS) sizes.push((await makePdf(tc, x as any, "LC0000000")).length);
         sizes.push((await makeQr(tc[0], "LC0000000", 3, 4)).length, (await makeQr(tc[0], "LC0000000", 4, 6)).length);
         sizes.push((await makeLabel("LC0000000", { id: 1, name: "सुरेश कुमार", mobile: "9000000000", addr: "मकान 12, नई बस्ती", city: "Saharanpur", state: "UP", pin: "247001" }, { pvc: 1, nfc: 0 })).length);
+        sizes.push((await makeSticker(tc, "LC0000000")).length);
         return json({ ok: true, sizes, ms: Date.now() - t0 });
       }
       if (b.action === "catalog") return json(await catStart(b, null));

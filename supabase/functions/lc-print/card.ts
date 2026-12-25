@@ -5,7 +5,8 @@
 export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
   // lib: { PDFDocument, rgb, qrcode, hb (harfbuzzjs) }; a: { front, back, fontXB, fontB (Uint8Array), cards: [{title, url, link, nfc}], lcid }
   const { PDFDocument, rgb, qrcode, hb } = lib;
-  const W = 638, H = 1011, BL = 24, U = (53.98 / W) * 72 / 25.4; // pt per unit
+  // a.mm: card width in mm (default 53.98 = PVC card). John 25 Dec 2026 "Include a small size sticker for mobile back panel": same front art scaled to 48 mm wide.
+  const W = 638, H = 1011, BL = 24, U = ((a.mm || 53.98) / W) * 72 / 25.4; // pt per unit
   const PW = (W + 2 * BL) * U, PH = (H + 2 * BL) * U;
   const doc = await PDFDocument.create();
   doc.setTitle('LiveCard print card'); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
