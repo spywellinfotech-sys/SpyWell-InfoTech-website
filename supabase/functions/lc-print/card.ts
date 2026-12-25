@@ -92,6 +92,27 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
 }
 
 // Shared text helper for the stickers: HarfBuzz-shaped text drawn as outlines, top-down coordinates in pt.
+// John 25 Dec 2026: "Sab Sticker round edges hone chahoye": every sticker (4x6, 3x4, address, both 1.5x2) gets rounded corners.
+// Coordinates top-down in pt (drawSvgPath with y: PH). KR = cubic handle for a quarter circle.
+const KR = 0.5523;
+const fx = (v) => v.toFixed(2);
+// rounded rectangle path (top-down)
+function rrPath(x, y, w, h, r) {
+  const k = r * (1 - KR);
+  return `M ${fx(x + r)} ${fx(y)} L ${fx(x + w - r)} ${fx(y)} C ${fx(x + w - k)} ${fx(y)} ${fx(x + w)} ${fx(y + k)} ${fx(x + w)} ${fx(y + r)} ` +
+    `L ${fx(x + w)} ${fx(y + h - r)} C ${fx(x + w)} ${fx(y + h - k)} ${fx(x + w - k)} ${fx(y + h)} ${fx(x + w - r)} ${fx(y + h)} ` +
+    `L ${fx(x + r)} ${fx(y + h)} C ${fx(x + k)} ${fx(y + h)} ${fx(x)} ${fx(y + h - k)} ${fx(x)} ${fx(y + h - r)} ` +
+    `L ${fx(x)} ${fx(y + r)} C ${fx(x)} ${fx(y + k)} ${fx(x + k)} ${fx(y)} ${fx(x + r)} ${fx(y)} Z`;
+}
+// white corner masks: outside a quarter circle of radius r at each corner of the trim box (x, y, w, h), reaching e into the bleed
+function roundCorners(p, PH, white, x, y, w, h, r, e = 0) {
+  const k = r * (1 - KR);
+  for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]]) {
+    const d = `M ${fx(cx - dx * e)} ${fx(cy - dy * e)} L ${fx(cx + dx * r)} ${fx(cy - dy * e)} L ${fx(cx + dx * r)} ${fx(cy)} ` +
+      `C ${fx(cx + dx * k)} ${fx(cy)} ${fx(cx)} ${fx(cy + dy * k)} ${fx(cx)} ${fx(cy + dy * r)} L ${fx(cx - dx * e)} ${fx(cy + dy * r)} Z`;
+    p.drawSvgPath(d, { x: 0, y: PH, color: white, borderWidth: 0 });
+  }
+}
 function textKit(hb, a, page, PH) {
   const hbf = {}; for (const k of ['xb', 'b']) { const face = new hb.Face(new hb.Blob(k === 'xb' ? a.fontXB : a.fontB)); hbf[k] = { font: new hb.Font(face), upem: face.upem || 1000 }; }
   function shape(k, txt) {
@@ -135,8 +156,10 @@ export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
   const T = textKit(hb, a, p, PH);
   const red = rgb(0.83, 0.08, 0.11), ink = rgb(0.1, 0.1, 0.12), mut = rgb(0.42, 0.45, 0.5), white = rgb(1, 1, 1);
   const o = a.order || {}, rt = a.ret || {};
-  p.drawRectangle({ x: 4, y: 4, width: PW - 8, height: PH - 8, borderColor: ink, borderWidth: 1 });
-  p.drawRectangle({ x: 4, y: PH - 30, width: PW - 8, height: 26, color: red });
+  // rounded corners (page radius 12, border radius 8, header bar rounded on top)
+  p.drawSvgPath(rrPath(4, 4, PW - 8, PH - 8, 8), { x: 0, y: PH, borderColor: ink, borderWidth: 1 });
+  { const r = 8, k = r * (1 - KR), x0 = 4, x1 = PW - 4, y0 = 4, y1 = 30;
+    p.drawSvgPath(`M ${fx(x0)} ${fx(y1)} L ${fx(x0)} ${fx(y0 + r)} C ${fx(x0)} ${fx(y0 + k)} ${fx(x0 + k)} ${fx(y0)} ${fx(x0 + r)} ${fx(y0)} L ${fx(x1 - r)} ${fx(y0)} C ${fx(x1 - k)} ${fx(y0)} ${fx(x1)} ${fx(y0 + k)} ${fx(x1)} ${fx(y0 + r)} L ${fx(x1)} ${fx(y1)} Z`, { x: 0, y: PH, color: red, borderWidth: 0 }); }
   T.text('xb', 'LiveCard', M, 22, 15, white, 'l', W);
   const tr = [a.lcid, o.id != null ? '#' + o.id : '', a.what].filter(Boolean).join(' \u00b7 ');
   T.text('xb', tr, M, 21.5, T.fit('xb', tr, 11, 170), white, 'r', W);
@@ -166,6 +189,7 @@ export async function buildLabelPdf(lib: any, a: any): Promise<Uint8Array> {
   } else {
     T.text('b', 'From: LiveCard \u00b7 livecard.in', M, PH - 14, 8, mut, 'l', W);
   }
+  roundCorners(p, PH, white, 0, 0, PW, PH, 12); // rounded sticker corners
   return await doc.save();
 }
 
@@ -182,7 +206,7 @@ export async function buildQrPdf(lib: any, a: any): Promise<Uint8Array> {
   const M = 12 * s, IW = PW - 2 * M;
   // frame
   p.drawRectangle({ x: 0, y: 0, width: PW, height: PH, color: white });
-  p.drawRectangle({ x: 5 * s, y: 5 * s, width: PW - 10 * s, height: PH - 10 * s, borderColor: red, borderWidth: 2.4 * s });
+  p.drawSvgPath(rrPath(5 * s, 5 * s, PW - 10 * s, PH - 10 * s, 9 * s), { x: 0, y: PH, borderColor: red, borderWidth: 2.4 * s }); // rounded (page corners 14 s)
   // sizes of the blocks, top to bottom
   const logo = Math.round(PW * 0.24), title = nameOfCard(a.title), ts = T.fit('xb', title, 17 * s, IW, 9 * s);
   const pillH = 17 * s, linkS = 8.5 * s, idS = 8 * s;
@@ -214,6 +238,7 @@ export async function buildQrPdf(lib: any, a: any): Promise<Uint8Array> {
   const ln = String(a.url).replace(/^https?:\/\//, '');
   y += linkS; T.text('b', ln, M, y, T.fit('b', ln, linkS, IW, 5 * s), ink, 'c', IW); y += linkS * 0.3 + 3 * s;
   if (a.lcid) { y += idS; T.text('xb', 'LiveCard ID: ' + a.lcid, M, y, idS, mut, 'c', IW); }
+  roundCorners(p, PH, white, 0, 0, PW, PH, 14 * s); // rounded sticker corners
   return await doc.save();
 }
 
@@ -291,5 +316,6 @@ export async function buildMobileStickerPdf(lib: any, a: any): Promise<Uint8Arra
     T.text('xb', shown, ox, Y(y) + us * 0.92, us, c(40, 40, 40), 'c', TW); y += us / u + 2;
     T.text('b', 'स्कैन करें · मेरा LiveCard देखें', ox, Y(y) + 19 * u * 0.92, 19 * u, c(110, 110, 110), 'c', TW);
   }
+  for (let k = 0; k < N; k++) roundCorners(p, PH, WHITE, k * (TW + 2 * B + G) + B, B, TW, TH, 30 * u, B); // rounded corners on each sticker
   return await doc.save();
 }
