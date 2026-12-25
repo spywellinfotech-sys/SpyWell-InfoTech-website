@@ -47,7 +47,7 @@ function designs(cj){
     var url=URL.createObjectURL(new Blob([u8],{type:mime})),a=el('a',{href:url,download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000)}
   function get(c,k){return fetch(FN+'?cj='+cj+'&s='+encodeURIComponent(c.slug)+(k?'&k='+k:'')).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer()}).then(function(b){return new Uint8Array(b)})}
   fetch(FN+'?cj='+cj+'&list=1').then(function(r){if(!r.ok)throw new Error('old');return r.json()}).then(function(d){
-    sp.hidden=true;var L=d.cards||[];m.textContent=L.length+' कार्ड · हर कार्ड की अलग PDF · असली PVC डिज़ाइन, असली साइज़, आगे + पीछे, 300 dpi · साथ में मोबाइल के पीछे वाला स्टिकर (48×76 mm)';
+    sp.hidden=true;var L=d.cards||[];m.textContent=L.length+' कार्ड · हर कार्ड की अलग PDF · असली PVC डिज़ाइन, असली साइज़, आगे + पीछे, 300 dpi · साथ में मोबाइल के पीछे वाले 2 स्टिकर (1.5×2 इंच, एक शीट पर)';
     var zb=el('button',{},'🗜️ सब '+L.length+' PDF एक ZIP में डाउनलोड करें'),zs=el('button',{style:'background:#fff;color:#d4141c;border:2px solid #d4141c'},'📱 सब '+L.length+' मोबाइल स्टिकर एक ZIP में'),zm=el('p',{class:'k'});x.appendChild(zb);x.appendChild(zs);x.appendChild(zm);
     /* John 25 Dec 2026: "Include a small size sticker for mobile back panel" */
     function zip(btn,k,zn){btn.disabled=true;var files={},i=0;

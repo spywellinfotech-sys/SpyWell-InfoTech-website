@@ -17,7 +17,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
 import * as hb from "npm:harfbuzzjs@1.6.4";
-import { buildCardPdf, buildLabelPdf, buildQrPdf } from "./card.ts";
+import { buildCardPdf, buildLabelPdf, buildQrPdf, buildMobileStickerPdf } from "./card.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -49,10 +49,15 @@ async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolea
   return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, lcid, ...part, ...extra });
 }
 // John 25 Dec 2026: "Include a small size sticker for mobile back panel" (photo of the sticker on his phone): the PVC front design
-// (logo, name, "Visiting Card नहीं, अब LiveCard", QR + LC-ID link, stamp) scaled to 48 x 76 mm with bleed, front only, no NFC mark.
-const STICKER_MM = 48;
+// (logo, name, "Visiting Card नहीं, अब LiveCard", QR + LC-ID link, stamp). Then "1.5*2 Inch size thik rahega" and "2 stickers":
+// 1.5 x 2 inch each, 2 side by side on one sheet (2 mm bleed each), the design John approved ("ठीक है"): card.ts buildMobileStickerPdf.
+// "Alag alag 2 Sticker ho": sticker 1 plain design, sticker 2 original card design (sticker-front-bleed.jpg).
+async function stickerPdf(c: Card, lcid: string): Promise<Uint8Array> {
+  const [fontXB, fontB, logo, art] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png", "sticker-front-bleed.jpg"].map(asset));
+  return await buildMobileStickerPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, art, title: c.title, url: c.url, lcid, n: 2 });
+}
 async function makeSticker(cards: Card[], lcid = ""): Promise<Uint8Array> {
-  return await makePdf(cards.slice(0, 1).map((c) => ({ ...c, nfc: false })), { noBack: true }, lcid, { mm: STICKER_MM });
+  return await stickerPdf(cards[0], lcid);
 }
 // A card still titled "नया विज़िटिंग कार्ड" (the editor's default title) prints the person's name from the card instead.
 const PLACEHOLDER = /^(नया\s*)?(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)$/i;
@@ -90,10 +95,9 @@ async function liveCards() {
 // one separate PDF per card, original LiveCard PVC design (card.ts, same as the printer files), real size with 2 mm bleed, front + back,
 // art at 300 dpi (card-front-300.jpg / card-back-300.jpg), text and QR vector. Named <LC ID>-<name>.pdf. Built on click (nothing stored).
 const fileName = (c: any) => `${c.code}-${String(c.name || "").normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "LiveCard"}.pdf`;
-const stickerName = (c: any) => fileName(c).replace(/\.pdf$/, "-mobile-sticker-48x76mm.pdf");
+const stickerName = (c: any) => fileName(c).replace(/\.pdf$/, "-mobile-sticker-2x-1.5x2in.pdf");
 async function stickerFile(c: any): Promise<Uint8Array> {
-  const [front, fontXB, fontB] = await Promise.all(["card-front-300.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
-  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back: null, noBack: true, fontXB, fontB, cards: [{ title: c.name, url: c.url, link: c.url, nfc: false }], lcid: c.lcid, mm: STICKER_MM });
+  return await stickerPdf({ title: c.name, url: c.url, link: c.url, nfc: false }, c.lcid);
 }
 async function cardFile(c: any): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-300.jpg", "card-back-300.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
@@ -130,7 +134,7 @@ async function catMail(j: any, list: any[], url: string): Promise<string> {
     const rows = list.map((x, i) => `<tr><td style="padding:2px 8px 2px 0;color:#666">${i + 1}.</td><td style="padding:2px 8px 2px 0"><b>${esc(x.name)}</b></td><td style="padding:2px 0;color:#666">${esc(x.code)}</td></tr>`).join("");
     const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:600px">
 <h2 style="color:#d4141c;margin:0 0 6px">📄 विज़िटिंग कार्ड डिज़ाइन · ${list.length} कार्ड</h2>
-<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें।"} डाउनलोड पेज पर हर कार्ड का 📱 मोबाइल स्टिकर (48×76 mm) भी है।</p>
+<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें।"} डाउनलोड पेज पर हर कार्ड के 📱 2 मोबाइल स्टिकर (1.5×2 इंच) भी हैं।</p>
 <p style="margin:0 0 12px"><a href="${esc(url)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">⬇️ सब PDF डाउनलोड करें</a></p>
 <table style="border-collapse:collapse;font-size:13px;margin:0 0 12px">${rows}</table>
 <p style="color:#999;font-size:12px">लिंक 7 दिन चलेगा · LiveCard.in · एडमिन पैनल से बनी</p></div>`;
@@ -164,7 +168,7 @@ const KIND: Record<string, { file: string; label: string }> = {
   stand: { file: "qr-table-stand-3x4in", label: "3. QR टेबल स्टैंड · 3×4 इंच" },
   wall: { file: "qr-wall-sticker-4x6in", label: "4. QR दीवार स्टिकर · 4×6 इंच" },
   address: { file: "address-4x3in", label: "5. यूज़र का पता · 4×3 इंच" },
-  sticker: { file: "mobile-sticker-48x76mm", label: "6. मोबाइल बैक स्टिकर · 48×76 mm" },
+  sticker: { file: "mobile-sticker-2x-1.5x2in", label: "6. 2 मोबाइल स्टिकर · 1.5×2 इंच" },
   both: { file: "pvc-front-back-85x54mm", label: "PVC कार्ड Front + Back · 85×54 mm" }, // older links only
 };
 const KINDS = ["front", "back", "stand", "wall", "address", "sticker"];
@@ -231,12 +235,12 @@ function mailBody(p: any, hasPdf: boolean, _links: unknown[] = [], page = "") {
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:560px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 नया प्रिंट ऑर्डर #${esc(o.id)}${p.lcid ? " · " + esc(p.lcid) : ""}</h2>
 <p style="margin:0 0 10px;font-size:17px"><b>${esc(what)}</b>${where ? ` · ${esc(where)}` : ""}</p>
-<p style="margin:0 0 14px">इस ऑर्डर का सारा काम आपके डैशबोर्ड में है: ग्राहक का पता, 6 प्रिंट फ़ाइलें (साइज़ के साथ, मोबाइल के पीछे वाला छोटा स्टिकर भी)${j.nfc ? ", NFC लिखना" : ""}, स्टेटस और शिपिंग डिटेल (कूरियर, ट्रैकिंग नंबर, कूरियर खर्च)। आपका हफ़्तेवार हिसाब भी वहीं है।${hasPdf ? "" : " इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में डैशबोर्ड पर आएगा।"}</p>
-<p style="margin:0 0 14px;background:#fff3f3;border:1px solid #f1c4c6;border-radius:10px;padding:9px 12px">📱 <b>मोबाइल के पीछे वाला स्टिकर भी साथ भेजें</b> (48×76 mm, फ़ाइल नं. 6)</p>
+<p style="margin:0 0 14px">इस ऑर्डर का सारा काम आपके डैशबोर्ड में है: ग्राहक का पता, 6 प्रिंट फ़ाइलें (साइज़ के साथ, मोबाइल के पीछे वाले 2 छोटे स्टिकर भी)${j.nfc ? ", NFC लिखना" : ""}, स्टेटस और शिपिंग डिटेल (कूरियर, ट्रैकिंग नंबर, कूरियर खर्च)। आपका हफ़्तेवार हिसाब भी वहीं है।${hasPdf ? "" : " इस ऑर्डर का कार्ड अभी चुना नहीं गया है, डिज़ाइन बाद में डैशबोर्ड पर आएगा।"}</p>
+<p style="margin:0 0 14px;background:#fff3f3;border:1px solid #f1c4c6;border-radius:10px;padding:9px 12px">📱 <b>मोबाइल के पीछे वाले 2 स्टिकर भी साथ भेजें</b> (हर स्टिकर 1.5×2 इंच, दोनों एक शीट पर, फ़ाइल नं. 6)</p>
 <p style="margin:0 0 14px"><a href="${esc(dash)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:13px 22px;border-radius:12px">📋 मेरा प्रिंटर डैशबोर्ड खोलें</a></p>
 <p style="color:#666;font-size:13px;margin:0 0 6px">यह लिंक सिर्फ़ आपके लिए है, किसी और को न भेजें। भुगतान हर हफ़्ते होता है।</p>
 <p style="color:#999;font-size:12px">LiveCard.in · admin@livecard.in</p></div>`;
-  const text = `LiveCard print order #${o.id}${p.lcid ? " " + p.lcid : ""}\n${what}${where ? " · " + where : ""}\n\nसब कुछ आपके डैशबोर्ड में है (पता, फ़ाइलें, स्टेटस, शिपिंग, हिसाब)। मोबाइल के पीछे वाला स्टिकर भी साथ भेजें:\n${dash}\n\nLiveCard.in · admin@livecard.in`;
+  const text = `LiveCard print order #${o.id}${p.lcid ? " " + p.lcid : ""}\n${what}${where ? " · " + where : ""}\n\nसब कुछ आपके डैशबोर्ड में है (पता, फ़ाइलें, स्टेटस, शिपिंग, हिसाब)। मोबाइल के पीछे वाले 2 स्टिकर (1.5×2 इंच) भी साथ भेजें:\n${dash}\n\nLiveCard.in · admin@livecard.in`;
   return { subject, html, text };
 }
 
