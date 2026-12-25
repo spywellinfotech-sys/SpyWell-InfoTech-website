@@ -160,4 +160,6 @@
     if (open({ src: t.getAttribute('data-lc-getapp') || location.pathname })) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   window.LCGetApp = { open: open, close: close, dev: dev, apk: APK };
+  // fetch the links early so the sheet opens at once
+  try { if (!inApp() && dev() === 'android') setTimeout(cfg, 1500); } catch (e) { }
 })();
