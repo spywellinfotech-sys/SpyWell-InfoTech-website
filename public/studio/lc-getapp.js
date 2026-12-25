@@ -85,7 +85,7 @@
         tx: 'खुले पेज पर "Join group" (ग्रुप में शामिल हों) दबाएँ, फिर यहाँ वापस आएँ।',
         help: ['"Sign in" माँगे तो फ़ोन वाला Gmail चुनें।', 'Join बटन न दिखे तो ऊपर दाईं ओर फ़ोटो पर टैप करके सही Gmail चुनें।', '"You\'re a member" या "सदस्य हैं" दिखे तो आप जुड़ चुके हैं, अगला कदम करें।'] },
       { k: 'lc_ga_s2', n: '2', t: '✅ 2. टेस्टर बनें', bg: '#16a34a', u: c.optin, ev: 'optin',
-        tx: 'खुले पेज पर "Become a tester" दबाएँ। "You are now a tester" दिखे तो हो गया।',
+        tx: 'खुले पेज पर "Become a tester" दबाएँ। "You are a tester" दिखे तो हो गया। (उसी पेज पर "download it on Google Play" से भी ऐप ले सकते हैं।)',
         help: ['"App not available" दिखे तो पहला कदम इसी Gmail से नहीं हुआ है। कदम 1 दोबारा करें और 1 मिनट बाद यह फिर खोलें।', 'ऊपर दाईं ओर फ़ोटो पर टैप करके देखें कि वही Gmail चुना है।'] },
       { k: 'lc_ga_s3', n: '3', t: '▶️ 3. Play Store से इंस्टॉल करें', bg: '#b3121a', u: c.store, ev: 'store',
         tx: 'Play Store खुलेगा, वहाँ Install दबाएँ।',
