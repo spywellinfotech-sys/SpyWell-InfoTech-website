@@ -2,12 +2,12 @@
 // Used by scripts/make-landing-growth.mjs. Each page has its own local or trade-specific text;
 // no invented reviews, customer counts or phone numbers. Plans: say only that they are free right now.
 
-const CITY_FEATS = ['Your own link such as livecard.in/v/yourname','QR code to print for your counter, board or bill','Call, WhatsApp, map and save-contact buttons','Photos, services and timings','Hindi and English on the same card','Help from the LiveCard team on WhatsApp'];
+const CITY_FEATS = ['Your own link such as livecard.in/v/LC1234567','QR code to print for your counter, board or bill','Call, WhatsApp, map and save-contact buttons','Photos, services and timings','Hindi and English on the same card','Help from the LiveCard team on WhatsApp'];
 const CITY_STEPS = ['Tap “Create Free Card” and sign in with your mobile number','Pick a design and add your business details','Publish, print the QR and send the link on WhatsApp'];
 const freeLine = `<p>All LiveCard plans are free right now. If you cannot make the card yourself, <a href="/dyname/card-banwaiye/">send your name and mobile</a> or message us on WhatsApp and we will make it for you, free, without any visit.</p>`;
 // demo card for the page hero (fictional sample business, shown with "Example with sample details")
 export const mkCard = (av, name, sub, link, btns = ['📞 Call', '💬 WhatsApp', '📍 Map', '💾 Save']) =>
-  `<div class="mk"><div class="mk-h"><div class="mk-av">${av}</div><div><b>${name}</b><small>${sub}</small></div></div><div class="mk-b">${btns.map(b => `<span>${b}</span>`).join('')}</div><div class="mk-l">livecard.in/v/${link}</div></div>`;
+  `<div class="mk"><div class="mk-h"><div class="mk-av">${av}</div><div><b>${name}</b><small>${sub}</small></div></div><div class="mk-b">${btns.map(b => `<span>${b}</span>`).join('')}</div><div class="mk-l">livecard.in/v/LC1234567</div></div>`;
 const cityLinks = n => `<p>Have a shop or showroom in ${n}? See how shops use a <a href="/dyname/digital-visiting-card-for-shops/">digital visiting card for shops</a>, or start with a <a href="/dyname/free-digital-business-card/">free digital business card</a> in two minutes.</p>`;
 const chips = a => `<div class="chips">${a.map(x => `<span>${x}</span>`).join('')}</div>`;
 

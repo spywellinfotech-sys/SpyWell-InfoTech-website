@@ -390,3 +390,94 @@ export const MORE_TRADE_NAMES = {
   'digital-visiting-card-for-photographers': 'For Photographers',
   'digital-visiting-card-for-travel-agents': 'For Travel Agents & Taxi'
 };
+
+// Dec 25 2026 (John: "Visiting card design", "Ye keyword", "Or bhi soch ke keyword add karo", "Location India").
+// India-wide pages for design / size / format / printing searches. Real LiveCard images only (LiveCard's own card, no customer data).
+// The printed PVC/NFC card uses LiveCard's standard red-white design with the customer's name, QR and LC ID ("Physical card ka Purana Design hi thik hai"),
+// so only the DIGITAL card offers theme colours. Prices: PVC ₹699, NFC ₹1199, digital card free right now. Never "lifetime".
+const IMG = (src, alt, w, h) => `<img src="${src}" alt="${alt}" width="${w}" height="${h}" loading="lazy" style="width:100%;height:auto;border-radius:14px;border:1px solid #e6e8ec;display:block;margin:10px 0">`;
+const THEMES = [['red','लाल','#7a0a10,#d4141c 60%,#ff6a3d'],['blue','नीला','#0b2a6b,#1a56db 60%,#38bdf8'],['green','हरा','#064e3b,#059669 60%,#34d399'],['black','काला-गोल्ड','#0d0d0d,#262626 55%,#5c4a14'],['purple','बैंगनी','#3b0764,#7e22ce 60%,#c084fc'],['orange','नारंगी','#7c2d12,#ea580c 60%,#fbbf24'],['pink','गुलाबी','#831843,#db2777 60%,#f9a8d4'],['silver','सिल्वर','#1f2937,#6b7280 55%,#d1d5db'],['teal','फ़िरोज़ी','#134e4a,#0f8b84 60%,#5eead4'],['navy','गहरा नीला','#0a1226,#0f1b33 55%,#b8860b']];
+const SWATCH = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0">${THEMES.map(([k, hi, g]) => `<div style="border-radius:12px;overflow:hidden;border:1px solid #e6e8ec;font-size:13px;text-align:center"><div style="height:46px;background:linear-gradient(135deg,${g})"></div><div style="padding:4px">${k[0].toUpperCase() + k.slice(1)} · ${hi}</div></div>`).join('')}</div>`;
+const STEPS2 = ['Tap “Create Free Card” and sign in with your mobile number','Add your name, business, number, address and logo or photo','Pick a theme colour, then share your card link or QR'];
+
+export const DESIGN_PAGES = [
+{slug:'visiting-card-design', go:'visiting',
+ mockHtml: IMG('/dyname/img/livecard-digital-card-design-green.webp', 'LiveCard digital visiting card design in green theme', 500, 648),
+ title:'Visiting Card Design Online Free – 10 Colour Themes, Logo & QR | LiveCard.in',
+ desc:'Free visiting card design online for shops, professionals and businesses across India. Pick from 10 colour themes, add your logo and photo, get a card with link and QR. PVC ₹699, NFC ₹1199. विज़िटिंग कार्ड डिज़ाइन।',
+ h1:'Visiting Card Design: make yours online, free',
+ lead:'A good visiting card design shows who you are in one look: your name, what you do, and how to reach you. With LiveCard you design the card on your phone, choose one of 10 colour themes, add your logo and photo, and get a live card with Call, WhatsApp and Map buttons that works anywhere in India.',
+ hi:'मोबाइल से फ़्री में विज़िटिंग कार्ड डिज़ाइन कीजिए: 10 रंगों में से थीम चुनिए, अपना लोगो और फ़ोटो लगाइए, और लिंक व QR वाला कार्ड तुरंत तैयार। दुकान, डॉक्टर, एजेंट, हर बिज़नेस के लिए। छपा हुआ PVC कार्ड ₹699, NFC कार्ड ₹1199।',
+ secTitle:'10 colour themes for your card',
+ sec:`<p>Every LiveCard digital card can use any of these themes. Change the colour any time from the Edit screen; your link and QR stay the same.</p>${SWATCH}
+<h2>What makes a visiting card design work</h2>
+<ul class="f"><li><b>Name and role first:</b> the eye reads the biggest line. Keep your name or shop name large and your work (for example "Mobile repair · Accessories") just below.</li><li><b>One clear way to contact:</b> a call button and a WhatsApp button do more than three printed numbers.</li><li><b>Logo or photo:</b> a shop logo builds trust for a business; a clear face photo works better for doctors, agents and freelancers.</li><li><b>Colour that matches your trade:</b> green or teal suits health and food, blue and navy suit finance and offices, red and orange suit shops and offers, black-gold suits jewellers and premium services.</li><li><b>Leave space:</b> fewer words read faster. Put the rest (services, photos, timings) in your mini website, which opens from the same card.</li></ul>
+<h2>Printed card design</h2>
+<p>Want a card for your pocket too? The <a href="/dyname/store/pvc-smart-card/">LiveCard PVC card (₹699)</a> and <a href="/dyname/store/nfc-smart-card/">NFC card (₹1199)</a> are printed in LiveCard's standard red and white design with your name, your QR code and your LiveCard ID. Scanning or tapping it opens your digital card in the theme you chose.</p>
+${IMG('/dyname/img/livecard-pvc-visiting-card-design.webp', 'LiveCard PVC visiting card design, front and back', 933, 570)}`,
+ feats:['10 colour themes, change any time','Your logo, photo and business details','Call, WhatsApp, email, map and save-contact buttons','Mini website with services and photos on the same link','Hindi and English on the same card','Printed PVC (₹699) or NFC (₹1199) card with your QR'],
+ steps:STEPS2,
+ faq:[['Is visiting card design free on LiveCard?','Yes. Designing and sharing the digital visiting card is free right now. The printed PVC (₹699) and NFC (₹1199) cards are paid.'],['Can I design a visiting card on my mobile?','Yes. Everything works in your phone browser or in the LiveCard Android app. No computer or design software is needed.'],['How many designs or colours can I choose from?','The digital card has 10 colour themes: red, blue, green, black-gold, purple, orange, pink, silver, teal and navy. You add your own logo or photo.'],['Can I change the design later?','Yes. Change the theme, photo or details any time. Your link and QR code do not change.'],['Is the printed PVC card in my chosen colour?','No. The PVC and NFC cards use LiveCard\'s standard red and white print design with your name, QR and LiveCard ID. The digital card they open shows your chosen theme.'],['Can I get a visiting card design in Hindi?','Yes. You can write your card in Hindi, English or both.']],
+ rel:['visiting-card-format','visiting-card-size','visiting-card-maker','pvc-visiting-card']},
+
+{slug:'visiting-card-size', go:'visiting',
+ mockHtml: `<div class="mk" style="text-align:center"><div style="margin:0 auto;width:90%;aspect-ratio:3.5/2;border:2px dashed #ED1C24;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#b8121a">3.5 × 2 inch<br>89 × 51 mm</div><div style="margin:12px auto 0;width:78%;aspect-ratio:85.6/53.98;background:linear-gradient(135deg,#7a0a10,#d4141c 60%,#ff6a3d);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800">PVC / ATM size<br>85.6 × 54 mm</div></div>`,
+ title:'Visiting Card Size in India – Inches, mm, Pixels & PVC Card Size | LiveCard.in',
+ desc:'Standard visiting card size in India is 3.5 × 2 inch (89 × 51 mm). PVC/ATM card size is 85.6 × 54 mm. Bleed, safe area, pixels at 300 DPI and QR size, all in one table. विज़िटिंग कार्ड का साइज़।',
+ h1:'Visiting Card Size: inches, mm and pixels',
+ lead:'The most common visiting card size in India is 3.5 × 2 inches (about 89 × 51 mm). PVC cards, like ATM cards, are a little smaller at 85.6 × 54 mm. Use the table below before you send a design to a printer, so nothing important gets cut off.',
+ hi:'भारत में सबसे आम विज़िटिंग कार्ड साइज़ 3.5 × 2 इंच (लगभग 89 × 51 mm) है। PVC कार्ड ATM कार्ड जितना होता है: 85.6 × 54 mm। प्रिंट से पहले bleed और safe area का ध्यान रखें, ताकि नाम या नंबर न कटे।',
+ secTitle:'Visiting card size chart',
+ sec:`<table><tr><th>Card</th><th>Inches</th><th>Millimetres</th><th>Pixels at 300 DPI</th></tr><tr><td>Standard visiting card (India)</td><td>3.5 × 2</td><td>89 × 51</td><td>1050 × 600</td></tr><tr><td>Same card with 0.125 in bleed on each side</td><td>3.75 × 2.25</td><td>95 × 57</td><td>1125 × 675</td></tr><tr><td>European size</td><td>3.35 × 2.17</td><td>85 × 55</td><td>1004 × 650</td></tr><tr><td>PVC / ATM card (ISO ID-1), used by LiveCard PVC and NFC cards</td><td>3.37 × 2.13</td><td>85.6 × 54</td><td>1011 × 638</td></tr></table>
+<h2>Bleed, safe area and QR size</h2>
+<ul class="f"><li><b>Bleed:</b> extend the background about 3 mm (0.125 in) past every edge, because cutting is never perfectly exact.</li><li><b>Safe area:</b> keep your name, number and logo at least 3 mm inside the edge.</li><li><b>Resolution:</b> design at 300 DPI. A phone screenshot is usually too small for clean print.</li><li><b>QR code:</b> print it at least about 2 cm wide with a white border so phone cameras read it easily.</li><li><b>Paper:</b> 300 to 350 GSM card stock feels solid; PVC is stronger and does not bend.</li></ul>
+<h2>A digital card has no size limit</h2>
+<p>A <a href="/dyname/digital-visiting-card/">digital visiting card</a> fits every phone screen by itself, so you never worry about cutting or margins. LiveCard's <a href="/dyname/store/pvc-smart-card/">PVC card (₹699)</a> and <a href="/dyname/store/nfc-smart-card/">NFC card (₹1199)</a> are printed at the standard 85.6 × 54 mm card size with your QR, so they fit any wallet card slot.</p>`,
+ feats:['Standard India size: 3.5 × 2 inch (89 × 51 mm)','PVC/ATM size: 85.6 × 54 mm','Pixel sizes for 300 DPI printing','Bleed and safe-area guide','Minimum QR print size','Digital card that fits every phone'],
+ steps:STEPS2,
+ faq:[['What is the standard visiting card size in India?','3.5 × 2 inches, which is about 89 × 51 mm. Most printers in India use this size.'],['What is the visiting card size in pixels?','At 300 DPI it is 1050 × 600 pixels, or 1125 × 675 pixels with bleed.'],['What size is a PVC visiting card?','A PVC card is the same size as an ATM card: 85.6 × 54 mm (about 3.37 × 2.13 inches). LiveCard PVC and NFC cards use this size.'],['What size should the QR code be on a visiting card?','At least about 2 cm wide, with some white space around it.'],['Does a digital visiting card have a size?','No. It adjusts to the phone screen, so there is nothing to cut or resize.']],
+ rel:['visiting-card-design','visiting-card-format','pvc-visiting-card','qr-code-visiting-card']},
+
+{slug:'visiting-card-format', go:'visiting',
+ mockHtml: mkCard('RK', 'Rakesh Kumar', 'Property Advisor · Plots & Flats', 'rakesh-kumar', ['📞 Call', '💬 WhatsApp', '📍 Office', '💾 Save']),
+ title:'Visiting Card Format – What to Write, Templates by Profession | LiveCard.in',
+ desc:'Visiting card format with examples: what to write on a visiting card, in what order, and ready templates for shops, doctors, advocates, agents and freelancers. Make it free online. विज़िटिंग कार्ड में क्या लिखें।',
+ h1:'Visiting Card Format: what to write and in what order',
+ lead:'A visiting card has very little space, so the order of information matters. Follow this format: name, what you do, contact, location, and one line that makes people remember you. Below are ready templates for common professions in India that you can copy into LiveCard.',
+ hi:'विज़िटिंग कार्ड का सही फ़ॉर्मेट: सबसे ऊपर नाम, फिर काम या पद, फिर मोबाइल और WhatsApp, फिर पता, और एक लाइन जो आपको याद रखवाए। नीचे दुकान, डॉक्टर, वकील, एजेंट और फ़्रीलांसर के तैयार टेम्पलेट हैं।',
+ secTitle:'The basic visiting card format',
+ sec:`<ol><li><b>Name</b> (or shop name), the largest line</li><li><b>Role or business</b>, for example "Chartered Accountant" or "Mobile repair · Accessories"</li><li><b>Mobile and WhatsApp</b>, one number is clearer than three</li><li><b>Email and website</b>, if you use them</li><li><b>Address or area</b>, with a map link on a digital card</li><li><b>One line that sells</b>, for example "Same-day repair" or "20 years of experience"</li><li><b>QR code</b>, so people can save your number in one scan</li></ol>
+<h2>Templates by profession</h2>
+<table><tr><th>Profession</th><th>Line 2 (what you do)</th><th>Extra line</th></tr><tr><td>Shop / retailer</td><td>Kirana · Garments · Mobile accessories</td><td>Home delivery, timings, UPI accepted</td></tr><tr><td><a href="/dyname/digital-visiting-card-for-doctors/">Doctor / clinic</a></td><td>MBBS, MD · Child specialist</td><td>OPD timings, appointment number</td></tr><tr><td><a href="/dyname/digital-visiting-card-for-advocates/">Advocate</a></td><td>Advocate · Civil & property matters</td><td>Court name, chamber number</td></tr><tr><td><a href="/dyname/digital-visiting-card-for-property-dealers/">Property dealer</a></td><td>Property Advisor · Plots & flats</td><td>Areas you cover, RERA number if you have one</td></tr><tr><td><a href="/dyname/digital-visiting-card-for-insurance-agents/">Insurance agent</a></td><td>Insurance Advisor · Life & health</td><td>Companies you represent</td></tr><tr><td>Freelancer / designer</td><td>Graphic designer · Logos & social posts</td><td>Portfolio link</td></tr></table>
+<h2>Common mistakes</h2>
+<ul class="f"><li>Too many numbers and emails, so nobody knows which one to use.</li><li>Tiny text that cannot be read without zooming.</li><li>No WhatsApp, though most Indian customers message first.</li><li>Old details: on paper you reprint, on LiveCard you just edit the card.</li></ul>`,
+ feats:['Ready format you can follow line by line','Templates for shops, doctors, advocates, agents and freelancers','Call, WhatsApp and map buttons instead of plain text','Services, photos and timings in the mini website','Hindi and English on the same card','QR code and link for sharing'],
+ steps:STEPS2,
+ faq:[['What should be written on a visiting card?','Your name, your role or business, mobile and WhatsApp number, email or website if any, address or area, and a QR code.'],['What is the correct order of a visiting card format?','Name first, then role or business, then contact details, then address, then one line about what makes you different.'],['Is there a visiting card template I can use?','Yes. Use the profession templates on this page, then make your card free on LiveCard and fill in your own details.'],['Should I put my photo on a visiting card?','For doctors, agents, advocates and freelancers a clear photo builds trust. Shops usually do better with a logo.'],['Can I write my visiting card in Hindi?','Yes. LiveCard cards can show Hindi, English or both.']],
+ rel:['visiting-card-design','visiting-card-size','visiting-card-maker','online-visiting-card']},
+
+{slug:'visiting-card-printing-online', go:'visiting', cta:'/dyname/store/', ctaText:'Order PVC / NFC Card',
+ mockHtml: IMG('/dyname/img/livecard-pvc-visiting-card-design.webp', 'LiveCard PVC visiting card printed front and back', 933, 570),
+ title:'Visiting Card Printing Online – PVC ₹699, NFC ₹1199, Delivered Across India | LiveCard.in',
+ desc:'Order visiting card printing online: strong PVC card with your QR for ₹699 or NFC tap card for ₹1199, delivered by courier anywhere in India. Pay online with UPI. ऑनलाइन विज़िटिंग कार्ड प्रिंटिंग।',
+ h1:'Visiting Card Printing Online, delivered across India',
+ lead:'Skip the trip to the print shop. Make your LiveCard digital card, choose a PVC or NFC card in the store, and pay online. Your card is printed with your name, your own QR code and your LiveCard ID, and sent by courier with tracking to any address in India.',
+ hi:'प्रिंटिंग की दुकान जाने की ज़रूरत नहीं। LiveCard पर अपना डिजिटल कार्ड बनाइए, स्टोर में PVC (₹699) या NFC (₹1199) कार्ड चुनिए और ऑनलाइन पेमेंट कीजिए। कार्ड आपके नाम, QR और LiveCard ID के साथ छपकर कूरियर से पूरे भारत में आता है।',
+ secTitle:'What you can order',
+ sec:`<table><tr><th>Card</th><th>Price</th><th>What it does</th></tr><tr><td><a href="/dyname/store/pvc-smart-card/">LiveCard PVC card</a></td><td>₹699</td><td>Strong ATM-size card; scanning its QR opens your live card</td></tr><tr><td><a href="/dyname/store/nfc-smart-card/">LiveCard NFC card</a></td><td>₹1199</td><td>Tap it on a phone to open your card, QR for other phones</td></tr><tr><td><a href="/dyname/digital-visiting-card/">Digital card</a></td><td>Free right now</td><td>Link and QR to share on WhatsApp and social media</td></tr></table>
+<h2>Why print a smart card instead of 500 paper cards</h2>
+<ul class="f"><li><b>No reprinting:</b> change your number or address on LiveCard and the same printed QR opens the new details.</li><li><b>One card does the job:</b> people scan or tap it and save your number on their own phone, so you do not hand out a card every time.</li><li><b>Strong:</b> PVC does not tear or bend in a wallet.</li><li><b>Trust:</b> the card carries a ✔ Verified tag, and you also get a QR sticker for your counter or office.</li></ul>
+<h2>How ordering works</h2>
+<p>Pay online through Razorpay with UPI, debit or credit card, or net banking. The card is printed in LiveCard's standard red and white design at the standard 85.6 × 54 mm card size and sent by courier, and the courier tracking number is added when it ships. See the <a href="/dyname/visiting-card-size/">visiting card size guide</a> if you also print paper cards with your QR.</p>`,
+ feats:['PVC card ₹699 with your QR code','NFC tap card ₹1199','Printed with your name, QR and LiveCard ID','✔ Verified tag and QR sticker for your office','Pay online with UPI, card or net banking','Courier delivery with tracking anywhere in India'],
+ steps:['Make your free LiveCard digital card','Open the LiveCard store and choose the PVC (₹699) or NFC (₹1199) card','Pay online; the card is printed and sent to you by courier'],
+ faq:[['How much does visiting card printing cost on LiveCard?','The PVC card is ₹699 and the NFC card is ₹1199. The digital card they open is free right now.'],['Do you deliver all over India?','Yes. Cards are sent by courier to addresses across India, with tracking.'],['Can I choose my own print design?','The printed card uses LiveCard\'s standard red and white design with your name, QR and LiveCard ID. Your digital card can use any of 10 colour themes.'],['How do I pay?','Online through Razorpay: UPI, debit or credit card, or net banking.'],['What if my number changes after printing?','Edit your LiveCard. The printed QR and NFC chip open your updated card, so there is no reprint.']],
+ noFree:true,
+ rel:['pvc-visiting-card','nfc-visiting-card','smart-visiting-card','visiting-card-design']}
+];
+export const DESIGN_NAMES = {
+  'visiting-card-design': 'Visiting Card Design',
+  'visiting-card-size': 'Visiting Card Size',
+  'visiting-card-format': 'Visiting Card Format',
+  'visiting-card-printing-online': 'Visiting Card Printing Online'
+};

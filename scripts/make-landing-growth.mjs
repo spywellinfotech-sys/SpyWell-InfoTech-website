@@ -4,7 +4,7 @@
 // Each page has its own search intent; see docs/SEO-GROWTH-REPORT.md for the keyword map.
 import fs from 'fs';
 import { LOCAL, LOCAL_NAMES, LOCAL_MOCK, mkCard, city, biz } from './seo-local-data.mjs';
-import { INDIA_CITIES, HEAD_PAGES, HEAD_NAMES, ORDER, MORE_TRADES, MORE_TRADE_NAMES } from './seo-india-data.mjs';
+import { INDIA_CITIES, HEAD_PAGES, HEAD_NAMES, ORDER, MORE_TRADES, MORE_TRADE_NAMES, DESIGN_PAGES, DESIGN_NAMES } from './seo-india-data.mjs';
 const ROOT = new URL('../public/dyname/', import.meta.url).pathname;
 const O = 'https://livecard.in';
 const DATE = new Date().toISOString().slice(0, 10);
@@ -44,7 +44,7 @@ const S = [
 <p>When your number, address or offer changes, you edit the card once and everyone who has the link sees the new details. A paper card cannot do that.</p>
 <p><b>Examples by profession:</b> <a href="/dyname/digital-visiting-card-for-doctors/">doctors and clinics</a> · <a href="/dyname/digital-visiting-card-for-shops/">shops</a> · <a href="/dyname/digital-visiting-card-for-property-dealers/">property dealers</a> · <a href="/dyname/digital-visiting-card-for-insurance-agents/">insurance agents</a> · <a href="/dyname/digital-visiting-card-for-coaching-institutes/">coaching institutes</a></p>
 <p lang="hi">हिंदी में पढ़ें: <a href="/dyname/blog/digital-visiting-card-kya-hai/">डिजिटल विज़िटिंग कार्ड क्या है?</a></p>`,
- feats:['Your own short link, for example livecard.in/v/yourname','Call, WhatsApp, email and Google Maps buttons','QR code you can download and print on shop boards, bills and packaging','Add products, services, photos, social links and a gallery','Change details any time: the same link always shows the latest card','Save to phone contacts in one tap','Works on every phone, no app needed to view'],
+ feats:['Your own short link, for example livecard.in/v/LC1234567','Call, WhatsApp, email and Google Maps buttons','QR code you can download and print on shop boards, bills and packaging','Add products, services, photos, social links and a gallery','Change details any time: the same link always shows the latest card','Save to phone contacts in one tap','Works on every phone, no app needed to view'],
  steps:['Sign up with your mobile number','Pick a design and fill in your details','Publish and share the link or QR'],
  faq:[['What is a digital visiting card?','It is a visiting card that lives on a web link instead of paper. It opens in any phone browser and has buttons to call, WhatsApp, email, open the map and save the contact.'],['Do people need to install an app to see my card?','No. The card opens in any phone browser from a link, QR code or NFC tap.'],['Can I change my details after publishing?','Yes. Edit the card any time and the same link and QR show the updated details immediately.'],['Can I print the QR code?','Yes. Open My card, tap the QR button, then download or print it.'],['Does a digital card replace printed cards completely?','Many people keep a few printed cards and put the QR code on them. The printed card then opens your live digital card, so the details are never out of date.']],
  rel:['google-review-qr','digital-business-card-maker','online-visiting-card','free-digital-business-card','mini-website','nfc-visiting-card','corporate-visiting-cards','how-it-works']},
@@ -63,7 +63,7 @@ const S = [
 <tr><td>Reach</td><td>Only people you meet</td><td>Anyone you send a link to</td></tr>
 <tr><td>Buttons</td><td>None</td><td>Call, WhatsApp, Map, Save contact</td></tr>
 <tr><td>Know who looked</td><td>No</td><td>View counts in insights</td></tr></table>`,
- feats:['Your own link such as livecard.in/v/yourname','Downloadable QR code for print','Call, WhatsApp, email, map and save-contact buttons','Logo or photo, tagline, services and social links','Works in Hindi and English','Edit any time, the link never changes'],
+ feats:['Your own link such as livecard.in/v/LC1234567','Downloadable QR code for print','Call, WhatsApp, email, map and save-contact buttons','Logo or photo, tagline, services and social links','Works in Hindi and English','Edit any time, the link never changes'],
  steps:['Tap “Create Free Card” and sign in with your mobile number','Pick a design; your details are pre-filled where possible','Publish and send the link on WhatsApp'],
  faq:[['Is it really free?','Yes. Making, publishing and sharing your card is free, and people who open it never pay. Optional extras are listed on the Plans page.'],['Is there a watermark or ads on my card?','Your card carries a small LiveCard stamp. There are no third-party ads on your card.'],['Do I need a credit card to sign up?','No. Sign-up needs only your mobile number.'],['Can I make more than one card?','Yes. You can make separate cards, for example one for your shop and one for personal use.'],['Is my phone number shown publicly?','Only the details you add to your card are shown. You choose what to publish.']],
  rel:['digital-business-card-maker','online-visiting-card','digital-visiting-card','plans']},
@@ -212,17 +212,17 @@ const S = [
 <div class="chips"><span>Shops &amp; showrooms</span><span>Doctors &amp; clinics</span><span>Coaching &amp; schools</span><span>Property dealers</span><span>Beauty parlours</span><span>Mobile &amp; electronics</span><span>Wood carving &amp; handicraft</span><span>Transport</span></div>
 <p>Have a shop or showroom in Saharanpur? See how shops use a <a href="/dyname/digital-visiting-card-for-shops/">digital visiting card for shops</a>, or start with a <a href="/dyname/free-digital-business-card/">free digital business card</a> in two minutes.</p>
 <p>All LiveCard plans are free right now. If you cannot make the card yourself, <a href="/dyname/card-banwaiye/">send your name and mobile</a> or message us on WhatsApp and we will make it for you, free.</p>`,
- feats:['Your own link such as livecard.in/v/yourname','QR code to print for your counter or bill','Call, WhatsApp, map and save-contact buttons','Shop photos, services and timings','Works in Hindi and English','Help from the LiveCard team in Saharanpur on WhatsApp'],
+ feats:['Your own link such as livecard.in/v/LC1234567','QR code to print for your counter or bill','Call, WhatsApp, map and save-contact buttons','Shop photos, services and timings','Works in Hindi and English','Help from the LiveCard team in Saharanpur on WhatsApp'],
  steps:['Tap “Create Free Card” and sign in with your mobile number','Pick a design and add your shop details','Publish, print the QR and send the link on WhatsApp'],
  faq:[['Can you make the card for me?','Yes. Message the LiveCard team on WhatsApp or use the “We will make it for you” form, and we will make your card for you, free.'],['Do my customers need an app?','No. The card opens in any phone browser. Customers can save your number with one tap.'],['Is this only for Saharanpur?','No. LiveCard works anywhere in India. It is made in Saharanpur, so local businesses can also get help from our team here.']],
  rel:['digital-visiting-card-dehradun','digital-visiting-card-haridwar','digital-visiting-card-roorkee','digital-visiting-card-muzaffarnagar','free-digital-business-card','plans']},
 ...LOCAL,
 // Dec 22 2026: India-wide cities and high-volume head terms (scripts/seo-india-data.mjs)
 ...Object.entries(INDIA_CITIES).map(([k, c]) => city(`digital-visiting-card-${k}`, {...c, sec: c.sec + ORDER})),
-...HEAD_PAGES,
+...HEAD_PAGES, ...DESIGN_PAGES,
 ...Object.entries(MORE_TRADES).map(([k, b]) => biz(`digital-visiting-card-for-${k}`, b))
 ];
-Object.assign(NAMES, LOCAL_NAMES, HEAD_NAMES, MORE_TRADE_NAMES, Object.fromEntries(Object.entries(INDIA_CITIES).map(([k, c]) => [`digital-visiting-card-${k}`, `Visiting Card in ${c.name}`])));
+Object.assign(NAMES, LOCAL_NAMES, HEAD_NAMES, DESIGN_NAMES, MORE_TRADE_NAMES, Object.fromEntries(Object.entries(INDIA_CITIES).map(([k, c]) => [`digital-visiting-card-${k}`, `Visiting Card in ${c.name}`])));
 Object.assign(MOCK, LOCAL_MOCK);
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -230,13 +230,13 @@ const CSS = `:root{--r:#ED1C24;--rd:#b8121a;--k:#1a1a1a;--m:#6b6b6b;--l:#e6e8ec}
 
 const HUB = (() => {
   const L = k => S.filter(x => x.slug.startsWith(k)).map(x => `<a href="/dyname/${x.slug}/">${esc(NAMES[x.slug].replace(/^Digital Visiting Card in /, '').replace(/^Visiting Card in /, '').replace(/^For /, ''))}</a>`).join(' · ');
-  return `<nav class="hub" aria-label="More LiveCard pages"><p><b>Cities:</b> ${L('digital-visiting-card-saharanpur')} · ${S.filter(x => /^digital-visiting-card-(?!for-|saharanpur)[a-z]+$/.test(x.slug)).map(x => `<a href="/dyname/${x.slug}/">${esc(NAMES[x.slug].replace(/^Visiting Card in /, ''))}</a>`).join(' · ')}</p><p><b>By business:</b> ${L('digital-visiting-card-for-')}</p><p><b>Popular:</b> <a href="/dyname/visiting-card-maker/">Visiting Card Maker</a> · <a href="/dyname/pvc-visiting-card/">PVC Visiting Card ₹699</a> · <a href="/dyname/nfc-visiting-card/">NFC Visiting Card ₹1199</a> · <a href="/dyname/qr-code-visiting-card/">QR Code Visiting Card</a> · <a href="/dyname/smart-visiting-card/">Smart Visiting Card</a></p><p><b>हिंदी लेख:</b> <a href="/dyname/blog/">LiveCard ब्लॉग</a></p></nav>`;
+  return `<nav class="hub" aria-label="More LiveCard pages"><p><b>Cities:</b> ${L('digital-visiting-card-saharanpur')} · ${S.filter(x => /^digital-visiting-card-(?!for-|saharanpur)[a-z]+$/.test(x.slug)).map(x => `<a href="/dyname/${x.slug}/">${esc(NAMES[x.slug].replace(/^Visiting Card in /, ''))}</a>`).join(' · ')}</p><p><b>By business:</b> ${L('digital-visiting-card-for-')}</p><p><b>Popular:</b> <a href="/dyname/visiting-card-maker/">Visiting Card Maker</a> · <a href="/dyname/pvc-visiting-card/">PVC Visiting Card ₹699</a> · <a href="/dyname/nfc-visiting-card/">NFC Visiting Card ₹1199</a> · <a href="/dyname/qr-code-visiting-card/">QR Code Visiting Card</a> · <a href="/dyname/smart-visiting-card/">Smart Visiting Card</a></p><p><b>Design &amp; print:</b> <a href="/dyname/visiting-card-design/">Visiting Card Design</a> · <a href="/dyname/visiting-card-format/">Visiting Card Format</a> · <a href="/dyname/visiting-card-size/">Visiting Card Size</a> · <a href="/dyname/visiting-card-printing-online/">Visiting Card Printing Online</a></p><p><b>हिंदी लेख:</b> <a href="/dyname/blog/">LiveCard ब्लॉग</a></p></nav>`;
 })();
 function page(s) {
   const url = `${O}/${s.slug}/`, name = NAMES[s.slug], cta = s.cta || `/studio/?go=${s.go}`;
   const ld = {'@context':'https://schema.org','@graph':[
     {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'LiveCard.in',item:O+'/'},{'@type':'ListItem',position:2,name,item:url}]},
-    {'@type':'WebPage','@id':url,url,name:s.title,description:s.desc,inLanguage:['en','hi'],isPartOf:{'@id':O+'/#site'},publisher:{'@id':O+'/#org'}},
+    {'@type':'WebPage','@id':url,url,name:s.title,description:s.desc,inLanguage:['en-IN','hi-IN'],spatialCoverage:{'@type':'Country',name:'India'},isPartOf:{'@id':O+'/#site'},publisher:{'@id':O+'/#org'}},
     {'@type':'HowTo',name:s.slug.startsWith('digital-visiting-card-')?'How to make a digital visiting card with LiveCard':`How to make a ${name.toLowerCase()} with LiveCard`,step:s.steps.map((t,i)=>({'@type':'HowToStep',position:i+1,text:t}))},
     {'@type':'FAQPage',mainEntity:s.faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))}]};
   return `<!doctype html>
@@ -244,6 +244,7 @@ function page(s) {
 <title>${esc(s.title)}</title>
 <meta name="description" content="${esc(s.desc)}">
 <link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="en-IN" href="${url}"><link rel="alternate" hreflang="x-default" href="${url}"><meta name="geo.region" content="IN"><meta name="geo.placename" content="India">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(s.title)}"><meta property="og:description" content="${esc(s.desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${O}/dyname/og.jpg"><meta property="og:site_name" content="LiveCard.in"><meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(s.title)}"><meta name="twitter:description" content="${esc(s.desc)}"><meta name="twitter:image" content="${O}/dyname/og.jpg">
