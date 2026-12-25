@@ -63,24 +63,24 @@ async function mailOrder(id: number) {
       if (!r.ok) throw new Error("brevo " + r.status + " " + (await r.text()).slice(0, 160));
     };
     if (!o.mail_admin_at) {
-      const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">New LiveCard order #${o.id}</h2>
+      const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">New LiveCard order ${esc(o.code || "#" + o.id)} (#${o.id})</h2>
 <p>${items.map(esc).join("<br>")}<br><b>Total: ₹${o.total}</b> · ${esc(paidTxt)}</p>
 <h3 style="margin:16px 0 6px">🚚 Delivery address</h3>${tbl([["Name", o.name], ["Mobile", o.mobile], ["Address", o.addr], ["Note", o.note]].filter((r) => r[1]) as any)}
 <h3 style="margin:16px 0 6px">🖨 Card to print (design copy)</h3>${link ? `<p><a href="${link}">${link}</a> (live card)</p>` : "<p>No card chosen</p>"}${tbl(cardRows)}
 <p style="color:#666;margin-top:16px">Print-ready: open LiveCard Admin → Print card. Add courier &amp; tracking in Store → Orders.</p></div>`;
-      const text = `New LiveCard order #${o.id}\n${items.join("\n")}\nTotal: Rs ${o.total} (${paidTxt})\n\nDelivery: ${o.name}, ${o.mobile}\n${o.addr}\n\nCard: ${link}\n${cardRows.map(([k, v]) => k + ": " + v).join("\n")}`;
-      await send(ADMIN, `New order #${o.id} · ₹${o.total} · ${o.name}`, html, text);
+      const text = `New LiveCard order ${o.code || ""} (#${o.id})\n${items.join("\n")}\nTotal: Rs ${o.total} (${paidTxt})\n\nDelivery: ${o.name}, ${o.mobile}\n${o.addr}\n\nCard: ${link}\n${cardRows.map(([k, v]) => k + ": " + v).join("\n")}`;
+      await send(ADMIN, `New order ${o.code || "#" + o.id} · ₹${o.total} · ${o.name}`, html, text);
       await sb.from("studio_store_orders").update({ mail_admin_at: new Date().toISOString() }).eq("id", o.id);
     }
     if (o.email && !o.mail_buyer_at) {
-      const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">✅ आपका LiveCard ऑर्डर मिल गया (#${o.id})</h2>
+      const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">✅ आपका LiveCard ऑर्डर मिल गया (${esc(o.code || "")})</h2>
 <p>${items.map(esc).join("<br>")}<br><b>कुल: ₹${o.total}</b> · ${esc(o.paid_at ? "भुगतान मिल गया" : paidTxt)}</p>
 <h3 style="margin:16px 0 6px">🚚 डिलीवरी पता</h3>${tbl([["नाम", o.name], ["मोबाइल", o.mobile], ["पता", o.addr]])}
 ${link ? `<p>🖨 प्रिंट होने वाला कार्ड: <a href="${link}">${link}</a></p>` : ""}
 <p>कूरियर और ट्रैकिंग नंबर आपके LiveCard खाते में "मेरे ऑर्डर" में दिखेगा: <a href="https://livecard.in/store/#orders">livecard.in/store</a></p>
 <p style="color:#666">Thank you · LiveCard.in</p></div>`;
-      const text = `Your LiveCard order #${o.id} is received.\n${items.join("\n")}\nTotal: Rs ${o.total}\nDelivery: ${o.name}, ${o.mobile}, ${o.addr}\nCard: ${link}\nTrack: https://livecard.in/store/#orders`;
-      try { await send(o.email, `आपका LiveCard ऑर्डर #${o.id} मिल गया`, html, text); await sb.from("studio_store_orders").update({ mail_buyer_at: new Date().toISOString() }).eq("id", o.id); } catch { /* bad buyer address */ }
+      const text = `Your LiveCard order ${o.code || ""} is received.\n${items.join("\n")}\nTotal: Rs ${o.total}\nDelivery: ${o.name}, ${o.mobile}, ${o.addr}\nCard: ${link}\nTrack: https://livecard.in/store/#orders`;
+      try { await send(o.email, `आपका LiveCard ऑर्डर ${o.code || ""} मिल गया`, html, text); await sb.from("studio_store_orders").update({ mail_buyer_at: new Date().toISOString() }).eq("id", o.id); } catch { /* bad buyer address */ }
     }
   } catch (e) { console.log("mail", String((e as Error)?.message || e)); }
 }
@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
     if (!slug || !oid || !/^[6-9]\d{9}$/.test(mob)) return json({ code: "bad_request" }, 400);
     const { data: d } = await sb.from("studio_designs").select("id,title,content_json").eq("slug", slug).eq("status", "published").maybeSingle();
     if (!d) return json({ code: "not_found" }, 404);
-    const { data: o } = await sb.from("studio_store_orders").select("id,design_id,total,cust_mobile,cust_name,status,paid_at,rzp_order_id,created_at")
+    const { data: o } = await sb.from("studio_store_orders").select("id,code,design_id,total,cust_mobile,cust_name,status,paid_at,rzp_order_id,created_at")
       .eq("id", oid).eq("design_id", d.id).maybeSingle();
     if (!o || o.cust_mobile !== mob) return json({ code: "not_found" }, 404);
     if (o.paid_at) return json({ code: "already_paid" }, 400);
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
     }
     const r = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: auth },
-      body: JSON.stringify({ amount, currency: "INR", receipt: "lcstore_" + o.id, notes: { store: slug, order: String(o.id) } }),
+      body: JSON.stringify({ amount, currency: "INR", receipt: "lcstore_" + (o.code || o.id), notes: { store: slug, order: String(o.code || o.id) } }),
     });
     const ro = await r.json().catch(() => ({}));
     if (!r.ok || !ro.id) return json({ code: r.status === 401 ? "bad_keys" : "order_failed" }, 502);

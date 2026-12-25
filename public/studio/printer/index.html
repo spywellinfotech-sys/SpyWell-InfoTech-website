@@ -54,7 +54,7 @@ async function saveShip(j,cu,tr,cost){var c=cost===''||cost==null?null:Math.roun
 function jobBox(j,open,onChange){
   var b=h('div',{class:'job'}),body=h('div',{style:open?'':'display:none'});
   var what=[j.pvc?'PVC × '+j.pvc:'',j.nfc?'NFC × '+j.nfc:''].filter(Boolean).join(' + ');
-  var hd=h('div',{class:'jh',onclick:function(){body.style.display=body.style.display==='none'?'':'none'}},[h('b',{text:(j.lcid||('#'+j.order))+' · '+(j.name||'ग्राहक')+' · '+what}),h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status})]);
+  var hd=h('div',{class:'jh',onclick:function(){body.style.display=body.style.display==='none'?'':'none'}},[h('b',{text:(j.lcid||j.code||('#'+j.order))+' · '+(j.name||'ग्राहक')+' · '+what}),h('span',{class:'tag t-'+j.status,text:SN[j.status]||j.status})]);
   b.appendChild(hd);b.appendChild(h('div',{class:'k',text:'मिला: '+dt(j.at)+(j.city?' · '+j.city:'')}));b.appendChild(body);
   var addr=[j.addr,j.city,j.state,j.pin?'PIN '+j.pin:''].filter(Boolean).join(', ');
   /* John 22 Dec 2026: "Card deliver hote hi ye apne aap delete ho jane chahiye" */

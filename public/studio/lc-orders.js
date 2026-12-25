@@ -15,7 +15,7 @@
       (hot ? 'background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 6px 18px rgba(180,14,21,.25)' : 'background:#fff;border:1.5px solid #f1c4c6;color:#7a0a10');
     a.innerHTML = '<span style="font-size:30px;line-height:1;position:relative">🛒</span><span style="flex:1;min-width:0"><b style="display:block;font-size:16px"></b><small style="display:block;font-size:12.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></small></span><span style="font-size:22px">›</span>';
     a.querySelector('b').textContent = hot ? (m.n + ' नए ऑर्डर आए हैं') : 'मेरे स्टोर के ऑर्डर';
-    a.querySelector('small').textContent = hot && m.last ? ('ताज़ा: #' + m.last.id + ' · ' + (m.last.name || '') + ' · ₹' + Number(m.last.total || 0).toLocaleString('en-IN')) : 'मिनी स्टोर के सारे ऑर्डर यहाँ देखें';
+    a.querySelector('small').textContent = hot && m.last ? ('ताज़ा: ' + (m.last.code || ('#' + m.last.id)) + ' · ' + (m.last.name || '') + ' · ₹' + Number(m.last.total || 0).toLocaleString('en-IN')) : 'मिनी स्टोर के सारे ऑर्डर यहाँ देखें';
     if (hot) { var dot = document.createElement('i'); dot.textContent = m.n > 99 ? '99+' : String(m.n); dot.style.cssText = 'position:absolute;top:-6px;right:-10px;background:#fff;color:#d4141c;font:800 11px system-ui;border-radius:10px;padding:1px 5px;font-style:normal'; a.firstChild.appendChild(dot); }
     return a;
   }

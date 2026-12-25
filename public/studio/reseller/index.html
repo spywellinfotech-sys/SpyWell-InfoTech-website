@@ -289,7 +289,7 @@ function drawSales(b){
   if(!L.sales.length){empty(b,'अभी कोई ऑर्डर नहीं। PVC/NFC ऑर्डर या आपके बनाए इन्विटेशन का भुगतान होते ही यहाँ दिखेगा।');return}
   var S={pending:['⏳ भुगतान बाकी','tg-wait'],earned:['✅ कमीशन जुड़ा','tg-ok'],cancelled:['❌ रद्द','tg-no']};
   L.sales.forEach(function(z){var it=h('div',{class:'it'}),s=S[z.state]||S.pending;
-    var IV=z.kind==='invitation';it.appendChild(h('div',{class:'t1'},[h('b',{text:IV?'💌 '+occName(z.occ)+' इन्विटेशन':'ऑर्डर #'+z.order}),h('span',{class:'tag '+s[1],text:s[0]}),h('span',{class:'amt',text:(z.state==='cancelled'?'':'+')+rs(z.commission)})]));
+    var IV=z.kind==='invitation';it.appendChild(h('div',{class:'t1'},[h('b',{text:IV?'💌 '+occName(z.occ)+' इन्विटेशन':'ऑर्डर '+(z.code||('#'+z.order))}),h('span',{class:'tag '+s[1],text:s[0]}),h('span',{class:'amt',text:(z.state==='cancelled'?'':'+')+rs(z.commission)})]));
     var items=[];if(z.pvc)items.push('PVC × '+z.pvc);if(z.nfc)items.push('NFC × '+z.nfc);if(IV)items.push('शुल्क');
     it.appendChild(h('div',{class:'k',text:(IV?'👤 '+z.cust:z.self?'आपने ऑर्डर किया':'👤 '+z.cust)+(z.city?' ('+z.city+')':'')+' · '+items.join(', ')+' · ऑर्डर '+rs(z.sale)+' · '+dt(z.at)}));b.appendChild(it)})}
 function drawPay(b){

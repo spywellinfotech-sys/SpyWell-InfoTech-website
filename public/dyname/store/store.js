@@ -93,13 +93,13 @@
     var items = Object.keys(cart).filter(function (k) { return P[k] && cart[k] > 0; }).map(function (k) { return { id: P[k].id, q: cart[k] }; });
     pb.disabled = true; var old = pb.textContent; pb.textContent = '⏳ ऑर्डर बन रहा है…';
     // same cart + card + address as the last unpaid try -> reuse that order (no duplicate orders on a second "pay" press)
-    var key = JSON.stringify([items, SEL.id, v('o-name'), mob, v('o-addr'), v('o-city'), v('o-pin')]), oid = null;
-    try { var pend = JSON.parse(sessionStorage.getItem('lc_store_pend') || 'null'); if (pend && pend.k === key && Date.now() - pend.t < 6 * 3600000) oid = pend.o; } catch (e) { }
+    var key = JSON.stringify([items, SEL.id, v('o-name'), mob, v('o-addr'), v('o-city'), v('o-pin')]), oid = null; OCODE = '';
+    try { var pend = JSON.parse(sessionStorage.getItem('lc_store_pend') || 'null'); if (pend && pend.k === key && Date.now() - pend.t < 6 * 3600000) { oid = pend.o; OCODE = pend.c || ''; } } catch (e) { }
     try {
       if (!oid) {
         var r = await sb.rpc('lc_card_order', { p_items: items, p_design: SEL.id, p_name: v('o-name'), p_mobile: mob, p_email: v('o-mail'), p_addr: v('o-addr'), p_city: v('o-city'), p_state: v('o-state'), p_pin: v('o-pin'), p_note: v('o-note') });
         if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
-        oid = r.data.order; try { sessionStorage.setItem('lc_store_pend', JSON.stringify({ k: key, o: oid, t: Date.now() })); } catch (e) { }
+        oid = r.data.order; OCODE = r.data.code || ''; try { sessionStorage.setItem('lc_store_pend', JSON.stringify({ k: key, o: oid, c: OCODE, t: Date.now() })); } catch (e) { }
       }
       await openPay(oid, mob, v('o-name'), v('o-mail'), pb, er, old);
     } catch (e) { er.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; }
@@ -113,14 +113,15 @@
     }
     await loadRzp();
     try { window.lcPx && window.lcPx('InitiateCheckout', { value: Math.round(c.amount) / 100, currency: 'INR' }); } catch (x) { }
-    var rz = new Razorpay({ key: c.key_id, amount: c.amount, currency: 'INR', name: 'LiveCard', description: 'Order #' + oid, order_id: c.order_id, prefill: { name: name, contact: '+91' + mob, email: mail || '' }, theme: { color: '#ED1C24' },
+    var rz = new Razorpay({ key: c.key_id, amount: c.amount, currency: 'INR', name: 'LiveCard', description: 'Order ' + (OCODE || ''), order_id: c.order_id, prefill: { name: name, contact: '+91' + mob, email: mail || '' }, theme: { color: '#ED1C24' },
       handler: async function (res) { pb.textContent = '⏳ भुगतान जाँचा जा रहा है…'; try { sessionStorage.removeItem('lc_store_pend'); } catch (x) { } try { await fn({ action: 'verify', order_id: res.razorpay_order_id, payment_id: res.razorpay_payment_id, signature: res.razorpay_signature }); try { window.lcPx && window.lcPx('Purchase', { value: Math.round(c.amount) / 100, currency: 'INR' }); } catch (x) { } done(oid); } catch (e) { er.textContent = 'भुगतान हो गया हो तो चिंता न करें, ऑर्डर #' + oid + ' हमें मिल गया है। हम जाँच कर लेंगे।'; pb.disabled = false; pb.textContent = old; loadOrders(); } },
-      modal: { ondismiss: function () { pb.disabled = false; pb.textContent = old; er.textContent = 'भुगतान पूरा नहीं हुआ। ऑर्डर #' + oid + ' सेव है, दोबारा "भुगतान करें" दबाएँ। नया ऑर्डर नहीं बनेगा।'; loadOrders(); } } });
+      modal: { ondismiss: function () { pb.disabled = false; pb.textContent = old; er.textContent = 'भुगतान पूरा नहीं हुआ। ऑर्डर ' + (OCODE || '') + ' सेव है, दोबारा "भुगतान करें" दबाएँ। नया ऑर्डर नहीं बनेगा।'; loadOrders(); } } });
     rz.open();
   }
+  var OCODE = ''; // random order code shown to the buyer (John: order count must not show)
   function done(oid) {
     cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = '';
-    C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', '✅ भुगतान मिल गया! ऑर्डर #' + oid));
+    C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', '✅ भुगतान मिल गया! ऑर्डर ' + (OCODE || '')));
     C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर कूरियर से भेजा जाएगा। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
     $('cartl').innerHTML = ''; $('cartl').appendChild(el('p', 'color:#6b6b6b;margin:0', 'धन्यवाद!')); loadOrders(); $('orders').scrollIntoView({ behavior: 'smooth' });
   }
@@ -135,7 +136,7 @@
     if (!A.length) { L.appendChild(el('p', 'color:#6b6b6b;margin:0', 'अभी कोई ऑर्डर नहीं है।')); return; }
     A.forEach(function (o) {
       var b = el('div'); b.className = 'oc'; var s = o.status === 'cancel' ? ['❌ रद्द', '#fdecec', '#b00020'] : SHIP[o.ship] || SHIP.new;
-      var h = el('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'); h.appendChild(el('b', '', '#' + o.id + ' · ₹' + o.total));
+      var h = el('div', 'display:flex;gap:8px;align-items:center;flex-wrap:wrap'); h.appendChild(el('b', '', (o.code || ('#' + o.id)) + ' · ₹' + o.total));
       var tg = el('span', 'background:' + s[1] + ';color:' + s[2], s[0]); tg.className = 'tag'; h.appendChild(tg);
       var pg = el('span', 'background:' + (o.paid ? '#e9f8ef;color:#0f7a37' : '#fff4e5;color:#8a5300'), o.paid ? '💳 भुगतान मिला' : '⏳ भुगतान बाकी'); pg.className = 'tag'; h.appendChild(pg);
       h.appendChild(el('small', 'margin-left:auto;color:#6b6b6b', new Date(o.at).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }))); b.appendChild(h);

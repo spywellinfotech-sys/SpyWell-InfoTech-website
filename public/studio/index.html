@@ -2942,7 +2942,7 @@ window.lcNotif=(function(){var ITEMS=[],busy=false;
       rs.forEach(function(d,i){if(!d)return;var x=pubs[i],c=d.card||{},nm=x.title||(x.product_type==='invitation'?'इनविटेशन':'कार्ड'),ic=x.product_type==='invitation'?'💌':'🪪';
         if(c.today)L.push({k:'vw_'+x.id+td+'_'+c.today,i:'👁',t:'👁 आज '+c.today+' व्यू',s:ic+' '+nm+' · कुल '+(c.total||0),go:function(){openIns(x)}});
         if(d.leads)L.push({k:'ld_'+x.id+'_'+d.leads,i:'🤝',t:d.leads+' नए संपर्क (नंबर मिला)',s:ic+' '+nm,go:function(){openIns(x)}})})}catch(e){}
-    try{var so=await sb.from('studio_store_orders').select('id,cust_name,total').eq('user_id',ME.id).eq('status','new').order('created_at',{ascending:false}).limit(20);(so.data||[]).forEach(function(o){L.push({k:'so_'+o.id,i:'🛒',t:'नया ऑर्डर #'+o.id+' · ₹'+o.total,s:o.cust_name||'',go:function(){location.href='/studio/store/?t=ord'}})})}catch(e){}
+    try{var so=await sb.from('studio_store_orders').select('id,code,cust_name,total').eq('user_id',ME.id).eq('status','new').order('created_at',{ascending:false}).limit(20);(so.data||[]).forEach(function(o){L.push({k:'so_'+o.id,i:'🛒',t:'नया ऑर्डर '+(o.code||('#'+o.id))+' · ₹'+o.total,s:o.cust_name||'',go:function(){location.href='/studio/store/?t=ord'}})})}catch(e){}
     ITEMS=L;busy=false;badge()}
   function open(){var S=seen();var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center';
     var bx=document.createElement('div');bx.style.cssText='background:#fff;width:100%;max-width:560px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px 26px;box-sizing:border-box';o.appendChild(bx);

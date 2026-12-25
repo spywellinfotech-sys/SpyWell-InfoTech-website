@@ -103,7 +103,7 @@ var SN={new:['🆕 नया','#fde8e8','#b00020'],ok:['✅ पक्का','#e
 function ordView(){if(!OR.length){app.appendChild(h('div',{class:'c k',text:'अभी कोई ऑर्डर नहीं आया। अपना स्टोर लिंक ग्राहकों को भेजें।'}));return}
   var tot=OR.filter(function(o){return o.status!=='cancel'}).reduce(function(a,o){return a+o.total},0);app.appendChild(h('div',{class:'k',style:'margin:6px 2px',text:'कुल '+ONUM+' ऑर्डर'+(ONUM>OR.length?' · ताज़ा '+OR.length+' का जोड़ '+rs(tot):' · '+rs(tot))}));
   OR.forEach(function(o){var b=h('div',{class:'o'}),sn=SN[o.status]||SN.new;
-    b.appendChild(h('div',{class:'sw'},[h('b',{text:'#'+o.id+' · '+o.cust_name}),h('span',{class:'st',style:'background:'+sn[1]+';color:'+sn[2],text:sn[0]})]));
+    b.appendChild(h('div',{class:'sw'},[h('b',{text:(o.code||('#'+o.id))+' · '+o.cust_name}),h('span',{class:'st',style:'background:'+sn[1]+';color:'+sn[2],text:sn[0]})]));
     b.appendChild(h('div',{class:'k',text:new Date(o.created_at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+(o.pay==='upi'?'UPI':o.pay==='rzp'?'Razorpay':'कैश ऑन डिलीवरी')}));
     if(o.paid_at)b.appendChild(h('div',{style:'margin:4px 0;padding:6px 10px;border-radius:10px;background:#e7f6ec;color:#0f7a37;font-weight:800;display:inline-block',text:'✅ ऑनलाइन भुगतान मिल गया'+(o.rzp_payment_id?' · '+o.rzp_payment_id:'')}));else if(o.pay==='rzp')b.appendChild(h('div',{style:'margin:4px 0;padding:6px 10px;border-radius:10px;background:#fff7e6;color:#9a5b00;font-weight:700;display:inline-block',text:'⏳ Razorpay भुगतान अभी नहीं हुआ'}));
     (o.items||[]).forEach(function(i){b.appendChild(h('div',{text:'• '+i.name+' × '+i.q+' = '+rs(i.price*i.q)}))});
@@ -113,7 +113,7 @@ function ordView(){if(!OR.length){app.appendChild(h('div',{class:'c k',text:'अ
     if(o.cust_addr)b.appendChild(h('div',{class:'k',text:'📍 '+o.cust_addr}));if(o.cust_note)b.appendChild(h('div',{class:'k',text:'📝 '+o.cust_note}));
     var ac=h('div',{style:'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px'});
     ac.appendChild(h('a',{class:'sm',href:'tel:+91'+o.cust_mobile,style:'text-decoration:none;color:#1f2430',text:'📞 '+o.cust_mobile}));
-    ac.appendChild(h('a',{class:'sm',href:'https://wa.me/91'+o.cust_mobile+'?text='+encodeURIComponent('नमस्ते '+o.cust_name+', आपका ऑर्डर #'+o.id+' ('+rs(o.total)+') मिल गया है।'),target:'_blank',style:'text-decoration:none;color:#0f7a37',text:'WhatsApp'}));
+    ac.appendChild(h('a',{class:'sm',href:'https://wa.me/91'+o.cust_mobile+'?text='+encodeURIComponent('नमस्ते '+o.cust_name+', आपका ऑर्डर '+(o.code||('#'+o.id))+' ('+rs(o.total)+') मिल गया है।'),target:'_blank',style:'text-decoration:none;color:#0f7a37',text:'WhatsApp'}));
     var se=h('select',{style:'width:auto;padding:7px'});Object.keys(SN).forEach(function(k){var op=h('option',{value:k,text:SN[k][0]});if(k===o.status)op.selected=true;se.appendChild(op)});se.onchange=async function(){await sb.from('studio_store_orders').update({status:se.value}).eq('id',o.id);await load();draw()};ac.appendChild(se);
     b.appendChild(ac);
     var sh=h('div',{style:'margin-top:8px;padding:8px;border:1px dashed #cfd3dc;border-radius:10px'});sh.appendChild(h('div',{style:'font-weight:800;margin-bottom:4px',text:'🚚 शिपिंग (ग्राहक को उसके खाते में दिखेगा)'}));
@@ -121,7 +121,7 @@ function ordView(){if(!OR.length){app.appendChild(h('div',{class:'c k',text:'अ
     var cu=h('input',{maxlength:'60',placeholder:'कूरियर (जैसे: India Post, DTDC)',style:'margin-top:6px'});cu.value=o.courier||'';var tr=h('input',{maxlength:'80',placeholder:'ट्रैकिंग नंबर',style:'margin-top:6px'});tr.value=o.tracking_no||'';
     var sm=h('div',{class:'k'});sh.appendChild(ss);sh.appendChild(cu);sh.appendChild(tr);
     sh.appendChild(h('button',{class:'sm',style:'margin-top:6px',text:'💾 शिपिंग सेव करें',onclick:async function(){this.disabled=true;var r=await sb.rpc('lc_store_ship',{p_order:o.id,p_courier:cu.value,p_tracking:tr.value,p_ship:ss.value});this.disabled=false;if(r.error||(r.data&&r.data.error)){sm.textContent='सेव नहीं हुआ';return}sm.textContent='✓ सेव हो गया';await load();draw()}}));
-    if(o.tracking_no)sh.appendChild(h('a',{class:'sm',style:'margin-top:6px;margin-left:6px;text-decoration:none;color:#0f7a37',href:'https://wa.me/91'+o.cust_mobile+'?text='+encodeURIComponent('नमस्ते '+o.cust_name+', आपका ऑर्डर #'+o.id+' भेज दिया गया है। '+(o.courier||'कूरियर')+' ट्रैकिंग नंबर: '+o.tracking_no),target:'_blank',text:'📲 ट्रैकिंग WhatsApp करें'}));
+    if(o.tracking_no)sh.appendChild(h('a',{class:'sm',style:'margin-top:6px;margin-left:6px;text-decoration:none;color:#0f7a37',href:'https://wa.me/91'+o.cust_mobile+'?text='+encodeURIComponent('नमस्ते '+o.cust_name+', आपका ऑर्डर '+(o.code||('#'+o.id))+' भेज दिया गया है। '+(o.courier||'कूरियर')+' ट्रैकिंग नंबर: '+o.tracking_no),target:'_blank',text:'📲 ट्रैकिंग WhatsApp करें'}));
     sh.appendChild(sm);b.appendChild(sh);app.appendChild(b)});
   if(ONUM>OR.length)app.appendChild(h('button',{class:'btn alt',text:'⬇️ और ऑर्डर देखें ('+(ONUM-OR.length)+' बाकी)',onclick:async function(){this.disabled=true;this.textContent='लोड हो रहा है…';var y=scrollY;OLIM+=30;await load();draw();scrollTo(0,y)}}))}
 function upiBox(box,after){var row=h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'});
