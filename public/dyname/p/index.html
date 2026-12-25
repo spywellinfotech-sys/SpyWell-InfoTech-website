@@ -63,7 +63,11 @@ function designs(cj){
       row.appendChild(el('div',{style:'flex:1;min-width:0;font-size:14px'},(i+1)+'. '+c.name+' · '+c.code));
       var b=el('button',{style:'width:auto;margin:0;padding:8px 12px;font-size:13px'},'⬇️ 6 फ़ाइलें');
       b.onclick=function(){b.textContent='⏳';zip([c],b,c.code+'-print-files.zip',false,function(ok){b.textContent=ok?'✓ 6 फ़ाइलें':'दोबारा'})};
-      row.appendChild(b);box.appendChild(row)});
+      row.appendChild(b);box.appendChild(row);
+      if(L.length<=3){var fl=el('div',{style:'display:flex;flex-direction:column;gap:6px;padding:0 0 10px'});
+        (c.files||[]).forEach(function(f,fi){var lb=(K[fi]&&K[fi].label)||f.name,a=el('button',{style:'margin:0;text-align:left;background:#fff;color:#d4141c;border:2px solid #f1c4c6;font-size:14px'},'⬇️ '+lb);
+          a.onclick=function(){a.disabled=true;var o=a.textContent;a.textContent='⏳ '+lb;get(c,f.k).then(function(u8){saveBytes(u8,f.name,'application/pdf');a.textContent='✓ '+lb;a.disabled=false}).catch(function(){a.textContent='दोबारा: '+lb;a.disabled=false})};
+          fl.appendChild(a)});box.appendChild(fl)}});
   }).catch(function(){sp.hidden=true;t.textContent='लिंक नहीं चल रहा';m.className='e';m.textContent='यह लिंक पुराना हो गया है (7 दिन)। एडमिन पैनल से दोबारा बनाएँ।'});
 }
 </script>

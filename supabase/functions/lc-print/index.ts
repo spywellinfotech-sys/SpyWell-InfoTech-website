@@ -166,6 +166,27 @@ async function catMail(j: any, list: any[], url: string): Promise<string> {
     return st;
   } catch (e) { await upd({ mail_state: "failed", mail_err: String((e as Error)?.message || e).slice(0, 300) }); return "failed"; }
 }
+// John 25 Dec 2026: "Lc9999999 ke pdf ki test mail bhejo mujhe", "Pdf printer ke end pe banenge", "Printer ko nhi", "Mujhe bhejo":
+// a printer-style TEST mail for one live card, ONLY to admin@livecard.in (no print job, no printer). Its button opens the
+// download page of that card, where the 6 printer files are built on click (same builders as the printer jobs).
+async function testCard(slug: string) {
+  const c = (await liveCards()).find((x) => x.slug === slug.toLowerCase());
+  if (!c) return { error: "nocard" };
+  const { data: j, error } = await sb.from("lc_catalog_jobs").insert({ slugs: [c.slug], n: 1, chunk: 1, parts: 1, done: 1, status: "done", mail: true }).select("id,token").single();
+  if (error || !j) return { error: "job" };
+  const url = `${SITE}/p/?cj=${j.token}`;
+  const { data: cfg } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
+  const { data: k } = await sb.rpc("lc_pr_test_key");
+  if (!k) return { error: "nokey" };
+  const to = String(cfg?.admin_email || "admin@livecard.in").trim();
+  const p = { lcid: c.lcid, order: { id: "TEST", name: c.name, city: c.city, state: c.state }, job: { pvc: 1, nfc: 0 } };
+  const m = mailBody(p, true, [], url);
+  try {
+    await brevo(String(k), { fromEmail: cfg?.from_email || "admin@livecard.in", fromName: cfg?.from_name || "LiveCard", to, toName: "LiveCard Admin", ...m, subject: "[TEST] " + m.subject });
+    await sb.from("lc_catalog_jobs").update({ mail_state: "sent" }).eq("id", j.id);
+    return { ok: true, to, url };
+  } catch (e) { return { error: "failed", detail: String((e as Error)?.message || e).slice(0, 300) }; }
+}
 async function catFile(token: string, slug: string | null, list: boolean, inline = false, kind = ""): Promise<Response> {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
   const { data: j } = await sb.from("lc_catalog_jobs").select("token,slugs,n,created_at").eq("token", t).maybeSingle();
@@ -397,6 +418,7 @@ Deno.serve(async (req) => {
         return json({ ok: true, sizes, ms: Date.now() - t0 });
       }
       if (b.action === "catalog") return json(await catStart(b, null));
+      if (b.action === "test_card") return json(await testCard(String(b.slug || "")));
 
       return json({ error: "action" }, 400);
     }
