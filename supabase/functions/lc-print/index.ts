@@ -115,7 +115,7 @@ async function catStart(b: any, uid: string | null) {
   if (error || !j) return { error: "job", detail: error?.message };
   const url = `${SITE}/p/?cj=${j.token}`;
   let mail: string | null = null;
-  if (b.mode === "mail") mail = await catMail({ ...j, n: list.length }, list, url);
+  if (b.mode === "mail") mail = await catMail({ ...j, n: list.length, test: !!b.test }, list, url);
   return { ok: true, job: j.token, n: list.length, url, mail };
 }
 // mail to admin@livecard.in: up to ~3.5 MB the PDFs go attached (up to 6 cards), more cards = button to the download page (each file + ZIP)
@@ -128,19 +128,23 @@ async function catMail(j: any, list: any[], url: string): Promise<string> {
     const files: { name: string; bytes: Uint8Array }[] = [];
     if (list.length <= 6) {
       let tot = 0;
-      for (const card of list) { const bytes = await cardFile(card); tot += bytes.length; if (tot > 3.5 * 1048576) { files.length = 0; break; } files.push({ name: fileName(card), bytes }); }
+      for (const card of list) {
+        const bytes = await cardFile(card), sb2 = await stickerFile(card); tot += bytes.length + sb2.length;
+        if (tot > 3.5 * 1048576) { files.length = 0; break; }
+        files.push({ name: fileName(card), bytes }, { name: stickerName(card), bytes: sb2 });
+      }
     }
     const to = String(c?.admin_email || "admin@livecard.in").trim(), day = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
     const rows = list.map((x, i) => `<tr><td style="padding:2px 8px 2px 0;color:#666">${i + 1}.</td><td style="padding:2px 8px 2px 0"><b>${esc(x.name)}</b></td><td style="padding:2px 0;color:#666">${esc(x.code)}</td></tr>`).join("");
     const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:600px">
 <h2 style="color:#d4141c;margin:0 0 6px">📄 विज़िटिंग कार्ड डिज़ाइन · ${list.length} कार्ड</h2>
-<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें।"} डाउनलोड पेज पर हर कार्ड के 📱 2 मोबाइल स्टिकर (1.5×2 इंच) भी हैं।</p>
+<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "कार्ड की PDF और 📱 2 मोबाइल स्टिकर (1.5×2 इंच) की PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें। डाउनलोड पेज पर हर कार्ड के 📱 2 मोबाइल स्टिकर (1.5×2 इंच) भी हैं।"}</p>
 <p style="margin:0 0 12px"><a href="${esc(url)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">⬇️ सब PDF डाउनलोड करें</a></p>
 <table style="border-collapse:collapse;font-size:13px;margin:0 0 12px">${rows}</table>
 <p style="color:#999;font-size:12px">लिंक 7 दिन चलेगा · LiveCard.in · एडमिन पैनल से बनी</p></div>`;
     const text = `LiveCard विज़िटिंग कार्ड डिज़ाइन: ${list.length} कार्ड, हर कार्ड की अलग PDF\nडाउनलोड: ${url}\n\n` + list.map((x, i) => `${i + 1}. ${x.name} · ${x.code}`).join("\n");
     await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to, toName: "LiveCard Admin",
-      subject: `LiveCard कार्ड डिज़ाइन · ${list.length} कार्ड की अलग PDF · ${day}`, html, text, files });
+      subject: `${j.test ? "TEST · " : ""}LiveCard कार्ड डिज़ाइन · ${list.length} कार्ड की अलग PDF · ${day}`, html, text, files });
     const st = files.length ? "sent" : "link";
     await upd({ mail_state: st, mail_err: null });
     return st;
