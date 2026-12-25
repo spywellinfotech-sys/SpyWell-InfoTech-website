@@ -8,30 +8,34 @@ a.btn,button{display:block;width:100%;box-sizing:border-box;border:0;border-radi
 <div style="font:900 24px system-ui;color:#d4141c">LiveCard</div><h1 id="t">फ़ाइल बन रही है…</h1><div class="sp" id="sp"></div><p id="m">कुछ सेकंड रुकें, डाउनलोड अपने-आप शुरू होगा।</p><div id="x"></div>
 <p class="k">LiveCard.in · admin@livecard.in</p></div>
 <script>
+/* 25 Dec 2026: inside Gmail / WhatsApp / Facebook in-app browsers downloads can fail: offer "Chrome में खोलें" */
+function inApp(box){
+  var ua=navigator.userAgent||'',and=/Android/i.test(ua),app=/; wv\)|\bwv\b|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(ua);
+  if(!and)return;
+  var p=document.createElement('p');p.className='k';p.style.marginTop='14px';
+  p.textContent=app?'यह पेज किसी ऐप के अंदर खुला है, यहाँ डाउनलोड रुक सकता है। Chrome में खोलें:':'डाउनलोड न हो तो यह पेज Chrome में खोलें:';
+  var c=document.createElement('a');c.className='btn';c.style.background='#fff';c.style.color='#d4141c';c.style.border='2px solid #d4141c';
+  c.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';c.textContent='🌐 Chrome में खोलें';
+  box.appendChild(p);box.appendChild(c)}
+</script>
+<script>
 /* 22 Dec 2026 John: "Link hide kar do", "Supabase ke link dikhte hai direct link lagao":
    printers get livecard.in/p/?d=<token>&f=front|back|both|address; this page fetches the file (built on click) and saves it with its LC-ID name. */
 (function(){
   var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-print',q=new URLSearchParams(location.search);
   var f=(q.get('f')||'both').replace(/[^a-z]/g,''),d=(q.get('d')||'').replace(/[^a-f0-9]/g,''),s=q.get('sample')==='1',cj=(q.get('cj')||'').replace(/[^a-f0-9]/g,'');
   if(cj.length>=32){window.addEventListener('load',function(){designs(cj)});return} /* 24 Dec 2026: card designs (one PDF per card) from the admin page / admin mail */
-  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)'};
+  var LB={front:'PVC कार्ड Front (85×54 mm)',back:'PVC कार्ड Back (85×54 mm)',both:'PVC कार्ड Front + Back',stand:'QR टेबल स्टैंड (3×4 इंच)',wall:'QR दीवार स्टिकर (4×6 इंच)',address:'यूज़र का पता (4×3 इंच)',sticker:'2 मोबाइल स्टिकर (1.5×2 इंच)'};
   var t=document.getElementById('t'),m=document.getElementById('m'),sp=document.getElementById('sp'),x=document.getElementById('x');
   if(!LB[f]||(!s&&d.length<32)){t.textContent='लिंक सही नहीं है';m.textContent='मेल में दिया पूरा लिंक दोबारा खोलें।';sp.hidden=true;return}
   document.title=LB[f]+' · LiveCard';t.textContent=LB[f]+' बन रहा है…';
-  var src=FN+'?'+(s?'sample=1':'d='+d)+'&f='+f,url=null,name='LiveCard-'+f+'.pdf';
-  function save(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-  function fail(msg){sp.hidden=true;t.textContent='फ़ाइल नहीं बन पाई';m.className='e';m.textContent=msg;x.textContent='';var b=document.createElement('button');b.textContent='🔄 दोबारा कोशिश करें';b.onclick=function(){location.reload()};x.appendChild(b)}
-  fetch(src).then(function(r){
-    if(!r.ok)return r.text().then(function(tx){throw new Error(tx||('HTTP '+r.status))});
-    var cd=r.headers.get('Content-Disposition')||'',mm=cd.match(/filename="?([^";]+)"?/);if(mm)name=mm[1];
-    return r.blob();
-  }).then(function(b){
-    url=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));sp.hidden=true;t.textContent='✓ '+name+' तैयार है';
-    m.textContent='डाउनलोड शुरू हो गया। न दिखे तो नीचे बटन दबाएँ।';
-    var a=document.createElement('a');a.className='btn';a.href=url;a.download=name;a.textContent='⬇️ '+name+' डाउनलोड करें';x.appendChild(a);
-    var o=document.createElement('a');o.className='btn';o.style.background='#fff';o.style.color='#d4141c';o.style.border='2px solid #d4141c';o.href=url;o.target='_blank';o.textContent='👁️ खोलकर देखें';x.appendChild(o);
-    save();
-  }).catch(function(e){fail(String(e&&e.message||e).slice(0,200)||'थोड़ी देर बाद दोबारा खोलें।')});
+  /* 25 Dec 2026 John: "Download nhi ho rhe" (phone): blob downloads fail in phone in-app browsers, so the button is a plain link
+     to the file (the server sends it as a download, built on click) and the download starts by opening that link. */
+  var src=FN+'?'+(s?'sample=1':'d='+d)+'&f='+f;
+  sp.hidden=true;t.textContent=LB[f]||'प्रिंट फ़ाइल';m.textContent='डाउनलोड अपने-आप शुरू होगा। न हो तो नीचे बटन दबाएँ।';
+  var a=document.createElement('a');a.className='btn';a.href=src;a.textContent='⬇️ फ़ाइल डाउनलोड करें';x.appendChild(a);
+  inApp(x);
+  setTimeout(function(){location.href=src},400);
 })();
 </script>
 <script>
@@ -50,7 +54,9 @@ function designs(cj){
     /* John 25 Dec 2026: "PVC FRONT AND BACK / 4*6 Sticker. 1 / 3*4 sticker. 1 / 1.5*2 Sticker 2 / Address sticker 1": per card the same 6 printer files */
     sp.hidden=true;var L=d.cards||[],K=d.kinds||[];
     m.textContent=L.length+' कार्ड · हर कार्ड की वही 6 प्रिंट फ़ाइलें जो प्रिंटर को जाती हैं: '+K.map(function(k){return k.label}).join(', ');
-    var zb=el('button',{},'🗜️ सब '+L.length+' कार्ड की फ़ाइलें एक ZIP में'),zm=el('p',{class:'k'});x.appendChild(zb);x.appendChild(zm);
+    var zb=el('button',{},'🗜️ सब '+L.length+' कार्ड की फ़ाइलें एक ZIP में'),zm=el('p',{class:'k'});
+    if(L.length>3){x.appendChild(zb);x.appendChild(zm)}else{x.appendChild(zm)}
+    inApp(x);
     function jobsOf(cs){var a=[];cs.forEach(function(c){(c.files||[]).forEach(function(f){a.push({c:c,f:f})})});return a}
     function zip(cs,btn,zn,folders,done){btn.disabled=true;var J=jobsOf(cs),files={},n=0,bad=0,run=0,next=0;
       function fin(){if(bad){zm.textContent='कुछ फ़ाइलें नहीं बनीं, दोबारा दबाएँ।';btn.disabled=false;if(done)done(false);return}
@@ -63,11 +69,12 @@ function designs(cj){
       row.appendChild(el('div',{style:'flex:1;min-width:0;font-size:14px'},(i+1)+'. '+c.name+' · '+c.code));
       var b=el('button',{style:'width:auto;margin:0;padding:8px 12px;font-size:13px'},'⬇️ 6 फ़ाइलें');
       b.onclick=function(){b.textContent='⏳';zip([c],b,c.code+'-print-files.zip',false,function(ok){b.textContent=ok?'✓ 6 फ़ाइलें':'दोबारा'})};
-      row.appendChild(b);box.appendChild(row);
-      if(L.length<=3){var fl=el('div',{style:'display:flex;flex-direction:column;gap:6px;padding:0 0 10px'});
-        (c.files||[]).forEach(function(f,fi){var lb=(K[fi]&&K[fi].label)||f.name,a=el('button',{style:'margin:0;text-align:left;background:#fff;color:#d4141c;border:2px solid #f1c4c6;font-size:14px'},'⬇️ '+lb);
-          a.onclick=function(){a.disabled=true;var o=a.textContent;a.textContent='⏳ '+lb;get(c,f.k).then(function(u8){saveBytes(u8,f.name,'application/pdf');a.textContent='✓ '+lb;a.disabled=false}).catch(function(){a.textContent='दोबारा: '+lb;a.disabled=false})};
-          fl.appendChild(a)});box.appendChild(fl)}});
+      if(L.length>3)row.appendChild(b);box.appendChild(row);
+      /* 25 Dec 2026 John: "Download nhi ho rhe": each file is a plain link (the server sends it as a download), works in phone browsers */
+      var fl=el('div',{style:'display:flex;flex-direction:column;gap:8px;padding:0 0 10px'});
+      (c.files||[]).forEach(function(f,fi){var lb=(K[fi]&&K[fi].label)||f.name,a=el('a',{class:'btn',href:FN+'?cj='+cj+'&s='+encodeURIComponent(c.slug)+'&k='+f.k,style:'margin:0;text-align:left;background:#fff;color:#d4141c;border:2px solid #f1c4c6;font-size:15px'},'⬇️ '+lb);
+        fl.appendChild(a)});
+      if(L.length<=3)box.appendChild(fl);else{var dt=el('details',{style:'padding:0 0 6px'});dt.appendChild(el('summary',{style:'font-size:13px;color:#d4141c;cursor:pointer'},'फ़ाइलें एक-एक करके'));dt.appendChild(fl);box.appendChild(dt)}});
   }).catch(function(){sp.hidden=true;t.textContent='लिंक नहीं चल रहा';m.className='e';m.textContent='यह लिंक पुराना हो गया है (7 दिन)। एडमिन पैनल से दोबारा बनाएँ।'});
 }
 </script>
