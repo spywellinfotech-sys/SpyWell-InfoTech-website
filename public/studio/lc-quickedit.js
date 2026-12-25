@@ -430,7 +430,7 @@
       b.appendChild(dot); b.appendChild(el('span', '', x[1]));
       function mark() { dot.style.boxShadow = curC === x[0] ? '0 0 0 3px #fff,0 0 0 5px #d4141c' : 'none'; }
       sw.push(mark); mark();
-      b.onclick = function () { curC = x[0]; if (x[2]) { C.style.bg = x[2].bg; C.style.fg = x[2].fg; C.style.ac = x[2].ac; } else { delete C.style.bg; delete C.style.fg; delete C.style.ac; } dirty = true; sw.forEach(function (m) { m(); }); };
+      b.onclick = function () { curC = x[0]; if (x[2]) { C.style.bg = x[2].bg; C.style.fg = x[2].fg; C.style.ac = x[2].ac; var fk = (window.StudioRender && window.StudioRender.ACFLIP || {})[x[2].ac]; if (fk) C.style.flip = fk; else delete C.style.flip; } else { delete C.style.bg; delete C.style.fg; delete C.style.ac; delete C.style.flip; } dirty = true; sw.forEach(function (m) { m(); }); };
       crow.appendChild(b);
     });
     /* ---------- more (optional, folded away) ---------- */

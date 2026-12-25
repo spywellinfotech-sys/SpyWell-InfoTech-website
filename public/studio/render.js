@@ -827,8 +827,14 @@
     purple: ['बैंगनी', 'linear-gradient(135deg,#3b0764,#7e22ce 60%,#c084fc)'],
     orange: ['नारंगी', 'linear-gradient(135deg,#7c2d12,#ea580c 60%,#fbbf24)'],
     pink: ['गुलाबी', 'linear-gradient(135deg,#831843,#db2777 60%,#f9a8d4)'],
-    silver: ['सिल्वर', 'linear-gradient(135deg,#1f2937,#6b7280 55%,#d1d5db)']
+    silver: ['सिल्वर', 'linear-gradient(135deg,#1f2937,#6b7280 55%,#d1d5db)'],
+    teal: ['फ़िरोज़ी', 'linear-gradient(135deg,#134e4a,#0f8b84 60%,#5eead4)'],
+    navy: ['गहरा नीला', 'linear-gradient(135deg,#0a1226,#0f1b33 55%,#b8860b)']
   };
+  // 25 Dec 2026 (John: "theme Color Change karne ke option nahi chal rahe sab ko ye red color ka hi card ka option hai"):
+  // the app's Edit screen colour (style.ac) never reached the card front; map it to the card theme when no theme is saved.
+  var ACFLIP = { '#8b1a2b': 'red', '#d4141c': 'red', '#1a56db': 'blue', '#1b8a4b': 'green', '#c9a227': 'black', '#7c3aed': 'purple', '#ea6a0a': 'orange', '#0f8b84': 'teal', '#db2777': 'pink', '#f5b301': 'navy' };
+  function acTheme(st) { return (st && ACFLIP[String(st.ac || '').toLowerCase()]) || ''; }
   function palTheme(pal) {
     if (!pal) return ''; var c = String(pal.bg || pal.ac || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(c)) return '';
     var r = parseInt(c.slice(0, 2), 16) / 255, g = parseInt(c.slice(2, 4), 16) / 255, b = parseInt(c.slice(4, 6), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
@@ -870,7 +876,7 @@
       '[data-act=savecontact]{display:block!important;width:100%!important;flex:1 1 100%!important;box-sizing:border-box!important;background:linear-gradient(135deg,#16a34a,#0f7a37)!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:13px 14px!important;font-weight:800!important;font-size:16px!important;box-shadow:0 6px 16px rgba(22,163,74,.35)!important;cursor:pointer;animation:svpl 2.2s ease-in-out 3}@keyframes svpl{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}.fl-bt{display:block;width:100%;text-align:center;margin-top:10px;padding:12px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-sizing:border-box}';
       document.head.appendChild(cs); }
     var w = el('div', 'fl-wrap'), sc = el('div', 'fl-sc'), inn = el('div', 'fl-in'), fr = el('div', 'fl-f'), bk = el('div', 'fl-b');
-    var fth = FLIPTH[(d.style && d.style.flip) || palTheme(opts && opts.__pal) || 'red'] || FLIPTH.red; fr.style.background = fth[1]; if (d.style && d.style.flip === 'black') fr.style.border = '1.5px solid #c9a646';
+    var fth = FLIPTH[(d.style && d.style.flip) || acTheme(d.style) || palTheme(opts && opts.__pal) || 'red'] || FLIPTH.red; fr.style.background = fth[1]; if (d.style && d.style.flip === 'black') fr.style.border = '1.5px solid #c9a646';
     if (d.images.logo) { var lg = picture('fl-lg', d.images.logo, 'logo'); lg.style.width = 'auto'; fr.appendChild(lg); } else fr.appendChild(el('span', 'fl-chip'));
     fr.appendChild(el('span', 'fl-nfc', '📶'));
     if (d.images.photo) { var ph = picture('pf-ph', d.images.photo, 'circle'); fr.appendChild(ph); }
@@ -1500,7 +1506,7 @@
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
-  window.StudioRender = { autoLang: autoLang, saveVcard: saveVcard, FLIPTH: FLIPTH, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
+  window.StudioRender = { autoLang: autoLang, saveVcard: saveVcard, FLIPTH: FLIPTH, ACFLIP: ACFLIP, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
     FIELDS: FIELDS, DEF_HOURS: DEF_HOURS, IMAGES: IMAGES, FONTS: FONTS, SAMPLE: SAMPLE, EVENT_PRESETS: EVENT_PRESETS, MAX_EVENTS: MAX_EVENTS, MAX_SERVICES: MAX_SERVICES, MAX_HIGH: MAX_HIGH, svParts: svParts, BUCKET: BUCKET,
     payInfo: payInfo, payPanel: payPanel, paySheet: paySheet, payImage: payImage, payUri: payUri, payLink: payLink };
 })();
