@@ -11,8 +11,8 @@
 //   {action:'selftest'}    x-lc-key: builds the 3 sample PDFs, sends nothing.
 //   {action:'catalog_list'} admin: all live visiting cards (for the picker on /studio/carddesigns/).
 //   {action:'catalog', slugs?:[], mode:'mail'|'pdf'} admin (or x-lc-key): a separate PDF per chosen card (original PVC design), download page
-//                          livecard.in/p/?cj=<token> (each file + ZIP, 7 days); mode mail also mails admin@livecard.in (PDFs attached up to ~10 cards, else the link).
-//   GET ?cj=<token>&list=1 = the cards of that link;  GET ?cj=<token>&s=<slug> = that card's PDF, built now (&k=sticker = its mobile back sticker).
+//                          livecard.in/p/?cj=<token> (each file + ZIP, 7 days); mode mail also mails admin@livecard.in (6 printer files per card attached for 1-2 cards, else the link).
+//   GET ?cj=<token>&list=1 = the cards of that link;  GET ?cj=<token>&s=<slug>&k=front|back|stand|wall|address|sticker = that card's printer file, built now (no k = front+back in one).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
@@ -80,7 +80,7 @@ function cardRow(d: any) {
   const business = t(f.business);
   const addr = [t(f.address), t(f.city), t(f.state)].filter(Boolean).join(", ").replace(/,\s*,/g, ",") + (t(f.pin) ? " - " + t(f.pin) : "");
   const web = t(f.website).replace(/^https?:\/\//, "").replace(/\/$/, "");
-  return { slug: d.slug, code, lcid: code.split("-")[0], name, business, desig: t(f.designation), mobile: t(f.mobile) || t(f.whatsapp), mobile2: t(f.mobile2),
+  return { slug: d.slug, code, lcid: code.split("-")[0], name, business, a1: t(f.address), city: t(f.city), state: t(f.state), pin: t(f.pin), desig: t(f.designation), mobile: t(f.mobile) || t(f.whatsapp), mobile2: t(f.mobile2),
     email: t(f.email), web, addr, dealsin: t(f.dealsin), tagline: t(f.tagline), url: SITE + "/v/" + d.slug, pub: d.published_at,
     photoUrl: im.photo && im.photo.url ? String(im.photo.url) : "", photoPos: im.photo && im.photo.pos != null ? +im.photo.pos : 50,
     logoUrl: im.logo && im.logo.url ? String(im.logo.url) : "" };
@@ -102,6 +102,20 @@ async function stickerFile(c: any): Promise<Uint8Array> {
 async function cardFile(c: any): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-300.jpg", "card-back-300.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
   return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards: [{ title: c.name, url: c.url, link: c.url, nfc: false }], lcid: c.lcid });
+}
+// John 25 Dec 2026: "PVC FRONT AND BACK / 4*6 Sticker. 1 / 3*4 sticker. 1 / 1.5*2 Sticker 2 / Address sticker 1",
+// "Jo pehle setup tha, usme 2 sticker badhanr the 1.5*2 inch ke": per card the same 6 printer files (same builders as the printer jobs).
+const CAT_KINDS = ["front", "back", "stand", "wall", "address", "sticker"];
+const catName = (c: any, k: string) => fname(c.code, k);
+async function catKindFile(c: any, k: string): Promise<Uint8Array> {
+  const card: Card = { title: c.name, url: c.url, link: c.url, nfc: false };
+  if (k === "front") return await makePdf([card], { noBack: true }, c.lcid);
+  if (k === "back") return await makePdf([card], { noFront: true }, c.lcid);
+  if (k === "stand") return await makeQr(card, c.lcid, 3, 4);
+  if (k === "wall") return await makeQr(card, c.lcid, 4, 6);
+  if (k === "address") return await makeLabel(c.lcid, { name: c.name, mobile: c.mobile, addr: c.a1, city: c.city, state: c.state, pin: c.pin }, { pvc: 0, nfc: 0 });
+  if (k === "sticker") return await stickerFile(c);
+  return await cardFile(c);
 }
 async function jobCards(j: any) {
   const all = await liveCards(), by = new Map(all.map((c) => [c.slug, c]));
@@ -126,25 +140,27 @@ async function catMail(j: any, list: any[], url: string): Promise<string> {
     const { data: k } = await sb.rpc("lc_pr_test_key");
     if (!k) { await upd({ mail_state: "failed", mail_err: "nokey" }); return "nokey"; }
     const files: { name: string; bytes: Uint8Array }[] = [];
-    if (list.length <= 6) {
-      let tot = 0;
-      for (const card of list) {
-        const bytes = await cardFile(card), sb2 = await stickerFile(card); tot += bytes.length + sb2.length;
-        if (tot > 3.5 * 1048576) { files.length = 0; break; }
-        files.push({ name: fileName(card), bytes }, { name: stickerName(card), bytes: sb2 });
-      }
+    if (list.length <= 2) {
+      const FN = Deno.env.get("SUPABASE_URL") + "/functions/v1/lc-print";
+      const got = await Promise.all(list.flatMap((card) => CAT_KINDS.map(async (k) => {
+        const r = await fetch(`${FN}?cj=${j.token}&s=${encodeURIComponent(card.slug)}&k=${k}`);
+        if (!r.ok) throw new Error(`file ${card.code} ${k} ${r.status}`);
+        return { name: catName(card, k), bytes: new Uint8Array(await r.arrayBuffer()) };
+      }))).catch(() => null); // a file that fails = send the link instead
+      const tot = got ? got.reduce((a, f) => a + f.bytes.length, 0) : Infinity;
+      if (got && tot <= 9 * 1048576) files.push(...got);
     }
     const to = String(c?.admin_email || "admin@livecard.in").trim(), day = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
     const rows = list.map((x, i) => `<tr><td style="padding:2px 8px 2px 0;color:#666">${i + 1}.</td><td style="padding:2px 8px 2px 0"><b>${esc(x.name)}</b></td><td style="padding:2px 0;color:#666">${esc(x.code)}</td></tr>`).join("");
     const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:600px">
-<h2 style="color:#d4141c;margin:0 0 6px">📄 विज़िटिंग कार्ड डिज़ाइन · ${list.length} कार्ड</h2>
-<p style="margin:0 0 12px">हर कार्ड की अलग PDF, LiveCard का असली PVC डिज़ाइन, असली साइज़ (85×54 mm, 2 mm bleed), आगे और पीछे, 300 dpi। ${files.length ? "कार्ड की PDF और 📱 2 मोबाइल स्टिकर (1.5×2 इंच) की PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से एक-एक करके या एक ZIP में डाउनलोड करें। डाउनलोड पेज पर हर कार्ड के 📱 2 मोबाइल स्टिकर (1.5×2 इंच) भी हैं।"}</p>
+<h2 style="color:#d4141c;margin:0 0 6px">📄 प्रिंट फ़ाइलें · ${list.length} कार्ड</h2>
+<p style="margin:0 0 12px">हर कार्ड की वही 6 प्रिंट फ़ाइलें जो प्रिंटर को जाती हैं: ${CAT_KINDS.map((k) => KIND[k].label).join(", ")}। ${files.length ? "सब PDF इस मेल के साथ लगी हैं।" : "सब फ़ाइलें नीचे के बटन से कार्ड के हिसाब से या एक ZIP में डाउनलोड करें।"}</p>
 <p style="margin:0 0 12px"><a href="${esc(url)}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px">⬇️ सब PDF डाउनलोड करें</a></p>
 <table style="border-collapse:collapse;font-size:13px;margin:0 0 12px">${rows}</table>
 <p style="color:#999;font-size:12px">लिंक 7 दिन चलेगा · LiveCard.in · एडमिन पैनल से बनी</p></div>`;
-    const text = `LiveCard विज़िटिंग कार्ड डिज़ाइन: ${list.length} कार्ड, हर कार्ड की अलग PDF\nडाउनलोड: ${url}\n\n` + list.map((x, i) => `${i + 1}. ${x.name} · ${x.code}`).join("\n");
+    const text = `LiveCard प्रिंट फ़ाइलें: ${list.length} कार्ड, हर कार्ड की 6 PDF (${CAT_KINDS.map((k) => KIND[k].label).join(", ")})\nडाउनलोड: ${url}\n\n` + list.map((x, i) => `${i + 1}. ${x.name} · ${x.code}`).join("\n");
     await brevo(String(k), { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard", to, toName: "LiveCard Admin",
-      subject: `${j.test ? "TEST · " : ""}LiveCard कार्ड डिज़ाइन · ${list.length} कार्ड की अलग PDF · ${day}`, html, text, files });
+      subject: `${j.test ? "TEST · " : ""}LiveCard प्रिंट फ़ाइलें · ${list.length === 1 ? list[0].code + " " + list[0].name : list.length + " कार्ड"} · ${day}`, html, text, files });
     const st = files.length ? "sent" : "link";
     await upd({ mail_state: st, mail_err: null });
     return st;
@@ -155,11 +171,12 @@ async function catFile(token: string, slug: string | null, list: boolean, inline
   const { data: j } = await sb.from("lc_catalog_jobs").select("token,slugs,n,created_at").eq("token", t).maybeSingle();
   if (!j || t.length < 32 || Date.now() - new Date(j.created_at).getTime() > 7 * 86400000) return page("यह लिंक अब नहीं चलता। एडमिन पैनल से दोबारा बनाएँ।", 404);
   const cards = await jobCards(j);
-  if (list) return json({ ok: true, n: cards.length, cards: cards.map((c: any) => ({ slug: c.slug, code: c.code, name: c.name, file: fileName(c), sfile: stickerName(c) })) });
+  if (list) return json({ ok: true, n: cards.length, kinds: CAT_KINDS.map((k) => ({ k, label: KIND[k].label })),
+    cards: cards.map((c: any) => ({ slug: c.slug, code: c.code, name: c.name, file: fileName(c), sfile: stickerName(c), files: CAT_KINDS.map((k) => ({ k, name: catName(c, k) })) })) });
   const c = cards.find((x: any) => x.slug === slug);
   if (!c) return page("यह कार्ड इस लिंक में नहीं है।", 404);
-  const st = kind === "sticker", bytes = st ? await stickerFile(c) : await cardFile(c);
-  return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${st ? stickerName(c) : fileName(c)}"`, "Cache-Control": "no-store" } });
+  const k = CAT_KINDS.includes(kind) ? kind : "", bytes = await catKindFile(c, k);
+  return new Response(bytes, { headers: { ...cors, "Content-Type": "application/pdf", "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${k ? catName(c, k) : fileName(c)}"`, "Cache-Control": "no-store" } });
 }
 function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
 

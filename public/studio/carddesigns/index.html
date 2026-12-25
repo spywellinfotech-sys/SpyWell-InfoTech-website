@@ -2,7 +2,7 @@
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>कार्ड डिज़ाइन PDF (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
 <!-- John 24 Dec 2026: "Sab Visiting Cards ka ek Design pdf Mail kar admin ko", "Ye admin panel se bhi hona chahiye kaam", "Jo sab ki nhi selected ki".
-     Pick cards (or all) -> one A4 PDF with their PVC design -> mail to admin@livecard.in (PDF attached) or download. Built by lc-print {action:'catalog'}. -->
+     Pick cards (or all) -> the 6 printer files per card (PVC front/back, stand 3x4, wall 4x6, address, 2 mobile stickers) -> mail to admin@livecard.in (PDF attached) or download. Built by lc-print {action:'catalog'}. -->
 <style>
 :root{--r:#d4141c;--w:#7a0a10;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb;--g:#16a34a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -40,7 +40,7 @@ try{var r=await call({action:'catalog_list'});var j=await r.json();L=(j&&j.cards
 if(!L.length){app.innerHTML='<div class="c e">कार्ड की लिस्ट नहीं आई, थोड़ी देर बाद पेज दोबारा खोलें।</div>';return}
 L.reverse(); // newest first
 var dock=document.getElementById('dock'),cnt=document.getElementById('cnt'),msg=document.getElementById('msg'),bM=document.getElementById('mail'),bD=document.getElementById('dl');dock.hidden=false;
-var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड का डिज़ाइन चाहिए उन्हें चुनें। हर चुने कार्ड की अलग PDF बनेगी: LiveCard का असली PVC डिज़ाइन, असली साइज़, आगे + पीछे, 300 dpi। साथ में हर कार्ड का 📱 2 मोबाइल स्टिकर (1.5×2 इंच, एक शीट पर) भी डाउनलोड पेज पर मिलेगा। फ़ाइल का नाम LC ID और नाम से। सब एक ZIP में भी मिलेंगी।'})]);
+var head=h('div',{class:'c'},[h('div',{class:'k',text:'जिन कार्ड की फ़ाइलें चाहिए उन्हें चुनें। हर कार्ड की वही 6 प्रिंट फ़ाइलें बनेंगी जो प्रिंटर को जाती हैं: PVC Front, PVC Back, QR टेबल स्टैंड 3×4 इंच, QR दीवार स्टिकर 4×6 इंच, पते का स्टिकर, 2 मोबाइल स्टिकर 1.5×2 इंच। 1-2 कार्ड की फ़ाइलें मेल के साथ जाती हैं, ज़्यादा पर डाउनलोड लिंक (हर कार्ड अलग या सब एक ZIP में)।'})]);
 var q=h('input',{type:'search',placeholder:'नाम, LC ID या बिज़नेस से खोजें'});q.oninput=function(){Q=q.value.trim().toLowerCase();draw()};head.appendChild(h('div',{style:'margin-top:10px'},[q]));
 var bar=h('div',{class:'bar'});
 bar.appendChild(h('button',{class:'chip',text:'✅ सब चुनें',onclick:function(){vis().forEach(function(c){SEL[c.slug]=1});draw()}}));
@@ -63,12 +63,12 @@ async function run(mode){var c=chosen();if(!c.length)return;
     if(!j||!j.ok){busy(false);msg.className='e';msg.textContent='नहीं हुआ, दोबारा दबाएँ।';return}
     busy(false);addDl(j.url);
     if(mode==='mail'){
-      if(j.mail==='sent'){msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड की अलग-अलग PDF admin@livecard.in पर भेज दीं (मेल के साथ)'}
-      else if(j.mail==='link'){msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड: admin@livecard.in पर डाउनलोड लिंक भेजा (हर PDF + ZIP)'}
+      if(j.mail==='sent'){msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड की 6-6 प्रिंट फ़ाइलें admin@livecard.in पर भेज दीं (मेल के साथ)'}
+      else if(j.mail==='link'){msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड: admin@livecard.in पर डाउनलोड लिंक भेजा (हर कार्ड की 6 फ़ाइलें + ZIP)'}
       else{msg.className='e';msg.textContent='मेल नहीं गया। नीचे के लिंक से डाउनलोड कर सकते हैं।'}
     }else{msg.className='ok';msg.textContent='✅ '+j.n+' कार्ड की PDF तैयार, नीचे खोलें';try{location.href=j.url}catch(e){}}
   }catch(e){busy(false);msg.className='e';msg.textContent='नेटवर्क दिक्कत, दोबारा दबाएँ।'}}
-function addDl(url){if(!url)return;var old=document.getElementById('dlk');if(old)old.remove();var a=h('a',{id:'dlk',href:url,text:'⬇️ हर कार्ड की PDF / सब एक ZIP में',style:'display:inline-block;margin-top:6px;font-weight:800;color:#d4141c'});msg.parentNode.appendChild(a)}
+function addDl(url){if(!url)return;var old=document.getElementById('dlk');if(old)old.remove();var a=h('a',{id:'dlk',href:url,text:'⬇️ हर कार्ड की 6 फ़ाइलें / सब एक ZIP में',style:'display:inline-block;margin-top:6px;font-weight:800;color:#d4141c'});msg.parentNode.appendChild(a)}
 bM.onclick=function(){run('mail')};
 bD.onclick=function(){run('pdf')};
 draw();
