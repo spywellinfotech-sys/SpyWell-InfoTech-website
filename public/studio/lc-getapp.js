@@ -149,8 +149,10 @@
     var d = dev();
     if (d === 'ios') { ios(b, src); return true; }
     if (d === 'desktop') { desktop(b, src); return true; }
-    el('div', 'tx', 'लोड हो रहा है…', b);
-    cfg().then(function (c) { b.textContent = ''; android(b, c, src); });
+    // open at once with the saved links; redraw only if the settings file says something else
+    var c0 = CFG || { group: DEF.group, optin: DEF.optin, store: DEF.store, mode: 'test' };
+    android(b, c0, src);
+    if (!CFG) cfg().then(function (c) { if (c.mode !== c0.mode || c.group !== c0.group || c.optin !== c0.optin || c.store !== c0.store) { b.textContent = ''; android(b, c, src); } });
     return true;
   }
   // any link or button marked data-lc-getapp opens the sheet (its href stays the APK as a no-script fallback)
