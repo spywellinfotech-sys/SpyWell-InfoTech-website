@@ -7,6 +7,7 @@
    Opened inside WhatsApp / Facebook / Instagram: "Chrome में खोलें" first (Google sign-in fails there), APK + web too.
    Never sends anyone to "Leave the program". Never opens by itself, only on tap (or #getapp in the address).
    Links come from /studio/play-invite.json; "getapp":"store" there = app public on Play, show only Play + APK.
+   Pages: home, studio (banner + button), card view, appauth, wallet, /getapp/. Hourly check: livecard smoke.yml.
    Use: LCGetApp.open({src:'home'}) or any element with data-lc-getapp. */
 (function () {
   if (window.LCGetApp) return;

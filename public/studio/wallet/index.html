@@ -62,7 +62,7 @@ async function load(msg){
   (m.tasks||[]).forEach(function(t){if(!t.pts)return;var dn=!t.repeat&&t.done;var row=h('div',{class:'t'+(dn?' done':'')});row.appendChild(h('div',{class:'i',text:t.icon||'⭐'}));
     var mid=h('div',{class:'m'},[h('b',{text:t.title}),h('span',{text:t.hint||''})]);
     if(t.repeat){var sub='अब तक '+(t.count||0)+' बार';if(t.cap>0)sub+=' · आज '+(t.today||0)+'/'+t.cap;mid.appendChild(h('div',{class:'k',style:'font-size:12px',text:sub}))}
-    var g=GO[t.key];if(!dn&&g)mid.appendChild(h('a',{class:'go',href:g[0],text:g[1]+' →'}));row.appendChild(mid);
+    var g=GO[t.key];if(!dn&&g)mid.appendChild(h('a',Object.assign({class:'go',href:g[0],text:g[1]+' →'},/\.apk$/.test(g[0])?{'data-lc-getapp':'wallet'}:{})));row.appendChild(mid);
     row.appendChild(h('div',{class:'p'},[(dn?'✅ ':'+')+t.pts,h('small',{text:dn?'मिल गए':(t.repeat?'हर बार':'पॉइंट')})]));ec.appendChild(row)});
   app.appendChild(ec);
   /* history */
@@ -76,4 +76,5 @@ load();
 })();
 </script>
 <script src="/studio/lc-mobgate.js?v=3" defer></script><script src="/studio/lc-share.js?v=15" defer></script>
+<script src="/studio/lc-getapp.js?v=6" defer></script>
 </body></html>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LiveCard ऐप डाउनलोड करें</title>
+<meta name="description" content="LiveCard डिजिटल विज़िटिंग कार्ड ऐप Android पर लें।"><link rel="icon" href="/studio/vicard-icon.webp">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#fff5f5,#ffe4e4);font-family:system-ui,sans-serif;color:#222;text-align:center;padding:20px;box-sizing:border-box}
+.c{background:#fff;border-radius:22px;padding:24px 20px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(139,26,43,.18)}img{width:80px;height:80px;border-radius:20px}
+h1{font-size:21px;margin:12px 0 6px;color:#8b1a2b}p{font-size:15px;color:#555;line-height:1.5;margin:8px 0}
+a.b,button.b{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:0;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+a.o{background:#fff;color:#8b1a2b;border:1.5px solid #8b1a2b}</style></head>
+<body><div class="c"><img src="/studio/vicard-icon.webp" alt=""><h1>LiveCard ऐप</h1>
+<p id="t">डिजिटल विज़िटिंग कार्ड, मिनी वेबसाइट और स्टोर, एक ऐप में।</p>
+<button class="b" type="button" id="g" data-lc-getapp="getapp">📲 ऐप डाउनलोड करें</button>
+<a class="b o" href="/studio/">🌐 वेब पर खोलें</a></div>
+<script src="/studio/lc-getapp.js?v=6"></script>
+<script>(function(){var a=!!(window.ViNative||window.Capacitor),d=window.LCGetApp?LCGetApp.dev():'';
+if(a){location.replace('/studio/');return}
+if(d!=='android'){document.getElementById('t').textContent='LiveCard ऐप Android फ़ोन के लिए है। iPhone और कंप्यूटर पर LiveCard वेब पर पूरा चलता है।';document.getElementById('g').style.display='none';return}
+setTimeout(function(){LCGetApp.open({src:'getapp-page'})},400)})();</script></body></html>
