@@ -222,11 +222,12 @@ export async function buildQrPdf(lib: any, a: any): Promise<Uint8Array> {
 // name, "Visiting Card नहीं, अब LiveCard" between two lines, QR (LC ID link) in a rounded box, link, "स्कैन करें · मेरा LiveCard देखें".
 // Then "Khali jagah jyada na ho to better hai", "Alag alag 2 Sticker ho": sticker 1 = this plain design with less empty space and a
 // bigger QR; sticker 2 = the original card-front design (a.art = sticker-front-bleed.jpg, card art fitted to the height, edges extended).
-// Layout in 300-dpi units (450 x 600 per sticker), 2 mm bleed around each sticker, 4 mm gap; text as outlines, QR as vector.
+// Then "Size and Empty space dekho": both exactly 450 x 600 (1.5 x 2 in), 1.5 mm bleed each and no gap, so the two trims are 3 mm apart;
+// less empty space, bigger logo / name / QR / link. Layout in 300-dpi units; text as outlines, QR as vector.
 // a: { fontXB, fontB, logo (png), art (jpg, optional), title, url, lcid, n }
 export async function buildMobileStickerPdf(lib: any, a: any): Promise<Uint8Array> {
   const { PDFDocument, rgb, qrcode, hb } = lib;
-  const u = 72 / 300, mm = 72 / 25.4, TW = 450 * u, TH = 600 * u, B = 2 * mm, G = 4 * mm, N = Math.max(1, a.n || 2);
+  const u = 72 / 300, mm = 72 / 25.4, TW = 450 * u, TH = 600 * u, B = 1.5 * mm, G = 0, N = Math.max(1, a.n || 2);
   const PW = N * (TW + 2 * B) + (N - 1) * G, PH = TH + 2 * B;
   const doc = await PDFDocument.create();
   doc.setTitle('LiveCard mobile sticker 1.5x2 in'); doc.setCreator('LiveCard.in'); doc.setProducer('LiveCard.in');
@@ -260,7 +261,7 @@ export async function buildMobileStickerPdf(lib: any, a: any): Promise<Uint8Arra
       p.drawImage(art, { x: ox - B, y: 0, width: TW + 2 * B, height: PH });
       const cen = (kf, t, cy, max, size, color) => { const sz = T.fit(kf, t, size * U2, max * U2, 8 * U2); T.text(kf, t, CX(319) - 400 * U2, CY(cy) + 0.277 * sz, sz, color, 'c', 800 * U2); };
       cen('xb', name, 224, 440, 50, c(122, 10, 16));
-      qrDraw(CX(319 - 146), CY(541 - 146), 292 * U2, 0);
+      qrDraw(CX(319 - 170), CY(541 - 170), 340 * U2, 0); // bigger than on the card, still inside the white box (about 400 x 371)
       cen('b', shown, 757, 370, 31, c(51, 51, 51));
       if (a.lcid && /^LC\d{7}$/.test(a.lcid)) { const sz = 22 * U2; T.text('xb', a.lcid, CX(44), CY(880) + 0.277 * sz, sz, rgb(0, 0, 0), 'l', 300 * U2); }
       continue;
@@ -274,21 +275,21 @@ export async function buildMobileStickerPdf(lib: any, a: any): Promise<Uint8Arra
     };
     path(band(false), { color: RED, borderWidth: 0 }); path(band(true), { color: RED, borderWidth: 0 });
     path(rr(X(1.5), Y(1.5), TW - 3 * u, TH - 3 * u, 28 * u), { borderColor: c(220, 220, 220), borderWidth: 3 * u });
-    let y = 14;
-    if (logo) p.drawImage(logo, { x: X(172), y: PH - Y(y) - 106 * u, width: 106 * u, height: 106 * u });
-    y += 110;
-    const ns = T.fit('xb', name, 32 * u, 410 * u, 14 * u);
-    T.text('xb', name, ox, Y(y) + ns * 0.95, ns, c(90, 50, 50), 'c', TW); y += Math.max(30, ns / u) + 8;
-    p.drawLine({ start: { x: X(155), y: PH - Y(y) }, end: { x: X(295), y: PH - Y(y) }, thickness: 2 * u, color: GREY }); y += 7;
-    const tg = 'Visiting Card नहीं, अब LiveCard', ts = T.fit('xb', tg, 26 * u, 420 * u, 12 * u);
-    T.text('xb', tg, ox, Y(y) + ts * 0.95, ts, RED, 'c', TW); y += ts / u + 7;
-    p.drawLine({ start: { x: X(155), y: PH - Y(y) }, end: { x: X(295), y: PH - Y(y) }, thickness: 2 * u, color: GREY }); y += 8;
-    path(rr(X(91), Y(y), 268 * u, 268 * u, 16 * u), { color: WHITE, borderColor: c(225, 225, 225), borderWidth: 2 * u });
-    qrDraw(X(99), Y(y + 8), 252 * u, 1);
-    y += 276;
-    const us = T.fit('xb', shown, 22 * u, 420 * u, 10 * u);
-    T.text('xb', shown, ox, Y(y) + us * 0.95, us, c(40, 40, 40), 'c', TW); y += 30;
-    T.text('b', 'स्कैन करें · मेरा LiveCard देखें', ox, Y(y) + 18 * u * 0.95, 18 * u, c(110, 110, 110), 'c', TW);
+    let y = 10;
+    if (logo) p.drawImage(logo, { x: X(173), y: PH - Y(y) - 104 * u, width: 104 * u, height: 104 * u });
+    y += 104;
+    const ns = T.fit('xb', name, 38 * u, 420 * u, 14 * u);
+    T.text('xb', name, ox, Y(y) + ns * 0.92, ns, c(90, 50, 50), 'c', TW); y += Math.max(30, ns / u) + 4;
+    p.drawLine({ start: { x: X(150), y: PH - Y(y) }, end: { x: X(300), y: PH - Y(y) }, thickness: 2 * u, color: GREY }); y += 4;
+    const tg = 'Visiting Card नहीं, अब LiveCard', ts = T.fit('xb', tg, 30 * u, 426 * u, 12 * u);
+    T.text('xb', tg, ox, Y(y) + ts * 0.92, ts, RED, 'c', TW); y += ts / u + 10;
+    p.drawLine({ start: { x: X(150), y: PH - Y(y) }, end: { x: X(300), y: PH - Y(y) }, thickness: 2 * u, color: GREY }); y += 6;
+    path(rr(X(75), Y(y), 300 * u, 300 * u, 16 * u), { color: WHITE, borderColor: c(225, 225, 225), borderWidth: 2 * u });
+    qrDraw(X(82), Y(y + 7), 286 * u, 1);
+    y += 306;
+    const us = T.fit('xb', shown, 26 * u, 426 * u, 10 * u);
+    T.text('xb', shown, ox, Y(y) + us * 0.92, us, c(40, 40, 40), 'c', TW); y += us / u + 2;
+    T.text('b', 'स्कैन करें · मेरा LiveCard देखें', ox, Y(y) + 19 * u * 0.92, 19 * u, c(110, 110, 110), 'c', TW);
   }
   return await doc.save();
 }
