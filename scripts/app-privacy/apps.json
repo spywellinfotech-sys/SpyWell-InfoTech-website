@@ -312,6 +312,44 @@
           "https://policies.google.com/technologies/ads"
         ]
       ]
+    },
+    "smart-village": {
+      "name": "Mera Gaon (Smart Village)",
+      "package": "com.spywell.smartvillage",
+      "collect_en": [
+        "Villagers: your name, mobile number and ward are saved on your phone. They are sent to our server only with a complaint or an application you submit, so that your gram panchayat can see and answer it.",
+        "Panchayat: the village name and a PIN (stored only as a secure hash) are saved on our server, along with the notices, mandi rates, service numbers and replies you add.",
+        "This data is visible only to the people of that village and its panchayat. We do not sell or share it with anyone else.",
+        "Data is stored on Supabase (cloud database) and sent over encrypted connections."
+      ],
+      "collect_hi": [
+        "गाँववासी: आपका नाम, मोबाइल नंबर और वार्ड आपके फ़ोन में सेव रहते हैं। ये हमारे सर्वर पर सिर्फ़ आपकी भेजी शिकायत या आवेदन के साथ जाते हैं, ताकि आपकी ग्राम पंचायत उसे देखकर जवाब दे सके।",
+        "पंचायत: गाँव का नाम और PIN (सिर्फ़ सुरक्षित हैश के रूप में) हमारे सर्वर पर रहते हैं, साथ में आपकी डाली सूचनाएँ, मंडी भाव, सेवा नंबर और जवाब।",
+        "यह डेटा सिर्फ़ उसी गाँव के लोगों और पंचायत को दिखता है। हम इसे किसी को बेचते या देते नहीं।",
+        "डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
+      ],
+      "perms": [
+        [
+          "Internet",
+          "इंटरनेट",
+          "To send complaints and applications and load notices.",
+          "शिकायत और आवेदन भेजने और सूचनाएँ दिखाने के लिए।"
+        ]
+      ],
+      "third": [
+        [
+          "Supabase",
+          "https://supabase.com/privacy"
+        ]
+      ],
+      "account_en": [
+        "Logging out removes your details from the phone.",
+        "To delete your complaints, applications or a whole village (panchayat) from our server, follow the steps on the deletion page: https://spywell.in/apps/smart-village/delete/ . We delete it within 30 days."
+      ],
+      "account_hi": [
+        "लॉग आउट करने से आपकी जानकारी फ़ोन से हट जाती है।",
+        "सर्वर से अपनी शिकायतें, आवेदन या पूरा गाँव (पंचायत) हटवाने के लिए इस पेज के तरीके अपनाएँ: https://spywell.in/apps/smart-village/delete/ . हम 30 दिन में हटा देते हैं।"
+      ]
     }
   }
 }
