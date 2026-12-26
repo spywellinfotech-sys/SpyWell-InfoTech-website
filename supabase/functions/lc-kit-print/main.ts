@@ -265,7 +265,7 @@ ${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट
   const from = { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard" };
   if (pr) {
     await brevo(String(k), { ...from, to: String(pr.email).trim(), toName: pr.shop || pr.name || "Printer", subject, html, text, files });
-    try { await brevo(String(k), { ...from, to: admin, toName: "LiveCard Admin", subject: "कॉपी: " + subject + " · " + (pr.shop || pr.name), html: `<p style="font:14px Arial">यह मेल प्रिंटर <b>${esc(pr.shop || pr.name)}</b> (${esc(pr.email)}) को भेजा गया।</p>` + html, text }); } catch (e) { console.log("admin copy", String(e)); }
+    try { await brevo(String(k), { ...from, to: admin, toName: "LiveCard Admin", subject: "कॉपी: " + subject + " · " + (pr.shop || pr.name), html: `<p style="font:14px Arial">यह मेल प्रिंटर <b>${esc(pr.shop || pr.name)}</b> (${esc(pr.email)}) को भेजा गया।</p>` + html, text, files }); } /* John: "Jab print job bheja jata h to mail admin ko bhi jani chaye": same mail, same files */ catch (e) { console.log("admin copy", String(e)); }
     await sb.from("lc_kit_batches").update({ sent_at: new Date().toISOString(), sent_to: (pr.shop || pr.name || "") + " <" + String(pr.email).trim() + ">" }).eq("id", b.id);
     await sb.from("lc_kit_audit").insert({ action: "batch_sent", obj: b.batch_no, data: { printer: pr.id, by: uid, kits: d.total } });
     return { ok: true, to: pr.shop || pr.name, files: files.length };
