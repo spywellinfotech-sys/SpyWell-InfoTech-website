@@ -10,16 +10,24 @@
   var ORD = '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf';
   // item: [icon, label, where, badge key]. where: '/path' = open page, '#x' = admin panel action, 'tool:x' = small tool sheet (lc-admfab.js)
   var GROUPS = [
+    /* 26 Dec 2026 John: kit system on top ("Ye sab check kar ke dekho", "Purane wala system hatwa do jo kaam ka nhi").
+       Items marked 'old' belong to the named-card printing that is switched off: hidden from the menu while kits run
+       (lc_kit_cfg.old_cards_on = false), shown again if the old system is switched back on. Pages, data and orders stay. */
     { id: 'orders', ic: '📦', t: 'ऑर्डर और प्रिंटिंग', c: '#7a0a10,#d4141c', items: [
+      ['🧰', 'किट बैच बनाएँ · प्रिंटर को भेजें', '/studio/kits/#batch', 'kbatch'],
+      ['🚚', 'ऑर्डर पर किट और शिपिंग', '/studio/kits/#orders', 'kwait'],
+      ['🤝', 'रीसेलर किट ऑर्डर', '/studio/kits/#orders', 'kbulk'],
+      ['📦', 'किट स्टॉक · रिटेलर को दें', '/studio/kits/#stock'],
+      ['📊', 'किट डैशबोर्ड · एक्टिवेशन', '/studio/kits/'],
       ['💳', 'PVC / NFC स्टोर ऑर्डर', ORD, 'orders'],
       ['🧾', 'ऑफ़लाइन PVC / NFC ऑर्डर (नकद / UPI)', 'tool:offline'],
       ['🏭', 'प्रिंटर वेंडर · प्रिंट ऑर्डर', '/studio/printers/', 'print'],
-      ['📄', 'कार्ड डिज़ाइन PDF (प्रिंट फ़ाइल)', '/studio/carddesigns/'],
-      ['🖨️', 'Print Card (सभी कार्ड का QR PDF)', '/studio/printcard/'],
-      ['📲', 'LiveCard NFC (कार्ड, टोकन, स्टॉक)', '/studio/nfc/'],
-      ['🎫', 'Smart Card ऑर्डर (QR / NFC)', '/studio/smartorders/'],
       ['💰', 'Razorpay · स्टोर पेमेंट', '/studio/razorpay/'],
-      ['🏪', 'स्टोर चालू / बंद', '#store']] },
+      ['🏪', 'स्टोर चालू / बंद', '#store'],
+      ['📄', 'कार्ड डिज़ाइन PDF (पुराना, नाम वाली छपाई)', '/studio/carddesigns/', null, 'old'],
+      ['🖨️', 'Print Card (पुराना, कार्ड का QR PDF)', '/studio/printcard/', null, 'old'],
+      ['📲', 'LiveCard NFC (पुराना स्टॉक सिस्टम)', '/studio/nfc/', null, 'old'],
+      ['🎫', 'Smart Card ऑर्डर (पुराना)', '/studio/smartorders/', null, 'old']] },
     { id: 'cards', ic: '🪪', t: 'कार्ड', c: '#1e1b4b,#4338ca', items: [
       ['➕', 'यूज़र का नया कार्ड बनाएँ', '/studio/#lcadm=cardfor'],
       ['🛠️', 'एडमिन के बनाए कार्ड', '#adminmade'],
@@ -107,11 +115,12 @@
     P.push(rpc('lc_pp_admin_count').then(function (n) { c.partner = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_hire_apps_new').then(function (n) { c.hire = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_svc_new').then(function (n) { c.svcq = +n || 0; }).catch(function () { }));
+    P.push(rpc('lc_kit_admin_counts').then(function (d) { if (d && !d.error) { c.kbatch = +d.batch_unsent || 0; c.kwait = +d.online_wait || 0; c.kbulk = +d.bulk_wait || 0; c.old_on = !!d.old_on; } }).catch(function () { }));
     P.push(rpc('lc_admin_delete_requests').then(function (L) { if (L) c.del = L.filter(function (x) { return x.status === 'pending'; }).length; }).catch(function () { }));
     loading = Promise.all(P).then(function () { loading = null; cnt = c; try { sessionStorage.setItem(CK, JSON.stringify({ ts: Date.now(), c: c })); } catch (e) { } subs.forEach(function (f) { try { f(c); } catch (e) { } }); return c; });
     return loading;
   }
-  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner', 'svcq'].forEach(function (k) { n += +c[k] || 0; }); return n; }
+  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner', 'svcq', 'kbatch', 'kwait', 'kbulk'].forEach(function (k) { n += +c[k] || 0; }); return n; }
   setInterval(function () { if (subs.length && !document.hidden) counts(true); }, 60000);
 
   /* ---------- look ---------- */
@@ -141,13 +150,13 @@
     var uq = el('button'); uq.type = 'button'; uq.className = 'lcg-it'; uq.style.cssText = 'display:none;border:1.5px solid #d97706;border-radius:12px;margin:6px 0;background:#fffbeb';
     var uqL = el('span'); uqL.className = 'l'; uq.appendChild(el('span', '', '👤')).className = 'i'; uq.appendChild(uqL); uq.appendChild(el('span', '', '›')).className = 'r'; root.appendChild(uq);
     uq.onclick = function () { var q = S ? S.value.trim() : ''; if (o.onPick) o.onPick(['👤', '', '#find=' + q]); var w = topWin(); if (w.__admFind && /^\/studio\/admin\/?$/.test(w.location.pathname)) { w.__admFind(q); return; } w.location.href = '/studio/admin/#find=' + encodeURIComponent(q); };
-    var G = {};
+    var G = {}, OLDON = false;
     GROUPS.forEach(function (g) {
       var w = el('div'); w.className = 'lcg-g'; w.dataset.g = g.id;
       var hd = el('button'); hd.type = 'button'; hd.className = 'lcg-h'; hd.style.background = 'linear-gradient(135deg,' + g.c + ')';
       hd.appendChild(el('span', '', g.ic)).className = 'i';
       var tt = el('span'); tt.className = 'tt'; tt.appendChild(el('b', '', g.t));
-      tt.appendChild(el('small', '', g.items.map(function (x) { return x[1].replace(/ \(.*\)$/, ''); }).join(' · ')));
+      tt.appendChild(el('small', '', g.items.filter(function (x) { return x[4] !== 'old'; }).map(function (x) { return x[1].replace(/ \(.*\)$/, ''); }).join(' · ')));
       hd.appendChild(tt);
       var gn = el('span'); gn.className = 'lcg-n'; gn.hidden = true; hd.appendChild(gn);
       var ar = el('span'); ar.className = 'a'; hd.appendChild(ar);
@@ -158,7 +167,8 @@
         it.appendChild(el('span', '', x[0])).className = 'i'; it.appendChild(el('span', '', x[1])).className = 'l';
         var n = el('span'); n.className = 'lcg-n'; n.hidden = true; it.appendChild(n); it.appendChild(el('span', '', '›')).className = 'r';
         it.onclick = function (e) { if (o.onPick) o.onPick(x); if (!lk) { e.preventDefault(); go(x[2]); } };
-        bd.appendChild(it); return { x: x, e: it, n: n, s: (x[1] + ' ' + g.t).toLowerCase() };
+        if (x[4] === 'old') it.style.display = 'none';
+        bd.appendChild(it); return { x: x, e: it, n: n, old: x[4] === 'old', s: (x[1] + ' ' + g.t).toLowerCase() };
       });
       var pn = el('div'); pn.className = 'lcg-p'; bd.appendChild(pn);
       w.appendChild(hd); w.appendChild(bd); root.appendChild(w);
@@ -171,7 +181,7 @@
       var q = S ? S.value.trim().toLowerCase() : '', any = false;
       GROUPS.forEach(function (gg) {
         var g = G[gg.id], hit = 0;
-        g.items.forEach(function (it) { var ok = !q || it.s.indexOf(q) >= 0; it.e.style.display = ok ? '' : 'none'; if (ok) hit++; });
+        g.items.forEach(function (it) { var ok = (!it.old || OLDON) && (!q || it.s.indexOf(q) >= 0); it.e.style.display = ok ? '' : 'none'; if (ok) hit++; });
         g.pn.style.display = q ? 'none' : ''; g.w.style.display = hit ? '' : 'none'; if (hit) any = true; sync(gg.id);
       });
       none.hidden = any; uq.style.display = q ? '' : 'none'; if (q) uqL.textContent = 'यूज़र में खोजें: "' + (S.value.trim()) + '"';
@@ -179,6 +189,7 @@
     if (S) S.oninput = filter;
     GROUPS.forEach(function (g) { sync(g.id); });
     function paint(c) {
+      var was = OLDON; OLDON = !!(c && c.old_on); if (was !== OLDON) filter();
       GROUPS.forEach(function (gg) {
         var g = G[gg.id], t = 0;
         g.items.forEach(function (it) { var k = it.x[3], v = k && c ? +c[k] || 0 : 0; it.n.hidden = !v; it.n.textContent = v > 99 ? '99+' : String(v); t += v; });

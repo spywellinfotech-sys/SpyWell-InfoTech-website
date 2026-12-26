@@ -7,7 +7,7 @@
   if (window.__lcAdmFab) return; window.__lcAdmFab = 1;
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
   // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me"): the menu is the shared grouped list in lc-admmenu.js
-  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=5'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=6'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
   needMenu(function () { });
   // 24 Dec 2026 (John: "Ye Functions ki placement header palet pe bana do"): on admin pages with a top bar, admin buttons sit in the bar, not over the page
   function hdrSlot() {
@@ -192,14 +192,15 @@
         if (!/^[6-9]\d{9}$/.test(m)) { er.textContent = 'सही 10 अंक का मोबाइल लिखें।'; return; }
         if (!ad.value.trim() || !/^[1-9]\d{5}$/.test(pn.value.trim())) { er.textContent = 'पूरा पता और 6 अंक का पिन कोड लिखें।'; return; }
         var t = parseInt(tt.value, 10); if (isNaN(t)) t = gp() * 899 + gn() * 1199;
-        if (!confirm('ऑर्डर बनाएँ? ' + (gp() ? gp() + ' PVC ' : '') + (gn() ? gn() + ' NFC ' : '') + '· ₹' + t + '\nडिफ़ॉल्ट प्रिंटर हो तो उसे छपाई के लिए चला जाएगा।')) return;
+        if (!confirm('ऑर्डर बनाएँ? ' + (gp() ? gp() + ' PVC ' : '') + (gn() ? gn() + ' NFC ' : '') + '· ₹' + t + '\nऑर्डर "ऑर्डर पर किट" में आएगा: स्टॉक का किट जोड़कर भेजें।')) return;
         go2.disabled = true; go2.textContent = 'बना रहे हैं…';
         rpc('lc_admin_offline_order', { p_print_design: c.id, p_pvc: gp(), p_nfc: gn(), p_name: nm.value.trim(), p_mobile: m, p_addr: ad.value.trim(), p_city: ci.value.trim(), p_state: stt.value.trim(), p_pin: pn.value.trim(), p_pay: PY, p_total: t, p_note: nt.value.trim() || null }).then(function (r) {
           if (!r || !r.ok) { go2.disabled = false; go2.textContent = '✅ ऑर्डर बनाएँ'; er.textContent = 'नहीं बना: ' + ({ admin: 'सिर्फ़ एडमिन बना सकता है।', qty: 'गिनती देखें।', name: 'नाम लिखें।', mobile: 'मोबाइल देखें।', addr: 'पता और पिन कोड देखें।', card: 'कार्ड लाइव नहीं है।' }[r && r.error] || 'फिर कोशिश करें।'); return; }
           B.textContent = ''; B.appendChild(el('div', 'font-size:44px;text-align:center', '✅'));
           B.appendChild(el('b', 'display:block;text-align:center;font-size:18px', 'ऑर्डर #' + r.id + ' बन गया'));
-          note(B, r.printer ? 'डिफ़ॉल्ट प्रिंटर को छपाई के लिए भेज दिया।' : 'अभी कोई डिफ़ॉल्ट प्रिंटर नहीं है। प्रिंटर पेज से इसे किसी प्रिंटर को दें।');
-          B.appendChild(bigBtn('🏭 प्रिंटर पेज खोलें', '#7a0a10', function () { location.href = '/studio/printers/'; }));
+          /* 26 Dec 2026: kits only, named printing off: the order waits in "ऑर्डर पर किट" (old printer route only if old cards are back on) */
+          note(B, r.printer ? 'डिफ़ॉल्ट प्रिंटर को छपाई के लिए भेज दिया।' : 'ऑर्डर "ऑर्डर पर किट" में आ गया। स्टॉक का किट (LCK…) जोड़ें, फिर कूरियर भरकर भेजें।');
+          B.appendChild(bigBtn('🧰 ऑर्डर पर किट खोलें', '#7a0a10', function () { location.href = '/studio/kits/#orders'; }));
           B.appendChild(bigBtn('💳 सारे ऑर्डर देखें', '#1d4ed8', function () { location.href = '/studio/store/?t=ord&d=06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf'; }));
         }).catch(function (e) { go2.disabled = false; go2.textContent = '✅ ऑर्डर बनाएँ'; er.textContent = e === 'login' ? 'पहले एडमिन लॉगिन करें।' : 'नहीं बना, फिर कोशिश करें।'; });
       });
