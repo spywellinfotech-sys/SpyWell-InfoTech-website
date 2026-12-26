@@ -8,7 +8,7 @@
 //   POST {action:'send', batch, to:'admin'|'printer'}  admin JWT: mail the files (links; attached for up to 10 kits)
 //   POST {action:'send_admin', batch}  x-lc-key (database): same mail to the admin only
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
+import { PDFDocument, rgb, degrees, StandardFonts } from "npm:pdf-lib@1.17.1";
 import qrcode from "npm:qrcode-generator@1.4.4";
 import * as hb from "npm:harfbuzzjs@1.6.4";
 import { zipSync } from "npm:fflate@0.8.2";
@@ -64,7 +64,7 @@ const FILES: Record<string, { label: string; name: string }> = {
   front: { label: "कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
   back: { label: "कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
   stickers: { label: "QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 5 स्टिकर, उसी Kit ID के)", name: "stickers-1.5x2in" },
-  labels: { label: "किट बॉक्स लेबल 3x4 इंच", name: "box-labels-3x4in" },
+  labels: { label: "लिफ़ाफ़े का स्टिकर 4 इंच (कार्ड के पीछे वाला डिज़ाइन + Kit ID, कोई किट QR नहीं)", name: "envelope-stickers-4in" },
   list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
 };
 const kitUrl = (kid: string) => SITE + "/" + kid;
@@ -138,7 +138,8 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
   const cards = d.rows.flatMap((r: any) => r.cards.map((c: any) => ({ title: "LiveCard", url: kitUrl(c.kid), link: "livecard.in/" + c.kid, nfc: c.kind === "nfc" })));
   const plain = [{ title: "LiveCard", url: SITE, link: "livecard.in", nfc: false }];
   if (f === "front") return { bytes: await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: cards.length ? cards : plain, lcid: "", noBack: true }), type: "application/pdf" };
-  if (f === "back") return { bytes: await addAppQr(lib(), await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: plain, lcid: "", noFront: true }), { url: SITE + "/getapp/", fontXB }), type: "application/pdf" };
+  const backPdf = async () => await addAppQr(lib(), await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: plain, lcid: "", noFront: true }), { url: SITE + "/getapp/", fontXB });
+  if (f === "back") return { bytes: await backPdf(), type: "application/pdf" };
   if (f === "stickers") {
     // one sticker per kit is built, then placed side by side as many times as the kit has stickers (all the same Kit ID)
     const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit stickers"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
@@ -152,9 +153,22 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
     return { bytes: await doc.save(), type: "application/pdf" };
   }
   if (f === "labels") {
-    const out: Uint8Array[] = [];
-    for (const r of d.rows) if (r.kid) out.push(await buildQrPdf(lib(), { fontXB, fontB, logo, wIn: 3, hIn: 4, title: (d.ty?.name || "LiveCard Kit") + " · " + r.kid, url: kitUrl(r.kid), lcid: "" }));
-    return { bytes: await merge(out), type: "application/pdf" };
+    // John 26 Dec 2026: "Ek envelope pe upar sticker lagana hai", "card pe jo back side pe design hai vo lagwa do", "KIT KA QR nhi",
+    // "Vo sealed envelope me jayega", "Koi or use kar sakte hai": the card back design (with the app QR), turned upright and 4 in wide
+    // (+1.5 mm bleed), with only the kit number (LC-PV-000001) printed small. No Kit-ID QR or LCK link outside the sealed envelope:
+    // the kit number opens nothing (only the retailer's own panel finds it); activation needs the card's QR inside.
+    const bp = await backPdf(), src = await PDFDocument.load(bp), sp = src.getPage(0), w = sp.getWidth(), h = sp.getHeight();
+    const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit envelope stickers"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
+    const [ep] = await doc.embedPdf(bp, [0]), font = await doc.embedFont(StandardFonts.HelveticaBold);
+    const s = (4 * 72 + 2 * 1.5 * 72 / 25.4) / h, PW = h * s, PH = w * s;
+    for (const r of d.rows) {
+      const pg = doc.addPage([PW, PH]);
+      pg.drawPage(ep, { x: PW, y: 0, width: w * s, height: h * s, rotate: degrees(90) });
+      const t = "Kit: " + r.code, z = 7, tw = font.widthOfTextAtSize(t, z) + 10, bx = PW - tw - 12, by = 12;
+      pg.drawRectangle({ x: bx, y: by, width: tw, height: 13, color: rgb(1, 1, 1), opacity: 0.94, borderColor: rgb(0.9, 0.08, 0.12), borderWidth: 0.6 });
+      pg.drawText(t, { x: bx + 5, y: by + 4, size: z, font, color: rgb(0.6, 0.04, 0.07) });
+    }
+    return { bytes: await doc.save(), type: "application/pdf" };
   }
   const csv = ["kit,kit_id,card,qr_link,nfc_write_link"].concat(d.rows.flatMap((r: any) => r.cards.map((c: any) => [r.code, c.kid, c.item + " " + String(c.kind).toUpperCase(), kitUrl(c.kid), c.kind === "nfc" ? kitUrl(c.kid) + "?n=1" : ""].join(",")))).join("\n");
   return { bytes: new TextEncoder().encode("\ufeff" + csv), type: "text/csv; charset=utf-8" };
@@ -214,8 +228,9 @@ async function send(batchId: number, to: string, uid: string | null) {
 <ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
 <li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
 <li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
-<li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)। लेबल: हर किट का एक 3 x 4 इंच लेबल।</li>
-<li>एक किट = कार्ड + उसी Kit ID वाले स्टिकर + उसी Kit ID वाला लेबल, एक पैकेट में। Kit ID हर QR के नीचे छपी है।</li>
+<li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)।</li>
+<li>लिफ़ाफ़े का स्टिकर: 4 इंच चौड़ा, कार्ड के पीछे वाला डिज़ाइन, नीचे छोटा किट नंबर (LC-PV-000001)। इस पर कोई QR नहीं जो कार्ड खोले।</li>
+<li>एक किट = कार्ड + उसी Kit ID वाले स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
 ${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
 </ul>${links.join("")}
 <p style="color:#999;font-size:12px;margin-top:14px">LiveCard.in · एडमिन पैनल से भेजा गया · admin@livecard.in</p></div>`;

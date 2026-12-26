@@ -32,7 +32,7 @@
       '<div class="tile"><b>' + ME.activated + '</b><small>चालू कार्ड</small></div><div class="tile"><b>' + ME.pending + '</b><small>भुगतान बाकी</small></div>' +
       '<div class="tile"><b>' + inr(m.held) + '</b><small>मार्जिन (रुका, 10 दिन)</small></div><div class="tile"><b>' + inr(m.approved) + '</b><small>मार्जिन मिलने वाला</small></div><div class="tile"><b>' + inr(m.paid) + '</b><small>मार्जिन मिल चुका</small></div></div>' +
       '<div class="card" id="order"><div class="skel" style="height:120px"></div></div>' +
-      '<div class="card"><h2>' + ic('scan') + 'किट खोजें</h2><div class="row"><input class="t" id="q" placeholder="Kit ID (LC-BZ-000001) या QR लिंक" style="flex:3"><button class="btn sm" id="fs" style="flex:1">खोजें</button></div>' +
+      '<div class="card"><h2>' + ic('scan') + 'किट खोजें</h2><div class="row"><input class="t" id="q" placeholder="किट नंबर (लिफ़ाफ़े पर, जैसे LC-PV-000001)" style="flex:3"><button class="btn sm" id="fs" style="flex:1">खोजें</button></div>' +
       ('BarcodeDetector' in window ? '<button class="btn ghost full" id="cam" style="margin-top:10px">' + ic('qr') + 'कैमरा से QR स्कैन करें</button><video id="vd" playsinline muted style="display:none;width:100%;border-radius:14px;margin-top:10px"></video>' : '') +
       '<div id="kit"></div></div>' +
       '<div class="card"><h2>' + ic('box') + 'मेरा किट स्टॉक</h2>' + list(ME.kits) + '</div>' +
@@ -142,7 +142,8 @@
         return '<label class="item"><div class="ic">' + K.kindIc(i.kind) + '</div><div class="nm"><b>' + K.kindName(i.kind) + '</b><small>' + esc(i.code) + ' · ' + inr(i.fee) + '</small></div>' + pill(i.status === 'ACTIVE' ? 'ACTIVE' : i.status === 'PENDING' ? 'PENDING' : r.kit_status === 'RETAILER' ? 'RETAILER' : 'SOLD') +
           (free.indexOf(i) >= 0 ? '<input type="checkbox" data-c="' + esc(i.code) + '"' + (free[0] === i ? ' checked' : '') + '>' : '') + '</label>'; }).join('') +
       (r.kit_status === 'RETAILER' ? '<div class="row" style="margin-top:10px"><input class="t" id="kp" inputmode="numeric" placeholder="किट किस दाम में बेचा (₹)"><button class="btn ghost sm" id="sell">बिक्री दर्ज करें</button></div>' : '') +
-      (free.length && r.live ? '<div class="card" style="margin:12px 0 0;box-shadow:none"><h2>' + ic('user') + 'ग्राहक का कार्ड चालू करें</h2>' +
+      (free.length && r.live && !r.by_qr ? '<div style="margin-top:12px;display:flex;gap:8px;align-items:flex-start;background:#fff7ed;color:#9a3412;border-radius:12px;padding:10px 12px;font-size:14px">' + ic('qr') + '<span>ग्राहक का कार्ड चालू करने के लिए लिफ़ाफ़ा खोलें और <b>कार्ड का QR कैमरा से स्कैन करें</b>। किट नंबर लिखकर कार्ड चालू नहीं होता।</span></div>' :
+       free.length && r.live ? '<div class="card" style="margin:12px 0 0;box-shadow:none"><h2>' + ic('user') + 'ग्राहक का कार्ड चालू करें</h2>' +
         '<label class="f">ग्राहक का नाम</label><input class="t" id="cn" maxlength="80"><label class="f">ग्राहक का मोबाइल</label><input class="t" id="cm" inputmode="numeric" maxlength="13">' +
         '<label class="f">ग्राहक का ईमेल <small>(वैकल्पिक, खाते से जोड़ने के लिए)</small></label><input class="t" id="ce" type="email" maxlength="120"><label class="f">व्यवसाय <small>(वैकल्पिक)</small></label><input class="t" id="cb" maxlength="80">' +
         '<label class="ck"><input type="checkbox" id="cc"> <span>ग्राहक को फ़ीस और शर्तें बता दी हैं। ग्राहक भुगतान से पहले अपने फ़ोन पर भी सहमति देगा।</span></label>' +
