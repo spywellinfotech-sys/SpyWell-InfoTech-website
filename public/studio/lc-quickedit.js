@@ -421,18 +421,91 @@
       if (lb('address')) kl(lb('address'), String(FL.address[1]), 'पता');
     }
     /* ---------- colour ---------- */
-    var cc = card('🎨 रंग चुनें'), crow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); cc.appendChild(crow);
-    var curC = ''; COLORS.forEach(function (x) { if (x[2] && C.style.ac === x[2].ac && C.style.bg === x[2].bg) curC = x[0]; });
-    var sw = [];
-    COLORS.forEach(function (x) {
-      var b = btn('display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:0;border:0;background:none;font-size:11.5px;font-weight:700;color:#444', '');
-      var dot = el('span', 'display:block;width:46px;height:46px;border-radius:50%;box-sizing:border-box;' + (x[2] ? 'background:linear-gradient(135deg,' + x[2].ac + ' 0 55%,' + x[2].bg + ' 55%);border:1px solid #ddd' : 'background:conic-gradient(#d4141c,#f5b301,#16a34a,#1a56db,#7c3aed,#d4141c)'));
-      b.appendChild(dot); b.appendChild(el('span', '', x[1]));
-      function mark() { dot.style.boxShadow = curC === x[0] ? '0 0 0 3px #fff,0 0 0 5px #d4141c' : 'none'; }
-      sw.push(mark); mark();
-      b.onclick = function () { curC = x[0]; if (x[2]) { C.style.bg = x[2].bg; C.style.fg = x[2].fg; C.style.ac = x[2].ac; var fk = (window.StudioRender && window.StudioRender.ACFLIP || {})[x[2].ac]; if (fk) C.style.flip = fk; else delete C.style.flip; } else { delete C.style.bg; delete C.style.fg; delete C.style.ac; delete C.style.flip; } dirty = true; sw.forEach(function (m) { m(); }); };
-      crow.appendChild(b);
-    });
+    /* 26 Dec 2026 (John: "Theme color me Picker laga do", "Usme Do jagah ke color change karne ka option ho, Card color, and Background color"):
+       two separate choices, each with ready colours + "अपना रंग" picker (hue + shade sliders + colour code).
+       Card colour -> style.flip (preset theme) or style.flip 'custom' + style.fc; style.cbase = chosen card colour; style.ac = card colour made readable on the background.
+       Background colour -> style.bg; style.fg = dark or light text to stay readable. Print design (PVC/NFC) is not touched. */
+    var RR = R();
+    var hasCP = !!(RR.customFront && RR.mixHex && RR.lumHex);
+    var CARDP = COLORS.filter(function (x) { return x[2]; }).map(function (x) { return [x[0], x[1], x[2].ac]; });
+    var BGP = [['white', 'सफ़ेद', '#ffffff'], ['cream', 'क्रीम', '#fdf6e8'], ['pinkl', 'हल्का गुलाबी', '#fff5f8'], ['bluel', 'हल्का नीला', '#eef5ff'], ['greenl', 'हल्का हरा', '#f4fbf6'], ['purplel', 'हल्का बैंगनी', '#faf5ff'], ['yellowl', 'हल्का पीला', '#fffbe6'], ['grey', 'ग्रे', '#f1f1f1'], ['black', 'काला', '#1c1c1e'], ['navy', 'गहरा नीला', '#0f1b33']];
+    function lum(x) { return hasCP ? RR.lumHex(x) : 0.5; }
+    function contrast(a, b) { var A = lum(a), B = lum(b); return (Math.max(A, B) + 0.05) / (Math.min(A, B) + 0.05); }
+    function h2x(h, sat, l) { h /= 360; var q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p2 = 2 * l - q; function f(t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p2 + (q - p2) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p2 + (q - p2) * (2 / 3 - t) * 6 : p2; } return '#' + [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(function (v) { v = Math.round(v * 255); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+    function x2h(x) { var c = String(x || '#1a56db').replace('#', ''), r = parseInt(c.slice(0, 2), 16) / 255, g = parseInt(c.slice(2, 4), 16) / 255, b = parseInt(c.slice(4, 6), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, sat = 0;
+      if (d) { sat = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return { h: h, s: sat, l: l }; }
+    function cardBase() { var s = C.style; return s.cbase || (s.flip === 'custom' && s.fc) || s.ac || ''; }
+    function pageBg() { return C.style.bg || '#ffffff'; }
+    /* accent = card colour, darkened or lightened until it reads on the background */
+    function fixAc() { var base = cardBase(); if (!base || !hasCP) return; var bg = pageBg(), dk = lum(bg) < 0.3, ac = base, n = 0;
+      while (contrast(ac, bg) < 3.2 && n++ < 14) ac = RR.mixHex(ac, dk ? '#ffffff' : '#000000', 0.12); C.style.ac = ac; }
+    var cc = card('🎨 रंग चुनें');
+    /* live preview: page background with the card on it */
+    var pvBox = el('div', 'border-radius:14px;padding:14px;border:1px solid #e5e0e0;margin-bottom:6px'); cc.appendChild(pvBox);
+    var pvCard = el('div', 'height:78px;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.25)'); pvBox.appendChild(pvCard);
+    pvCard.appendChild(el('span', '', String(C.fields.name || 'LiveCard')));
+    var pvTx = el('div', 'margin-top:8px;font-size:13px;font-weight:700;text-align:center', T('बैकग्राउंड पर लिखावट ऐसी दिखेगी')); pvBox.appendChild(pvTx);
+    function paintPv() {
+      var s = C.style, F = RR.FLIPTH || {}, fk = s.flip || (RR.ACFLIP || {})[String(s.ac || '').toLowerCase()] || 'red', bgc = F.red ? F.red[1] : '#d4141c', dark = false;
+      if (s.flip === 'custom' && s.fc && hasCP) { var cf = RR.customFront(s.fc); bgc = cf.bg; dark = cf.dark; } else if (F[fk]) bgc = F[fk][1];
+      pvCard.style.background = bgc; pvCard.style.color = dark ? '#1a1212' : '#fff';
+      pvBox.style.background = s.bg || '#ffffff'; pvTx.style.color = s.fg || '#1f1f1f';
+      if (!s.bg) pvTx.textContent = T('बैकग्राउंड: डिज़ाइन वाला'); else pvTx.textContent = T('बैकग्राउंड पर लिखावट ऐसी दिखेगी');
+    }
+    /* one row of round swatches + "अपना रंग" with its picker panel */
+    function colourRow(title, items, isCur, pick, custom) {
+      cc.appendChild(el('div', 'font-weight:800;font-size:14.5px;color:#7a0a10;margin:14px 0 8px', T(title)));
+      var row = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); cc.appendChild(row); var marks = [];
+      items.forEach(function (x) {
+        var b = btn('display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:0;border:0;background:none;font-size:11.5px;font-weight:700;color:#444', '');
+        var dot = el('span', 'display:block;width:46px;height:46px;border-radius:50%;box-sizing:border-box;border:1px solid #ddd;background:' + x[3]);
+        b.appendChild(dot); b.appendChild(el('span', '', x[1]));
+        marks.push(function () { dot.style.boxShadow = isCur() === x[0] ? '0 0 0 3px #fff,0 0 0 5px #d4141c' : 'none'; });
+        b.setAttribute('data-cp', custom.id + ':' + (x[0] || 'def'));
+        b.onclick = function () { pick(x); if (pan) pan.style.display = 'none'; dirty = true; all(); }; row.appendChild(b);
+      });
+      var pan = null;
+      if (hasCP) {
+        var b = btn('display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;padding:0;border:0;background:none;font-size:11.5px;font-weight:700;color:#444', '');
+        var dot = el('span', 'display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;box-sizing:border-box;border:1px solid #ddd;font-size:20px;color:#fff;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.6)', '＋');
+        b.setAttribute('data-cpk', custom.id); b.appendChild(dot); b.appendChild(el('span', '', T('अपना रंग'))); row.appendChild(b);
+        marks.push(function () { var on = isCur() === 'custom', v = custom.get(); dot.style.background = on && v ? v : 'conic-gradient(#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)'; dot.textContent = on && v ? '' : '＋'; dot.style.boxShadow = on ? '0 0 0 3px #fff,0 0 0 5px #d4141c' : 'none'; });
+        pan = el('div', 'display:none;margin-top:10px;border:1.5px solid #eee;border-radius:14px;padding:12px;background:#fcfafa'); cc.appendChild(pan);
+        var HS = { h: 210, s: 0.85, l: 0.45 };
+        function rng(lbl, bg, max) { pan.appendChild(el('div', 'font-size:13px;font-weight:700;color:#555;margin:4px 0 6px', T(lbl))); var r = el('input', 'display:block;width:100%;height:26px;margin:0 0 10px;border-radius:99px;-webkit-appearance:none;appearance:none;background:' + bg + ';border:1px solid #ddd;padding:0'); r.type = 'range'; r.min = 0; r.max = max; r.step = 1; r.className = 'lc-cpk'; pan.appendChild(r); return r; }
+        var hr = rng('रंग', 'linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)', 360), lr = rng('हल्का / गहरा', '#ccc', 100);
+        var hx = el('input', 'display:block;width:100%;box-sizing:border-box;margin:2px 0 0;padding:10px 12px;border:1.5px solid #d9d4d4;border-radius:12px;font:16px monospace;text-transform:uppercase'); hx.maxLength = 7; hx.placeholder = '#1A56DB'; hx.setAttribute('data-cpk-hex', custom.id); pan.appendChild(hx);
+        pan.appendChild(el('div', 'font-size:12px;color:#777;margin-top:6px', T('चाहें तो रंग का कोड (#1A56DB जैसा) भी लिख सकते हैं।')));
+        function shade() { lr.style.background = 'linear-gradient(90deg,' + h2x(HS.h, HS.s, 0.1) + ',' + h2x(HS.h, HS.s, 0.5) + ',' + h2x(HS.h, HS.s, 0.96) + ')'; }
+        function setFrom(x) { var q = x2h(x); HS = { h: q.h, s: q.s < 0.12 ? (q.l > 0.9 || q.l < 0.1 ? 0 : 0.85) : q.s, l: q.l }; hr.value = Math.round(HS.h); lr.value = Math.round(HS.l * 100); hx.value = String(x).toUpperCase(); shade(); }
+        function use(x) { custom.set(x.toLowerCase()); dirty = true; all(); }
+        function fromS() { HS.h = +hr.value; HS.l = +lr.value / 100; if (HS.s < 0.12) HS.s = 0.85; shade(); var x = h2x(HS.h, HS.s, HS.l); hx.value = x.toUpperCase(); use(x); }
+        hr.oninput = fromS; lr.oninput = fromS;
+        hx.oninput = function () { var v = hx.value.trim(); if (v && v[0] !== '#') v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { var q = x2h(v); HS = { h: q.h, s: q.s, l: q.l }; hr.value = Math.round(q.h); lr.value = Math.round(q.l * 100); shade(); use(v); } };
+        b.onclick = function () { if (pan.style.display === 'none') { pan.style.display = ''; var st = custom.get() || custom.start(); setFrom(st); use(st); try { I18N.apply && I18N.apply(pan); } catch (e) { } } else pan.style.display = 'none'; };
+        if (isCur() === 'custom' && custom.get()) setTimeout(function () { setFrom(custom.get()); }, 0);
+      }
+      return marks;
+    }
+    var M = [];
+    function all() { M.forEach(function (m) { m(); }); paintPv(); }
+    var FT = RR.FLIPTH || {}, AF = RR.ACFLIP || {};
+    var cardItems = [['', 'डिज़ाइन वाला', '', 'conic-gradient(#d4141c,#f5b301,#16a34a,#1a56db,#7c3aed,#d4141c)']].concat(CARDP.map(function (x) { var fk = AF[x[2]]; return [x[0], x[1], x[2], fk && FT[fk] ? FT[fk][1] : x[2]]; }));
+    function curCard() { var s = C.style; if (s.flip === 'custom' && s.fc) return 'custom'; var b = String(s.cbase || s.ac || '').toLowerCase(); for (var i = 0; i < CARDP.length; i++) if (CARDP[i][2] === b) return CARDP[i][0];
+      if (s.flip) for (var j = 0; j < CARDP.length; j++) if (AF[CARDP[j][2]] === s.flip) return CARDP[j][0]; return ''; }
+    M = M.concat(colourRow('💳 कार्ड का रंग', cardItems, curCard, function (x) {
+      var s = C.style; delete s.fc;
+      if (!x[2]) { delete s.flip; delete s.ac; delete s.cbase; return; }
+      s.cbase = x[2]; var fk = AF[x[2]]; if (fk) s.flip = fk; else delete s.flip; fixAc();
+    }, { id: 'card', get: function () { return C.style.flip === 'custom' ? C.style.fc : ''; }, start: function () { return cardBase() || '#1a56db'; },
+      set: function (x) { var s = C.style; s.flip = 'custom'; s.fc = x; s.cbase = x; fixAc(); } }));
+    var bgItems = [['', 'डिज़ाइन वाला', '', 'linear-gradient(135deg,#fff 0 50%,#eee 50%)']].concat(BGP.map(function (x) { return [x[0], x[1], x[2], x[2]]; }));
+    function curBg() { var b = String(C.style.bg || '').toLowerCase(); if (!b) return ''; for (var i = 0; i < BGP.length; i++) if (BGP[i][2] === b) return BGP[i][0]; return 'custom'; }
+    function setBg(x) { var s = C.style; if (!x) { delete s.bg; delete s.fg; } else { s.bg = x; s.fg = lum(x) < 0.3 ? '#f2efe6' : '#1f1f1f'; } fixAc(); }
+    M = M.concat(colourRow('🖼️ बैकग्राउंड का रंग', bgItems, curBg, function (x) { setBg(x[2]); },
+      { id: 'bg', get: function () { return curBg() === 'custom' ? C.style.bg : ''; }, start: function () { return C.style.bg || '#eef5ff'; }, set: function (x) { setBg(x); } }));
+    if (!document.getElementById('lc-cpk-css')) { var cpcs = document.createElement('style'); cpcs.id = 'lc-cpk-css'; cpcs.textContent = '.lc-cpk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #333;box-shadow:0 1px 4px rgba(0,0,0,.4)}.lc-cpk::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #333}'; document.head.appendChild(cpcs); }
+    all();
     /* ---------- more (optional, folded away) ---------- */
     det = el('details', 'background:#fff;border-radius:16px;padding:0;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)');
     var sm = el('summary', 'padding:14px;font-weight:800;font-size:16px;color:#7a0a10;cursor:pointer', '➕ और जानकारी (चाहें तो)'); det.appendChild(sm);

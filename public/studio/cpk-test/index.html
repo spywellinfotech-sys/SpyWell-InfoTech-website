@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>LiveCard colour test</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:Poppins,Hind,system-ui,sans-serif}#bar{display:flex;gap:6px;padding:8px;flex-wrap:wrap}#bar button{padding:8px 10px;border-radius:10px;border:1px solid #ccc;background:#fff;font-weight:700}#box{max-width:440px;margin:0 auto}</style>
+</head><body>
+<!-- 26 Dec 2026: internal test page for the card / background colour pickers (no login, nothing saved). -->
+<div id="bar"><button id="ed">✏️ एडिटर</button><button id="c1">कार्ड 1</button><button id="c2">कार्ड 2</button></div>
+<div id="box"></div>
+<script src="/studio/render.js?v=20261226cp"></script><script src="/studio/lc-quickedit.js?v=20261226cp"></script>
+<script>
+(function(){
+  var base={fields:{name:'Balesh Dhiman',mobile:'9837900303',whatsapp:'9837900303',business:'SpyWell InfoTech',designation:'Manager',dealsin:'Software, Mobile Apps and Website development',city:'Saharanpur',address:'Behat Road',email:'admin@livecard.in'},images:{},style:{}};
+  var S={c1:{style:{flip:'custom',fc:'#0f9d8a',cbase:'#0f9d8a',ac:'#0b7a6b',bg:'#fffbe6',fg:'#1f1f1f'}},c2:{style:{flip:'custom',fc:'#f5c518',cbase:'#f5c518',ac:'#8a6d00',bg:'#0f1b33',fg:'#f2efe6'}}};
+  var cur=JSON.parse(JSON.stringify(base));
+  function show(cj){var b=document.getElementById('box');b.innerHTML='';document.body.style.background=(cj.style&&cj.style.bg)||'#fff';StudioRender.render(b,'visiting',{},cj,{});}
+  function q(t){var o={_u:null,select:function(){return o},eq:function(){return o},order:function(){return o},limit:function(){return o},insert:function(){return o},
+    update:function(u){o._u=u;if(t==='studio_designs'&&u.content_json){cur=u.content_json;setTimeout(function(){show(cur)},300)}return o},
+    single:async function(){return{data:t==='studio_designs'?(o._u?{id:'x'}:{id:'x',user_id:'u',product_type:'visiting',title:'t',status:'published',slug:'test',template_id:null,content_json:JSON.parse(JSON.stringify(cur))}):null,error:null}},
+    maybeSingle:async function(){return{data:null,error:null}},then:function(r){r({data:[],error:null})}};return o}
+  var sb={from:q,rpc:async function(){return{data:null,error:null}},auth:{getUser:async function(){return{data:{user:{id:'u'}}}},getSession:async function(){return{data:{session:null}}}},storage:{from:function(){return{upload:async function(){return{error:{message:'test'}}}}}}};
+  document.getElementById('ed').onclick=function(){LCQuickEdit.open(sb,'x',{done:function(){show(cur)}})};
+  ['c1','c2'].forEach(function(k){document.getElementById(k).onclick=function(){var c=JSON.parse(JSON.stringify(base));c.style=S[k].style;show(c)}});
+  var m=/[?&]c=(c1|c2)/.exec(location.search);if(m)document.getElementById(m[1]).click();else if(/[?&]e=1/.test(location.search))document.getElementById('ed').click();else show(cur);
+})();
+</script></body></html>

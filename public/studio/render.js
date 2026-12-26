@@ -323,7 +323,7 @@
       weight: [400, 500, 600, 700].indexOf(+s.weight) >= 0 ? +s.weight : 0, align: ['left', 'center', 'right'].indexOf(s.align) >= 0 ? s.align : '',
       fg: col(s.fg, ''), bg: col(s.bg, ''), ac: col(s.ac, ''),
       anim: ['rich', 'soft', 'none'].indexOf(s.anim) >= 0 ? s.anim : '', petal: PETALS.indexOf(s.petal) >= 0 ? s.petal : '',
-      kind: (s.kind === 'portfolio' || s.kind === 'student') ? s.kind : '', lang: CLANGS.indexOf(s.lang) >= 0 ? s.lang : '', layout: LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : '', ornament: ORNAMENTS.indexOf(s.ornament) >= 0 ? s.ornament : '', flip: FLIPTH[s.flip] ? s.flip : '' };
+      kind: (s.kind === 'portfolio' || s.kind === 'student') ? s.kind : '', lang: CLANGS.indexOf(s.lang) >= 0 ? s.lang : '', layout: LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : '', ornament: ORNAMENTS.indexOf(s.ornament) >= 0 ? s.ornament : '', flip: FLIPTH[s.flip] ? s.flip : (s.flip === 'custom' && col(s.fc, '') ? 'custom' : ''), fc: col(s.fc, '') };
     var im = c.images && typeof c.images === 'object' ? c.images : {};
     (IMAGES[type] || []).forEach(function (d) { var x = im[d[0]] && typeof im[d[0]] === 'object' ? im[d[0]] : {}; var u = img(x.url); if (u) out.images[d[0]] = { url: u, size: num(x.size, 40, 340, d[2]), pos: num(x.pos, 0, 100, 50) }; });
     return out;
@@ -847,6 +847,11 @@
   // 25 Dec 2026 (John: "theme Color Change karne ke option nahi chal rahe sab ko ye red color ka hi card ka option hai"):
   // the app's Edit screen colour (style.ac) never reached the card front; map it to the card theme when no theme is saved.
   var ACFLIP = { '#8b1a2b': 'red', '#d4141c': 'red', '#1a56db': 'blue', '#1b8a4b': 'green', '#c9a227': 'black', '#7c3aed': 'purple', '#ea6a0a': 'orange', '#0f8b84': 'teal', '#db2777': 'pink', '#f5b301': 'navy' };
+  // 26 Dec 2026 (John: "Theme color me Picker laga do"): any colour picked by the user (style.flip 'custom', style.fc) -> card front gradient.
+  function hexRgb(h) { h = String(h || '').replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function mixHex(h, to, t) { var a = hexRgb(h), b = hexRgb(to); return '#' + a.map(function (x, i) { var v = Math.round(x + (b[i] - x) * t); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function lumHex(h) { var c = hexRgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function customFront(fc) { return { bg: 'linear-gradient(135deg,' + mixHex(fc, '#000000', 0.45) + ',' + fc + ' 60%,' + mixHex(fc, '#ffffff', 0.3) + ')', dark: lumHex(fc) > 0.45 }; }
   function acTheme(st) { return (st && ACFLIP[String(st.ac || '').toLowerCase()]) || ''; }
   function palTheme(pal) {
     if (!pal) return ''; var c = String(pal.bg || pal.ac || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(c)) return '';
@@ -889,7 +894,7 @@
       '[data-act=savecontact]{display:block!important;width:100%!important;flex:1 1 100%!important;box-sizing:border-box!important;background:linear-gradient(135deg,#16a34a,#0f7a37)!important;color:#fff!important;border:0!important;border-radius:14px!important;padding:13px 14px!important;font-weight:800!important;font-size:16px!important;box-shadow:0 6px 16px rgba(22,163,74,.35)!important;cursor:pointer;animation:svpl 2.2s ease-in-out 3}@keyframes svpl{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}.fl-bt{display:block;width:100%;text-align:center;margin-top:10px;padding:12px;border-radius:14px;font-weight:800;font-size:15px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;box-sizing:border-box}';
       document.head.appendChild(cs); }
     var w = el('div', 'fl-wrap'), sc = el('div', 'fl-sc'), inn = el('div', 'fl-in'), fr = el('div', 'fl-f'), bk = el('div', 'fl-b');
-    var fth = FLIPTH[(d.style && d.style.flip) || acTheme(d.style) || palTheme(opts && opts.__pal) || 'red'] || FLIPTH.red; fr.style.background = fth[1]; if (d.style && d.style.flip === 'black') fr.style.border = '1.5px solid #c9a646';
+    var fth = FLIPTH[(d.style && d.style.flip) || acTheme(d.style) || palTheme(opts && opts.__pal) || 'red'] || FLIPTH.red; fr.style.background = fth[1]; if (d.style && d.style.flip === 'custom' && d.style.fc) { var cf = customFront(d.style.fc); fr.style.background = cf.bg; if (cf.dark) { fr.style.color = '#1a1212'; fr.classList.add('fl-dk'); } } if (d.style && d.style.flip === 'black') fr.style.border = '1.5px solid #c9a646';
     if (d.images.logo) { var lg = picture('fl-lg', d.images.logo, 'logo'); lg.style.width = 'auto'; fr.appendChild(lg); } else fr.appendChild(el('span', 'fl-chip'));
     fr.appendChild(el('span', 'fl-nfc', '📶'));
     if (d.images.photo) { var ph = picture('pf-ph', d.images.photo, 'circle'); fr.appendChild(ph); }
@@ -1519,7 +1524,7 @@
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
-  window.StudioRender = { autoLang: autoLang, saveVcard: saveVcard, FLIPTH: FLIPTH, ACFLIP: ACFLIP, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
+  window.StudioRender = { autoLang: autoLang, saveVcard: saveVcard, FLIPTH: FLIPTH, ACFLIP: ACFLIP, customFront: customFront, mixHex: mixHex, lumHex: lumHex, uiKeys: uiKeys, shareInvite: shareInvite, fieldsFor: fieldsFor, presetsFor: presetsFor, OCCASIONS: OCCASIONS, INV_PRICE: INV_PRICE, render: render, site: site, CLANGS: CLANGS, normalize: normalize, invalid: invalid, title: title, isEmpty: isEmpty, V: V,
     FIELDS: FIELDS, DEF_HOURS: DEF_HOURS, IMAGES: IMAGES, FONTS: FONTS, SAMPLE: SAMPLE, EVENT_PRESETS: EVENT_PRESETS, MAX_EVENTS: MAX_EVENTS, MAX_SERVICES: MAX_SERVICES, MAX_HIGH: MAX_HIGH, svParts: svParts, BUCKET: BUCKET,
     payInfo: payInfo, payPanel: payPanel, paySheet: paySheet, payImage: payImage, payUri: payUri, payLink: payLink };
 })();
