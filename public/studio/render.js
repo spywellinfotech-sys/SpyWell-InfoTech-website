@@ -204,18 +204,22 @@
     var g = el('div', 'sr-act sr-share');
     function sa(label, href, act) { g.appendChild(actA(link('', label, href), act)); }
     function sb(label, act, fn) { var a = link('', label, '#'); a.onclick = function (ev) { ev.preventDefault(); try { fn(a); } catch (x) { } }; a.setAttribute('role', 'button'); g.appendChild(actA(a, act)); }
-    sa('💬 WhatsApp', 'https://wa.me/?text=' + e(msg), 'share-wa'); g.lastChild.style.cssText = 'background:#e7f8ee;border:1px solid #1ea952;color:#0b6b32;'; (function (n) { n.style.setProperty('color', '#0b6b32', 'important'); var q = n.querySelectorAll ? n.querySelectorAll('a,span,b') : []; for (var i = 0; i < q.length; i++) q[i].style.setProperty('color', '#0b6b32', 'important'); })(g.lastChild);
-    var NV = null; try { NV = window.ViNative || (window.parent && window.parent !== window && window.parent.ViNative) || null; } catch (x) { }
-    if (NV && NV.openWa) { sb('🛍 WhatsApp Business', 'share-wab', function () { if (!NV.openWa('', msg, true)) NV.shareText(msg); }); g.lastChild.style.cssText = 'background:#075e54;border:1px solid #075e54;color:#fff;'; }
-    if (NV && NV.shareText) sb(T('📤 और विकल्प'), 'share-native', function () { NV.shareText(msg); });
-    else if (navigator.share) sb(T('📤 और विकल्प'), 'share-native', function () { navigator.share({ title: nm, text: nm, url: url }); });
-    sa('✉️ SMS', 'sms:?&body=' + e(msg), 'share-sms');
-    sa('📘 Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + e(url), 'share-fb');
-    sb(T('🔗 लिंक कॉपी'), 'share-copy', function (a) {
-      var done = function () { var o = a.textContent; a.textContent = T('✓ कॉपी हो गया'); setTimeout(function () { a.textContent = o; }, 1800); };
+    // John 26 Dec ("हाँ, ऐसे कर दो"): one WhatsApp button (phone asks if both apps are there), no WhatsApp Business / More options, real logos
+    function ico(svgIn, bg) { return '<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.35em;height:1.35em;border-radius:.35em;margin-right:.4em;vertical-align:-.3em;background:' + bg + '">' + svgIn + '</span>'; }
+    function si(a, html, txt) { a.innerHTML = html + '<span>' + txt + '</span>'; a.style.setProperty('white-space', 'nowrap'); a.style.setProperty('display', 'inline-flex'); a.style.setProperty('align-items', 'center'); a.style.setProperty('justify-content', 'center'); a.setAttribute('aria-label', txt); a.style.setProperty('flex', '1 1 40%'); return a; }
+    var WAI = ico(SOCSVG.wa.replace(/width="22" height="22"/, 'width="80%" height="80%"').replace('fill="#fff"', 'fill="#fff"'), '#25D366');
+    var SMI = ico('<svg viewBox="0 0 24 24" width="72%" height="72%" aria-hidden="true"><path fill="#fff" d="M4 3h16a2 2 0 012 2v11a2 2 0 01-2 2H8l-5 4V5a2 2 0 011-2zm3 6.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm5 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm5 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg>', '#34a853');
+    var FBI = ico(SOCSVG.fb.replace(/width="22" height="22"/, 'width="80%" height="80%"'), '#1877f2');
+    var LKI = ico('<svg viewBox="0 0 24 24" width="74%" height="74%" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1.2-1.2"/></svg>', '#64748b');
+    sa('WhatsApp', 'https://wa.me/?text=' + e(msg), 'share-wa'); si(g.lastChild, WAI, 'WhatsApp'); g.lastChild.style.setProperty('background', '#e7f8ee'); g.lastChild.style.setProperty('border', '1px solid #1ea952'); (function (n) { n.style.setProperty('color', '#0b6b32', 'important'); var q = n.querySelectorAll ? n.querySelectorAll('span') : []; for (var i = 0; i < q.length; i++) if (!q[i].getAttribute('aria-hidden')) q[i].style.setProperty('color', '#0b6b32', 'important'); })(g.lastChild);
+    sa('SMS', 'sms:?&body=' + e(msg), 'share-sms'); si(g.lastChild, SMI, 'SMS');
+    sa('Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + e(url), 'share-fb'); si(g.lastChild, FBI, 'Facebook');
+    var cpT = T('🔗 लिंक कॉपी').replace(/^\S+\s+/, ''), okT = T('✓ कॉपी हो गया');
+    sb(cpT, 'share-copy', function (a) {
+      var done = function () { var lb = a.querySelector('span:not([aria-hidden])'); if (lb) lb.textContent = okT; setTimeout(function () { if (lb) lb.textContent = cpT; }, 1800); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt(url, url); });
       else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (x) { } t.remove(); }
-    });
+    }); si(g.lastChild, LKI, cpT);
     box.appendChild(g); return box;
   }
   function link(cls, text, href) { var a = el('a', cls, text); a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }

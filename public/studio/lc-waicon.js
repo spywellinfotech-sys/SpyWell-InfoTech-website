@@ -36,7 +36,9 @@
     var only = s.replace(m[0], '').trim() === '';
     if (!WORD.test(rest) && !((only || m[1] === '\uD83D\uDCAC') && waCtx(p))) return;
     var after = t.splitText(m.index); after.nodeValue = after.nodeValue.slice(m[0].length);
-    var sp = document.createElement('span'); sp.className = 'lc-waic'; sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', 'WhatsApp');
+    var sp = document.createElement('span'); sp.className = 'lc-waic'; if (WORD.test(rest)) sp.setAttribute('aria-hidden', 'true'); else { sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', 'WhatsApp'); }
+    // short labels: break after the logo, never inside the word ("WhatsA|pp")
+    if ((p.textContent || '').length <= 28) { var bx = (p.closest && p.closest('a,button')) || p; [p, bx].forEach(function (z) { z.style.overflowWrap = 'normal'; z.style.wordBreak = 'normal'; }); }
     var big = only && p.childNodes.length <= 2;
     sp.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;vertical-align:-.16em;width:' + (big ? '1.3em' : '1.15em') + ';height:' + (big ? '1.3em' : '1.15em') + ';line-height:1;flex:none';
     sp.innerHTML = svg(light(p) ? '#fff' : '#25D366');
