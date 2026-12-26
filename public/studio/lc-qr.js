@@ -37,7 +37,8 @@ function mark(x,S,b,X){x.textAlign='center';x.textBaseline='middle';var fs=Math.
   x.textAlign='center';x.font='700 '+Math.round(b*0.11)+'px system-ui,Arial,sans-serif';x.fillStyle='#7a0a10';x.fillText('livecard.in',S/2,S/2+fs*0.9)}
 function draw(cv,url,px,mode,opt){opt=opt||{};var S=window.StudioQR.draw(cv,url,px||900,'H');var x=cv.getContext('2d');
   var tok=(cv.__lcqTok||0)+1;cv.__lcqTok=tok;
-  var b=Math.round(S*0.24),X=Math.round((S-b)/2),r=Math.round(b*0.18),uno=opt.uno?('LC'+('0000000'+String(opt.uno).replace(/\D/g,'')).slice(-7)):'';
+  /* 26 Dec 2026 (John: "QR CODE ME SIRF LIVECARD KA LOGO LC ID NHI"): only the LiveCard logo in the middle, no LC ID text inside the QR. */
+  var b=Math.round(S*0.24),X=Math.round((S-b)/2),r=Math.round(b*0.18),uno='';
   function box(){x.fillStyle='#ffffff';rr(x,X-4,X-4,b+8,b+8,r);x.fill()}
   box();
   return img(ICON).then(function(im){if(cv.__lcqTok!==tok)return cv;
