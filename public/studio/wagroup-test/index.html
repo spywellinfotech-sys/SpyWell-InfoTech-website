@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>WhatsApp ग्रुप बटन टेस्ट | LiveCard</title>
+<style>body{margin:0;background:#f6f7fb;font:15px system-ui,sans-serif;color:#1f2430}.top{background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:14px;font-weight:800;font-size:17px}
+.app .w{max-width:520px;margin:auto;padding:12px}.t{background:#fff;border:1px solid #eceef2;border-radius:16px;padding:14px;margin:0 0 12px;display:flex;gap:10px;align-items:center}.t span{font-size:24px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.g div{background:#fff;border:1px solid #eceef2;border-radius:14px;padding:14px 6px;text-align:center;font-size:13px;font-weight:700}</style>
+<script>
+/* Hidden test page (not linked, noindex): shows lc-wagroup.js with a sample link and a fake signed-in user, nothing is saved.
+   ?ch=1 channel link · ?st=min / ?st=joined · ?pop=1 popup right away */
+(function(){var q=new URLSearchParams(location.search),U=q.get('ch')?'https://whatsapp.com/channel/0029VaSampleSampleSample00':'https://chat.whatsapp.com/SampleSampleSample12';
+try{localStorage.removeItem('lc_wag_min');localStorage.removeItem('lc_wag_join');localStorage.removeItem('lc_wag_pop');if(q.get('st')==='min')localStorage.setItem('lc_wag_min',U);if(q.get('st')==='joined')localStorage.setItem('lc_wag_join',U);if(!q.get('pop'))localStorage.setItem('lc_wag_pop',U)}catch(e){}
+function Q(){var o={select:function(){return o},eq:function(){return o},maybeSingle:function(){return Promise.resolve({data:{v:U}})}};return o}
+window.__lcRsSb={auth:{getSession:function(){return Promise.resolve({data:{session:{user:{id:'test'}}}})}},from:Q,rpc:function(){return Promise.resolve({data:null})}};window.supabase={createClient:function(){return window.__lcRsSb}};
+window.open=function(u){document.title='OPEN '+u;return {}};})();
+</script></head><body>
+<div class="top">LiveCard · होम (टेस्ट)</div>
+<div class="app"><div class="w">
+<div class="t" id="lc-ord-tile"><span>🛒</span><b>मेरे ऑर्डर</b></div>
+<div class="g"><div>✏️ कार्ड बदलें</div><div>📤 शेयर</div><div>📊 व्यू</div><div>🌐 मिनी वेबसाइट</div><div>💰 Partner</div><div>🖨️ PVC/NFC</div></div>
+</div></div>
+<script src="/studio/lc-wagroup.js?v=1"></script>
+<script>if(new URLSearchParams(location.search).get('pop'))setTimeout(function(){},0)</script>
+</body></html>
