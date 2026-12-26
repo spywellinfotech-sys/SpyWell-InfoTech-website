@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#ED1C24">
+<title>अपना LiveCard चालू करें | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<!-- LiveCard kit activation (26 Dec 2026, John's kit spec). Opened by the permanent card/sticker link livecard.in/n/{token} (via nfc_resolve)
+     or the kit box link livecard.in/k/{token}; ?a=CODE = pay page for an activation a retailer started.
+     A card goes live only after the server confirms the Razorpay payment (lc-kit-pay verify -> lc_kit_paid). No personal data is shown before activation. -->
+<link rel="stylesheet" href="/studio/lc-kit.css?v=1">
+</head><body>
+<div class="top"><a class="bk" href="/" aria-label="LiveCard"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></a>
+ <div class="tt"><b>Activate Your LiveCard</b><small>Your digital identity starts here.</small></div><img src="/studio/livecard-logo.png" alt="LiveCard"></div>
+<div class="wrap" id="app"><div class="skel"></div><div class="skel" style="margin-top:12px;height:220px"></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/lc-kit.js?v=1"></script>
+<script>
+(async function () {
+  var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app');
+  var q = new URLSearchParams(location.search);
+  var T = (q.get('t') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+  var A = (q.get('a') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14);
+  var S = null, INFO = null;
+  function hero(t, s, chip) { return '<div class="hero"><h1>' + t + '</h1><p>' + s + '</p>' + (chip ? '<span class="chip">' + chip + '</span>' : '') + '</div>'; }
+  function msg(icon, t, s, extra) { app.innerHTML = '<div class="card msg"><div class="ring">' + ic(icon) + '</div><h2 style="justify-content:center">' + t + '</h2><p class="mut">' + s + '</p>' + (extra || '') + '</div>'; }
+  function done(link) {
+    app.innerHTML = '<div class="card ok"><div class="ring">' + ic('check') + '</div><h2 style="justify-content:center;font-size:21px">आपका LiveCard चालू हो गया</h2>' +
+      '<p class="mut">भुगतान पक्का हो गया। अब यह कार्ड स्कैन या टैप करने पर आपका LiveCard खुलेगा।</p>' +
+      '<div class="row" style="margin-top:14px"><a class="btn green" href="/studio/">' + ic('user') + 'अपना कार्ड बनाएँ / बदलें</a></div>' +
+      (link ? '<div class="row" style="margin-top:10px"><a class="btn ghost" href="' + esc(link) + '">' + ic('card') + 'कार्ड खोलें</a></div>' : '') + '</div>';
+  }
+  function login() {
+    try { sessionStorage.setItem('lc_go', 'activate'); sessionStorage.setItem('lc_act', T || ''); sessionStorage.setItem('lc_act_a', A || ''); } catch (e) { }
+    location.href = '/studio/?go=activate';
+  }
+  try { S = (await K.sb.auth.getSession()).data.session; } catch (e) { }
+
+  // ---- pay page for a code a retailer started (no login needed) ----
+  async function payPage() {
+    var a = await K.rpc('lc_kit_act_info', { p_code: A });
+    if (!a || a.error) { msg('alert', 'एक्टिवेशन नहीं मिला', K.err(a)); return; }
+    if (a.status === 'ACTIVE') { done(a.link && a.link.indexOf('/v/') === 0 ? a.link : ''); return; }
+    if (a.status !== 'PENDING') { msg('clock', a.status === 'EXPIRED' ? 'भुगतान का समय निकल गया' : 'यह एक्टिवेशन बंद है', 'दुकानदार से फिर से एक्टिवेशन शुरू करवाएँ।'); return; }
+    var items = (a.items || []).map(function (i) { return '<div class="item"><div class="ic">' + K.kindIc(i.kind) + '</div><div class="nm"><b>' + K.kindName(i.kind) + '</b><small>' + esc(i.code) + '</small></div></div>'; }).join('');
+    app.innerHTML = hero('भुगतान करें, कार्ड चालू करें', esc(a.type) + ' · ' + esc(a.kit), ic('shield') + 'भुगतान सीधे LiveCard को, Razorpay से सुरक्षित') +
+      '<div class="card"><h2>' + ic('card') + 'चालू होने वाले कार्ड</h2>' + items +
+      '<div class="sum"><div><span class="mut">ग्राहक</span><span>' + esc(a.name) + ' · ' + esc(a.mobile) + '</span></div><div><span class="mut">फ़ीस</span><span>' + inr(a.fee) + '</span></div><div><span class="mut">GST</span><span>' + inr(a.gst) + '</span></div><div class="tot"><span>कुल</span><span>' + inr(a.total) + '</span></div></div>' +
+      '<label class="ck"><input type="checkbox" id="cons"> <span>मैं LiveCard की <a href="/terms/" target="_blank">शर्तें</a> और <a href="/refund/" target="_blank">रिफ़ंड नीति</a> मानता/मानती हूँ, और अपने नाम-मोबाइल से LiveCard खाता बनाने या जोड़ने की सहमति देता/देती हूँ।</span></label>' +
+      '<button class="btn full pulse" id="pay">' + ic('lock') + inr(a.total) + ' भुगतान करें</button><p class="mut" id="pm" style="text-align:center;margin:10px 0 0"></p></div>';
+    document.getElementById('pay').onclick = function () {
+      if (!document.getElementById('cons').checked) { K.toast(K.err({ error: 'consent' })); return; }
+      var b = this; b.disabled = true; document.getElementById('pm').textContent = 'भुगतान खुल रहा है…';
+      K.payCode(A, a.type + ' · ' + a.kit, function () { payPage(); }, function (m) { b.disabled = false; document.getElementById('pm').textContent = m; });
+    };
+  }
+
+  // ---- card / sticker / kit link ----
+  async function main() {
+    INFO = await K.rpc('lc_kit_info', { p_token: T });
+    if (!INFO || INFO.error) { msg('alert', INFO && INFO.error === 'slow' ? 'थोड़ी देर बाद खोलें' : 'कार्ड नहीं मिला', K.err(INFO), '<a class="btn ghost" href="/" style="margin-top:12px">LiveCard.in</a>'); return; }
+    var items = INFO.items || [], me = items.filter(function (i) { return i.this; })[0];
+    if (me && me.status === 'BLOCKED') { msg('lock', 'यह कार्ड बंद है', 'यह कार्ड अभी इस्तेमाल नहीं हो सकता। सहायता के लिए LiveCard से संपर्क करें।', '<a class="btn ghost" href="https://wa.me/919837900303" style="margin-top:12px">' + K.WA + 'सहायता</a>'); return; }
+    if (me && me.status === 'REPLACED') { msg('alert', 'यह कार्ड बदला जा चुका है', 'इसकी जगह नया कार्ड चालू है। नया कार्ड इस्तेमाल करें।'); return; }
+    if (me && me.status === 'ACTIVE') {
+      if (me.mine) { msg('check', 'आपका कार्ड चालू है', 'अपना LiveCard बनाएँ। बनते ही यह कार्ड उसे खोलेगा।', '<a class="btn green" href="/studio/" style="margin-top:12px">' + ic('user') + 'अपना कार्ड बनाएँ</a>'); return; }
+      if (me.claimable) {
+        if (!S) { msg('user', 'यह कार्ड चालू है', 'जिस मोबाइल या ईमेल से कार्ड चालू हुआ था, उसी से लॉगिन करें। कार्ड आपके खाते में जुड़ जाएगा।', '<button class="btn" id="lg" style="margin-top:12px">' + ic('user') + 'लॉगिन करें</button>'); document.getElementById('lg').onclick = login; return; }
+        var n = await K.rpc('lc_kit_claim'); if (n > 0) { location.reload(); return; }
+        msg('user', 'यह कार्ड किसी और नंबर से चालू है', 'जिस मोबाइल या ईमेल से कार्ड चालू हुआ था, उसी खाते से लॉगिन करें।'); return;
+      }
+      msg('check', 'यह LiveCard चालू है', 'इस कार्ड के मालिक अभी अपना कार्ड तैयार कर रहे हैं। थोड़ी देर बाद फिर स्कैन करें।'); return;
+    }
+    if (!INFO.live) { msg('clock', 'यह किट जल्द चालू होगा', 'इस किट से कार्ड चालू करने की सुविधा जल्द शुरू होगी। तब यही QR स्कैन करें, कुछ नया छापना नहीं पड़ेगा।', '<a class="btn ghost" href="/" style="margin-top:12px">LiveCard.in</a>'); return; }
+    if (INFO.pending) { pendingView(INFO.pending); return; }
+    form();
+  }
+
+  function pendingView(code) {
+    app.innerHTML = hero('भुगतान बाकी है', 'आपका एक्टिवेशन शुरू हो चुका है। भुगतान होते ही कार्ड चालू होगा।', ic('clock') + esc(code)) +
+      '<div class="card"><button class="btn full pulse" id="pay">' + ic('lock') + 'भुगतान पूरा करें</button><p class="mut" id="pm" style="text-align:center;margin:10px 0 0"></p></div>';
+    document.getElementById('pay').onclick = function () { var b = this; b.disabled = true; K.payCode(code, INFO.type + ' · ' + INFO.kit, function () { main(); }, function (m) { b.disabled = false; document.getElementById('pm').textContent = m; }); };
+  }
+
+  async function form() {
+    var items = INFO.items, bundle = INFO.mode === 'bundle' && INFO.bundle_fee != null;
+    var cards = items.filter(function (i) { return i.kind !== 'sticker'; }), stk = items.filter(function (i) { return i.kind === 'sticker'; });
+    var free = cards.filter(function (i) { return i.status !== 'ACTIVE' && i.status !== 'PENDING' && i.status !== 'BLOCKED' && i.status !== 'REPLACED'; });
+    var anyActive = cards.some(function (i) { return i.status === 'ACTIVE'; });
+    if (!free.length) { msg('check', 'इस किट के सब कार्ड चालू हैं', 'कोई कार्ड चालू होना बाकी नहीं है।'); return; }
+    var pre = {}; free.forEach(function (i) { pre[i.code] = bundle || i.this || free.length === 1; });
+    if (!Object.keys(pre).some(function (k) { return pre[k]; })) pre[free[0].code] = true;
+    var prof = {}; if (S) { try { var p = await K.sb.from('studio_profiles').select('full_name,phone').eq('id', S.user.id).maybeSingle(); prof = p.data || {}; } catch (e) { } }
+    var rows = free.map(function (i) {
+      return '<label class="item' + (pre[i.code] ? ' on' : '') + '"><div class="ic">' + K.kindIc(i.kind) + '</div><div class="nm"><b>' + K.kindName(i.kind) + '</b><small>' + esc(i.code) + (i.this ? ' · यही कार्ड' : '') + '</small></div>' +
+        (bundle ? '' : '<span class="pr">' + inr(i.fee) + '</span>') + '<input type="checkbox" data-c="' + esc(i.code) + '"' + (pre[i.code] ? ' checked' : '') + (bundle ? ' disabled' : '') + '></label>';
+    }).join('');
+    var stkNote = stk.length ? '<div class="item"><div class="ic">' + ic('qr') + '</div><div class="nm"><b>' + stk.length + ' QR स्टिकर</b><small>' + (INFO.stickers_free ? (anyActive ? 'पहले से चालू' : 'पहले कार्ड के साथ मुफ़्त चालू होंगे') : 'अलग से चालू होंगे') + '</small></div></div>' : '';
+    app.innerHTML = hero('अपना LiveCard चालू करें', esc(INFO.type) + ' · ' + esc(INFO.kit), ic('shield') + 'भुगतान पक्का होते ही कार्ड चालू') +
+      '<div class="card"><h2>' + ic('card') + (bundle ? 'किट के कार्ड' : 'कौन-सा कार्ड चालू करें?') + '</h2><p class="mut">' + (bundle ? 'पूरे किट की एक फ़ीस।' : 'आज एक कार्ड चालू करें, बाकी बाद में भी कर सकते हैं।') + '</p>' + rows + stkNote + '<div class="sum" id="sum"></div></div>' +
+      (S ? '<div class="card"><h2>' + ic('user') + 'आपकी जानकारी</h2>' +
+        '<label class="f">पूरा नाम</label><input class="t" id="nm" maxlength="80" autocomplete="name" value="' + esc(prof.full_name || '') + '">' +
+        '<label class="f">मोबाइल नंबर</label><input class="t" id="mb" inputmode="numeric" maxlength="13" autocomplete="tel" value="' + esc(String(prof.phone || '').replace(/\D/g, '').slice(-10)) + '">' +
+        '<label class="f">ईमेल <small>(वैकल्पिक)</small></label><input class="t" id="em" type="email" maxlength="120" value="' + esc(S.user.email || '') + '">' +
+        '<label class="f">व्यवसाय का नाम <small>(वैकल्पिक)</small></label><input class="t" id="bz" maxlength="80">' +
+        '<label class="ck"><input type="checkbox" id="cons"> <span>मैं LiveCard की <a href="/terms/" target="_blank">शर्तें</a> और <a href="/refund/" target="_blank">रिफ़ंड नीति</a> मानता/मानती हूँ, और यह कार्ड अपने LiveCard खाते से जोड़ने की सहमति देता/देती हूँ।</span></label>' +
+        '<button class="btn full pulse" id="go">' + ic('lock') + '<span id="gol">भुगतान करें</span></button><p class="mut" id="pm" style="text-align:center;margin:10px 0 0"></p></div>'
+        : '<div class="card"><h2>' + ic('user') + 'पहले लॉगिन करें</h2><ol class="steps"><li>मोबाइल या ईमेल से LiveCard में लॉगिन करें</li><li>अपनी जानकारी भरें</li><li>फ़ीस भरें, कार्ड तुरंत चालू</li></ol><button class="btn full" id="lg" style="margin-top:8px">' + ic('user') + 'लॉगिन करके चालू करें</button></div>');
+    function sel() { return Array.prototype.slice.call(app.querySelectorAll('input[data-c]')).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-c'); }); }
+    function draw() {
+      var s = sel(), total = bundle ? INFO.bundle_fee : free.filter(function (i) { return s.indexOf(i.code) >= 0; }).reduce(function (a, i) { return a + i.fee; }, 0);
+      var sp = K.split(total, INFO.incl_gst, Number(INFO.gst_pct));
+      document.getElementById('sum').innerHTML = '<div><span class="mut">एक्टिवेशन फ़ीस</span><span>' + inr(sp.fee) + '</span></div><div><span class="mut">GST (' + Number(INFO.gst_pct) + '%)</span><span>' + inr(sp.gst) + '</span></div><div class="tot"><span>कुल</span><span>' + inr(sp.total) + '</span></div>';
+      var gl = document.getElementById('gol'); if (gl) gl.textContent = inr(sp.total) + ' भुगतान करें';
+      app.querySelectorAll('label.item').forEach(function (l) { var c = l.querySelector('input'); if (c) l.classList.toggle('on', c.checked); });
+    }
+    app.querySelectorAll('input[data-c]').forEach(function (c) { c.onchange = draw; }); draw();
+    var lg = document.getElementById('lg'); if (lg) { lg.onclick = login; return; }
+    document.getElementById('go').onclick = async function () {
+      var b = this, pm = document.getElementById('pm'), s = sel();
+      if (!s.length) { K.toast(K.err({ error: 'items' })); return; }
+      if (!document.getElementById('cons').checked) { K.toast(K.err({ error: 'consent' })); return; }
+      b.disabled = true; pm.textContent = 'तैयार हो रहा है…';
+      var key = 'lc_idem_' + T + '_' + s.join('.'), idem = sessionStorage.getItem(key);
+      if (!idem) { idem = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); sessionStorage.setItem(key, idem); }
+      var r = await K.rpc('lc_kit_start', { p_token: T, p_items: s, p_name: document.getElementById('nm').value, p_mobile: document.getElementById('mb').value,
+        p_email: document.getElementById('em').value, p_business: document.getElementById('bz').value, p_consent: true, p_idem: idem, p_assisted: false });
+      if (!r || !r.ok) { b.disabled = false; pm.textContent = K.err(r); if (r && r.error === 'need_otp') otp(document.getElementById('mb').value); return; }
+      pm.textContent = 'भुगतान खुल रहा है…';
+      K.payCode(r.code, INFO.type + ' · ' + INFO.kit, async function () { sessionStorage.removeItem(key); var a = await K.rpc('lc_kit_act_info', { p_code: r.code }); done(a && a.link && a.link.indexOf('/v/') === 0 ? a.link : ''); },
+        function (m) { b.disabled = false; pm.textContent = m; });
+    };
+  }
+
+  // mobile OTP (only when the admin turns on "SMS से पक्का करें"; uses the existing studio-otp / MSG91 function)
+  function otp(mob) {
+    var box = document.createElement('div'); box.className = 'card'; box.innerHTML = '<h2>' + ic('shield') + 'मोबाइल OTP</h2><p class="mut">' + esc(mob) + ' पर कोड भेजें।</p><button class="btn ghost sm" id="os">कोड भेजें</button><label class="f">6 अंक का कोड</label><input class="t" id="oc" inputmode="numeric" maxlength="6"><button class="btn full" id="ov" style="margin-top:10px">पक्का करें</button>';
+    app.appendChild(box);
+    async function call(a) { var r = await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/studio-otp', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', authorization: 'Bearer ' + S.access_token }, body: JSON.stringify(a) }); return r.json().catch(function () { return {}; }); }
+    document.getElementById('os').onclick = async function () { var r = await call({ action: 'send', phone: mob }); K.toast(r.ok ? 'कोड भेज दिया' : 'कोड नहीं गया, थोड़ी देर बाद कोशिश करें'); };
+    document.getElementById('ov').onclick = async function () { var r = await call({ action: 'verify', phone: mob, code: document.getElementById('oc').value }); if (r.ok) { K.toast('नंबर पक्का हो गया'); box.remove(); document.getElementById('go').click(); } else K.toast('कोड सही नहीं है'); };
+  }
+
+  if (A) payPage(); else if (T) main(); else msg('qr', 'कार्ड का QR स्कैन करें', 'अपने LiveCard कार्ड या स्टिकर का QR स्कैन करें, या NFC कार्ड फ़ोन से टच करें।');
+})();
+</script></body></html>

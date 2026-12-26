@@ -8,7 +8,7 @@ function msg(h){el.innerHTML=h;document.querySelector('img').style.animation='no
 if(!t){msg('कार्ड नहीं मिला।<br><a href="/">LiveCard.in</a>');return}
 fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/nfc_resolve',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',authorization:'Bearer sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify({p_token:t,p_src:src})})
 .then(function(r){return r.json()}).then(function(u){
-  if(typeof u==='string'&&u.charAt(0)==='/'){location.replace(u+'?src='+src);return}
+  if(typeof u==='string'&&u.charAt(0)==='/'){location.replace(u+(u.indexOf('?')>=0?'&':'?')+'src='+src);return}
   if(u==='blocked'){msg('यह NFC कार्ड बंद कर दिया गया है।<br><a href="/">LiveCard.in</a>');return}
   if(u==='pending'){msg('यह कार्ड अभी चालू नहीं हुआ है।<br><a href="/">LiveCard.in</a>');return}
   msg('कार्ड नहीं मिला।<br><a href="/">LiveCard.in</a>')}).catch(function(){msg('इंटरनेट जाँचें और फिर से टैप करें।')})})();

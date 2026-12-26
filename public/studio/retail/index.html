@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#ED1C24">
+<title>रिटेलर पैनल · किट बिक्री | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<!-- LiveCard retailer panel for kits (26 Dec 2026). Retailer = active LiveCard reseller. Scan/search a kit in own stock, register the sale,
+     start the customer's activation; the customer pays LiveCard directly (Razorpay) and the card goes live only after the server confirms it.
+     A retailer can never change prices, payment or activation status, or ownership: every step is an lc_kit_rt_* / lc_kit_start RPC. -->
+<link rel="stylesheet" href="/studio/lc-kit.css?v=1">
+</head><body>
+<div class="top"><a class="bk" href="/studio/reseller/" aria-label="वापस"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></a>
+ <div class="tt"><b>रिटेलर पैनल</b><small>किट बेचें · कार्ड चालू करवाएँ</small></div><img src="/studio/livecard-logo.png" alt="LiveCard"></div>
+<div class="wrap" id="app"><div class="skel"></div><div class="skel" style="margin-top:12px;height:220px"></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/qr.js"></script>
+<script src="/studio/lc-kit.js?v=1"></script>
+<script>
+(async function () {
+  var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app'), ME = null;
+  var S = (await K.sb.auth.getSession()).data.session;
+  if (!S) { try { sessionStorage.setItem('lc_go', 'retail'); } catch (e) { } location.replace('/studio/?go=retail'); return; }
+  var ST = { RETAILER: ['स्टॉक में', ''], SOLD: ['बिका', 'o'], PARTIAL: ['कुछ चालू', 'o'], ACTIVE: ['सब चालू', 'g'], PENDING: ['भुगतान बाकी', 'o'], EXPIRED: ['समय निकला', ''], CANCELLED: ['रद्द', ''], REFUNDED: ['रिफ़ंड', 'r'], CONFLICT: ['जाँच में', 'r'], PAID: ['भुगतान मिला', 'g'] };
+  function pill(s) { var x = ST[s] || [s, '']; return '<span class="pill ' + x[1] + '">' + esc(x[0]) + '</span>'; }
+  async function load() {
+    ME = await K.rpc('lc_kit_rt_me');
+    if (!ME || ME.error) {
+      app.innerHTML = '<div class="card msg"><div class="ring">' + ic('store') + '</div><h2 style="justify-content:center">' + K.err(ME) + '</h2><p class="mut">LiveCard रिटेलर बनने के लिए आवेदन करें।</p><a class="btn" href="/reseller/" style="margin-top:12px">रिटेलर बनें</a></div>'; return;
+    }
+    var m = ME.margin || {};
+    app.innerHTML = '<div class="hero"><h1>नमस्ते ' + esc(ME.name || '') + '</h1><p>किट का QR स्कैन करें या Kit ID लिखें।</p>' + (ME.live ? '' : '<span class="chip">' + ic('clock') + 'ग्राहक एक्टिवेशन जल्द शुरू होगा</span>') + '</div>' +
+      '<div class="tiles" style="margin-top:12px"><div class="tile"><b>' + ME.stock + '</b><small>स्टॉक में किट</small></div><div class="tile"><b>' + ME.sold + '</b><small>बिके किट</small></div>' +
+      '<div class="tile"><b>' + ME.activated + '</b><small>चालू कार्ड</small></div><div class="tile"><b>' + ME.pending + '</b><small>भुगतान बाकी</small></div>' +
+      '<div class="tile"><b>' + inr(m.held) + '</b><small>मार्जिन (रुका, 10 दिन)</small></div><div class="tile"><b>' + inr(m.approved) + '</b><small>मार्जिन मिलने वाला</small></div><div class="tile"><b>' + inr(m.paid) + '</b><small>मार्जिन मिल चुका</small></div></div>' +
+      '<div class="card"><h2>' + ic('scan') + 'किट खोजें</h2><div class="row"><input class="t" id="q" placeholder="Kit ID (LC-BZ-000001) या QR लिंक" style="flex:3"><button class="btn sm" id="fs" style="flex:1">खोजें</button></div>' +
+      ('BarcodeDetector' in window ? '<button class="btn ghost full" id="cam" style="margin-top:10px">' + ic('qr') + 'कैमरा से QR स्कैन करें</button><video id="vd" playsinline muted style="display:none;width:100%;border-radius:14px;margin-top:10px"></video>' : '') +
+      '<div id="kit"></div></div>' +
+      '<div class="card"><h2>' + ic('box') + 'मेरा किट स्टॉक</h2>' + list(ME.kits) + '</div>' +
+      '<div class="card"><h2>' + ic('rupee') + 'एक्टिवेशन</h2>' + acts(ME.acts) + '</div>' +
+      '<p class="mut" style="text-align:center">एक्टिवेशन फ़ीस ग्राहक सीधे LiveCard को देता है। ग्राहक से नकद फ़ीस न लें।</p>';
+    document.getElementById('fs').onclick = function () { find(document.getElementById('q').value); };
+    document.getElementById('q').onkeydown = function (e) { if (e.key === 'Enter') find(this.value); };
+    var cam = document.getElementById('cam'); if (cam) cam.onclick = scan;
+    app.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { document.getElementById('q').value = b.getAttribute('data-k'); find(b.getAttribute('data-k')); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+  }
+  function list(k) {
+    if (!k || !k.length) return '<p class="mut">अभी आपके पास कोई किट नहीं है। स्टॉक के लिए LiveCard से बात करें।</p>';
+    return '<div class="scroll"><table class="tb"><tr><th>Kit ID</th><th>किट</th><th>स्थिति</th><th>चालू</th></tr>' + k.map(function (x) {
+      return '<tr><td><a href="#" data-k="' + esc(x.kit) + '">' + esc(x.kit) + '</a></td><td>' + esc(x.type) + '</td><td>' + pill(x.status) + '</td><td>' + x.active + '/' + x.cards + '</td></tr>'; }).join('') + '</table></div>';
+  }
+  function acts(a) {
+    if (!a || !a.length) return '<p class="mut">अभी कोई एक्टिवेशन नहीं।</p>';
+    return '<div class="scroll"><table class="tb"><tr><th>कोड</th><th>ग्राहक</th><th>रकम</th><th>स्थिति</th></tr>' + a.map(function (x) {
+      return '<tr><td>' + esc(x.code) + '<br><small class="mut">' + esc(x.kit) + '</small></td><td>' + esc(x.name) + '<br><small class="mut">' + esc(x.mobile) + '</small></td><td>' + inr(x.total) + '</td><td>' + pill(x.status) + '</td></tr>'; }).join('') + '</table></div>';
+  }
+  async function scan() {
+    var vd = document.getElementById('vd'), det = new window.BarcodeDetector({ formats: ['qr_code'] }), st;
+    try { st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); } catch (e) { K.toast('कैमरा नहीं खुला'); return; }
+    vd.srcObject = st; vd.style.display = 'block'; await vd.play();
+    var stop = function () { st.getTracks().forEach(function (t) { t.stop(); }); vd.style.display = 'none'; };
+    var t0 = Date.now();
+    (async function loop() { try { var c = await det.detect(vd); if (c && c[0]) { stop(); document.getElementById('q').value = c[0].rawValue; find(c[0].rawValue); return; } } catch (e) { }
+      if (Date.now() - t0 > 30000) { stop(); return; } requestAnimationFrame(loop); })();
+  }
+  async function find(v) {
+    var box = document.getElementById('kit'); v = String(v || '').trim(); if (!v) return;
+    box.innerHTML = '<div class="skel" style="height:80px;margin-top:10px"></div>';
+    var r = await K.rpc('lc_kit_rt_find', { p_q: v });
+    if (!r || r.error) { box.innerHTML = '<p class="mut" style="margin-top:10px">' + K.err(r) + '</p>'; return; }
+    var free = r.items.filter(function (i) { return i.kind !== 'sticker' && ['ACTIVE', 'PENDING', 'BLOCKED', 'REPLACED'].indexOf(i.status) < 0; });
+    box.innerHTML = '<div style="margin-top:12px"><b style="font-size:17px">' + esc(r.kit) + '</b> · ' + esc(r.type) + ' ' + pill(r.kit_status) + '</div>' +
+      r.items.filter(function (i) { return i.kind !== 'sticker'; }).map(function (i) {
+        return '<label class="item"><div class="ic">' + K.kindIc(i.kind) + '</div><div class="nm"><b>' + K.kindName(i.kind) + '</b><small>' + esc(i.code) + ' · ' + inr(i.fee) + '</small></div>' + pill(i.status === 'ACTIVE' ? 'ACTIVE' : i.status === 'PENDING' ? 'PENDING' : r.kit_status === 'RETAILER' ? 'RETAILER' : 'SOLD') +
+          (free.indexOf(i) >= 0 ? '<input type="checkbox" data-c="' + esc(i.code) + '"' + (free[0] === i ? ' checked' : '') + '>' : '') + '</label>'; }).join('') +
+      (r.kit_status === 'RETAILER' ? '<div class="row" style="margin-top:10px"><input class="t" id="kp" inputmode="numeric" placeholder="किट किस दाम में बेचा (₹)"><button class="btn ghost sm" id="sell">बिक्री दर्ज करें</button></div>' : '') +
+      (free.length && r.live ? '<div class="card" style="margin:12px 0 0;box-shadow:none"><h2>' + ic('user') + 'ग्राहक का कार्ड चालू करें</h2>' +
+        '<label class="f">ग्राहक का नाम</label><input class="t" id="cn" maxlength="80"><label class="f">ग्राहक का मोबाइल</label><input class="t" id="cm" inputmode="numeric" maxlength="13">' +
+        '<label class="f">ग्राहक का ईमेल <small>(वैकल्पिक, खाते से जोड़ने के लिए)</small></label><input class="t" id="ce" type="email" maxlength="120"><label class="f">व्यवसाय <small>(वैकल्पिक)</small></label><input class="t" id="cb" maxlength="80">' +
+        '<label class="ck"><input type="checkbox" id="cc"> <span>ग्राहक को फ़ीस और शर्तें बता दी हैं। ग्राहक भुगतान से पहले अपने फ़ोन पर भी सहमति देगा।</span></label>' +
+        '<button class="btn full" id="st">' + ic('rupee') + 'भुगतान लिंक बनाएँ</button><div id="pl"></div></div>' : (free.length ? '<p class="mut" style="margin-top:10px">ग्राहक एक्टिवेशन जल्द शुरू होगा।</p>' : ''));
+    var sell = document.getElementById('sell');
+    if (sell) sell.onclick = async function () { this.disabled = true; var x = await K.rpc('lc_kit_rt_sell', { p_kit: r.kit, p_price: parseInt(document.getElementById('kp').value) || null }); K.toast(x && x.ok ? 'बिक्री दर्ज हो गई' : K.err(x)); await load(); document.getElementById('q').value = r.kit; find(r.kit); };
+    var stb = document.getElementById('st');
+    if (stb) stb.onclick = async function () {
+      var s = Array.prototype.slice.call(box.querySelectorAll('input[data-c]')).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-c'); });
+      if (!s.length) { K.toast(K.err({ error: 'items' })); return; }
+      if (!document.getElementById('cc').checked) { K.toast(K.err({ error: 'consent' })); return; }
+      this.disabled = true;
+      var idem = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      var x = await K.rpc('lc_kit_start', { p_token: r.token, p_items: s, p_name: document.getElementById('cn').value, p_mobile: document.getElementById('cm').value,
+        p_email: document.getElementById('ce').value, p_business: document.getElementById('cb').value, p_consent: true, p_idem: idem, p_assisted: true });
+      if (!x || !x.ok) { this.disabled = false; K.toast(K.err(x)); return; }
+      var link = 'https://livecard.in/studio/activate/?a=' + x.code, mob = String(document.getElementById('cm').value).replace(/\D/g, '').slice(-10);
+      var wa = 'https://wa.me/91' + mob + '?text=' + encodeURIComponent('नमस्ते, अपना LiveCard चालू करने के लिए यहाँ ' + inr(x.total) + ' का भुगतान करें: ' + link);
+      document.getElementById('pl').innerHTML = '<div class="qrbox"><canvas id="qc"></canvas><b>' + inr(x.total) + ' · ' + esc(x.code) + '</b><p class="mut" style="text-align:center;margin:0">ग्राहक अपने फ़ोन से यह QR स्कैन करके भुगतान करे।</p></div>' +
+        '<div class="row"><a class="btn green" href="' + esc(wa) + '" target="_blank">' + K.WA + 'WhatsApp पर भेजें</a><a class="btn ghost" href="' + esc(link) + '">इसी फ़ोन पर भुगतान</a></div>';
+      try { window.StudioQR.draw(document.getElementById('qc'), link, 600, 'M'); } catch (e) { }
+    };
+  }
+  load();
+})();
+</script></body></html>
