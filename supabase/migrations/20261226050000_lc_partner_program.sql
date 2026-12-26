@@ -1002,3 +1002,11 @@ begin
 end $$;
 revoke all on function public.lc_pp_admin_count() from public, anon;
 grant execute on function public.lc_pp_admin_count() to authenticated;
+
+-- hardening (security advisor): trigger functions not callable over the API, fixed search_path on guards
+revoke all on function public.lc_pp_order_trg(), public.lc_pp_pub_trg(), public.lc_pp_manual_trg(), public.lc_pp_signup_trg() from public, anon, authenticated;
+alter function public.lc_pp_audit_guard() set search_path to 'public';
+alter function public.lc_pp_reward_guard() set search_path to 'public';
+alter function public.lc_pp_wd_guard() set search_path to 'public';
+alter function public.lc_pp_order_state(public.studio_store_orders) set search_path to 'public';
+revoke all on function public.lc_pp_audit_guard(), public.lc_pp_reward_guard(), public.lc_pp_wd_guard() from public, anon, authenticated;

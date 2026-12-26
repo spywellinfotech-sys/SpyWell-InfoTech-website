@@ -41,6 +41,15 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--r)}
 (async function(){
 var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
 var app=document.getElementById('app'),tabsEl=document.getElementById('tabs');
+var DEMO=/[?&]demo=1/.test(location.search);
+if(DEMO){var DM={studio_is_admin:true,lc_pp_admin_overview:{settings:{pp_enabled:'1',pp_hold_days:'10',pp_min_withdraw:'250',pp_attr_days:'365',pp_join_days:'30',pp_tax_pct:'0',pp_day_limit:'25'},
+  rules:[{cat:'digital_upgrade',label:'Digital Card Upgrade',kind:'pct',value:20,active:true},{cat:'pvc',label:'PVC Card',kind:'pct',value:15,active:true},{cat:'nfc',label:'NFC Card',kind:'pct',value:15,active:true},{cat:'invitation',label:'Digital Invitation',kind:'pct',value:10,active:true}],campaigns:[],products:[{id:'a',name:'LiveCard PVC',price:699,cat:'pvc'},{id:'b',name:'LiveCard NFC',price:1199,cat:'nfc'}],
+  totals:{partners:108,with_customers:9,customers:41,sales:14,sale_inr:13786,pending:629,approved:1438,reversed:104,paid:500,wd_open:1,wd_open_inr:442,review:1}},
+ lc_pp_admin_withdrawals:[{id:7,pname:'Ravi Kumar',mobile:'98XXXXXX10',amt:442,m:'upi',to:{name:'Ravi Kumar',upi:'ravi@ybl'},st:'requested',at:'2026-12-26T05:00:00Z',bal:{approved:942,withdrawn:500,net:442}}],
+ lc_pp_admin_rewards:[{id:3,order:'LCO-7QK2MD',p:'LiveCard PVC Smart Card',sale:699,base:699,reward:104,st:'pending',flags:[],hold:'2027-01-04T08:00:00Z',at:'2026-12-25T08:00:00Z',calc:[{label:'PVC Card',kind:'pct',value:15}],pname:'Ravi Kumar',pcode:'RAVI8K2M',cname:'Amit Singh'},
+  {id:2,order:'LCO-9PL3QE',p:'LiveCard NFC Smart Card',sale:1199,base:1199,reward:179,st:'pending',flags:['same_mobile'],hold:'2027-01-03T08:00:00Z',at:'2026-12-24T08:00:00Z',calc:[{label:'NFC Card',kind:'pct',value:15}],pname:'Meena Sharma',pcode:'MEEN4T7Q',cname:'Meena S'}],
+ lc_pp_admin_partners:[],lc_pp_admin_suspicious:{flagged:[],busy_partners:[],shared_device:[],high_reverse:[]},lc_pp_admin_audit:[]};
+ sb={auth:{getSession:async function(){return {data:{session:{}}}}},rpc:async function(n){return {data:DM[n]===undefined?null:JSON.parse(JSON.stringify(DM[n])),error:null}}}}
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c!=null&&c!==false)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
 function dt(t){if(!t)return '';var d=new Date(t);return d.toLocaleDateString('hi-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})}
@@ -49,7 +58,7 @@ var FL={same_mobile:'पार्टनर और ग्राहक का म�
 function csv(name,rows){if(!rows.length){alert('कोई डेटा नहीं');return}var ks=Object.keys(rows[0]);var t='\ufeff'+ks.join(',')+'\n'+rows.map(function(r){return ks.map(function(k){var v=r[k];if(v&&typeof v==='object')v=JSON.stringify(v);v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n');
  if(window.ViNative&&ViNative.saveFile){try{var uri=ViNative.saveFile(btoa(unescape(encodeURIComponent(t))),name,'text/csv');if(uri&&ViNative.shareFile)ViNative.shareFile(uri,'text/csv');alert('फ़ाइल सेव हो गई: '+name)}catch(e){alert('सेव नहीं हुई')}return}
  var a=h('a',{href:URL.createObjectURL(new Blob([t],{type:'text/csv'})),download:name});document.body.appendChild(a);a.click();a.remove()}
-async function rpc(n,p){var r=await sb.rpc(n,p||{});if(r.error){alert('नहीं हुआ: '+(r.error.message||''));return null}return r.data}
+async function rpc(n,p){if(DEMO&&!/^lc_pp_admin_(overview|withdrawals|rewards|partners|suspicious|audit)$/.test(n)){alert('डेमो में बदलाव नहीं होता');return null}var r=await sb.rpc(n,p||{});if(r.error){alert('नहीं हुआ: '+(r.error.message||''));return null}return r.data}
 
 var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
 var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
