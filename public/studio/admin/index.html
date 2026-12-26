@@ -151,7 +151,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
     hd.appendChild(h('div',{style:'flex:1;min-width:0'},[h('b',{text:title}),h('span',{text:sub})]));hd.appendChild(ar);
     function sy(){bd.hidden=!op;ar.textContent=op?'▲':'▼'}var op=!!open;hd.onclick=function(){op=!op;GOPEN[gi]=op;sy();saveSt()};sy();g.appendChild(hd);g.appendChild(bd);MB.appendChild(g);return bd}
   function put(bd,fn){var d=h('div');bd.appendChild(d);fn(d);return d}
-  var g1=grp('💰 पैसा, AI टोकन और प्लान','AI बैलेंस · सर्विस चार्जेज़ · UPI भुगतान · Refer & Earn · सीमाएँ');
+  var g1=grp('💰 पैसा, AI टोकन और प्लान','AI बैलेंस · सर्विस चार्जेज़ · UPI भुगतान · पुराना Refer & Earn · सीमाएँ');
   var sv0=put(g1,svcTile);sv0.className='svcw';put(g1,trialPanel);put(g1,manPanel);put(g1,refPanel);put(g1,ptsPanel);put(g1,cfgPanel);
   var gW=grp('🏆 लिंक व्यू इनाम','मासिक टॉप 3 · वॉलेट क्रेडिट');put(gW,lbPanel);
   var gL=grp('📈 लिंक व्यू रिपोर्ट','कौन सा लिंक कितना देखा गया · आज · 7 दिन · शेयर');put(gL,linkPanel);
@@ -347,6 +347,7 @@ async function refPanel(box){
   var S={};(r.data||[]).forEach(function(x){S[x.k]=x.v});var on=S.ref_enabled!=='0';
   var st=await sb.rpc('studio_admin_ref_stats');var d=st.data||{};
   var c=h('div',{class:'card'});c.appendChild(h('b',{text:'🎁 Refer & Earn'}));
+  c.appendChild(h('div',{class:'k',style:'margin-top:6px;background:#fff7e6;border-radius:8px;padding:6px 8px',html:'यह पुराना Refer &amp; Earn वॉलेट है। अब <b>Partner Program</b> चल रहा है, जिसके चालू रहते इस वॉलेट में इनाम नहीं जाता। <a href="/studio/partners/">Partner Program खोलें</a>'}));
   c.appendChild(h('div',{style:'margin-top:6px;font-weight:700;color:'+(on?'#0a7a2f':'#8b1a2b'),text:on?'✅ चालू है':'⛔ बंद है'}));
   c.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'जुड़े: '+(d.joined||0)+' · भुगतान किया: '+(d.paid||0)+' · कुल इनाम: ₹'+(d.rewards||0)+' · वॉलेट में बाकी: ₹'+(d.wallet_open||0)}));
   c.appendChild(h('label',{text:'इनाम % (दोस्त के पहले भुगतान का)',style:'display:block;margin-top:8px;font-weight:600'}));
