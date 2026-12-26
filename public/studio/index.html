@@ -1986,37 +1986,24 @@ function qrFull(x){var o=document.getElementById('qrfull');if(o)o.remove();var u
   var bd=mk('div');bd.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 16px;text-align:center';
   var lg=document.createElement('img');lg.src='/studio/livecard-logo.png';lg.alt='LiveCard';lg.style.cssText='height:54px;width:auto;object-fit:contain';bd.appendChild(lg);var tg=mk('div','','Visiting Card नहीं, अब LiveCard');tg.style.cssText='font-size:19px;font-weight:800;color:#d4141c;margin-top:-2px';bd.appendChild(tg);
   var nm=mk('b','',(!x.title||/^\s*(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)\s*$/i.test(x.title)?'LiveCard':x.title));nm.style.cssText='font-size:22px;color:#7a0a10;line-height:1.3;max-width:90%';bd.appendChild(nm);
-  var cv=document.createElement('canvas');if(!window.LCQR){try{window.StudioQR.draw(cv,u,900)}catch(e2){}}cv.style.cssText='width:min(78vw,380px);height:min(78vw,380px);background:#fff;border:6px solid #fff;border-radius:18px;box-shadow:0 8px 26px rgba(122,10,16,.25);visibility:hidden';try{LCQR.guard(cv)}catch(e){}bd.appendChild(cv);
+  var cv=document.createElement('canvas');if(!window.LCQR){try{window.StudioQR.draw(cv,u,900)}catch(e2){}}cv.style.cssText='width:min(78vw,380px);height:min(78vw,380px);background:#fff;border:6px solid #fff;border-radius:18px;box-shadow:0 8px 26px rgba(122,10,16,.25);visibility:hidden';try{LCQR.guard(cv)}catch(e){}var cvw=mk('div');cvw.style.cssText='position:relative;line-height:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none';cvw.appendChild(cv);var cvc=mk('div');cvc.style.cssText='position:absolute;inset:0;-webkit-touch-callout:none;user-select:none';cvc.addEventListener('contextmenu',function(e){e.preventDefault()});cvw.appendChild(cvc);cvw.addEventListener('contextmenu',function(e){e.preventDefault()});bd.appendChild(cvw);
 
   var ln=mk('div','',u.replace(/^https?:\/\//,'').replace('?src=qr',''));ln.style.cssText='font-size:14px;color:#666;word-break:break-all';bd.appendChild(ln);
   var st=document.createElement('img');st.src='/studio/livecard-stamp.png';st.alt='';st.style.cssText='width:96px;height:auto;margin-top:6px;opacity:.95';bd.appendChild(st);
-  var dl=tb('⬇️ QR डाउनलोड',function(){var du=cv.toDataURL('image/png');if(window.ViNative&&ViNative.save){var r='';try{r=ViNative.save(du.split(',')[1],'livecard-qr-'+Date.now())}catch(e){}dl.textContent=r?'✅ गैलरी में सेव हुआ':'❌ सेव नहीं हुआ';setTimeout(function(){dl.textContent='⬇️ QR डाउनलोड'},2500);return}var a=document.createElement('a');a.href=du;a.download='livecard-qr.png';document.body.appendChild(a);a.click();a.remove()});dl.style.cssText+=';background:#fff;color:#d4141c;border:1.5px solid #d4141c;margin-top:4px';dl.hidden=true;bd.appendChild(dl);var upw=mk('div','');bd.appendChild(upw);var cw=mk('div','','Created with LiveCard.in');cw.style.cssText='font-size:15px;font-weight:800;color:#7a0a10;letter-spacing:.3px;margin:6px 0 14px';bd.appendChild(cw);
-  function pdfBtn(lbl){var pb=tb(lbl,async function(){pb.disabled=true;pb.textContent='⏳ बन रहा है…';try{if(!window.LCPrint){await new Promise(function(res,rej){var s2=document.createElement('script');s2.src='/studio/printcard.js?v=19';s2.onload=res;s2.onerror=rej;document.head.appendChild(s2)})}var rr2=await LCPrint.pdf([x],'livecard-'+x.slug);pb.textContent=rr2==='saved'?'✅ PDF सेव हुआ':rr2==='png'?'✅ गैलरी में सेव (फ़ोटो)':'❌ नहीं हुआ'}catch(e){pb.textContent='❌ नहीं हुआ'}pb.disabled=false;setTimeout(function(){pb.textContent=lbl},3000)});pb.style.cssText+=';background:#7a0a10;margin-top:4px';return pb}
+  var upw=mk('div','');bd.appendChild(upw);var cw=mk('div','','Created with LiveCard.in');cw.style.cssText='font-size:15px;font-weight:800;color:#7a0a10;letter-spacing:.3px;margin:6px 0 14px';bd.appendChild(cw);
   try{LCQR.tier(sb,x.id).then(async function(t){if(!document.body.contains(o))return;if(t.paid&&t.why!=='admin'){var vb=mk('div','','✔ Verified · ⭐ Premium');vb.style.cssText='display:inline-block;padding:4px 12px;border-radius:99px;background:#e8f5ee;color:#0a7a5a;font-weight:800;font-size:14px';bd.insertBefore(vb,nm.nextSibling)}
-    if(!t.paid){cv.remove();ln.remove();st.remove();tg.textContent='आपका QR कोड असली PVC/NFC कार्ड के साथ मिलता है';upw.appendChild(LCQR.orderBtn());return}
+    if(!t.paid){cvw.remove();ln.remove();st.remove();tg.textContent='आपका QR कोड असली PVC/NFC कार्ड के साथ मिलता है';upw.appendChild(LCQR.orderBtn());return}
     cv.style.visibility='';
     var lg='';var ini=LCQR.initial(x);
-    try{await LCQR.draw(cv,u,900,'paid',{uno:t.uno});cv.style.webkitTouchCallout=''}catch(e){}
-    dl.hidden=false;tg.textContent='⭐ डाउनलोड और प्रिंट वाला QR';
-    var pp=tb('🖨️ प्रिंट फ़ाइल (बड़ा PNG)',async function(){pp.disabled=true;try{var c=await LCQR.printPng(u,{uno:t.uno,name:nm.textContent});var r=LCQR.save(c,'livecard-qr-print-'+x.slug);pp.textContent=r==='saved'?'✅ सेव हुआ':'❌ सेव नहीं हुआ'}catch(e){pp.textContent='❌ नहीं हुआ'}pp.disabled=false;setTimeout(function(){pp.textContent='🖨️ प्रिंट फ़ाइल (बड़ा PNG)'},2500)});
-    pp.style.cssText+=';background:#fff;color:#7a0a10;border:1.5px solid #7a0a10;margin-top:4px';bd.insertBefore(pp,dl.nextSibling);
-    var pb=pdfBtn('📄 PDF (कार्ड साइज़)');bd.insertBefore(pb,pp.nextSibling);
-    /* 26 Dec 2026 (John: "More options bhi lagao"): share the QR picture with the card link, and copy the link */
-    var cap='मेरा LiveCard देखें: '+u;
-    var sh=tb('📤 QR शेयर करें',async function(){var du=cv.toDataURL('image/png'),b64=du.split(',')[1],fn='livecard-qr-'+(x.lc_code||x.slug);
-      try{if(window.ViNative&&ViNative.save){var uri=ViNative.save(b64,fn+'-'+Date.now());if(uri){if(ViNative.shareImgText){ViNative.shareImgText(uri,cap);return}if(ViNative.shareFile){try{navigator.clipboard.writeText(u)}catch(e){}ViNative.shareFile(uri,'image/png');return}}if(ViNative.shareText){ViNative.shareText(cap);return}}}catch(e){}
-      try{var bl=await (await fetch(du)).blob();var f=new File([bl],fn+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:cap});return}}catch(e){if(e&&e.name==='AbortError')return}
-      try{if(navigator.share){await navigator.share({text:cap,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
-      window.open('https://wa.me/?text='+encodeURIComponent(cap),'_blank')});
-    sh.style.cssText+=';background:#16a34a;border-color:#16a34a;margin-top:4px';bd.insertBefore(sh,pb.nextSibling);
-    var cp=tb('🔗 लिंक कॉपी करें',function(){var ok=function(){cp.textContent='✅ लिंक कॉपी हो गया';setTimeout(function(){cp.textContent='🔗 लिंक कॉपी करें'},2200)};try{navigator.clipboard.writeText(u).then(ok,function(){prompt('लिंक कॉपी करें',u)})}catch(e){prompt('लिंक कॉपी करें',u)}});
-    cp.style.cssText+=';background:#fff;color:#7a0a10;border:1.5px solid #7a0a10;margin-top:4px';bd.insertBefore(cp,sh.nextSibling);
-    if(t.why==='admin'){var pl=document.createElement('a');pl.href='/studio/printcard/';pl.textContent='🖨️ सभी कार्ड प्रिंट करें';pl.style.cssText='color:#7a0a10;font-weight:700';bd.insertBefore(pl,pb.nextSibling)}})}catch(e){}
+    /* 26 Dec 2026 (John: "QR download /share ka option nahi chahiye", "Na QR save karne ka"): QR only shown on screen for scanning.
+       No download / print / PDF / share / copy buttons; long-press save, right-click, drag and selection stay blocked (LCQR.guard + overlay). */
+    try{await LCQR.draw(cv,u,900,'paid',{uno:t.uno})}catch(e){}
+    tg.textContent='स्कैन करें · Scan Me';})}catch(e){}
   o.appendChild(bd);document.body.style.overflow='hidden';document.body.appendChild(o)}
 /* Dec 18 2026 (John): physical-card buyers are premium users with a Verified tag */
 function premInit(){var q=$('pf-qr');if(!q||!sb)return;try{if(window.LCQR&&LCQR.storeUrl)q.href=LCQR.storeUrl()}catch(e){}
   sb.rpc('lc_me_premium').then(function(r){if(!r||r.data!==true)return;q.style.background='linear-gradient(135deg,#065f46,#0a7a5a)';
-    q.innerHTML='<span style="font-size:20px">✔</span><span style="flex:1">आप Verified ⭐ Premium सदस्य हैं<br><small style="font-weight:600;opacity:.9">अपना QR कोड देखें और डाउनलोड करें</small></span><span>›</span>';
+    q.innerHTML='<span style="font-size:20px">✔</span><span style="flex:1">आप Verified ⭐ Premium सदस्य हैं<br><small style="font-weight:600;opacity:.9">अपना QR कोड देखें</small></span><span>›</span>';
     q.onclick=function(e){var x=qrCard();if(!x)return;e.preventDefault();qrFull(x)};
     var t=document.querySelector('.top b');if(t&&!document.getElementById('premtag')){var v=document.createElement('span');v.id='premtag';v.textContent='✔ Verified';v.style.cssText='margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff;color:#0a7a5a;font-size:11.5px;font-weight:800;vertical-align:middle';t.appendChild(v)}},function(){})}
 function hqrInit(){var b=$('hqr');if(!b)return;var x0=qrCard();b.hidden=!x0;b.onclick=function(){var x=qrCard();if(!x){alert('पहले कार्ड प्रकाशित करें।');return}qrGo(x)};
