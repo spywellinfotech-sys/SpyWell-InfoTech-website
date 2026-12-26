@@ -485,7 +485,7 @@
   },
   "mock-test": {
    "name": "Padhai Pro",
-   "package": "com.spywell.mocktest",
+   "package": "com.spywell.educare",
    "collect_en": [
     "Children: a name, class, login code and PIN (the PIN is stored only as a secure hash) are kept on our server, along with test scores and progress, so the parent and teacher can see them.",
     "Parents: your name and PIN, and if you sign in with Google, your email address. A parent is linked only to the children whose code and PIN they enter.",
