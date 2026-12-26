@@ -31,6 +31,7 @@
       ['🌐', 'डायरेक्टरी, डोमेन और इंडस्ट्री', '#g-dir']] },
     { id: 'users', ic: '👥', t: 'यूज़र और लीड', c: '#92400e,#d97706', items: [
       ['🙋', 'लीड बॉक्स', '#leads', 'leads'],
+      ['🧩', 'सेवा पूछताछ · वेबसाइट, सॉफ़्टवेयर, ऐप', '/studio/services/', 'svcq'],
       ['📝', 'नई लीड जोड़ें', '/studio/#lcadm=newlead'],
       ['🧑‍💼', 'आवेदन · Sales Executive / Reseller', '/studio/hire/', 'hire'],
       ['🔍', 'यूज़र खोजें · पूरा डेटा एक पेज पर', 'tool:search'],
@@ -105,11 +106,12 @@
     P.push(rpc('lc_admin_setup').then(function (d) { if (!d) return; var R = d.ret || {}; c.setup = (d.alerts || []).filter(function (x) { return x.lvl === 'red'; }).length + [!!d.key, !!d.printer, !!(R.name && R.addr && R.phone), d.rate_pvc > 0 && d.rate_nfc > 0].filter(function (x) { return !x; }).length; }).catch(function () { }));
     P.push(rpc('lc_pp_admin_count').then(function (n) { c.partner = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_hire_apps_new').then(function (n) { c.hire = +n || 0; }).catch(function () { }));
+    P.push(rpc('lc_admin_svc_new').then(function (n) { c.svcq = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_delete_requests').then(function (L) { if (L) c.del = L.filter(function (x) { return x.status === 'pending'; }).length; }).catch(function () { }));
     loading = Promise.all(P).then(function () { loading = null; cnt = c; try { sessionStorage.setItem(CK, JSON.stringify({ ts: Date.now(), c: c })); } catch (e) { } subs.forEach(function (f) { try { f(c); } catch (e) { } }); return c; });
     return loading;
   }
-  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner'].forEach(function (k) { n += +c[k] || 0; }); return n; }
+  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner', 'svcq'].forEach(function (k) { n += +c[k] || 0; }); return n; }
   setInterval(function () { if (subs.length && !document.hidden) counts(true); }, 60000);
 
   /* ---------- look ---------- */
