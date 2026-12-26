@@ -1,355 +1,527 @@
 {
-  "_note": "Privacy policies for SpyWell Android apps. Run: python3 scripts/app-privacy/make.py  -> public/apps/<slug>/privacy/index.html",
-  "updated": "26 December 2026",
-  "apps": {
-    "sing-mic": {
-      "name": "Sing Mic",
-      "package": "com.spywell.singmic",
-      "collect_en": [
-        "We do not collect, store or share any personal data.",
-        "The microphone sound is played live to your speaker or headphones. It is never recorded, saved or sent anywhere."
-      ],
-      "collect_hi": [
-        "हम कोई भी निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
-        "माइक की आवाज़ सीधे आपके स्पीकर या हेडफ़ोन पर बजती है। इसे न रिकॉर्ड किया जाता है, न सेव, न कहीं भेजा जाता है।"
-      ],
-      "perms": [
-        [
-          "Microphone",
-          "माइक",
-          "To play your voice live through the speaker.",
-          "आपकी आवाज़ स्पीकर पर लाइव बजाने के लिए।"
-        ],
-        [
-          "Notifications / foreground service",
-          "नोटिफ़िकेशन",
-          "To keep the mic running when the screen is off and show that it is on.",
-          "स्क्रीन बंद होने पर माइक चालू रखने और यह दिखाने के लिए कि माइक चालू है।"
-        ]
-      ],
-      "third": []
-    },
-    "gems-miner": {
-      "name": "Gems Miner",
-      "package": "com.spywell.gemsminer",
-      "collect_en": [
-        "We do not collect, store or share any personal data.",
-        "Your game progress is saved only on your phone. The game works without internet."
-      ],
-      "collect_hi": [
-        "हम कोई भी निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
-        "आपका गेम सिर्फ़ आपके फ़ोन में सेव होता है। गेम बिना इंटरनेट चलता है।"
-      ],
-      "perms": [],
-      "third": []
-    },
-    "gps-camera": {
-      "name": "GPS Camera",
-      "package": "com.spywell.gpscamera",
-      "collect_en": [
-        "We do not collect or store your photos, videos or location on any server.",
-        "Your location is used on your phone, only while the app is open, to print the address, latitude-longitude, altitude and direction on the photo or video.",
-        "To turn coordinates into an address, the app uses Android's built-in address lookup (Geocoder), which may send the coordinates to Google. We do not receive them.",
-        "Photos and videos are saved in your phone's gallery (Pictures/GPSCamera) and are shared only when you choose to share them."
-      ],
-      "collect_hi": [
-        "हम आपकी फ़ोटो, वीडियो या लोकेशन किसी सर्वर पर नहीं रखते।",
-        "आपकी लोकेशन सिर्फ़ ऐप खुला होने पर, फ़ोन पर ही, फ़ोटो या वीडियो पर पता, अक्षांश-देशांतर, ऊँचाई और दिशा छापने के लिए इस्तेमाल होती है।",
-        "लोकेशन से पता निकालने के लिए ऐप Android की अपनी सुविधा (Geocoder) इस्तेमाल करता है, जो लोकेशन Google को भेज सकती है। हमें यह नहीं मिलती।",
-        "फ़ोटो और वीडियो आपके फ़ोन की गैलरी (Pictures/GPSCamera) में सेव होते हैं और तभी शेयर होते हैं जब आप ख़ुद शेयर करें।"
-      ],
-      "perms": [
-        [
-          "Camera",
-          "कैमरा",
-          "To take photos and videos.",
-          "फ़ोटो और वीडियो लेने के लिए।"
-        ],
-        [
-          "Microphone",
-          "माइक",
-          "To record sound with videos.",
-          "वीडियो के साथ आवाज़ रिकॉर्ड करने के लिए।"
-        ],
-        [
-          "Location",
-          "लोकेशन",
-          "To print the place on the photo. Used only while the app is open.",
-          "फ़ोटो पर जगह छापने के लिए। सिर्फ़ ऐप खुला होने पर।"
-        ],
-        [
-          "Internet",
-          "इंटरनेट",
-          "For the address lookup.",
-          "पता निकालने के लिए।"
-        ]
-      ],
-      "third": [
-        [
-          "Google (Android Geocoder)",
-          "https://policies.google.com/privacy"
-        ]
-      ]
-    },
-    "docuscan": {
-      "name": "DocuScan",
-      "package": "com.spywell.docuscan",
-      "collect_en": [
-        "We do not collect, store or share your documents or personal data.",
-        "Scanning, PDF tools and text reading (OCR) all run on your phone. Your files are saved on your phone and shared only when you choose.",
-        "The scanner and text reading use Google ML Kit, which runs on the device and may send anonymous performance and diagnostic data to Google."
-      ],
-      "collect_hi": [
-        "हम आपके डॉक्यूमेंट या निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
-        "स्कैन, PDF टूल और टेक्स्ट पढ़ना (OCR) सब आपके फ़ोन पर होता है। फ़ाइलें आपके फ़ोन में सेव होती हैं और तभी शेयर होती हैं जब आप चाहें।",
-        "स्कैनर और टेक्स्ट पढ़ने के लिए Google ML Kit इस्तेमाल होता है, जो फ़ोन पर चलता है और Google को बिना पहचान वाली परफ़ॉर्मेंस जानकारी भेज सकता है।"
-      ],
-      "perms": [
-        [
-          "Camera (through Google's document scanner)",
-          "कैमरा (Google के स्कैनर से)",
-          "To scan pages.",
-          "पेज स्कैन करने के लिए।"
-        ]
-      ],
-      "third": [
-        [
-          "Google ML Kit",
-          "https://developers.google.com/ml-kit/terms"
-        ]
-      ]
-    },
-    "charger-tester": {
-      "name": "Charger Tester",
-      "package": "com.spywell.batteryhealth",
-      "collect_en": [
-        "Battery and charging readings stay on your phone. We do not collect them.",
-        "The app shows ads from Google AdMob. AdMob may collect your device's advertising ID, approximate location from your IP address and how you use ads, to show and measure ads and prevent fraud. Where required, the app asks for your consent first.",
-        "You can reset or delete your advertising ID in your phone's Settings > Google > Ads."
-      ],
-      "collect_hi": [
-        "बैटरी और चार्जिंग की जानकारी आपके फ़ोन में ही रहती है। हम इसे नहीं लेते।",
-        "ऐप में Google AdMob के विज्ञापन दिखते हैं। AdMob आपके फ़ोन की विज्ञापन ID, IP से अंदाज़न लोकेशन और विज्ञापनों के इस्तेमाल की जानकारी ले सकता है, ताकि विज्ञापन दिखा सके, उन्हें माप सके और धोखाधड़ी रोक सके। जहाँ ज़रूरी हो, ऐप पहले आपकी अनुमति लेता है।",
-        "आप विज्ञापन ID फ़ोन की Settings > Google > Ads में रीसेट या डिलीट कर सकते हैं।"
-      ],
-      "perms": [
-        [
-          "Display over other apps",
-          "दूसरे ऐप्स के ऊपर दिखना",
-          "For the floating charging widget, only if you turn it on.",
-          "फ़्लोटिंग चार्जिंग विजेट के लिए, सिर्फ़ अगर आप इसे चालू करें।"
-        ],
-        [
-          "Notifications / foreground service",
-          "नोटिफ़िकेशन",
-          "To show live charging info and battery warnings.",
-          "लाइव चार्जिंग जानकारी और बैटरी चेतावनी दिखाने के लिए।"
-        ],
-        [
-          "Start at boot",
-          "फ़ोन चालू होने पर शुरू",
-          "To bring the widget back after a restart.",
-          "रीस्टार्ट के बाद विजेट वापस लाने के लिए।"
-        ],
-        [
-          "Internet",
-          "इंटरनेट",
-          "To load ads.",
-          "विज्ञापन दिखाने के लिए।"
-        ]
-      ],
-      "third": [
-        [
-          "Google AdMob",
-          "https://policies.google.com/technologies/ads"
-        ]
-      ]
-    },
-    "apk-saver": {
-      "name": "APK Saver",
-      "package": "com.spywell.apksaver",
-      "collect_en": [
-        "We do not collect, store or share any personal data.",
-        "The app reads the list of apps installed on your phone only to show them and save their APK files. This list never leaves your phone.",
-        "Saved files go to Downloads/APKSaver and are shared only when you choose to share them."
-      ],
-      "collect_hi": [
-        "हम कोई भी निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
-        "ऐप आपके फ़ोन में लगे ऐप्स की सूची सिर्फ़ उन्हें दिखाने और उनकी APK सेव करने के लिए पढ़ता है। यह सूची आपके फ़ोन से बाहर नहीं जाती।",
-        "सेव की गई फ़ाइलें Downloads/APKSaver में जाती हैं और तभी शेयर होती हैं जब आप चाहें।"
-      ],
-      "perms": [
-        [
-          "Installed apps",
-          "लगे हुए ऐप्स की सूची",
-          "To list your apps so you can save or share them.",
-          "आपके ऐप्स दिखाने ताकि आप उन्हें सेव या शेयर कर सकें।"
-        ],
-        [
-          "Storage (old Android versions only)",
-          "स्टोरेज (सिर्फ़ पुराने Android पर)",
-          "To save APK files.",
-          "APK फ़ाइलें सेव करने के लिए।"
-        ]
-      ],
-      "third": []
-    },
-    "my-contacts": {
-      "name": "FollowUp",
-      "package": "com.spywell.mycontacts",
-      "collect_en": [
-        "Your contacts, groups, notes, tasks and call notes are stored only on your phone, in the app's own storage. We do not upload them to any server.",
-        "If you allow it, the app reads your phone's contacts (to import them) and call log (to show your call history and after-call follow-ups). This is read on the phone only and never sent to us.",
-        "The app shows ads from Google AdMob. AdMob may collect your device's advertising ID and approximate location from your IP address, to show and measure ads and prevent fraud. Where required, the app asks for consent first."
-      ],
-      "collect_hi": [
-        "आपके कॉन्टैक्ट, ग्रुप, नोट, टास्क और कॉल के नोट सिर्फ़ आपके फ़ोन में ऐप के अपने स्टोरेज में रहते हैं। हम इन्हें किसी सर्वर पर अपलोड नहीं करते।",
-        "अगर आप अनुमति दें, तो ऐप फ़ोन के कॉन्टैक्ट (इम्पोर्ट के लिए) और कॉल लॉग (कॉल हिस्ट्री और कॉल के बाद फ़ॉलो-अप के लिए) पढ़ता है। यह सिर्फ़ फ़ोन पर पढ़ा जाता है, हमें कभी नहीं भेजा जाता।",
-        "ऐप में Google AdMob के विज्ञापन दिखते हैं। AdMob आपके फ़ोन की विज्ञापन ID और IP से अंदाज़न लोकेशन ले सकता है, ताकि विज्ञापन दिखा सके, माप सके और धोखाधड़ी रोक सके। जहाँ ज़रूरी हो, ऐप पहले अनुमति लेता है।"
-      ],
-      "perms": [
-        [
-          "Contacts",
-          "कॉन्टैक्ट",
-          "To import contacts from your phone or Google account, only when you choose import.",
-          "फ़ोन या Google के कॉन्टैक्ट इम्पोर्ट करने के लिए, सिर्फ़ जब आप इम्पोर्ट चुनें।"
-        ],
-        [
-          "Call log",
-          "कॉल लॉग",
-          "To show your call history and ask about follow-ups after calls.",
-          "कॉल हिस्ट्री दिखाने और कॉल के बाद फ़ॉलो-अप पूछने के लिए।"
-        ],
-        [
-          "Notifications",
-          "नोटिफ़िकेशन",
-          "For task and follow-up reminders.",
-          "टास्क और फ़ॉलो-अप रिमाइंडर के लिए।"
-        ],
-        [
-          "Internet",
-          "इंटरनेट",
-          "To load ads.",
-          "विज्ञापन दिखाने के लिए।"
-        ]
-      ],
-      "third": [
-        [
-          "Google AdMob",
-          "https://policies.google.com/technologies/ads"
-        ]
-      ]
-    },
-    "kharcha-diary": {
-      "name": "Kharcha Diary (खर्च डायरी)",
-      "package": "com.spywell.kharcha",
-      "collect_en": [
-        "The app reads bank and UPI transaction SMS on your phone to create debit and credit entries. Other messages are ignored.",
-        "Your SMS and entries are stored only on your phone, in the app's own storage. The app has no internet access, so nothing is uploaded or shared.",
-        "No account or sign-up is needed."
-      ],
-      "collect_hi": [
-        "ऐप आपके फ़ोन पर बैंक और UPI लेन-देन वाले SMS पढ़कर डेबिट और क्रेडिट की एंट्री बनाता है। बाकी मैसेज नहीं देखे जाते।",
-        "आपके SMS और एंट्री सिर्फ़ आपके फ़ोन में ऐप के अपने स्टोरेज में रहते हैं। ऐप के पास इंटरनेट की अनुमति ही नहीं है, इसलिए कुछ भी अपलोड या शेयर नहीं होता।",
-        "कोई अकाउंट या साइन-अप नहीं चाहिए।"
-      ],
-      "perms": [
-        [
-          "SMS (read and receive)",
-          "SMS (पढ़ना और पाना)",
-          "To turn bank and UPI SMS into expense entries.",
-          "बैंक और UPI के SMS से खर्च की एंट्री बनाने के लिए।"
-        ],
-        [
-          "Notifications and alarms",
-          "नोटिफ़िकेशन और अलार्म",
-          "For the daily evening reminder.",
-          "रोज़ शाम के रिमाइंडर के लिए।"
-        ],
-        [
-          "Start at boot",
-          "फ़ोन चालू होने पर शुरू",
-          "To keep the reminder after a restart.",
-          "रीस्टार्ट के बाद भी रिमाइंडर चालू रखने के लिए।"
-        ]
-      ],
-      "third": []
-    },
-    "obd2-scanner": {
-      "name": "OBD2 Scanner",
-      "package": "com.spywell.obd2scanner",
-      "collect_en": [
-        "Vehicle readings, error codes, trips and reports are stored only on your phone. We do not collect them.",
-        "The Pro upgrade is bought through Google Play. Google handles the payment; we only receive confirmation that Pro is unlocked.",
-        "The free version shows ads from Google AdMob, which may collect your device's advertising ID and approximate location from your IP address to show and measure ads and prevent fraud."
-      ],
-      "collect_hi": [
-        "गाड़ी की रीडिंग, एरर कोड, ट्रिप और रिपोर्ट सिर्फ़ आपके फ़ोन में रहती हैं। हम इन्हें नहीं लेते।",
-        "Pro की ख़रीद Google Play से होती है। पेमेंट Google संभालता है; हमें सिर्फ़ यह पता चलता है कि Pro खुल गया।",
-        "फ़्री वर्ज़न में Google AdMob के विज्ञापन दिखते हैं, जो विज्ञापन ID और IP से अंदाज़न लोकेशन ले सकते हैं।"
-      ],
-      "perms": [
-        [
-          "Bluetooth",
-          "ब्लूटूथ",
-          "To connect to your ELM327 OBD2 adapter.",
-          "आपके ELM327 OBD2 एडेप्टर से जुड़ने के लिए।"
-        ],
-        [
-          "Internet",
-          "इंटरनेट",
-          "For Google Play purchases and ads.",
-          "Google Play ख़रीद और विज्ञापनों के लिए।"
-        ]
-      ],
-      "third": [
-        [
-          "Google Play Billing",
-          "https://policies.google.com/privacy"
-        ],
-        [
-          "Google AdMob",
-          "https://policies.google.com/technologies/ads"
-        ]
-      ]
-    },
-    "smart-village": {
-      "name": "Mera Gaon (Smart Village)",
-      "package": "com.spywell.smartvillage",
-      "collect_en": [
-        "Villagers: your name, mobile number and ward are saved on your phone. They are sent to our server only with a complaint or an application you submit, so that your gram panchayat can see and answer it.",
-        "Panchayat: the village name and a PIN (stored only as a secure hash) are saved on our server, along with the notices, mandi rates, service numbers and replies you add.",
-        "This data is visible only to the people of that village and its panchayat. We do not sell or share it with anyone else.",
-        "Data is stored on Supabase (cloud database) and sent over encrypted connections."
-      ],
-      "collect_hi": [
-        "गाँववासी: आपका नाम, मोबाइल नंबर और वार्ड आपके फ़ोन में सेव रहते हैं। ये हमारे सर्वर पर सिर्फ़ आपकी भेजी शिकायत या आवेदन के साथ जाते हैं, ताकि आपकी ग्राम पंचायत उसे देखकर जवाब दे सके।",
-        "पंचायत: गाँव का नाम और PIN (सिर्फ़ सुरक्षित हैश के रूप में) हमारे सर्वर पर रहते हैं, साथ में आपकी डाली सूचनाएँ, मंडी भाव, सेवा नंबर और जवाब।",
-        "यह डेटा सिर्फ़ उसी गाँव के लोगों और पंचायत को दिखता है। हम इसे किसी को बेचते या देते नहीं।",
-        "डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
-      ],
-      "perms": [
-        [
-          "Internet",
-          "इंटरनेट",
-          "To send complaints and applications and load notices.",
-          "शिकायत और आवेदन भेजने और सूचनाएँ दिखाने के लिए।"
-        ]
-      ],
-      "third": [
-        [
-          "Supabase",
-          "https://supabase.com/privacy"
-        ]
-      ],
-      "account_en": [
-        "Logging out removes your details from the phone.",
-        "To delete your complaints, applications or a whole village (panchayat) from our server, follow the steps on the deletion page: https://spywell.in/apps/smart-village/delete/ . We delete it within 30 days."
-      ],
-      "account_hi": [
-        "लॉग आउट करने से आपकी जानकारी फ़ोन से हट जाती है।",
-        "सर्वर से अपनी शिकायतें, आवेदन या पूरा गाँव (पंचायत) हटवाने के लिए इस पेज के तरीके अपनाएँ: https://spywell.in/apps/smart-village/delete/ . हम 30 दिन में हटा देते हैं।"
-      ]
-    }
+ "_note": "Privacy policies for SpyWell Android apps. Run: python3 scripts/app-privacy/make.py  -> public/apps/<slug>/privacy/index.html",
+ "updated": "26 December 2026",
+ "apps": {
+  "sing-mic": {
+   "name": "Sing Mic",
+   "package": "com.spywell.singmic",
+   "collect_en": [
+    "We do not collect, store or share any personal data.",
+    "The microphone sound is played live to your speaker or headphones. It is never recorded, saved or sent anywhere."
+   ],
+   "collect_hi": [
+    "हम कोई भी निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
+    "माइक की आवाज़ सीधे आपके स्पीकर या हेडफ़ोन पर बजती है। इसे न रिकॉर्ड किया जाता है, न सेव, न कहीं भेजा जाता है।"
+   ],
+   "perms": [
+    [
+     "Microphone",
+     "माइक",
+     "To play your voice live through the speaker.",
+     "आपकी आवाज़ स्पीकर पर लाइव बजाने के लिए।"
+    ],
+    [
+     "Notifications / foreground service",
+     "नोटिफ़िकेशन",
+     "To keep the mic running when the screen is off and show that it is on.",
+     "स्क्रीन बंद होने पर माइक चालू रखने और यह दिखाने के लिए कि माइक चालू है।"
+    ]
+   ],
+   "third": []
+  },
+  "gems-miner": {
+   "name": "Gems Miner",
+   "package": "com.spywell.gemsminer",
+   "collect_en": [
+    "We do not collect, store or share any personal data.",
+    "Your game progress is saved only on your phone. The game works without internet."
+   ],
+   "collect_hi": [
+    "हम कोई भी निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
+    "आपका गेम सिर्फ़ आपके फ़ोन में सेव होता है। गेम बिना इंटरनेट चलता है।"
+   ],
+   "perms": [],
+   "third": []
+  },
+  "gps-camera": {
+   "name": "GPS Camera",
+   "package": "com.spywell.gpscamera",
+   "collect_en": [
+    "We do not collect or store your photos, videos or location on any server.",
+    "Your location is used on your phone, only while the app is open, to print the address, latitude-longitude, altitude and direction on the photo or video.",
+    "To turn coordinates into an address, the app uses Android's built-in address lookup (Geocoder), which may send the coordinates to Google. We do not receive them.",
+    "Photos and videos are saved in your phone's gallery (Pictures/GPSCamera) and are shared only when you choose to share them."
+   ],
+   "collect_hi": [
+    "हम आपकी फ़ोटो, वीडियो या लोकेशन किसी सर्वर पर नहीं रखते।",
+    "आपकी लोकेशन सिर्फ़ ऐप खुला होने पर, फ़ोन पर ही, फ़ोटो या वीडियो पर पता, अक्षांश-देशांतर, ऊँचाई और दिशा छापने के लिए इस्तेमाल होती है।",
+    "लोकेशन से पता निकालने के लिए ऐप Android की अपनी सुविधा (Geocoder) इस्तेमाल करता है, जो लोकेशन Google को भेज सकती है। हमें यह नहीं मिलती।",
+    "फ़ोटो और वीडियो आपके फ़ोन की गैलरी (Pictures/GPSCamera) में सेव होते हैं और तभी शेयर होते हैं जब आप ख़ुद शेयर करें।"
+   ],
+   "perms": [
+    [
+     "Camera",
+     "कैमरा",
+     "To take photos and videos.",
+     "फ़ोटो और वीडियो लेने के लिए।"
+    ],
+    [
+     "Microphone",
+     "माइक",
+     "To record sound with videos.",
+     "वीडियो के साथ आवाज़ रिकॉर्ड करने के लिए।"
+    ],
+    [
+     "Location",
+     "लोकेशन",
+     "To print the place on the photo. Used only while the app is open.",
+     "फ़ोटो पर जगह छापने के लिए। सिर्फ़ ऐप खुला होने पर।"
+    ],
+    [
+     "Internet",
+     "इंटरनेट",
+     "For the address lookup.",
+     "पता निकालने के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Google (Android Geocoder)",
+     "https://policies.google.com/privacy"
+    ]
+   ]
+  },
+  "docuscan": {
+   "name": "DocuScan",
+   "package": "com.spywell.docuscan",
+   "collect_en": [
+    "We do not collect, store or share your documents or personal data.",
+    "Scanning, PDF tools and text reading (OCR) all run on your phone. Your files are saved on your phone and shared only when you choose.",
+    "The scanner and text reading use Google ML Kit, which runs on the device and may send anonymous performance and diagnostic data to Google."
+   ],
+   "collect_hi": [
+    "हम आपके डॉक्यूमेंट या निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
+    "स्कैन, PDF टूल और टेक्स्ट पढ़ना (OCR) सब आपके फ़ोन पर होता है। फ़ाइलें आपके फ़ोन में सेव होती हैं और तभी शेयर होती हैं जब आप चाहें।",
+    "स्कैनर और टेक्स्ट पढ़ने के लिए Google ML Kit इस्तेमाल होता है, जो फ़ोन पर चलता है और Google को बिना पहचान वाली परफ़ॉर्मेंस जानकारी भेज सकता है।"
+   ],
+   "perms": [
+    [
+     "Camera (through Google's document scanner)",
+     "कैमरा (Google के स्कैनर से)",
+     "To scan pages.",
+     "पेज स्कैन करने के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Google ML Kit",
+     "https://developers.google.com/ml-kit/terms"
+    ]
+   ]
+  },
+  "charger-tester": {
+   "name": "Charger Tester",
+   "package": "com.spywell.batteryhealth",
+   "collect_en": [
+    "Battery and charging readings stay on your phone. We do not collect them.",
+    "The app shows ads from Google AdMob. AdMob may collect your device's advertising ID, approximate location from your IP address and how you use ads, to show and measure ads and prevent fraud. Where required, the app asks for your consent first.",
+    "You can reset or delete your advertising ID in your phone's Settings > Google > Ads."
+   ],
+   "collect_hi": [
+    "बैटरी और चार्जिंग की जानकारी आपके फ़ोन में ही रहती है। हम इसे नहीं लेते।",
+    "ऐप में Google AdMob के विज्ञापन दिखते हैं। AdMob आपके फ़ोन की विज्ञापन ID, IP से अंदाज़न लोकेशन और विज्ञापनों के इस्तेमाल की जानकारी ले सकता है, ताकि विज्ञापन दिखा सके, उन्हें माप सके और धोखाधड़ी रोक सके। जहाँ ज़रूरी हो, ऐप पहले आपकी अनुमति लेता है।",
+    "आप विज्ञापन ID फ़ोन की Settings > Google > Ads में रीसेट या डिलीट कर सकते हैं।"
+   ],
+   "perms": [
+    [
+     "Display over other apps",
+     "दूसरे ऐप्स के ऊपर दिखना",
+     "For the floating charging widget, only if you turn it on.",
+     "फ़्लोटिंग चार्जिंग विजेट के लिए, सिर्फ़ अगर आप इसे चालू करें।"
+    ],
+    [
+     "Notifications / foreground service",
+     "नोटिफ़िकेशन",
+     "To show live charging info and battery warnings.",
+     "लाइव चार्जिंग जानकारी और बैटरी चेतावनी दिखाने के लिए।"
+    ],
+    [
+     "Start at boot",
+     "फ़ोन चालू होने पर शुरू",
+     "To bring the widget back after a restart.",
+     "रीस्टार्ट के बाद विजेट वापस लाने के लिए।"
+    ],
+    [
+     "Internet",
+     "इंटरनेट",
+     "To load ads.",
+     "विज्ञापन दिखाने के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Google AdMob",
+     "https://policies.google.com/technologies/ads"
+    ]
+   ]
+  },
+  "apk-saver": {
+   "name": "APK Saver",
+   "package": "com.spywell.apksaver",
+   "collect_en": [
+    "We do not collect, store or share any personal data.",
+    "The app reads the list of apps installed on your phone only to show them and save their APK files. This list never leaves your phone.",
+    "Saved files go to Downloads/APKSaver and are shared only when you choose to share them."
+   ],
+   "collect_hi": [
+    "हम कोई भी निजी जानकारी न लेते हैं, न रखते हैं, न किसी को देते हैं।",
+    "ऐप आपके फ़ोन में लगे ऐप्स की सूची सिर्फ़ उन्हें दिखाने और उनकी APK सेव करने के लिए पढ़ता है। यह सूची आपके फ़ोन से बाहर नहीं जाती।",
+    "सेव की गई फ़ाइलें Downloads/APKSaver में जाती हैं और तभी शेयर होती हैं जब आप चाहें।"
+   ],
+   "perms": [
+    [
+     "Installed apps",
+     "लगे हुए ऐप्स की सूची",
+     "To list your apps so you can save or share them.",
+     "आपके ऐप्स दिखाने ताकि आप उन्हें सेव या शेयर कर सकें।"
+    ],
+    [
+     "Storage (old Android versions only)",
+     "स्टोरेज (सिर्फ़ पुराने Android पर)",
+     "To save APK files.",
+     "APK फ़ाइलें सेव करने के लिए।"
+    ]
+   ],
+   "third": []
+  },
+  "my-contacts": {
+   "name": "FollowUp",
+   "package": "com.spywell.mycontacts",
+   "collect_en": [
+    "Your contacts, groups, notes, tasks and call notes are stored only on your phone, in the app's own storage. We do not upload them to any server.",
+    "If you allow it, the app reads your phone's contacts (to import them) and call log (to show your call history and after-call follow-ups). This is read on the phone only and never sent to us.",
+    "The app shows ads from Google AdMob. AdMob may collect your device's advertising ID and approximate location from your IP address, to show and measure ads and prevent fraud. Where required, the app asks for consent first."
+   ],
+   "collect_hi": [
+    "आपके कॉन्टैक्ट, ग्रुप, नोट, टास्क और कॉल के नोट सिर्फ़ आपके फ़ोन में ऐप के अपने स्टोरेज में रहते हैं। हम इन्हें किसी सर्वर पर अपलोड नहीं करते।",
+    "अगर आप अनुमति दें, तो ऐप फ़ोन के कॉन्टैक्ट (इम्पोर्ट के लिए) और कॉल लॉग (कॉल हिस्ट्री और कॉल के बाद फ़ॉलो-अप के लिए) पढ़ता है। यह सिर्फ़ फ़ोन पर पढ़ा जाता है, हमें कभी नहीं भेजा जाता।",
+    "ऐप में Google AdMob के विज्ञापन दिखते हैं। AdMob आपके फ़ोन की विज्ञापन ID और IP से अंदाज़न लोकेशन ले सकता है, ताकि विज्ञापन दिखा सके, माप सके और धोखाधड़ी रोक सके। जहाँ ज़रूरी हो, ऐप पहले अनुमति लेता है।"
+   ],
+   "perms": [
+    [
+     "Contacts",
+     "कॉन्टैक्ट",
+     "To import contacts from your phone or Google account, only when you choose import.",
+     "फ़ोन या Google के कॉन्टैक्ट इम्पोर्ट करने के लिए, सिर्फ़ जब आप इम्पोर्ट चुनें।"
+    ],
+    [
+     "Call log",
+     "कॉल लॉग",
+     "To show your call history and ask about follow-ups after calls.",
+     "कॉल हिस्ट्री दिखाने और कॉल के बाद फ़ॉलो-अप पूछने के लिए।"
+    ],
+    [
+     "Notifications",
+     "नोटिफ़िकेशन",
+     "For task and follow-up reminders.",
+     "टास्क और फ़ॉलो-अप रिमाइंडर के लिए।"
+    ],
+    [
+     "Internet",
+     "इंटरनेट",
+     "To load ads.",
+     "विज्ञापन दिखाने के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Google AdMob",
+     "https://policies.google.com/technologies/ads"
+    ]
+   ]
+  },
+  "kharcha-diary": {
+   "name": "Kharcha Diary (खर्च डायरी)",
+   "package": "com.spywell.kharcha",
+   "collect_en": [
+    "The app reads bank and UPI transaction SMS on your phone to create debit and credit entries. Other messages are ignored.",
+    "Your SMS and entries are stored only on your phone, in the app's own storage. The app has no internet access, so nothing is uploaded or shared.",
+    "No account or sign-up is needed."
+   ],
+   "collect_hi": [
+    "ऐप आपके फ़ोन पर बैंक और UPI लेन-देन वाले SMS पढ़कर डेबिट और क्रेडिट की एंट्री बनाता है। बाकी मैसेज नहीं देखे जाते।",
+    "आपके SMS और एंट्री सिर्फ़ आपके फ़ोन में ऐप के अपने स्टोरेज में रहते हैं। ऐप के पास इंटरनेट की अनुमति ही नहीं है, इसलिए कुछ भी अपलोड या शेयर नहीं होता।",
+    "कोई अकाउंट या साइन-अप नहीं चाहिए।"
+   ],
+   "perms": [
+    [
+     "SMS (read and receive)",
+     "SMS (पढ़ना और पाना)",
+     "To turn bank and UPI SMS into expense entries.",
+     "बैंक और UPI के SMS से खर्च की एंट्री बनाने के लिए।"
+    ],
+    [
+     "Notifications and alarms",
+     "नोटिफ़िकेशन और अलार्म",
+     "For the daily evening reminder.",
+     "रोज़ शाम के रिमाइंडर के लिए।"
+    ],
+    [
+     "Start at boot",
+     "फ़ोन चालू होने पर शुरू",
+     "To keep the reminder after a restart.",
+     "रीस्टार्ट के बाद भी रिमाइंडर चालू रखने के लिए।"
+    ]
+   ],
+   "third": []
+  },
+  "obd2-scanner": {
+   "name": "OBD2 Scanner",
+   "package": "com.spywell.obd2scanner",
+   "collect_en": [
+    "Vehicle readings, error codes, trips and reports are stored only on your phone. We do not collect them.",
+    "The Pro upgrade is bought through Google Play. Google handles the payment; we only receive confirmation that Pro is unlocked.",
+    "The free version shows ads from Google AdMob, which may collect your device's advertising ID and approximate location from your IP address to show and measure ads and prevent fraud."
+   ],
+   "collect_hi": [
+    "गाड़ी की रीडिंग, एरर कोड, ट्रिप और रिपोर्ट सिर्फ़ आपके फ़ोन में रहती हैं। हम इन्हें नहीं लेते।",
+    "Pro की ख़रीद Google Play से होती है। पेमेंट Google संभालता है; हमें सिर्फ़ यह पता चलता है कि Pro खुल गया।",
+    "फ़्री वर्ज़न में Google AdMob के विज्ञापन दिखते हैं, जो विज्ञापन ID और IP से अंदाज़न लोकेशन ले सकते हैं।"
+   ],
+   "perms": [
+    [
+     "Bluetooth",
+     "ब्लूटूथ",
+     "To connect to your ELM327 OBD2 adapter.",
+     "आपके ELM327 OBD2 एडेप्टर से जुड़ने के लिए।"
+    ],
+    [
+     "Internet",
+     "इंटरनेट",
+     "For Google Play purchases and ads.",
+     "Google Play ख़रीद और विज्ञापनों के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Google Play Billing",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Google AdMob",
+     "https://policies.google.com/technologies/ads"
+    ]
+   ]
+  },
+  "smart-village": {
+   "name": "Mera Gaon (Smart Village)",
+   "package": "com.spywell.smartvillage",
+   "collect_en": [
+    "Villagers: your name, mobile number and ward are saved on your phone. They are sent to our server only with a complaint or an application you submit, so that your gram panchayat can see and answer it.",
+    "Panchayat: the village name and a PIN (stored only as a secure hash) are saved on our server, along with the notices, mandi rates, service numbers and replies you add.",
+    "This data is visible only to the people of that village and its panchayat. We do not sell or share it with anyone else.",
+    "Data is stored on Supabase (cloud database) and sent over encrypted connections."
+   ],
+   "collect_hi": [
+    "गाँववासी: आपका नाम, मोबाइल नंबर और वार्ड आपके फ़ोन में सेव रहते हैं। ये हमारे सर्वर पर सिर्फ़ आपकी भेजी शिकायत या आवेदन के साथ जाते हैं, ताकि आपकी ग्राम पंचायत उसे देखकर जवाब दे सके।",
+    "पंचायत: गाँव का नाम और PIN (सिर्फ़ सुरक्षित हैश के रूप में) हमारे सर्वर पर रहते हैं, साथ में आपकी डाली सूचनाएँ, मंडी भाव, सेवा नंबर और जवाब।",
+    "यह डेटा सिर्फ़ उसी गाँव के लोगों और पंचायत को दिखता है। हम इसे किसी को बेचते या देते नहीं।",
+    "डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
+   ],
+   "perms": [
+    [
+     "Internet",
+     "इंटरनेट",
+     "To send complaints and applications and load notices.",
+     "शिकायत और आवेदन भेजने और सूचनाएँ दिखाने के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Supabase",
+     "https://supabase.com/privacy"
+    ]
+   ],
+   "account_en": [
+    "Logging out removes your details from the phone.",
+    "To delete your complaints, applications or a whole village (panchayat) from our server, follow the steps on the deletion page: https://spywell.in/apps/smart-village/delete/ . We delete it within 30 days."
+   ],
+   "account_hi": [
+    "लॉग आउट करने से आपकी जानकारी फ़ोन से हट जाती है।",
+    "सर्वर से अपनी शिकायतें, आवेदन या पूरा गाँव (पंचायत) हटवाने के लिए इस पेज के तरीके अपनाएँ: https://spywell.in/apps/smart-village/delete/ . हम 30 दिन में हटा देते हैं।"
+   ]
+  },
+  "tech-i": {
+   "name": "CCTV ProMate (TECH-i)",
+   "package": "com.spywell.techi",
+   "collect_en": [
+    "Account: when you sign in with Google we receive your name and email address. Your business name, mobile number, plan and referral code are kept on our server so your plan and commission work.",
+    "Business data: your customers, quotations, jobs, bills, payments and stock for your CCTV work are saved on your phone. If you turn on cloud backup (Pro), a compressed copy is kept on our server under your Google account so you can restore it on a new phone.",
+    "Payments: plans bought in the Google Play copy are paid through Google Play; we receive only the purchase token to confirm your plan, never your card or bank details.",
+    "Location is used only when you take a GPS-stamped site photo, to print the address on the photo. Call history is read only on your phone to show recent customer calls for follow-up; it is not uploaded.",
+    "We do not sell or share your data with anyone. Data is stored on Supabase (cloud database) and sent over encrypted connections."
+   ],
+   "collect_hi": [
+    "खाता: Google से लॉग इन करने पर हमें आपका नाम और ईमेल मिलता है। आपके बिज़नेस का नाम, मोबाइल नंबर, प्लान और रेफ़रल कोड हमारे सर्वर पर रहते हैं ताकि प्लान और कमीशन चल सके।",
+    "बिज़नेस डेटा: आपके CCTV काम के ग्राहक, कोटेशन, जॉब, बिल, पेमेंट और स्टॉक आपके फ़ोन में सेव रहते हैं। क्लाउड बैकअप (Pro) चालू करने पर इसकी एक कॉपी आपके Google खाते के नाम से हमारे सर्वर पर रहती है, ताकि नए फ़ोन में वापस ला सकें।",
+    "पेमेंट: Google Play वाली कॉपी में प्लान Google Play से ख़रीदे जाते हैं; प्लान चालू करने के लिए हमें सिर्फ़ ख़रीद का टोकन मिलता है, आपके कार्ड या बैंक की जानकारी कभी नहीं।",
+    "लोकेशन सिर्फ़ GPS वाली साइट फ़ोटो लेते समय फ़ोटो पर पता छापने के लिए ली जाती है। कॉल हिस्ट्री सिर्फ़ फ़ोन में पढ़ी जाती है ताकि ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखें; यह कहीं भेजी नहीं जाती।",
+    "हम आपका डेटा किसी को बेचते या देते नहीं। डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
+   ],
+   "perms": [
+    [
+     "Internet",
+     "इंटरनेट",
+     "Sign in, plan, backup and sync.",
+     "लॉग इन, प्लान, बैकअप और सिंक के लिए।"
+    ],
+    [
+     "Location",
+     "लोकेशन",
+     "Address on GPS site photos.",
+     "GPS साइट फ़ोटो पर पता छापने के लिए।"
+    ],
+    [
+     "Call log",
+     "कॉल लॉग",
+     "Show recent customer calls for follow-up (stays on phone).",
+     "ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखाना (फ़ोन में ही रहती है)।"
+    ]
+   ],
+   "third": [
+    [
+     "Google Sign-In",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Google Play Billing",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Supabase",
+     "https://supabase.com/privacy"
+    ]
+   ],
+   "account_en": [
+    "To delete your account and all your data from our server, follow the steps on the deletion page: https://spywell.in/apps/tech-i/delete/ . We delete it within 30 days.",
+    "Uninstalling the app removes the data saved on your phone."
+   ],
+   "account_hi": [
+    "अपना खाता और सर्वर से सारा डेटा हटवाने के लिए इस पेज के तरीके अपनाएँ: https://spywell.in/apps/tech-i/delete/ . हम 30 दिन में हटा देते हैं।",
+    "ऐप अनइंस्टॉल करने से फ़ोन में सेव डेटा हट जाता है।"
+   ]
+  },
+  "computer-promate": {
+   "name": "Computer ProMate",
+   "package": "com.spywell.cpromate",
+   "collect_en": [
+    "Account: when you sign in with Google we receive your name and email address. Your business name, mobile number, plan and referral code are kept on our server so your plan and commission work.",
+    "Business data: your customers, quotations, jobs, bills, payments and stock for your computer / laptop work are saved on your phone. If you turn on cloud backup (Pro), a compressed copy is kept on our server under your Google account so you can restore it on a new phone.",
+    "Payments: plans bought in the Google Play copy are paid through Google Play; we receive only the purchase token to confirm your plan, never your card or bank details.",
+    "Location is used only when you take a GPS-stamped site photo, to print the address on the photo. Call history is read only on your phone to show recent customer calls for follow-up; it is not uploaded.",
+    "We do not sell or share your data with anyone. Data is stored on Supabase (cloud database) and sent over encrypted connections."
+   ],
+   "collect_hi": [
+    "खाता: Google से लॉग इन करने पर हमें आपका नाम और ईमेल मिलता है। आपके बिज़नेस का नाम, मोबाइल नंबर, प्लान और रेफ़रल कोड हमारे सर्वर पर रहते हैं ताकि प्लान और कमीशन चल सके।",
+    "बिज़नेस डेटा: आपके कंप्यूटर / लैपटॉप काम के ग्राहक, कोटेशन, जॉब, बिल, पेमेंट और स्टॉक आपके फ़ोन में सेव रहते हैं। क्लाउड बैकअप (Pro) चालू करने पर इसकी एक कॉपी आपके Google खाते के नाम से हमारे सर्वर पर रहती है, ताकि नए फ़ोन में वापस ला सकें।",
+    "पेमेंट: Google Play वाली कॉपी में प्लान Google Play से ख़रीदे जाते हैं; प्लान चालू करने के लिए हमें सिर्फ़ ख़रीद का टोकन मिलता है, आपके कार्ड या बैंक की जानकारी कभी नहीं।",
+    "लोकेशन सिर्फ़ GPS वाली साइट फ़ोटो लेते समय फ़ोटो पर पता छापने के लिए ली जाती है। कॉल हिस्ट्री सिर्फ़ फ़ोन में पढ़ी जाती है ताकि ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखें; यह कहीं भेजी नहीं जाती।",
+    "हम आपका डेटा किसी को बेचते या देते नहीं। डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
+   ],
+   "perms": [
+    [
+     "Internet",
+     "इंटरनेट",
+     "Sign in, plan, backup and sync.",
+     "लॉग इन, प्लान, बैकअप और सिंक के लिए।"
+    ],
+    [
+     "Location",
+     "लोकेशन",
+     "Address on GPS site photos.",
+     "GPS साइट फ़ोटो पर पता छापने के लिए।"
+    ],
+    [
+     "Call log",
+     "कॉल लॉग",
+     "Show recent customer calls for follow-up (stays on phone).",
+     "ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखाना (फ़ोन में ही रहती है)।"
+    ]
+   ],
+   "third": [
+    [
+     "Google Sign-In",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Google Play Billing",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Supabase",
+     "https://supabase.com/privacy"
+    ]
+   ],
+   "account_en": [
+    "To delete your account and all your data from our server, follow the steps on the deletion page: https://spywell.in/apps/computer-promate/delete/ . We delete it within 30 days.",
+    "Uninstalling the app removes the data saved on your phone."
+   ],
+   "account_hi": [
+    "अपना खाता और सर्वर से सारा डेटा हटवाने के लिए इस पेज के तरीके अपनाएँ: https://spywell.in/apps/computer-promate/delete/ . हम 30 दिन में हटा देते हैं।",
+    "ऐप अनइंस्टॉल करने से फ़ोन में सेव डेटा हट जाता है।"
+   ]
+  },
+  "mock-test": {
+   "name": "Padhai Pro",
+   "package": "com.spywell.mocktest",
+   "collect_en": [
+    "Children: a name, class, login code and PIN (the PIN is stored only as a secure hash) are kept on our server, along with test scores and progress, so the parent and teacher can see them.",
+    "Parents: your name and PIN, and if you sign in with Google, your email address. A parent is linked only to the children whose code and PIN they enter.",
+    "Fees: in the Google Play copy, fees are paid through Google Play; we receive only the order number and a receipt image to mark the fee as paid. We never see card or bank details.",
+    "The app is made for families and schools. It has no ads and no third-party tracking, and we do not sell or share any data.",
+    "Data is stored on Supabase (cloud database) and sent over encrypted connections."
+   ],
+   "collect_hi": [
+    "बच्चे: नाम, क्लास, लॉग इन कोड और PIN (PIN सिर्फ़ सुरक्षित हैश के रूप में) हमारे सर्वर पर रहते हैं, साथ में टेस्ट के नंबर और प्रगति, ताकि माता-पिता और टीचर देख सकें।",
+    "माता-पिता: आपका नाम और PIN, और Google से लॉग इन करने पर आपका ईमेल। माता-पिता सिर्फ़ उन्हीं बच्चों से जुड़ते हैं जिनका कोड और PIN वे डालते हैं।",
+    "फ़ीस: Google Play वाली कॉपी में फ़ीस Google Play से जाती है; फ़ीस जमा दिखाने के लिए हमें सिर्फ़ ऑर्डर नंबर और रसीद की फ़ोटो मिलती है। कार्ड या बैंक की जानकारी हम कभी नहीं देखते।",
+    "ऐप परिवारों और स्कूलों के लिए है। इसमें कोई विज्ञापन या बाहरी ट्रैकिंग नहीं है, और हम कोई डेटा बेचते या देते नहीं।",
+    "डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
+   ],
+   "perms": [
+    [
+     "Internet",
+     "इंटरनेट",
+     "Tests, progress and fees.",
+     "टेस्ट, प्रगति और फ़ीस के लिए।"
+    ],
+    [
+     "Notifications",
+     "सूचनाएँ",
+     "Study reminders.",
+     "पढ़ाई की याद दिलाने के लिए।"
+    ]
+   ],
+   "third": [
+    [
+     "Google Sign-In",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Google Play Billing",
+     "https://policies.google.com/privacy"
+    ],
+    [
+     "Supabase",
+     "https://supabase.com/privacy"
+    ]
+   ],
+   "account_en": [
+    "A parent can delete their own account, or a child's account with all scores, by following the steps on the deletion page: https://spywell.in/apps/mock-test/delete/ . We delete it within 30 days."
+   ],
+   "account_hi": [
+    "माता-पिता अपना खाता, या बच्चे का खाता सारे नंबरों के साथ, इस पेज के तरीके से हटवा सकते हैं: https://spywell.in/apps/mock-test/delete/ . हम 30 दिन में हटा देते हैं।"
+   ]
   }
+ }
 }
