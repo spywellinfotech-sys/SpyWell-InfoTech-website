@@ -64,7 +64,7 @@ const FILES: Record<string, { label: string; name: string }> = {
   front: { label: "कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
   back: { label: "कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
   stickers: { label: "QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 5 स्टिकर, उसी Kit ID के)", name: "stickers-1.5x2in" },
-  labels: { label: "लिफ़ाफ़े का स्टिकर 4 इंच (कार्ड के पीछे वाला डिज़ाइन + Kit ID, कोई किट QR नहीं)", name: "envelope-stickers-4in" },
+  labels: { label: "लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच (कार्ड के पीछे वाला डिज़ाइन, कंपनी का पता और किट नंबर; कोई किट QR नहीं)", name: "envelope-stickers-4in" },
   list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
 };
 const kitUrl = (kid: string) => SITE + "/" + kid;
@@ -157,16 +157,26 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
     // "Vo sealed envelope me jayega", "Koi or use kar sakte hai": the card back design (with the app QR), turned upright and 4 in wide
     // (+1.5 mm bleed), with only the kit number (LC-PV-000001) printed small. No Kit-ID QR or LCK link outside the sealed envelope:
     // the kit number opens nothing (only the retailer's own panel finds it); activation needs the card's QR inside.
+    // + John: "Or company address email website bhi": a white strip under the design with SpyWell InfoTech's address, mail, website.
     const bp = await backPdf(), src = await PDFDocument.load(bp), sp = src.getPage(0), w = sp.getWidth(), h = sp.getHeight();
     const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit envelope stickers"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
-    const [ep] = await doc.embedPdf(bp, [0]), font = await doc.embedFont(StandardFonts.HelveticaBold);
-    const s = (4 * 72 + 2 * 1.5 * 72 / 25.4) / h, PW = h * s, PH = w * s;
+    const [ep] = await doc.embedPdf(bp, [0]), fb = await doc.embedFont(StandardFonts.HelveticaBold), fr = await doc.embedFont(StandardFonts.Helvetica);
+    const s = (4 * 72 + 2 * 1.5 * 72 / 25.4) / h, PW = h * s, FH = 40, PH = w * s + FH;
+    const RED = rgb(0.83, 0.07, 0.11), INK = rgb(0.13, 0.14, 0.17), MUT = rgb(0.38, 0.4, 0.45);
+    const addr = "189, Meerpur Gandewer, Behat, Chakrata Road, Saharanpur, Uttar Pradesh";
     for (const r of d.rows) {
       const pg = doc.addPage([PW, PH]);
-      pg.drawPage(ep, { x: PW, y: 0, width: w * s, height: h * s, rotate: degrees(90) });
-      const t = "Kit: " + r.code, z = 7, tw = font.widthOfTextAtSize(t, z) + 10, bx = PW - tw - 12, by = 12;
-      pg.drawRectangle({ x: bx, y: by, width: tw, height: 13, color: rgb(1, 1, 1), opacity: 0.94, borderColor: rgb(0.9, 0.08, 0.12), borderWidth: 0.6 });
-      pg.drawText(t, { x: bx + 5, y: by + 4, size: z, font, color: rgb(0.6, 0.04, 0.07) });
+      pg.drawRectangle({ x: 0, y: 0, width: PW, height: PH, color: rgb(1, 1, 1) });
+      pg.drawPage(ep, { x: PW, y: FH, width: w * s, height: h * s, rotate: degrees(90) });
+      const L = 14, R = PW - 14;
+      pg.drawLine({ start: { x: L, y: FH - 1 }, end: { x: R, y: FH - 1 }, thickness: 0.5, color: rgb(0.88, 0.88, 0.9) });
+      const kt = "KIT  " + r.code, kz = 9.5, kw = fb.widthOfTextAtSize(kt, kz) + 14;
+      pg.drawRectangle({ x: R - kw, y: 12, width: kw, height: 18, color: RED });
+      pg.drawText(kt, { x: R - kw + 7, y: 17.6, size: kz, font: fb, color: rgb(1, 1, 1) });
+      const aw = R - kw - 8 - L; let az = 6.4; while (az > 4.6 && fr.widthOfTextAtSize(addr, az) > aw) az -= 0.1;
+      pg.drawText("SpyWell InfoTech", { x: L, y: 26, size: 7.2, font: fb, color: INK });
+      pg.drawText(addr, { x: L, y: 17.5, size: az, font: fr, color: MUT });
+      pg.drawText("admin@livecard.in  ·  www.livecard.in", { x: L, y: 9, size: 6.6, font: fb, color: RED });
     }
     return { bytes: await doc.save(), type: "application/pdf" };
   }
@@ -224,12 +234,12 @@ async function send(batchId: number, to: string, uid: string | null) {
   }
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 LiveCard किट प्रिंट · बैच ${esc(b.batch_no)}</h2>
-<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर और 1 बॉक्स लेबल)। ${files.length ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
+<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर और लिफ़ाफ़े का 1 स्टिकर)। ${files.length ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
 <ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
 <li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
 <li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
 <li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)।</li>
-<li>लिफ़ाफ़े का स्टिकर: 4 इंच चौड़ा, कार्ड के पीछे वाला डिज़ाइन, नीचे छोटा किट नंबर (LC-PV-000001)। इस पर कोई QR नहीं जो कार्ड खोले।</li>
+<li>लिफ़ाफ़े का स्टिकर: 4 x 3.1 इंच, कार्ड के पीछे वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (LC-PV-000001)। इस पर कोई QR नहीं जो कार्ड खोले।</li>
 <li>एक किट = कार्ड + उसी Kit ID वाले स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
 ${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
 </ul>${links.join("")}
