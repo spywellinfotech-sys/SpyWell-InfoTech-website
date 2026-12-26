@@ -64,10 +64,18 @@ const FILES: Record<string, { label: string; name: string }> = {
   front: { label: "कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
   back: { label: "कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
   stickers: { label: "QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 5 स्टिकर, उसी Kit ID के)", name: "stickers-1.5x2in" },
+  stand: { label: "QR टेबल स्टैंड 3x4 इंच (हर किट का 1, उसी Kit ID का)", name: "table-stand-3x4in" },
+  wall: { label: "QR दीवार स्टिकर 4x6 इंच (हर किट का 1, उसी Kit ID का)", name: "wall-sticker-4x6in" },
   labels: { label: "लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच (कार्ड के पीछे वाला डिज़ाइन, कंपनी का पता और किट नंबर; कोई किट QR नहीं)", name: "envelope-stickers-4in" },
   list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
 };
 const kitUrl = (kid: string) => SITE + "/" + kid;
+// John 26 Dec 2026: "Chhute na, aage se". Every item of the old named-card printer job must have a kit version; the build stops if
+// one is missing. Old job: card front, card back, table stand 3x4, wall sticker 4x6, address sticker 4x3, mobile stickers 1.5x2.
+// Address sticker: left out of kits by John ("Kit me address wale sticker nahi banenge"); the envelope sticker carries the company address.
+const KIT_CHECK: [string, string][] = [["front", "कार्ड आगे"], ["back", "कार्ड पीछे"], ["stand", "टेबल स्टैंड 3x4"], ["wall", "दीवार स्टिकर 4x6"],
+  ["stickers", "मोबाइल/QR स्टिकर 1.5x2"], ["labels", "लिफ़ाफ़े का स्टिकर"], ["list", "लिस्ट"]];
+for (const [k] of KIT_CHECK) if (!FILES[k]) throw new Error("kit file missing in FILES: " + k);
 async function data(token: string, part: number) {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
   if (t.length < 24) return null;
@@ -152,6 +160,12 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
     }
     return { bytes: await doc.save(), type: "application/pdf" };
   }
+  if (f === "stand" || f === "wall") {
+    // John 26 Dec 2026: "WALL Sticker 4*6 Table stand sticker 3*4 nhi h": one of each per kit, same design as the named-card printer files
+    const out: Uint8Array[] = [], wIn = f === "wall" ? 4 : 3, hIn = f === "wall" ? 6 : 4;
+    for (const r of d.rows) if (r.kid) out.push(await buildQrPdf(lib(), { fontXB, fontB, logo, wIn, hIn, title: "LiveCard", url: kitUrl(r.kid), lcid: "" }));
+    return { bytes: await merge(out), type: "application/pdf" };
+  }
   if (f === "labels") {
     // John 26 Dec 2026: "Ek envelope pe upar sticker lagana hai", "card pe jo back side pe design hai vo lagwa do", "KIT KA QR nhi",
     // "Vo sealed envelope me jayega", "Koi or use kar sakte hai": the card back design (with the app QR), turned upright and 4 in wide
@@ -221,26 +235,28 @@ async function send(batchId: number, to: string, uid: string | null) {
       `<p style="margin:0 0 8px"><a href="${esc(base + "&f=zip")}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">⬇️ सब फ़ाइलें एक ZIP में</a></p>` +
       Object.keys(FILES).map((f) => `<div style="margin:2px 0">• <a href="${esc(base + "&f=" + f)}">${esc(FILES[f].label)}</a></div>`).join(""));
   }
-  const files: { name: string; bytes: Uint8Array }[] = [];
-  if (d.total <= 10) {
-    let got: { name: string; bytes: Uint8Array }[] | null = [];
-    try {
-      for (const f of Object.keys(FILES)) { // one at a time (CPU limit per build)
-        const r = await fetch(`${SELF()}?kb=${b.print_token}&p=1&f=${f}`); if (!r.ok) throw new Error("file " + f + " " + r.status);
-        got.push({ name: fname(d, f), bytes: new Uint8Array(await r.arrayBuffer()) });
-      }
-    } catch (e) { console.log("attach", String(e)); got = null; }
-    if (got && got.reduce((a, x) => a + x.bytes.length, 0) <= 9 * 1048576) files.push(...got);
+  // build every file of part 1 first (one at a time, CPU limit): if any item is missing or fails, nothing is mailed
+  const got: { name: string; bytes: Uint8Array }[] = [];
+  for (const [f, nm] of KIT_CHECK) {
+    let ok = false;
+    for (let i = 0; i < 2 && !ok; i++) {
+      const r = await fetch(`${SELF()}?kb=${b.print_token}&p=1&f=${f}`);
+      if (r.ok) { const u = new Uint8Array(await r.arrayBuffer()); if (u.length > 200) { got.push({ name: fname(d, f), bytes: u }); ok = true; } }
+    }
+    if (!ok) return { error: "files_check", file: nm };
   }
+  const files: { name: string; bytes: Uint8Array }[] = [];
+  if (d.total <= 10 && got.reduce((a, x) => a + x.bytes.length, 0) <= 9 * 1048576) files.push(...got);
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 LiveCard किट प्रिंट · बैच ${esc(b.batch_no)}</h2>
-<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर और लिफ़ाफ़े का 1 स्टिकर)। ${files.length ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
+<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर, 1 टेबल स्टैंड, 1 दीवार स्टिकर और लिफ़ाफ़े का 1 स्टिकर)। ${files.length ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
 <ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
 <li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
 <li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
 <li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)।</li>
+<li>टेबल स्टैंड 3 x 4 इंच और दीवार स्टिकर 4 x 6 इंच: हर किट का 1-1, उसी Kit ID के QR के साथ (गोल कोने)।</li>
 <li>लिफ़ाफ़े का स्टिकर: 4 x 3.1 इंच, कार्ड के पीछे वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (LC-PV-000001)। इस पर कोई QR नहीं जो कार्ड खोले।</li>
-<li>एक किट = कार्ड + उसी Kit ID वाले स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
+<li>एक किट = कार्ड + उसी Kit ID वाले 5 स्टिकर, टेबल स्टैंड और दीवार स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
 ${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
 </ul>${links.join("")}
 <p style="color:#999;font-size:12px;margin-top:14px">LiveCard.in · एडमिन पैनल से भेजा गया · admin@livecard.in</p></div>`;

@@ -13,7 +13,7 @@
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/qr.js"></script>
-<script src="/studio/lc-kit.js?v=3"></script>
+<script src="/studio/lc-kit.js?v=4"></script>
 <script>
 (async function () {
   var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app'), ME = null;
@@ -69,7 +69,7 @@
     box.innerHTML = '<h2>' + ic('box') + 'थोक में किट मँगवाएँ</h2><p class="mut" style="margin:0">कम से कम <b>' + moq + ' किट</b>। भुगतान ऑनलाइन, किट कूरियर से आपके पते पर। हर किट में कार्ड + QR स्टिकर, ग्राहक खुद एक्टिवेट करता है।</p>' +
       (msg ? '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;background:#ecfdf3;color:#0f7a37;border-radius:12px;padding:10px 12px;font-weight:700">' + ic('check') + esc(msg) + '</div>' : '') +
       '<div class="opts">' + T.map(function (t, i) {
-        var what = [t.pvc ? t.pvc + ' PVC कार्ड' : '', t.nfc ? t.nfc + ' NFC कार्ड' : '', t.stickers ? t.stickers + ' QR स्टिकर' : ''].filter(Boolean).join(' + ');
+        var what = [t.pvc ? t.pvc + ' PVC कार्ड' : '', t.nfc ? t.nfc + ' NFC कार्ड' : '', t.stickers ? t.stickers + ' QR स्टिकर' : '', 'टेबल स्टैंड', 'दीवार स्टिकर'].filter(Boolean).join(' + ');
         return '<label class="opt' + (i ? '' : ' on') + '"><input type="radio" name="bt" value="' + esc(t.id) + '"' + (i ? '' : ' checked') + '><b>' + esc(t.name) + '</b><div class="pr">' + inr(t.price) + '<small style="display:inline;font-size:13px"> / किट</small></div><small>' + esc(what) + '</small></label>';
       }).join('') + '</div>' +
       '<label class="f">कितने किट <small>(कम से कम ' + moq + ')</small></label><div class="qty"><button type="button" id="qm" aria-label="कम">−</button><input class="t" id="qn" inputmode="numeric" value="' + moq + '"><button type="button" id="qp" aria-label="ज़्यादा">+</button></div>' +
