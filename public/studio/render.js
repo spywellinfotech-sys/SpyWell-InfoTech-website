@@ -209,25 +209,21 @@
     function si(a, html, txt) { a.innerHTML = html + '<span>' + txt + '</span>'; a.style.setProperty('white-space', 'nowrap'); a.style.setProperty('display', 'inline-flex'); a.style.setProperty('align-items', 'center'); a.style.setProperty('justify-content', 'center'); a.setAttribute('aria-label', txt); a.style.setProperty('flex', '1 1 40%'); return a; }
     var WAI = ico(SOCSVG.wa.replace(/width="22" height="22"/, 'width="80%" height="80%"').replace('fill="#fff"', 'fill="#fff"'), '#25D366');
     var SMI = ico('<svg viewBox="0 0 24 24" width="72%" height="72%" aria-hidden="true"><path fill="#fff" d="M4 3h16a2 2 0 012 2v11a2 2 0 01-2 2H8l-5 4V5a2 2 0 011-2zm3 6.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm5 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm5 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg>', '#34a853');
-    var FBI = ico(SOCSVG.fb.replace(/width="22" height="22"/, 'width="80%" height="80%"'), '#1877f2');
+    var ALI = ico('<svg viewBox="0 0 24 24" width="74%" height="74%" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>', '#7c3aed');
     var LKI = ico('<svg viewBox="0 0 24 24" width="74%" height="74%" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1.2-1.2"/></svg>', '#64748b');
     sa('WhatsApp', 'https://wa.me/?text=' + e(msg), 'share-wa'); si(g.lastChild, WAI, 'WhatsApp'); g.lastChild.style.setProperty('background', '#e7f8ee'); g.lastChild.style.setProperty('border', '1px solid #1ea952'); (function (n) { n.style.setProperty('color', '#0b6b32', 'important'); var q = n.querySelectorAll ? n.querySelectorAll('span') : []; for (var i = 0; i < q.length; i++) if (!q[i].getAttribute('aria-hidden')) q[i].style.setProperty('color', '#0b6b32', 'important'); })(g.lastChild);
+    var NV = null; try { NV = window.ViNative || (window.parent && window.parent !== window && window.parent.ViNative) || null; } catch (x) { }
+    // John 26 Dec: "More options bhi lagao", "Facebook ki jagah laga do", "Vahi se apps ki list khul jayegi" -> system share sheet (Insta, Telegram, Signal, Facebook...) in Facebook's place
+    var alT = (CARDL === 'hi' || !CARDL) ? 'और विकल्प' : 'More options';
+    if (NV && NV.shareText) { sb(alT, 'share-native', function () { NV.shareText(msg); }); si(g.lastChild, ALI, alT); }
+    else if (navigator.share) { sb(alT, 'share-native', function () { navigator.share({ title: nm, text: msg, url: url }).catch(function () { }); }); si(g.lastChild, ALI, alT); }
     sa('SMS', 'sms:?&body=' + e(msg), 'share-sms'); si(g.lastChild, SMI, 'SMS');
-    // John 26 Dec: "Facebook ki jagah laga do" -> Telegram in place of Facebook (Facebook still via More apps)
-    sa('Telegram', 'https://t.me/share/url?url=' + e(url) + '&text=' + e(nm ? nm + ' - ' + T('डिजिटल कार्ड') : T('डिजिटल कार्ड')), 'share-tg'); si(g.lastChild, TGI, 'Telegram');
-    var TGI = ico('<svg viewBox="0 0 24 24" width="74%" height="74%" aria-hidden="true"><path fill="#fff" d="M21.6 3.4L2.9 10.6c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.2-15.2c.3-1.3-.5-1.9-1.6-1.5zM9.5 14.9l-.4 3.6-1.4-4.6 10.6-6.7c.5-.3.9-.1.5.2z"/></svg>', '#229ED9');
-    var ALI = ico('<svg viewBox="0 0 24 24" width="74%" height="74%" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>', '#7c3aed');
     var cpT = T('🔗 लिंक कॉपी').replace(/^\S+\s+/, ''), okT = T('✓ कॉपी हो गया');
     sb(cpT, 'share-copy', function (a) {
       var done = function () { var lb = a.querySelector('span:not([aria-hidden])'); if (lb) lb.textContent = okT; setTimeout(function () { if (lb) lb.textContent = cpT; }, 1800); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt(url, url); });
       else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (x) { } t.remove(); }
     }); si(g.lastChild, LKI, cpT);
-    var NV = null; try { NV = window.ViNative || (window.parent && window.parent !== window && window.parent.ViNative) || null; } catch (x) { }
-    // John 26 Dec: "More options bhi lagao" (Instagram, Telegram, Signal and other apps) -> system share sheet
-    var alT = (CARDL === 'hi' || !CARDL) ? 'सभी ऐप (Insta, Signal…)' : 'More apps (Insta, Signal…)';
-    if (NV && NV.shareText) { sb(alT, 'share-native', function () { NV.shareText(msg); }); si(g.lastChild, ALI, alT); g.lastChild.style.setProperty('flex', '1 1 100%'); }
-    else if (navigator.share) { sb(alT, 'share-native', function () { navigator.share({ title: nm, text: msg, url: url }).catch(function () { }); }); si(g.lastChild, ALI, alT); g.lastChild.style.setProperty('flex', '1 1 100%'); }
     box.appendChild(g); return box;
   }
   function link(cls, text, href) { var a = el('a', cls, text); a.href = href; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }
