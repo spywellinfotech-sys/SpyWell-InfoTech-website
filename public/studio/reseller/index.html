@@ -47,7 +47,7 @@ input,textarea{width:100%;padding:11px;border:1.5px solid #cfd8d8;border-radius:
 <script src="/studio/render.js?v=20261226cr"></script><script src="/studio/lc-quickedit.js?v=20261226cs"></script><script src="/studio/lc-quickpub.js"></script><script src="/studio/lc-need.js?v=3"></script>
 <script>
 (async function(){
-var VER='rs-1.0.4';
+var VER='rs-1.0.5';
 var $=function(i){return document.getElementById(i)},app=$('app');
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function rs(n){return '₹'+(+n||0).toLocaleString('en-IN')}
@@ -149,6 +149,13 @@ function draw(){
   app.appendChild(g);
   var cm=h('div',{class:'c note'});cm.appendChild(h('b',{text:'💰 आपका कमीशन: हर PVC कार्ड पर '+rs(ME.comm_pvc)+' · हर NFC कार्ड पर '+rs(ME.comm_nfc)+' · इन्विटेशन पर शुल्क का '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'%'}));
   cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा। आपके बनाए इन्विटेशन कार्ड का शुल्क मिलने पर उसका '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'% कमीशन, चाहे भुगतान आप करें या ग्राहक। ग्रीटिंग, पता कार्ड और कार QR पर कमीशन नहीं है, पर ये आपके नाम से गिने जाते हैं।'}));app.appendChild(cm);
+  /* John 26 Dec 2026: "Reseller Panel me Kit order karne ka system bhi bana do, Vo Bulk me kits mangwa sakega", "MoQ10" */
+  var kt=h('div',{class:'c',style:'background:linear-gradient(135deg,#fff,#fff5f5);border:1.5px solid #f5c2c4'});
+  kt.appendChild(h('h2',{text:'🧰 LiveCard किट: थोक में मँगवाएँ, दुकान पर बेचें'}));
+  kt.appendChild(h('div',{class:'k',text:'हर किट में तैयार कार्ड + QR स्टिकर। ग्राहक QR स्कैन करके खुद कार्ड चालू करता है, एक्टिवेशन पर आपका मार्जिन जुड़ता है। कम से कम 10 किट, भुगतान ऑनलाइन, किट कूरियर से।'}));
+  kt.appendChild(h('a',{class:'btn red',href:'/studio/retail/#order',text:'📦 किट मँगवाएँ (थोक ऑर्डर)'}));
+  kt.appendChild(h('a',{class:'btn alt',style:'background:#fff',href:'/studio/retail/',text:'🔍 मेरा किट स्टॉक · किट बेचें'}));
+  app.appendChild(kt);
   var ac=h('div',{class:'c'});ac.appendChild(h('h2',{text:'⚡ काम शुरू करें'}));
   ac.appendChild(h('button',{class:'btn',type:'button',text:'➕ ग्राहक का कार्ड बनाएँ',onclick:pickType}));
   ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'विज़िटिंग कार्ड, शादी/फ़ंक्शन इन्विटेशन, ग्रीटिंग/ऑफ़र, पता कार्ड और कार कॉल QR, सब यहीं से।'}));

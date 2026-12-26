@@ -37,6 +37,10 @@
     already: 'इस ऑर्डर पर किट पहले से जुड़ चुका है।', kit_mismatch: 'किट का कार्ड ऑर्डर से मेल नहीं खाता (PVC/NFC जाँचें)।', kit_notfound: 'यह किट नहीं मिला या पहले से इस्तेमाल हो चुका है।', not_paid: 'ऑर्डर का भुगतान पक्का नहीं है।',
     no_card: 'ग्राहक का LiveCard नहीं मिला।', test_kit: 'टेस्ट किट असली ऑर्डर पर नहीं भेज सकते।', lc_notfound: 'यह LC ID नहीं मिली।', order: 'ऑर्डर नहीं मिला।', status: 'यह किट इस काम के लिए सही स्थिति में नहीं है।'
   };
+  Object.assign(ERR, { moq: 'कम से कम तय गिनती के किट मँगवाएँ।', ship: 'डिलीवरी का नाम, सही मोबाइल, पूरा पता, शहर और 6 अंक का पिन कोड भरें।', off: 'थोक ऑर्डर अभी बंद है।',
+    type: 'यह किट अभी नहीं मिल रहा।', too_many: 'बहुत सारे अधूरे ऑर्डर हैं। पहले उनका भुगतान करें या रद्द करें।', no_stock: 'इस किट का स्टॉक खाली है। नया बैच बनाकर प्रिंटर को भेजें।',
+    not_paid: 'इस ऑर्डर का भुगतान अभी नहीं आया।', kits_left: 'पहले सारे किट दें, फिर भेजें।', courier: 'कूरियर का नाम लिखें।', not_assigned: 'पहले किट दें, फिर भेजें।',
+    test_batch: 'टेस्ट बैच प्रिंटर को नहीं जाता।', no_printer: 'कोई डिफ़ॉल्ट प्रिंटर चुना नहीं है (प्रिंटर पेज देखें)।', printer_email: 'डिफ़ॉल्ट प्रिंटर का ईमेल सही नहीं है।', empty: 'इस बैच में कोई किट नहीं।', nokey: 'मेल की सेटिंग अधूरी है।', server: 'सर्वर पर दिक्कत आई, थोड़ी देर बाद फिर करें।', mail_low: 'आज की मेल सीमा लगभग पूरी है। कल भेजें या ZIP डाउनलोड करके खुद भेजें।' });
   function err(r) { return ERR[(r && (r.error || r.code)) || 'net'] || ('कुछ गड़बड़ हुई (' + esc((r && (r.error || r.code)) || '') + ')'); }
   function loadRzp() { return new Promise(function (ok, no) { if (window.Razorpay) return ok(); var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   // pay an activation code: Razorpay checkout -> server verify (signature + payment fetched from Razorpay) -> done
@@ -59,5 +63,23 @@
     rz.on('payment.failed', function () { });
     rz.open();
   }
-  window.LCK = { sb: sb, rpc: rpc, pay: pay, payCode: payCode, ic: ic, WA: WA, esc: esc, inr: inr, toast: toast, kindName: kindName, kindIc: kindIc, split: split, err: err };
+  // reseller bulk kit order: same server checks as activations (signature + payment fetched from Razorpay)
+  async function payBulk(code, total, onDone, onFail) {
+    var o = await pay({ action: 'order', code: code });
+    if (!o || !o.order_id) { onFail(o && o.code === 'status' ? 'इस ऑर्डर का भुगतान पहले हो चुका है या यह रद्द है।' : 'भुगतान शुरू नहीं हो पाया। फिर से कोशिश करें।'); return; }
+    try { await loadRzp(); } catch (e) { onFail('भुगतान पेज नहीं खुला। इंटरनेट जाँचें।'); return; }
+    var done = false;
+    var rz = new window.Razorpay({ key: o.key_id, amount: o.amount, currency: 'INR', order_id: o.order_id, name: 'LiveCard', description: 'किट ऑर्डर ' + code,
+      image: 'https://livecard.in/studio/livecard-logo.png', prefill: o.prefill || {}, theme: { color: '#ED1C24' }, notes: { kind: 'kit', bulk: code },
+      handler: async function (resp) {
+        done = true;
+        var v = await pay({ action: 'verify', order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature });
+        if (v && v.ok) { onDone(); return; }
+        for (var i = 0; i < 18; i++) { await new Promise(function (r) { setTimeout(r, 5000); }); var s = await rpc('lc_kit_bulk_mine'); var x = s && s.orders && s.orders.filter(function (q) { return q.code === code; })[0]; if (x && x.status !== 'PENDING') { onDone(); return; } }
+        onFail('भुगतान मिल गया तो ऑर्डर 10 मिनट में अपने-आप पक्का हो जाएगा। यह पेज फिर से खोलकर देखें।');
+      },
+      modal: { ondismiss: function () { if (!done) onFail('भुगतान पूरा नहीं हुआ। फिर से कोशिश करें।'); } } });
+    rz.open();
+  }
+  window.LCK = { payBulk: payBulk, sb: sb, rpc: rpc, pay: pay, payCode: payCode, ic: ic, WA: WA, esc: esc, inr: inr, toast: toast, kindName: kindName, kindIc: kindIc, split: split, err: err };
 })();

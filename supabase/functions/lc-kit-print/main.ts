@@ -178,6 +178,8 @@ async function send(batchId: number, to: string, uid: string | null) {
   const { data: c } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
   const { data: k } = await sb.rpc("lc_pr_test_key");
   if (!k) return { error: "nokey" };
+  const { data: low } = await sb.rpc("lc_brevo_low"); // Brevo daily limit guard (fewer than 30 mails left today)
+  if (low === true) return { error: "mail_low" };
   const admin = String(c?.admin_email || "admin@livecard.in").trim();
   let pr: any = null;
   if (to === "printer") {

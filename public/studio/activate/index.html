@@ -5,14 +5,14 @@
 <!-- LiveCard kit activation (26 Dec 2026, John's kit spec). Opened by the permanent card/sticker link livecard.in/n/{token} (via nfc_resolve)
      or the kit box link livecard.in/k/{token}; ?a=CODE = pay page for an activation a retailer started.
      A card goes live only after the server confirms the Razorpay payment (lc-kit-pay verify -> lc_kit_paid). No personal data is shown before activation. -->
-<link rel="stylesheet" href="/studio/lc-kit.css?v=1">
+<link rel="stylesheet" href="/studio/lc-kit.css?v=2">
 </head><body>
 <div class="top"><a class="bk" href="/" aria-label="LiveCard"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></a>
  <div class="tt"><b>Activate Your LiveCard</b><small>Your digital identity starts here.</small></div><img src="/studio/livecard-logo.png" alt="LiveCard"></div>
 <div class="wrap" id="app"><div class="skel"></div><div class="skel" style="margin-top:12px;height:220px"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/studio/lc-kit.js?v=2"></script>
+<script src="/studio/lc-kit.js?v=3"></script>
 <script>
 (async function () {
   var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app');

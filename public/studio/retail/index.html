@@ -5,7 +5,7 @@
 <!-- LiveCard retailer panel for kits (26 Dec 2026). Retailer = active LiveCard reseller. Scan/search a kit in own stock, register the sale,
      start the customer's activation; the customer pays LiveCard directly (Razorpay) and the card goes live only after the server confirms it.
      A retailer can never change prices, payment or activation status, or ownership: every step is an lc_kit_rt_* / lc_kit_start RPC. -->
-<link rel="stylesheet" href="/studio/lc-kit.css?v=1">
+<link rel="stylesheet" href="/studio/lc-kit.css?v=2">
 </head><body>
 <div class="top"><a class="bk" href="/studio/reseller/" aria-label="वापस"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></a>
  <div class="tt"><b>रिटेलर पैनल</b><small>किट बेचें · कार्ड चालू करवाएँ</small></div><img src="/studio/livecard-logo.png" alt="LiveCard"></div>
@@ -13,7 +13,7 @@
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/qr.js"></script>
-<script src="/studio/lc-kit.js?v=2"></script>
+<script src="/studio/lc-kit.js?v=3"></script>
 <script>
 (async function () {
   var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app'), ME = null;
@@ -31,6 +31,7 @@
       '<div class="tiles" style="margin-top:12px"><div class="tile"><b>' + ME.stock + '</b><small>स्टॉक में किट</small></div><div class="tile"><b>' + ME.sold + '</b><small>बिके किट</small></div>' +
       '<div class="tile"><b>' + ME.activated + '</b><small>चालू कार्ड</small></div><div class="tile"><b>' + ME.pending + '</b><small>भुगतान बाकी</small></div>' +
       '<div class="tile"><b>' + inr(m.held) + '</b><small>मार्जिन (रुका, 10 दिन)</small></div><div class="tile"><b>' + inr(m.approved) + '</b><small>मार्जिन मिलने वाला</small></div><div class="tile"><b>' + inr(m.paid) + '</b><small>मार्जिन मिल चुका</small></div></div>' +
+      '<div class="card" id="order"><div class="skel" style="height:120px"></div></div>' +
       '<div class="card"><h2>' + ic('scan') + 'किट खोजें</h2><div class="row"><input class="t" id="q" placeholder="Kit ID (LC-BZ-000001) या QR लिंक" style="flex:3"><button class="btn sm" id="fs" style="flex:1">खोजें</button></div>' +
       ('BarcodeDetector' in window ? '<button class="btn ghost full" id="cam" style="margin-top:10px">' + ic('qr') + 'कैमरा से QR स्कैन करें</button><video id="vd" playsinline muted style="display:none;width:100%;border-radius:14px;margin-top:10px"></video>' : '') +
       '<div id="kit"></div></div>' +
@@ -41,6 +42,75 @@
     document.getElementById('q').onkeydown = function (e) { if (e.key === 'Enter') find(this.value); };
     var cam = document.getElementById('cam'); if (cam) cam.onclick = scan;
     app.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { document.getElementById('q').value = b.getAttribute('data-k'); find(b.getAttribute('data-k')); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+    bulk();
+  }
+  // John 26 Dec 2026: "Reseller Panel me Kit order karne ka system bhi bana do, Vo Bulk me kits mangwa sakega", "MoQ10"
+  var BS = { PENDING: ['भुगतान बाकी', 'o'], PAID: ['भुगतान मिला', 'g'], ASSIGNED: ['किट तैयार', 'g'], SHIPPED: ['भेज दिया', 'g'], CANCELLED: ['रद्द', ''] };
+  function dt(d) { try { return new Date(d).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  async function bulk(msg) {
+    var box = document.getElementById('order'); if (!box) return;
+    var D = await K.rpc('lc_kit_bulk_mine');
+    if (!D || D.error) { box.style.display = 'none'; return; }
+    var T = D.types || [], sel = T[0], moq = D.moq || 10, sh = D.ship || {};
+    var ords = (D.orders || []).map(function (o) {
+      var st = BS[o.status] || [o.status, ''], n = { PENDING: 0, PAID: 1, ASSIGNED: 2, SHIPPED: 3 }[o.status];
+      return '<div class="ord"><div class="hd"><div><b>' + o.qty + ' × ' + esc(o.type) + '</b><br><small class="mut">' + esc(o.code) + ' · ' + dt(o.at) + ' · ' + inr(o.total) + '</small></div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+        (o.status === 'CANCELLED' ? '<p class="mut" style="margin:8px 0 0">इस ऑर्डर पर पैसा आया था। LiveCard से बात करें।</p>' :
+        '<div class="trk"><div class="d">ऑर्डर</div><div class="' + (n >= 1 ? 'd' : '') + '">भुगतान</div><div class="' + (n >= 2 ? 'd' : '') + '">किट तैयार</div><div class="' + (n >= 3 ? 'd' : '') + '">भेजा गया</div></div>') +
+        (o.status === 'PAID' ? '<p class="mut" style="margin:6px 0 0">आपके किट तैयार हो रहे हैं। भेजते ही कूरियर और ट्रैकिंग नंबर यहीं दिखेगा।</p>' : '') +
+        (o.status === 'ASSIGNED' ? '<p class="mut" style="margin:6px 0 0">' + o.given + ' किट आपके स्टॉक में जुड़ गए, पैकिंग होकर जल्द भेजे जाएँगे।</p>' : '') +
+        (o.status === 'SHIPPED' ? '<div class="sum"><div><span>कूरियर</span><b>' + esc(o.courier || '') + '</b></div>' + (o.tracking ? '<div><span>ट्रैकिंग नंबर</span><b>' + esc(o.tracking) + '</b></div>' : '') + '<div><span>भेजने की तारीख</span><b>' + dt(o.ship_date || o.shipped_at) + '</b></div></div>' +
+          (o.tracking ? '<button class="btn ghost sm" data-cp="' + esc(o.tracking) + '" style="margin-top:8px">ट्रैकिंग नंबर कॉपी करें</button>' : '') : '') +
+        (o.status === 'PENDING' ? '<div class="row" style="margin-top:10px"><button class="btn sm" data-pay="' + esc(o.code) + '" data-t="' + o.total + '">' + ic('lock') + inr(o.total) + ' भुगतान करें</button><button class="btn ghost sm" data-x="' + esc(o.code) + '">रद्द करें</button></div>' : '') + '</div>';
+    }).join('');
+    if (!D.on || !T.length) {
+      box.innerHTML = '<h2>' + ic('box') + 'थोक में किट मँगवाएँ</h2><p class="mut">किट ऑर्डर अभी बंद है, जल्द शुरू होगा।</p>' + ords; wire(); return;
+    }
+    box.innerHTML = '<h2>' + ic('box') + 'थोक में किट मँगवाएँ</h2><p class="mut" style="margin:0">कम से कम <b>' + moq + ' किट</b>। भुगतान ऑनलाइन, किट कूरियर से आपके पते पर। हर किट में कार्ड + QR स्टिकर, ग्राहक खुद एक्टिवेट करता है।</p>' +
+      (msg ? '<div style="margin-top:10px;display:flex;gap:8px;align-items:center;background:#ecfdf3;color:#0f7a37;border-radius:12px;padding:10px 12px;font-weight:700">' + ic('check') + esc(msg) + '</div>' : '') +
+      '<div class="opts">' + T.map(function (t, i) {
+        var what = [t.pvc ? t.pvc + ' PVC कार्ड' : '', t.nfc ? t.nfc + ' NFC कार्ड' : '', t.stickers ? t.stickers + ' QR स्टिकर' : ''].filter(Boolean).join(' + ');
+        return '<label class="opt' + (i ? '' : ' on') + '"><input type="radio" name="bt" value="' + esc(t.id) + '"' + (i ? '' : ' checked') + '><b>' + esc(t.name) + '</b><div class="pr">' + inr(t.price) + '<small style="display:inline;font-size:13px"> / किट</small></div><small>' + esc(what) + '</small></label>';
+      }).join('') + '</div>' +
+      '<label class="f">कितने किट <small>(कम से कम ' + moq + ')</small></label><div class="qty"><button type="button" id="qm" aria-label="कम">−</button><input class="t" id="qn" inputmode="numeric" value="' + moq + '"><button type="button" id="qp" aria-label="ज़्यादा">+</button></div>' +
+      '<div class="chips">' + [moq, 25, 50, 100, 200].filter(function (v, i, a) { return v >= moq && a.indexOf(v) === i; }).map(function (v) { return '<button type="button" data-q="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
+      '<details style="margin-top:12px"' + (sh.addr ? '' : ' open') + '><summary style="font-weight:800;cursor:pointer">डिलीवरी का पता' + (sh.addr ? ': ' + esc(sh.city || '') + ' ' + esc(sh.pin || '') : '') + '</summary>' +
+      '<div class="g2"><label class="f">नाम<input class="t" id="sn" maxlength="80" value="' + esc(sh.name || '') + '"></label><label class="f">मोबाइल<input class="t" id="sm" inputmode="numeric" maxlength="10" value="' + esc(sh.mobile || '') + '"></label></div>' +
+      '<label class="f">पूरा पता <small>दुकान, गली, मोहल्ला</small><textarea class="t" id="sa" rows="2" maxlength="300">' + esc(sh.addr || '') + '</textarea></label>' +
+      '<div class="g2"><label class="f">शहर<input class="t" id="sc" maxlength="60" value="' + esc(sh.city || '') + '"></label><label class="f">पिन कोड<input class="t" id="sp" inputmode="numeric" maxlength="6" value="' + esc(sh.pin || '') + '"></label></div>' +
+      '<label class="f">राज्य<input class="t" id="ss" maxlength="60" value="' + esc(sh.state || '') + '"></label></details>' +
+      '<div class="sum"><div><span id="sl"></span><b id="st2"></b></div><div class="tot"><span>कुल</span><span id="tt"></span></div></div>' +
+      '<button class="btn full" id="bo" style="margin-top:10px">' + ic('lock') + '<span id="bl">भुगतान करके ऑर्डर करें</span></button>' +
+      '<p class="mut" style="text-align:center;font-size:12px;margin:8px 0 0">भुगतान Razorpay से, LiveCard के सर्वर पर जाँच के बाद ही ऑर्डर पक्का होता है।</p>' +
+      (ords ? '<h2 style="margin-top:18px">' + ic('clock') + 'मेरे किट ऑर्डर</h2>' + ords : '');
+    var qn = document.getElementById('qn');
+    function calc() {
+      var q = parseInt(qn.value, 10) || 0, tot = q * (sel ? sel.price : 0);
+      document.getElementById('sl').textContent = q + ' × ' + inr(sel ? sel.price : 0); document.getElementById('st2').textContent = inr(tot); document.getElementById('tt').textContent = inr(tot);
+      document.getElementById('bl').textContent = q >= moq ? inr(tot) + ' भुगतान करके ऑर्डर करें' : 'कम से कम ' + moq + ' किट चुनें';
+      document.getElementById('bo').disabled = q < moq || q > 5000;
+      box.querySelectorAll('[data-q]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-q') === q); });
+    }
+    box.querySelectorAll('input[name=bt]').forEach(function (r) { r.onchange = function () { box.querySelectorAll('.opt').forEach(function (o) { o.classList.toggle('on', o.contains(r) && r.checked); }); sel = T.filter(function (t) { return t.id === r.value; })[0]; calc(); }; });
+    document.getElementById('qm').onclick = function () { qn.value = Math.max(moq, (parseInt(qn.value, 10) || moq) - 5); calc(); };
+    document.getElementById('qp').onclick = function () { qn.value = Math.min(5000, (parseInt(qn.value, 10) || moq) + 5); calc(); };
+    qn.oninput = calc; box.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { qn.value = b.getAttribute('data-q'); calc(); }; });
+    calc();
+    document.getElementById('bo').onclick = async function () {
+      var b = this, q = parseInt(qn.value, 10) || 0, v = function (id) { return document.getElementById(id).value.trim(); };
+      if (!/^[6-9]\d{9}$/.test(v('sm')) || v('sn').length < 2 || v('sa').length < 6 || v('sc').length < 2 || !/^\d{6}$/.test(v('sp'))) { box.querySelector('details').open = true; K.toast(K.err({ error: 'ship' })); return; }
+      b.disabled = true;
+      var r = await K.rpc('lc_kit_bulk_new', { p_type: sel.id, p_qty: q, p_ship: { name: v('sn'), mobile: v('sm'), addr: v('sa'), city: v('sc'), state: v('ss'), pin: v('sp') } });
+      if (!r || !r.ok) { b.disabled = false; K.toast(r && r.error === 'moq' ? 'कम से कम ' + (r.moq || moq) + ' किट मँगवाएँ।' : K.err(r)); return; }
+      K.payBulk(r.code, r.total, function () { bulk('भुगतान मिल गया। आपका किट ऑर्डर पक्का है।'); }, function (m) { K.toast(m); bulk(); });
+    };
+    wire();
+    function wire() {
+      box.querySelectorAll('[data-pay]').forEach(function (b) { b.onclick = function () { b.disabled = true; K.payBulk(b.getAttribute('data-pay'), +b.getAttribute('data-t'), function () { bulk('भुगतान मिल गया। आपका किट ऑर्डर पक्का है।'); }, function (m) { K.toast(m); bulk(); }); }; });
+      box.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = async function () { if (!confirm('यह ऑर्डर रद्द करें?')) return; var r = await K.rpc('lc_kit_bulk_cancel', { p_code: b.getAttribute('data-x') }); K.toast(r && r.ok ? 'ऑर्डर रद्द हो गया' : K.err(r)); bulk(); }; });
+      box.querySelectorAll('[data-cp]').forEach(function (b) { b.onclick = function () { try { navigator.clipboard.writeText(b.getAttribute('data-cp')); K.toast('कॉपी हो गया'); } catch (e) { } }; });
+    }
+    if (location.hash === '#order') setTimeout(function () { box.scrollIntoView({ behavior: 'smooth' }); }, 200);
   }
   function list(k) {
     if (!k || !k.length) return '<p class="mut">अभी आपके पास कोई किट नहीं है। स्टॉक के लिए LiveCard से बात करें।</p>';

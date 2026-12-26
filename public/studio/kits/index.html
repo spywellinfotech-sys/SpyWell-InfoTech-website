@@ -5,7 +5,7 @@
 <!-- LiveCard kits admin (26 Dec 2026, John's kit spec): settings (customer switch, old named-card switch, activation fees), kit types and prices,
      manufacturing batches with print sheets / CSV, stock to retailers, online sales, activations, refunds, block/replace, retailer margin payouts.
      Admin only (lc_kit_admin_* check studio_is_admin on the server). Nothing here changes a price unless the admin saves it. -->
-<link rel="stylesheet" href="/studio/lc-kit.css?v=1">
+<link rel="stylesheet" href="/studio/lc-kit.css?v=2">
 <style>.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.sw:last-child{border:0}.sw b{display:block}.sw small{color:var(--mut)}
 .tg{position:relative;width:52px;height:30px;flex:none}.tg input{opacity:0;width:0;height:0}.tg span{position:absolute;inset:0;border-radius:999px;background:#d6d9e0;transition:.2s;cursor:pointer}
 .tg span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}.tg input:checked+span{background:var(--g)}.tg input:checked+span:before{transform:translateX(22px)}
@@ -17,13 +17,13 @@
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/qr.js"></script>
-<script src="/studio/lc-kit.js?v=2"></script>
+<script src="/studio/lc-kit.js?v=3"></script>
 <script>
 (async function () {
   var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app'), D = null, TAB = (location.hash || '#home').slice(1);
   var S = (await K.sb.auth.getSession()).data.session;
   if (!S) { location.replace('/studio/?go=admin'); return; }
-  var TABS = [['home', 'डैशबोर्ड'], ['set', 'सेटिंग और फ़ीस'], ['types', 'किट और दाम'], ['batch', 'बैच बनाएँ'], ['stock', 'स्टॉक बाँटें'], ['orders', 'ऑनलाइन ऑर्डर पर किट'], ['acts', 'एक्टिवेशन'], ['tools', 'ब्लॉक / बदली'], ['margin', 'रिटेलर मार्जिन']];
+  var TABS = [['home', 'डैशबोर्ड'], ['set', 'सेटिंग और फ़ीस'], ['types', 'किट और दाम'], ['batch', 'बैच बनाएँ'], ['stock', 'स्टॉक बाँटें'], ['orders', 'ऑर्डर पर किट'], ['acts', 'एक्टिवेशन'], ['tools', 'ब्लॉक / बदली'], ['margin', 'रिटेलर मार्जिन']];
   async function load() { D = await K.rpc('lc_kit_admin_get'); if (!D || D.error) { app.innerHTML = '<div class="card msg"><h2>' + K.err(D) + '</h2></div>'; return; } draw(); }
   function draw() {
     var c = D.cfg;
@@ -41,6 +41,11 @@
       .map(function (x) { var v = s[x[0]]; return '<div class="tile"><b>' + (x[0] === 'revenue' || x[0] === 'margin_due' ? inr(v) : v) + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div>' +
       '<div class="card"><h2>' + ic('shield') + 'कैसे काम करता है</h2><ol class="steps"><li>"बैच बनाएँ" से किट और हर कार्ड/स्टिकर के स्थायी QR बनते हैं; प्रिंट शीट प्रिंटर को दें।</li><li>"स्टॉक बाँटें" से किट रिटेलर (रीसेलर) को दें, या ऑनलाइन बिक्री दर्ज करें।</li>' +
       '<li>ग्राहक QR स्कैन करता है या दुकानदार भुगतान लिंक बनाता है; भुगतान सर्वर पर पक्का होते ही कार्ड चालू।</li><li>वेबसाइट के PVC/NFC ऑर्डर (जब नाम वाली छपाई बंद हो): "ऑनलाइन ऑर्डर पर किट" में स्टॉक का किट जोड़कर भेजें।</li><li>टेस्ट किट हमेशा चलते हैं; असली किट तभी चलेंगे जब "ग्राहक के लिए चालू" ऑन हो।</li></ol></div>';
+    if (D.bulk_wait > 0) {
+      var bw = document.createElement('div'); bw.className = 'card'; bw.style.borderColor = '#f5c2c4';
+      bw.innerHTML = '<h2>' + ic('alert') + D.bulk_wait + ' रीसेलर किट ऑर्डर पर किट देना बाकी</h2><p class="mut">भुगतान हो चुका है। स्टॉक से किट दें, फिर कूरियर भरें।</p><button class="btn" id="gob">' + ic('box') + 'ऑर्डर देखें</button>';
+      P().insertBefore(bw, P().firstChild); document.getElementById('gob').onclick = function () { TAB = 'orders'; location.hash = TAB; draw(); };
+    }
     K.rpc('lc_kit_admin_orders').then(function (r) {
       if (!r || !r.waiting || TAB !== 'home') return;
       var w = document.createElement('div'); w.className = 'card'; w.style.borderColor = '#f5c2c4';
@@ -53,9 +58,11 @@
     var c = D.cfg;
     P().innerHTML = '<div class="card"><h2>' + ic('lock') + 'चालू / बंद</h2>' +
       tg('live', c.live, 'ग्राहक के लिए किट एक्टिवेशन', 'बंद रहने पर असली किट "जल्द चालू होगा" दिखाते हैं (टेस्ट किट चलते रहते हैं)।') +
-      tg('old', c.old_cards_on, 'पुराना नाम छपा PVC/NFC कार्ड खरीदना', 'बंद करने पर स्टोर से नए नाम छपे कार्ड ऑर्डर नहीं होंगे। पुराने ऑर्डर और कार्ड वैसे ही चलेंगे। मिटता कुछ नहीं।') +
+      tg('old', c.old_cards_on, 'पुराना नाम छपा PVC/NFC कार्ड खरीदना', 'बंद रहने पर हर ऑर्डर के बाद प्रिंटर को अपने-आप जॉब नहीं जाता; ऑर्डर "ऑर्डर पर किट" में रुकता है। पुराने ऑर्डर और कार्ड वैसे ही चलेंगे। मिटता कुछ नहीं।') +
       tg('stk', c.stickers_free_with_card, 'QR स्टिकर पहले कार्ड के साथ मुफ़्त चालू', '') +
-      tg('sms', c.require_sms, 'मोबाइल SMS OTP ज़रूरी', 'MSG91 (DLT) चाबी डलने के बाद ही चालू करें।') + '</div>' +
+      tg('sms', c.require_sms, 'मोबाइल SMS OTP ज़रूरी', 'MSG91 (DLT) चाबी डलने के बाद ही चालू करें।') +
+      tg('bon', c.bulk_on !== false, 'रीसेलर थोक किट ऑर्डर', 'रीसेलर पैनल से किट मँगवाना और ऑनलाइन भुगतान।') +
+      '<label class="f">थोक ऑर्डर में कम से कम किट (MOQ)<input class="t" id="moq" inputmode="numeric" value="' + (c.bulk_moq || 10) + '"></label></div>' +
       '<div class="card"><h2>' + ic('rupee') + 'एक्टिवेशन फ़ीस</h2><div class="g2"><label class="f">PVC कार्ड (₹)<input class="t" id="fp" inputmode="numeric" value="' + c.fee_pvc + '"></label><label class="f">NFC कार्ड (₹)<input class="t" id="fn" inputmode="numeric" value="' + c.fee_nfc + '"></label>' +
       '<label class="f">QR स्टिकर (₹)<input class="t" id="fs" inputmode="numeric" value="' + c.fee_sticker + '"></label><label class="f">GST %<input class="t" id="gp" inputmode="decimal" value="' + c.gst_pct + '"></label>' +
       '<label class="f">मार्जिन रुकने के दिन<input class="t" id="hd" inputmode="numeric" value="' + c.hold_days + '"></label><label class="f">भुगतान का समय (मिनट)<input class="t" id="pmn" inputmode="numeric" value="' + c.pending_minutes + '"></label><label class="f">पुराने कार्ड की जगह नया कार्ड: फ़ीस (₹, 0 = मुफ़्त)<input class="t" id="pf" inputmode="numeric" value="' + (c.port_fee || 0) + '"></label></div>' +
@@ -66,7 +73,7 @@
       if (od !== D.cfg.old_cards_on && !confirm(od ? 'पुराना नाम छपा कार्ड खरीदना फिर से चालू करें?' : 'पुराना नाम छपा कार्ड खरीदना बंद करें? (कुछ मिटेगा नहीं)')) return;
       var r = await K.rpc('lc_kit_admin_cfg_save', { p: { live: lv, old_cards_on: od, stickers_free_with_card: document.getElementById('stk').checked, require_sms: document.getElementById('sms').checked,
         fee_pvc: +document.getElementById('fp').value, fee_nfc: +document.getElementById('fn').value, fee_sticker: +document.getElementById('fs').value, gst_pct: +document.getElementById('gp').value,
-        hold_days: +document.getElementById('hd').value, pending_minutes: +document.getElementById('pmn').value, port_fee: +document.getElementById('pf').value || 0, fee_incl_gst: document.getElementById('incl').checked } });
+        hold_days: +document.getElementById('hd').value, pending_minutes: +document.getElementById('pmn').value, port_fee: +document.getElementById('pf').value || 0, bulk_on: document.getElementById('bon').checked, bulk_moq: Math.max(1, +document.getElementById('moq').value || 10), fee_incl_gst: document.getElementById('incl').checked } });
       K.toast(r && r.ok ? 'सेव हो गया' : K.err(r)); load();
     };
   }
@@ -89,8 +96,17 @@
     P().innerHTML = '<div class="card"><h2>' + ic('box') + 'नया बैच</h2><div class="g2"><label class="f">किट<select class="t" id="bt">' + D.types.filter(function (t) { return t.active; }).map(function (t) { return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join('') + '</select></label>' +
       '<label class="f">कितने किट (1-1000)<input class="t" id="bq" inputmode="numeric" value="10"></label><label class="f">नोट<input class="t" id="bn" maxlength="200"></label></div>' +
       '<label class="ck"><input type="checkbox" id="btest"> <span>टेस्ट बैच (ग्राहक बंद होने पर भी चलता है, गिनती में नहीं आता)</span></label><button class="btn" id="mk">' + ic('check') + 'बैच बनाएँ</button></div>' +
-      '<div class="card"><h2>' + ic('print') + 'बैच</h2>' + (D.batches.length ? '<div class="scroll"><table class="tb"><tr><th>बैच</th><th>किट</th><th>गिनती</th><th>तारीख</th><th></th></tr>' + D.batches.map(function (b) {
-        return '<tr><td>' + esc(b.no) + (b.test ? ' <span class="pill o">टेस्ट</span>' : '') + '</td><td>' + esc(b.type) + '</td><td>' + b.qty + '</td><td>' + esc(b.date) + '</td><td><button class="btn sm ghost" data-p="' + b.id + '">प्रिंट शीट</button> <button class="btn sm ghost" data-c="' + b.id + '">CSV</button></td></tr>'; }).join('') + '</table></div>' : '<p class="mut">अभी कोई बैच नहीं।</p>') + '</div>';
+      '<div class="card"><h2>' + ic('print') + 'बैच छपवाएँ</h2><p class="mut" style="margin:0 0 6px">हर बैच की छपाई की फ़ाइलें: कार्ड आगे (हर कार्ड का अपना Kit ID QR), कार्ड पीछे (ऐप डाउनलोड QR के साथ), हर किट के ' + 5 + ' QR स्टिकर, डिब्बे का लेबल और लिस्ट। डिफ़ॉल्ट प्रिंटर: <b>' + esc(D.printer || 'चुना नहीं') + '</b>।</p>' +
+      (D.batches.length ? D.batches.map(function (b) {
+        var zip = 'https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-kit-print?kb=' + encodeURIComponent(b.tok || '') + '&p=1&f=zip';
+        return '<div class="ord"><div class="hd"><div><b>' + esc(b.no) + '</b>' + (b.test ? ' <span class="pill o">टेस्ट</span>' : '') + '<br><small class="mut">' + esc(b.type) + ' · ' + b.qty + ' किट · ' + esc(b.date) + '</small></div>' +
+          (b.sent_at ? '<span class="pill g">प्रिंटर को भेजा</span>' : '<span class="pill">छपाई बाकी</span>') + '</div>' +
+          (b.sent_at ? '<small class="mut" style="display:block;margin-top:6px">' + ic('check') + ' ' + esc(String(b.sent_to || '').replace(/\s*<.*$/, '')) + ' · ' + new Date(b.sent_at).toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</small>' : '') +
+          (b.mailed_at ? '<small class="mut" style="display:block;margin-top:2px">आपको मेल गया: ' + new Date(b.mailed_at).toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + '</small>' : '') +
+          '<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">' + (b.tok ? '<a class="btn sm ghost" href="' + esc(zip) + '" target="_blank" rel="noopener">' + ic('box') + 'फ़ाइलें (ZIP)</a>' : '') +
+          '<button class="btn sm ghost" data-ml="' + b.id + '">' + ic('share') + 'मुझे मेल करें</button>' +
+          (b.test ? '' : '<button class="btn sm" data-pr="' + b.id + '" data-no="' + esc(b.no) + '" data-q="' + b.qty + '" data-s="' + (b.sent_at ? 1 : 0) + '">' + ic('print') + (b.sent_at ? 'प्रिंटर को दोबारा भेजें' : 'प्रिंटर को भेजें') + '</button>') +
+          '<button class="btn sm ghost" data-p="' + b.id + '">QR शीट</button><button class="btn sm ghost" data-c="' + b.id + '">CSV</button></div></div>'; }).join('') : '<p class="mut">अभी कोई बैच नहीं।</p>') + '</div>';
     document.getElementById('mk').onclick = async function () {
       var q = +document.getElementById('bq').value, t = document.getElementById('btest').checked;
       if (!confirm(q + ' किट का ' + (t ? 'टेस्ट ' : '') + 'बैच बनाएँ?')) return; this.disabled = true;
@@ -99,6 +115,17 @@
     };
     P().querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { sheet(+b.getAttribute('data-p')); }; });
     P().querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { csv(+b.getAttribute('data-c')); }; });
+    P().querySelectorAll('[data-ml]').forEach(function (b) { b.onclick = async function () { b.disabled = true; K.toast('फ़ाइलें बन रही हैं, 1 मिनट तक लग सकता है…'); var r = await sendBatch(+b.getAttribute('data-ml'), 'admin'); b.disabled = false; K.toast(r && r.ok ? 'मेल भेज दिया: ' + r.to : K.err(r)); if (r && r.ok) load(); }; });
+    P().querySelectorAll('[data-pr]').forEach(function (b) { b.onclick = async function () {
+      var again = b.getAttribute('data-s') === '1';
+      if (!confirm((again ? 'यह बैच पहले भेजा जा चुका है। फिर से ' : '') + 'बैच ' + b.getAttribute('data-no') + ' (' + b.getAttribute('data-q') + ' किट) की छपाई की फ़ाइलें ' + (D.printer || 'डिफ़ॉल्ट प्रिंटर') + ' को मेल करें? एक कॉपी आपको भी जाएगी।')) return;
+      b.disabled = true; K.toast('फ़ाइलें बन रही हैं, 1 मिनट तक लग सकता है…'); var r = await sendBatch(+b.getAttribute('data-pr'), 'printer'); b.disabled = false;
+      K.toast(r && r.ok ? 'प्रिंटर को भेज दिया: ' + r.to : K.err(r)); if (r && r.ok) load(); }; });
+  }
+  async function sendBatch(id, to) {
+    try { var S = (await K.sb.auth.getSession()).data.session;
+      var r = await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-kit-print', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (S && S.access_token), apikey: 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d' }, body: JSON.stringify({ action: 'send', batch: id, to: to }) });
+      return await r.json(); } catch (e) { return { error: 'net' }; }
   }
   function qrimg(u) { var c = document.createElement('canvas'); window.StudioQR.draw(c, u, 360, 'M'); return c.toDataURL('image/png'); }
   async function sheet(id) {
@@ -128,8 +155,39 @@
     document.getElementById('as').onclick = async function () { var c = codes(document.getElementById('ks').value); if (!c.length) return; var r = await K.rpc('lc_kit_admin_assign', { p_kits: c, p_retailer: document.getElementById('rt').value || null }); K.toast(r && r.ok ? r.n + ' किट दिए गए' : K.err(r)); load(); };
     document.getElementById('os').onclick = async function () { var r = await K.rpc('lc_kit_admin_sell_online', { p_kit: document.getElementById('ok').value, p_price: parseInt(document.getElementById('op').value) || null, p_order: document.getElementById('oo').value }); K.toast(r && r.ok ? 'दर्ज हो गया' : K.err(r)); load(); };
   }
+  function shipForm(k, cu, tr, done) {
+    return '<div class="g2" style="margin-top:6px"><input class="t" data-cu="' + k + '" maxlength="60" placeholder="कूरियर (DTDC, India Post…)" value="' + esc(cu || '') + '"><input class="t" data-tr="' + k + '" maxlength="80" placeholder="ट्रैकिंग / AWB नंबर" value="' + esc(tr || '') + '"></div>' +
+      '<button class="btn sm" data-sh="' + k + '" style="margin-top:6px">' + ic('check') + (done ? 'शिपिंग बदलें' : 'भेज दिया, सेव करें') + '</button>';
+  }
+  var BST = { PENDING: ['भुगतान बाकी', 'o'], PAID: ['किट देना बाकी', 'r'], ASSIGNED: ['किट दिए, भेजना बाकी', 'o'], SHIPPED: ['भेज दिया', 'g'], CANCELLED: ['रद्द (पैसा आया था)', 'r'] };
+  async function bulkOrders() {
+    var el = document.getElementById('bl'); if (!el) return;
+    var r = await K.rpc('lc_kit_admin_bulk_list'); if (!r || r.error) { el.textContent = K.err(r); return; }
+    var o = (r.orders || []).filter(function (x) { return x.status !== 'PENDING' || (Date.now() - new Date(x.at).getTime() < 3 * 86400000); });
+    if (!o.length) { el.innerHTML = '<p class="mut">अभी कोई रीसेलर किट ऑर्डर नहीं। रीसेलर अपने पैनल से कम से कम ' + (r.moq || 10) + ' किट मँगवा सकते हैं।</p>'; return; }
+    el.innerHTML = o.map(function (x) {
+      var st = BST[x.status] || [x.status, ''], stock = (r.stock || {})[x.type_id] || 0, left = x.qty - x.given, sh = x.ship || {};
+      return '<div class="ord"><div class="hd"><div><b>' + x.qty + ' × ' + esc(x.type) + '</b> · ' + inr(x.total) + (x.test ? ' <span class="pill o">टेस्ट</span>' : '') + '<br><small class="mut">' + esc(x.code) + ' · ' + esc(x.reseller || '') + (x.rcode ? ' (' + esc(x.rcode) + ')' : '') + '</small></div><span class="pill ' + st[1] + '">' + esc(st[0]) + '</span></div>' +
+        '<small class="mut" style="display:block;margin-top:6px">पता: ' + esc([sh.name, sh.mobile, sh.addr, sh.city, sh.state, sh.pin].filter(Boolean).join(', ')) + '</small>' +
+        (x.status === 'PAID' || (x.status === 'ASSIGNED' && left > 0) ? '<div style="margin-top:8px"><small><b>' + left + '</b> किट देने बाकी · गोदाम में इस किट का स्टॉक: <b>' + stock + '</b>' + (stock < left ? ' <span style="color:#b3111a">(कम है, "बैच बनाएँ" से नया बैच छपवाएँ)</span>' : '') + '</small>' +
+          '<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-ba="' + x.id + '"' + (stock ? '' : ' disabled') + '>' + ic('box') + 'स्टॉक से ' + Math.min(left, stock) + ' किट दें</button></div>' +
+          '<details style="margin-top:6px"><summary class="mut" style="cursor:pointer">खास किट चुनें (Kit ID या LCK लिंक)</summary><textarea class="t" data-bk="' + x.id + '" rows="3" placeholder="एक लाइन में एक"></textarea><button class="btn sm ghost" data-bs="' + x.id + '" style="margin-top:6px">ये किट दें</button></details></div>' : '') +
+        (x.given ? '<small class="mut" style="display:block;margin-top:6px">दिए गए किट: ' + esc((x.kits || []).join(', ')) + '</small>' : '') +
+        (x.status === 'ASSIGNED' && left <= 0 || x.status === 'SHIPPED' ? shipForm('b' + x.id, x.courier, x.tracking, x.status === 'SHIPPED') : '') +
+        (x.status === 'SHIPPED' && x.rmobile ? '<a class="btn sm green" style="margin-top:6px" target="_blank" href="https://wa.me/91' + esc(String(x.rmobile).slice(-10)) + '?text=' + encodeURIComponent('नमस्ते ' + (x.reseller || '') + ', आपका LiveCard किट ऑर्डर ' + x.code + ' (' + x.qty + ' किट) भेज दिया गया है। ' + (x.courier || '') + (x.tracking ? ' ट्रैकिंग नंबर: ' + x.tracking : '') + '। रीसेलर पैनल में भी देख सकते हैं।') + '">' + K.WA + 'रीसेलर को WhatsApp करें</a>' : '') + '</div>';
+    }).join('');
+    el.querySelectorAll('[data-ba]').forEach(function (b) { b.onclick = async function () { b.disabled = true; var x = await K.rpc('lc_kit_admin_bulk_assign', { p_order: +b.getAttribute('data-ba'), p_kits: null }); K.toast(x && x.ok ? x.n + ' किट रीसेलर के स्टॉक में दिए' + (x.left > 0 ? ', ' + x.left + ' बाकी' : '') : K.err(x)); bulkOrders(); }; });
+    el.querySelectorAll('[data-bs]').forEach(function (b) { b.onclick = async function () { var id = b.getAttribute('data-bs'), v = el.querySelector('[data-bk="' + id + '"]').value.split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean); if (!v.length) return;
+      b.disabled = true; var x = await K.rpc('lc_kit_admin_bulk_assign', { p_order: +id, p_kits: v }); K.toast(x && x.ok ? x.n + ' किट दिए' + (x.skipped ? ' (कुछ किट नहीं मिले या स्टॉक में नहीं थे)' : '') : K.err(x)); bulkOrders(); }; });
+    el.querySelectorAll('[data-sh^="b"]').forEach(function (b) { b.onclick = async function () {
+      var k = b.getAttribute('data-sh'), c = el.querySelector('[data-cu="' + k + '"]').value, t = el.querySelector('[data-tr="' + k + '"]').value;
+      b.disabled = true; var x = await K.rpc('lc_kit_admin_bulk_ship', { p_order: +k.slice(1), p_courier: c, p_tracking: t, p_date: null }); b.disabled = false;
+      K.toast(x && x.ok ? 'शिपिंग सेव, रीसेलर को पैनल में दिखेगी' : K.err(x)); if (x && x.ok) bulkOrders(); }; });
+  }
   async function orders() {
-    P().innerHTML = '<div class="card"><h2>' + ic('box') + 'ऑनलाइन ऑर्डर पर तैयार किट</h2><p class="mut">वेबसाइट पर PVC/NFC का भुगतान हो चुका है। स्टॉक से उसी तरह का कोई भी किट उठाएँ, उसका लिंक (LCK…) स्कैन करें या लिखें। किट ग्राहक के अपने LiveCard से जुड़ जाएगा, कोई दूसरी फ़ीस नहीं। ग्राहक खुद भी किट स्कैन करके एक टैप में जोड़ सकता है।</p><div id="ol" class="mut">लोड हो रहा है…</div></div>';
+    P().innerHTML = '<div class="card"><h2>' + ic('store') + 'रीसेलर के थोक किट ऑर्डर</h2><div id="bl" class="mut">लोड हो रहा है…</div></div>' +
+      '<div class="card"><h2>' + ic('box') + 'ऑनलाइन ऑर्डर पर तैयार किट</h2><p class="mut">वेबसाइट पर PVC/NFC का भुगतान हो चुका है। स्टॉक से उसी तरह का कोई भी किट उठाएँ, उसका लिंक (LCK…) स्कैन करें या लिखें। किट ग्राहक के अपने LiveCard से जुड़ जाएगा, कोई दूसरी फ़ीस नहीं। ग्राहक खुद भी किट स्कैन करके एक टैप में जोड़ सकता है।</p><div id="ol" class="mut">लोड हो रहा है…</div></div>';
+    bulkOrders();
     var r = await K.rpc('lc_kit_admin_orders'); var el = document.getElementById('ol');
     if (!r || r.error) { el.textContent = K.err(r); return; }
     var o = r.orders || [];
@@ -137,8 +195,15 @@
     el.innerHTML = '<div class="scroll"><table class="tb"><tr><th>ऑर्डर</th><th>ग्राहक</th><th>कार्ड</th><th>किट</th></tr>' + o.map(function (x) {
       var kits = (x.kits || []).map(function (k) { return '<div><b>' + esc(k.link || k.kit) + '</b></div>'; }).join('');
       return '<tr><td>' + esc(x.code || ('#' + x.id)) + (x.test ? ' <small>(टेस्ट)</small>' : '') + '</td><td>' + esc(x.name || '') + (x.city ? '<br><small>' + esc(x.city) + '</small>' : '') + (x.lc ? '<br><small>' + esc(x.lc) + '</small>' : '') + '</td><td>' + esc(String(x.kind).toUpperCase()) + '</td><td>' + kits +
-        (x.open > 0 ? '<div><small style="color:#b45309;font-weight:700">किट लगाना बाकी</small></div><div class="row" style="gap:6px;margin-top:4px"><input class="t" data-ki="' + x.id + '" placeholder="LCK…" style="min-width:120px"><button class="btn sm" data-ks="' + x.id + '">जोड़ें</button></div>' : '<small>' + ic('check') + ' किट जुड़ गया' + (x.ship === 'shipped' || x.ship === 'delivered' ? ', भेज दिया' : ', अब स्टोर पेज से कूरियर भरकर भेजें') + '</small>') + '</td></tr>';
+        (x.open > 0 ? '<div><small style="color:#b45309;font-weight:700">किट लगाना बाकी</small></div><div class="row" style="gap:6px;margin-top:4px"><input class="t" data-ki="' + x.id + '" placeholder="LCK…" style="min-width:120px"><button class="btn sm" data-ks="' + x.id + '">जोड़ें</button></div>' :
+          '<small>' + ic('check') + ' किट जुड़ गया' + (x.ship === 'shipped' || x.ship === 'delivered' ? ', भेज दिया' : '') + '</small>' + shipForm('o' + x.id, x.courier, x.tracking, x.ship === 'shipped' || x.ship === 'delivered') +
+          (x.tracking && x.mobile ? '<a class="btn sm green" style="margin-top:6px" target="_blank" href="https://wa.me/91' + esc(x.mobile) + '?text=' + encodeURIComponent('नमस्ते ' + (x.name || '') + ', आपका LiveCard ऑर्डर ' + (x.code || '') + ' भेज दिया गया है। ' + (x.courier || 'कूरियर') + ' ट्रैकिंग नंबर: ' + x.tracking) + '">' + K.WA + 'ट्रैकिंग WhatsApp करें</a>' : '')) + '</td></tr>';
     }).join('') + '</table></div>';
+    el.querySelectorAll('[data-sh^="o"]').forEach(function (b) { b.onclick = async function () {
+      var k = b.getAttribute('data-sh'), id = +k.slice(1), c = el.querySelector('[data-cu="' + k + '"]').value, t = el.querySelector('[data-tr="' + k + '"]').value;
+      if (c.trim().length < 2) { K.toast(K.err({ error: 'courier' })); return; }
+      b.disabled = true; var x = await K.rpc('lc_store_ship', { p_order: id, p_courier: c, p_tracking: t, p_ship: 'shipped' }); b.disabled = false;
+      K.toast(x && x.ok ? 'शिपिंग सेव, ग्राहक को अपने ऑर्डर में दिखेगी' : K.err(x)); if (x && x.ok) orders(); }; });
     el.querySelectorAll('[data-ks]').forEach(function (b) { b.onclick = async function () {
       var id = b.getAttribute('data-ks'), v = el.querySelector('[data-ki="' + id + '"]').value; if (!v) return;
       b.disabled = true; var x = await K.rpc('lc_kit_admin_ship_order', { p_order: +id, p_kit: v }); b.disabled = false;
