@@ -358,14 +358,16 @@
     "Account: when you sign in with Google we receive your name and email address. Your business name, mobile number, plan and referral code are kept on our server so your plan and commission work.",
     "Business data: your customers, quotations, jobs, bills, payments and stock for your CCTV work are saved on your phone. If you turn on cloud backup (Pro), a compressed copy is kept on our server under your Google account so you can restore it on a new phone.",
     "Payments: plans bought in the Google Play copy are paid through Google Play; we receive only the purchase token to confirm your plan, never your card or bank details.",
-    "Location is used only when you take a GPS-stamped site photo, to print the address on the photo. Call history is read only on your phone to show recent customer calls for follow-up; it is not uploaded.",
+    "Location is used only when you take a GPS-stamped site photo, to print the address on the photo. The copy from our website can read call history on your phone to pick a recent caller's number; it is never uploaded. The Google Play copy does not ask for call history.",
+    "Ads: the free plan shows Google AdMob banner ads. AdMob may use your device's advertising ID; you can choose personalised or non-personalised ads in the consent form, and reset the ID in your phone's Google settings. Pro and Prime plans have no ads.",
     "We do not sell or share your data with anyone. Data is stored on Supabase (cloud database) and sent over encrypted connections."
    ],
    "collect_hi": [
     "खाता: Google से लॉग इन करने पर हमें आपका नाम और ईमेल मिलता है। आपके बिज़नेस का नाम, मोबाइल नंबर, प्लान और रेफ़रल कोड हमारे सर्वर पर रहते हैं ताकि प्लान और कमीशन चल सके।",
     "बिज़नेस डेटा: आपके CCTV काम के ग्राहक, कोटेशन, जॉब, बिल, पेमेंट और स्टॉक आपके फ़ोन में सेव रहते हैं। क्लाउड बैकअप (Pro) चालू करने पर इसकी एक कॉपी आपके Google खाते के नाम से हमारे सर्वर पर रहती है, ताकि नए फ़ोन में वापस ला सकें।",
     "पेमेंट: Google Play वाली कॉपी में प्लान Google Play से ख़रीदे जाते हैं; प्लान चालू करने के लिए हमें सिर्फ़ ख़रीद का टोकन मिलता है, आपके कार्ड या बैंक की जानकारी कभी नहीं।",
-    "लोकेशन सिर्फ़ GPS वाली साइट फ़ोटो लेते समय फ़ोटो पर पता छापने के लिए ली जाती है। कॉल हिस्ट्री सिर्फ़ फ़ोन में पढ़ी जाती है ताकि ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखें; यह कहीं भेजी नहीं जाती।",
+    "लोकेशन सिर्फ़ GPS वाली साइट फ़ोटो लेते समय फ़ोटो पर पता छापने के लिए ली जाती है। हमारी वेबसाइट वाली कॉपी हाल में आई कॉल का नंबर चुनने के लिए फ़ोन में कॉल हिस्ट्री पढ़ सकती है; यह कहीं भेजी नहीं जाती। Google Play वाली कॉपी कॉल हिस्ट्री नहीं माँगती।",
+    "विज्ञापन: फ़्री प्लान में Google AdMob के बैनर विज्ञापन दिखते हैं। AdMob आपके फ़ोन का विज्ञापन ID इस्तेमाल कर सकता है; सहमति वाले फ़ॉर्म में आप पसंद के या आम विज्ञापन चुन सकते हैं, और फ़ोन की Google सेटिंग में ID बदल सकते हैं। Pro और Prime प्लान में विज्ञापन नहीं हैं।",
     "हम आपका डेटा किसी को बेचते या देते नहीं। डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
    ],
    "perms": [
@@ -382,10 +384,10 @@
      "GPS साइट फ़ोटो पर पता छापने के लिए।"
     ],
     [
-     "Call log",
-     "कॉल लॉग",
-     "Show recent customer calls for follow-up (stays on phone).",
-     "ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखाना (फ़ोन में ही रहती है)।"
+     "Call log (website copy only)",
+     "कॉल लॉग (सिर्फ़ वेबसाइट वाली कॉपी)",
+     "Pick a recent caller's number (stays on phone).",
+     "हाल में आई कॉल का नंबर चुनना (फ़ोन में ही रहता है)।"
     ]
    ],
    "third": [
@@ -396,6 +398,10 @@
     [
      "Google Play Billing",
      "https://policies.google.com/privacy"
+    ],
+    [
+     "Google AdMob",
+     "https://policies.google.com/technologies/ads"
     ],
     [
      "Supabase",
@@ -418,14 +424,16 @@
     "Account: when you sign in with Google we receive your name and email address. Your business name, mobile number, plan and referral code are kept on our server so your plan and commission work.",
     "Business data: your customers, quotations, jobs, bills, payments and stock for your computer / laptop work are saved on your phone. If you turn on cloud backup (Pro), a compressed copy is kept on our server under your Google account so you can restore it on a new phone.",
     "Payments: plans bought in the Google Play copy are paid through Google Play; we receive only the purchase token to confirm your plan, never your card or bank details.",
-    "Location is used only when you take a GPS-stamped site photo, to print the address on the photo. Call history is read only on your phone to show recent customer calls for follow-up; it is not uploaded.",
+    "Location is used only when you take a GPS-stamped site photo, to print the address on the photo. The copy from our website can read call history on your phone to pick a recent caller's number; it is never uploaded. The Google Play copy does not ask for call history.",
+    "Ads: the free plan shows Google AdMob banner ads. AdMob may use your device's advertising ID; you can choose personalised or non-personalised ads in the consent form, and reset the ID in your phone's Google settings. Pro and Prime plans have no ads.",
     "We do not sell or share your data with anyone. Data is stored on Supabase (cloud database) and sent over encrypted connections."
    ],
    "collect_hi": [
     "खाता: Google से लॉग इन करने पर हमें आपका नाम और ईमेल मिलता है। आपके बिज़नेस का नाम, मोबाइल नंबर, प्लान और रेफ़रल कोड हमारे सर्वर पर रहते हैं ताकि प्लान और कमीशन चल सके।",
     "बिज़नेस डेटा: आपके कंप्यूटर / लैपटॉप काम के ग्राहक, कोटेशन, जॉब, बिल, पेमेंट और स्टॉक आपके फ़ोन में सेव रहते हैं। क्लाउड बैकअप (Pro) चालू करने पर इसकी एक कॉपी आपके Google खाते के नाम से हमारे सर्वर पर रहती है, ताकि नए फ़ोन में वापस ला सकें।",
     "पेमेंट: Google Play वाली कॉपी में प्लान Google Play से ख़रीदे जाते हैं; प्लान चालू करने के लिए हमें सिर्फ़ ख़रीद का टोकन मिलता है, आपके कार्ड या बैंक की जानकारी कभी नहीं।",
-    "लोकेशन सिर्फ़ GPS वाली साइट फ़ोटो लेते समय फ़ोटो पर पता छापने के लिए ली जाती है। कॉल हिस्ट्री सिर्फ़ फ़ोन में पढ़ी जाती है ताकि ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखें; यह कहीं भेजी नहीं जाती।",
+    "लोकेशन सिर्फ़ GPS वाली साइट फ़ोटो लेते समय फ़ोटो पर पता छापने के लिए ली जाती है। हमारी वेबसाइट वाली कॉपी हाल में आई कॉल का नंबर चुनने के लिए फ़ोन में कॉल हिस्ट्री पढ़ सकती है; यह कहीं भेजी नहीं जाती। Google Play वाली कॉपी कॉल हिस्ट्री नहीं माँगती।",
+    "विज्ञापन: फ़्री प्लान में Google AdMob के बैनर विज्ञापन दिखते हैं। AdMob आपके फ़ोन का विज्ञापन ID इस्तेमाल कर सकता है; सहमति वाले फ़ॉर्म में आप पसंद के या आम विज्ञापन चुन सकते हैं, और फ़ोन की Google सेटिंग में ID बदल सकते हैं। Pro और Prime प्लान में विज्ञापन नहीं हैं।",
     "हम आपका डेटा किसी को बेचते या देते नहीं। डेटा Supabase (क्लाउड डेटाबेस) पर रहता है और सुरक्षित कनेक्शन से जाता है।"
    ],
    "perms": [
@@ -442,10 +450,10 @@
      "GPS साइट फ़ोटो पर पता छापने के लिए।"
     ],
     [
-     "Call log",
-     "कॉल लॉग",
-     "Show recent customer calls for follow-up (stays on phone).",
-     "ग्राहकों की हाल की कॉल फ़ॉलो-अप के लिए दिखाना (फ़ोन में ही रहती है)।"
+     "Call log (website copy only)",
+     "कॉल लॉग (सिर्फ़ वेबसाइट वाली कॉपी)",
+     "Pick a recent caller's number (stays on phone).",
+     "हाल में आई कॉल का नंबर चुनना (फ़ोन में ही रहता है)।"
     ]
    ],
    "third": [
@@ -456,6 +464,10 @@
     [
      "Google Play Billing",
      "https://policies.google.com/privacy"
+    ],
+    [
+     "Google AdMob",
+     "https://policies.google.com/technologies/ads"
     ],
     [
      "Supabase",
