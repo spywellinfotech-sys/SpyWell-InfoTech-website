@@ -40,7 +40,13 @@
       ['cards_active', 'चालू कार्ड'], ['customers', 'नए ग्राहक (चालू)'], ['self', 'ग्राहक ने खुद चालू किए'], ['assisted', 'दुकान पर चालू'], ['pending', 'भुगतान बाकी'], ['failed', 'रुके / जाँच'], ['revenue', 'एक्टिवेशन कमाई'], ['margin_due', 'मार्जिन देना बाकी']]
       .map(function (x) { var v = s[x[0]]; return '<div class="tile"><b>' + (x[0] === 'revenue' || x[0] === 'margin_due' ? inr(v) : v) + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div>' +
       '<div class="card"><h2>' + ic('shield') + 'कैसे काम करता है</h2><ol class="steps"><li>"बैच बनाएँ" से किट और हर कार्ड/स्टिकर के स्थायी QR बनते हैं; प्रिंट शीट प्रिंटर को दें।</li><li>"स्टॉक बाँटें" से किट रिटेलर (रीसेलर) को दें, या ऑनलाइन बिक्री दर्ज करें।</li>' +
-      '<li>ग्राहक QR स्कैन करता है या दुकानदार भुगतान लिंक बनाता है; भुगतान सर्वर पर पक्का होते ही कार्ड चालू।</li><li>टेस्ट किट हमेशा चलते हैं; असली किट तभी चलेंगे जब "ग्राहक के लिए चालू" ऑन हो।</li></ol></div>';
+      '<li>ग्राहक QR स्कैन करता है या दुकानदार भुगतान लिंक बनाता है; भुगतान सर्वर पर पक्का होते ही कार्ड चालू।</li><li>वेबसाइट के PVC/NFC ऑर्डर (जब नाम वाली छपाई बंद हो): "ऑनलाइन ऑर्डर पर किट" में स्टॉक का किट जोड़कर भेजें।</li><li>टेस्ट किट हमेशा चलते हैं; असली किट तभी चलेंगे जब "ग्राहक के लिए चालू" ऑन हो।</li></ol></div>';
+    K.rpc('lc_kit_admin_orders').then(function (r) {
+      if (!r || !r.waiting || TAB !== 'home') return;
+      var w = document.createElement('div'); w.className = 'card'; w.style.borderColor = '#f5c2c4';
+      w.innerHTML = '<h2>' + ic('alert') + r.waiting + ' वेबसाइट ऑर्डर पर किट लगाना बाकी</h2><p class="mut">भुगतान हो चुका है। स्टॉक का किट जोड़कर भेजें।</p><button class="btn" id="gow">' + ic('box') + 'ऑर्डर देखें</button>';
+      P().insertBefore(w, P().firstChild); document.getElementById('gow').onclick = function () { TAB = 'orders'; location.hash = TAB; draw(); };
+    });
   }
   function tg(id, on, t, s) { return '<div class="sw"><div><b>' + t + '</b><small>' + s + '</small></div><label class="tg"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span></span></label></div>'; }
   function settings() {
@@ -131,7 +137,7 @@
     el.innerHTML = '<div class="scroll"><table class="tb"><tr><th>ऑर्डर</th><th>ग्राहक</th><th>कार्ड</th><th>किट</th></tr>' + o.map(function (x) {
       var kits = (x.kits || []).map(function (k) { return '<div><b>' + esc(k.link || k.kit) + '</b></div>'; }).join('');
       return '<tr><td>' + esc(x.code || ('#' + x.id)) + (x.test ? ' <small>(टेस्ट)</small>' : '') + '</td><td>' + esc(x.name || '') + (x.city ? '<br><small>' + esc(x.city) + '</small>' : '') + (x.lc ? '<br><small>' + esc(x.lc) + '</small>' : '') + '</td><td>' + esc(String(x.kind).toUpperCase()) + '</td><td>' + kits +
-        (x.open > 0 ? '<div class="row" style="gap:6px;margin-top:4px"><input class="t" data-ki="' + x.id + '" placeholder="LCK…" style="min-width:120px"><button class="btn sm" data-ks="' + x.id + '">जोड़ें</button></div>' : '<small>' + ic('check') + ' भेज दिया</small>') + '</td></tr>';
+        (x.open > 0 ? '<div><small style="color:#b45309;font-weight:700">किट लगाना बाकी</small></div><div class="row" style="gap:6px;margin-top:4px"><input class="t" data-ki="' + x.id + '" placeholder="LCK…" style="min-width:120px"><button class="btn sm" data-ks="' + x.id + '">जोड़ें</button></div>' : '<small>' + ic('check') + ' किट जुड़ गया' + (x.ship === 'shipped' || x.ship === 'delivered' ? ', भेज दिया' : ', अब स्टोर पेज से कूरियर भरकर भेजें') + '</small>') + '</td></tr>';
     }).join('') + '</table></div>';
     el.querySelectorAll('[data-ks]').forEach(function (b) { b.onclick = async function () {
       var id = b.getAttribute('data-ks'), v = el.querySelector('[data-ki="' + id + '"]').value; if (!v) return;

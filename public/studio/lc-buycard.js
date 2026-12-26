@@ -60,7 +60,7 @@
     b.appendChild(el('div', 'font-size:14px;color:#555;margin-top:4px', 'कार्ड आपके पते पर भेजा जाएगा'));
     if (opt.note) b.appendChild(el('div', 'margin-top:10px;padding:9px 12px;border-radius:12px;background:#fff7e6;border:1.5px solid #f6c56b;color:#7a4a00;font-size:14.5px;font-weight:800;line-height:1.4', opt.note));
     var ul = el('div', 'margin:12px 0 4px;font-size:14.5px;line-height:1.55');
-    ['💳 मज़बूत PVC कार्ड, आपकी जानकारी के साथ प्रिंट', '🔳 आपका अपना QR कोड, स्कैन करते ही आपका कार्ड', '📶 NFC कार्ड: फ़ोन से छुआते ही कार्ड खुलेगा', '🏷️ QR स्टिकर साथ में'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
+    ['💳 मज़बूत प्रीमियम PVC कार्ड, LiveCard डिज़ाइन', '🔳 कार्ड का अपना QR, स्कैन करते ही आपका LiveCard', '📶 NFC कार्ड: फ़ोन से छुआते ही कार्ड खुलेगा', '🏷️ 5 QR स्टिकर साथ में'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
     b.appendChild(ul);
     var pr = el('div', 'display:flex;gap:10px;margin:12px 0 14px');
     [['PVC कार्ड', '₹899'], ['NFC कार्ड', '₹1199']].forEach(function (p) {
