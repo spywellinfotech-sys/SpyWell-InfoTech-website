@@ -42,8 +42,10 @@
   function blocked() { return !!document.querySelector('#lc-mobgate,#lc-sharelock,#lc-upd,#lc-buycard') }
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e }
 
-  function show(st) {
-    if (document.getElementById('lc-buycard')) return; mark();
+  // 26 Dec 2026: opt.note = one extra line under the heading (the locked QR button in the My card box uses it); such a tap does not count as the daily popup.
+  function show(st, opt) {
+    opt = opt || {};
+    if (document.getElementById('lc-buycard')) return; if (!opt.note) mark();
     var o = el('div', 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,10,12,.62);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch');
     o.id = 'lc-buycard';
     var c = el('div', 'position:relative;width:100%;max-width:400px;margin:auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);color:#161616;transform:translateY(16px) scale(.97);opacity:0;transition:transform .25s ease,opacity .25s ease');
@@ -56,6 +58,7 @@
     var b = el('div', 'padding:14px 18px 18px');
     b.appendChild(el('div', 'font-size:21px;font-weight:800;line-height:1.25;color:#b8121a', 'अपना LiveCard कार्ड मँगाएँ'));
     b.appendChild(el('div', 'font-size:14px;color:#555;margin-top:4px', 'कार्ड आपके पते पर भेजा जाएगा'));
+    if (opt.note) b.appendChild(el('div', 'margin-top:10px;padding:9px 12px;border-radius:12px;background:#fff7e6;border:1.5px solid #f6c56b;color:#7a4a00;font-size:14.5px;font-weight:800;line-height:1.4', opt.note));
     var ul = el('div', 'margin:12px 0 4px;font-size:14.5px;line-height:1.55');
     ['💳 मज़बूत PVC कार्ड, आपकी जानकारी के साथ प्रिंट', '🔳 आपका अपना QR कोड, स्कैन करते ही आपका कार्ड', '📶 NFC कार्ड: फ़ोन से छुआते ही कार्ड खुलेगा', '🏷️ QR स्टिकर साथ में'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
     b.appendChild(ul);

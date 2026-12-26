@@ -1986,7 +1986,7 @@ function qrFull(x){var o=document.getElementById('qrfull');if(o)o.remove();var u
   var bd=mk('div');bd.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 16px;text-align:center';
   var lg=document.createElement('img');lg.src='/studio/livecard-logo.png';lg.alt='LiveCard';lg.style.cssText='height:54px;width:auto;object-fit:contain';bd.appendChild(lg);var tg=mk('div','','Visiting Card नहीं, अब LiveCard');tg.style.cssText='font-size:19px;font-weight:800;color:#d4141c;margin-top:-2px';bd.appendChild(tg);
   var nm=mk('b','',(!x.title||/^\s*(visiting\s*card|विज़िटिंग\s*कार्ड|विजिटिंग\s*कार्ड)\s*$/i.test(x.title)?'LiveCard':x.title));nm.style.cssText='font-size:22px;color:#7a0a10;line-height:1.3;max-width:90%';bd.appendChild(nm);
-  var cv=document.createElement('canvas');try{LCQR.draw(cv,u,900,'free')}catch(e){try{window.StudioQR.draw(cv,u,900)}catch(e2){}}cv.style.cssText='width:min(78vw,380px);height:min(78vw,380px);background:#fff;border:6px solid #fff;border-radius:18px;box-shadow:0 8px 26px rgba(122,10,16,.25);visibility:hidden';try{LCQR.guard(cv)}catch(e){}bd.appendChild(cv);
+  var cv=document.createElement('canvas');if(!window.LCQR){try{window.StudioQR.draw(cv,u,900)}catch(e2){}}cv.style.cssText='width:min(78vw,380px);height:min(78vw,380px);background:#fff;border:6px solid #fff;border-radius:18px;box-shadow:0 8px 26px rgba(122,10,16,.25);visibility:hidden';try{LCQR.guard(cv)}catch(e){}bd.appendChild(cv);
 
   var ln=mk('div','',u.replace(/^https?:\/\//,'').replace('?src=qr',''));ln.style.cssText='font-size:14px;color:#666;word-break:break-all';bd.appendChild(ln);
   var st=document.createElement('img');st.src='/studio/livecard-stamp.png';st.alt='';st.style.cssText='width:96px;height:auto;margin-top:6px;opacity:.95';bd.appendChild(st);
@@ -2001,6 +2001,16 @@ function qrFull(x){var o=document.getElementById('qrfull');if(o)o.remove();var u
     var pp=tb('🖨️ प्रिंट फ़ाइल (बड़ा PNG)',async function(){pp.disabled=true;try{var c=await LCQR.printPng(u,{uno:t.uno,name:nm.textContent});var r=LCQR.save(c,'livecard-qr-print-'+x.slug);pp.textContent=r==='saved'?'✅ सेव हुआ':'❌ सेव नहीं हुआ'}catch(e){pp.textContent='❌ नहीं हुआ'}pp.disabled=false;setTimeout(function(){pp.textContent='🖨️ प्रिंट फ़ाइल (बड़ा PNG)'},2500)});
     pp.style.cssText+=';background:#fff;color:#7a0a10;border:1.5px solid #7a0a10;margin-top:4px';bd.insertBefore(pp,dl.nextSibling);
     var pb=pdfBtn('📄 PDF (कार्ड साइज़)');bd.insertBefore(pb,pp.nextSibling);
+    /* 26 Dec 2026 (John: "More options bhi lagao"): share the QR picture with the card link, and copy the link */
+    var cap='मेरा LiveCard देखें: '+u;
+    var sh=tb('📤 QR शेयर करें',async function(){var du=cv.toDataURL('image/png'),b64=du.split(',')[1],fn='livecard-qr-'+(x.lc_code||x.slug);
+      try{if(window.ViNative&&ViNative.save){var uri=ViNative.save(b64,fn+'-'+Date.now());if(uri){if(ViNative.shareImgText){ViNative.shareImgText(uri,cap);return}if(ViNative.shareFile){try{navigator.clipboard.writeText(u)}catch(e){}ViNative.shareFile(uri,'image/png');return}}if(ViNative.shareText){ViNative.shareText(cap);return}}}catch(e){}
+      try{var bl=await (await fetch(du)).blob();var f=new File([bl],fn+'.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:cap});return}}catch(e){if(e&&e.name==='AbortError')return}
+      try{if(navigator.share){await navigator.share({text:cap,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+      window.open('https://wa.me/?text='+encodeURIComponent(cap),'_blank')});
+    sh.style.cssText+=';background:#16a34a;border-color:#16a34a;margin-top:4px';bd.insertBefore(sh,pb.nextSibling);
+    var cp=tb('🔗 लिंक कॉपी करें',function(){var ok=function(){cp.textContent='✅ लिंक कॉपी हो गया';setTimeout(function(){cp.textContent='🔗 लिंक कॉपी करें'},2200)};try{navigator.clipboard.writeText(u).then(ok,function(){prompt('लिंक कॉपी करें',u)})}catch(e){prompt('लिंक कॉपी करें',u)}});
+    cp.style.cssText+=';background:#fff;color:#7a0a10;border:1.5px solid #7a0a10;margin-top:4px';bd.insertBefore(cp,sh.nextSibling);
     if(t.why==='admin'){var pl=document.createElement('a');pl.href='/studio/printcard/';pl.textContent='🖨️ सभी कार्ड प्रिंट करें';pl.style.cssText='color:#7a0a10;font-weight:700';bd.insertBefore(pl,pb.nextSibling)}})}catch(e){}
   o.appendChild(bd);document.body.style.overflow='hidden';document.body.appendChild(o)}
 /* Dec 18 2026 (John): physical-card buyers are premium users with a Verified tag */
@@ -2011,6 +2021,17 @@ function premInit(){var q=$('pf-qr');if(!q||!sb)return;try{if(window.LCQR&&LCQR.
     var t=document.querySelector('.top b');if(t&&!document.getElementById('premtag')){var v=document.createElement('span');v.id='premtag';v.textContent='✔ Verified';v.style.cssText='margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff;color:#0a7a5a;font-size:11.5px;font-weight:800;vertical-align:middle';t.appendChild(v)}},function(){})}
 function hqrInit(){var b=$('hqr');if(!b)return;var x0=qrCard();b.hidden=!x0;b.onclick=function(){var x=qrCard();if(!x){alert('पहले कार्ड प्रकाशित करें।');return}qrGo(x)};
   if(x0&&window.LCQR)LCQR.tier(sb,x0.id).then(function(t){if(t.paid)return;b.innerHTML='💳';b.title='असली QR/NFC कार्ड मँगाएँ';b.setAttribute('aria-label','असली QR/NFC कार्ड मँगाएँ')})}
+/* 26 Dec 2026 (John): "QR code ka option yaha lagana hai", "Upar wale QR code ke logic ke sath", "Sirf unko hi milega, jo pvc card ya Nfc card purchase karenge".
+   QR button at the top centre of the red "My card" box, for the card shown in the box. Same rule as the header QR (lc_qr_own via LCQR.tier):
+   PVC/NFC buyers and admin -> QR page (qrFull); others -> small lock, tap opens the buy-card popup. */
+function cardQrBtn(x){var b=mk('button','');b.type='button';b.id='c-myqr';b.setAttribute('aria-label','QR कोड');b.title='इस कार्ड का QR';
+  b.style.cssText='position:absolute;top:7px;left:50%;transform:translateX(-50%);z-index:3;margin:0;width:auto;min-height:0;display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 9px;border-radius:99px;background:#fff;color:#7a0a10;border:0;font-size:13px;font-weight:800;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;white-space:nowrap';
+  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="#7a0a10" aria-hidden="true"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3zm-2.5-2.5h2v2h-2z"/><rect x="6" y="6" width="2" height="2"/><rect x="16" y="6" width="2" height="2"/><rect x="6" y="16" width="2" height="2"/></svg><span>QR</span><span class="lk" hidden style="font-size:11px">🔒</span>';
+  var lk=b.querySelector('.lk');
+  function locked(){if(window.LCBuyCard&&LCBuyCard.show){LCBuyCard.show(null,{note:'🔳 आपका QR कोड PVC या NFC कार्ड खरीदने पर मिलता है'});return}location.href=(window.LCQR&&LCQR.storeUrl)?LCQR.storeUrl():'/store/'}
+  if(window.LCQR&&x&&x.id)LCQR.tier(sb,x.id).then(function(t){if(!t.paid){lk.hidden=false;b.title='QR कोड PVC/NFC कार्ड के साथ मिलता है'}});
+  b.onclick=function(){if(!window.LCQR){qrFull(x);return}b.disabled=true;LCQR.tier(sb,x.id).then(function(t){b.disabled=false;if(t.paid)qrFull(x);else{lk.hidden=false;locked()}},function(){b.disabled=false;locked()})};
+  return b}
 /* Dec 18 2026 (John): own QR only for physical-card buyers (or admin / turned on by admin). Others go to the store. */
 function qrGo(x){if(!window.LCQR){qrFull(x);return}LCQR.tier(sb,x.id).then(function(t){if(t.paid)qrFull(x);else location.href=LCQR.storeUrl()})}
 function qrLabel(b,x,paidTxt,orderTxt,html){if(!window.LCQR||!x||!x.id)return;if(html)b.innerHTML=orderTxt;else b.textContent=orderTxt;LCQR.tier(sb,x.id).then(function(t){if(!t.paid)return;if(html)b.innerHTML=paidTxt;else b.textContent=paidTxt})}
@@ -2023,7 +2044,7 @@ async function myHome(){try{hqrInit()}catch(e){}try{premInit()}catch(e){}try{pfP
   var hd=mk('div','k',(x.title||'बिना नाम')+' · '+STN[x.status]);hd.style.margin='4px 0 8px';box.appendChild(hd);
   (function(){var pub=x.status==='published'&&!!x.slug,nm=(x.title||'मेरा कार्ड');
     var hero=mk('div','');hero.style.cssText='background:linear-gradient(135deg,#7a0a10,#d4141c);border-radius:18px;padding:14px;position:relative;color:#fff;box-shadow:0 6px 18px rgba(212,20,28,.28)';
-    hero.appendChild(defCorner(x));hero.appendChild(editPill(x,true));hero.style.paddingTop='38px';
+    hero.appendChild(defCorner(x));hero.appendChild(editPill(x,true));hero.style.paddingTop='38px';if(pub)hero.appendChild(cardQrBtn(x));
     var row=mk('div','');row.style.cssText='display:flex;gap:12px;align-items:center';
     var cd=mk('div','');cd.style.cssText='flex:none;width:118px;background:#fff;border-radius:12px;padding:10px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.3)';
     var ar=mk('div','');ar.style.cssText='display:flex;gap:6px;align-items:center';
@@ -2984,4 +3005,4 @@ function apkSheet(){var o=document.createElement('div');o.style.cssText='positio
   var h=document.createElement('button');h.type='button';h.textContent='या सिर्फ़ होम स्क्रीन पर जोड़ें';h.style.cssText='width:100%;margin:10px 0 0;min-height:40px;background:#fff;color:#555;border:1px solid #ddd;border-radius:12px;font-size:14px';h.onclick=function(){o.remove();if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()};c.appendChild(h);
   o.appendChild(c);o.onclick=function(e){if(e.target===o)o.remove()};document.body.appendChild(o)}
 b.onclick=function(){if(AND){if(window.LCGetApp&&LCGetApp.open({src:'studio-btn'}))return;apkSheet();return}if(dp){dp.prompt();dp.userChoice.then(function(){dp=null}).catch(function(){})}else help()}})();</script><script src="/studio/qr.js"></script><script src="/studio/lc-qr.js?v=20261218own"></script><script src="/studio/promo-video.js?v=20261130b"></script>
-<script src="/studio/lc-signup.js?v=2" defer></script><script src="/studio/app-update.js?v=11"></script><script src="/studio/lc-getapp.js?v=6" defer></script><script src="/studio/lc-reseller.js?v=2" defer></script><script src="/studio/lc-orders.js?v=2" defer></script><script src="/studio/lc-nfcw.js?v=2" defer></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=5" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=12"></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script><script src="/studio/lc-buycard.js?v=6" defer></script></body></html>
+<script src="/studio/lc-signup.js?v=2" defer></script><script src="/studio/app-update.js?v=11"></script><script src="/studio/lc-getapp.js?v=6" defer></script><script src="/studio/lc-reseller.js?v=2" defer></script><script src="/studio/lc-orders.js?v=2" defer></script><script src="/studio/lc-nfcw.js?v=2" defer></script><script src="/studio/inweb.js?v=1"></script><script src="/studio/lc-live.js?v=5" async></script><script src="/studio/lc-howto.js?v=1"></script><script src="/studio/lc-push.js?v=1"></script><script src="/studio/lc-help.js?v=12"></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script><script src="/studio/lc-buycard.js?v=7" defer></script></body></html>
