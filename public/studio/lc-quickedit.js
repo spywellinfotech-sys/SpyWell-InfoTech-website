@@ -441,8 +441,8 @@
       while (contrast(ac, bg) < 3.2 && n++ < 14) ac = RR.mixHex(ac, dk ? '#ffffff' : '#000000', 0.12); C.style.ac = ac; }
     var cc = card('🎨 रंग चुनें');
     /* live preview: page background with the card on it */
-    var pvBox = el('div', 'border-radius:14px;padding:14px;border:1px solid #e5e0e0;margin-bottom:6px'); cc.appendChild(pvBox);
-    var pvCard = el('div', 'height:78px;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.25)'); pvBox.appendChild(pvCard);
+    var pvBox = el('div', 'position:sticky;top:68px;z-index:1;border-radius:14px;padding:12px;border:1px solid #e5e0e0;margin-bottom:6px;box-shadow:0 4px 10px rgba(0,0,0,.08)'); cc.appendChild(pvBox);
+    var pvCard = el('div', 'height:64px;border-radius:12px;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.25)'); pvBox.appendChild(pvCard);
     pvCard.appendChild(el('span', '', String(C.fields.name || 'LiveCard')));
     var pvTx = el('div', 'margin-top:8px;font-size:13px;font-weight:700;text-align:center', T('बैकग्राउंड पर लिखावट ऐसी दिखेगी')); pvBox.appendChild(pvTx);
     function paintPv() {
@@ -474,7 +474,7 @@
         var HS = { h: 210, s: 0.85, l: 0.45 };
         function rng(lbl, bg, max) { pan.appendChild(el('div', 'font-size:13px;font-weight:700;color:#555;margin:4px 0 6px', T(lbl))); var r = el('input', 'display:block;width:100%;height:26px;margin:0 0 10px;border-radius:99px;-webkit-appearance:none;appearance:none;background:' + bg + ';border:1px solid #ddd;padding:0'); r.type = 'range'; r.min = 0; r.max = max; r.step = 1; r.className = 'lc-cpk'; pan.appendChild(r); return r; }
         var hr = rng('रंग', 'linear-gradient(90deg,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff,#ff00ff,#ff0000)', 360), lr = rng('हल्का / गहरा', '#ccc', 100);
-        var hx = el('input', 'display:block;width:100%;box-sizing:border-box;margin:2px 0 0;padding:10px 12px;border:1.5px solid #d9d4d4;border-radius:12px;font:16px monospace;text-transform:uppercase'); hx.maxLength = 7; hx.placeholder = '#1A56DB'; hx.setAttribute('data-cpk-hex', custom.id); pan.appendChild(hx);
+        var hx = el('input', 'display:block;width:100%;box-sizing:border-box;margin:2px 0 0;padding:10px 12px;border:1.5px solid #d9d4d4;border-radius:12px;font:16px monospace;text-transform:uppercase'); hx.maxLength = 7; hx.placeholder = '#1A56DB'; hx.setAttribute('data-cpk-hex', custom.id); hx.onfocus = function () { try { hx.select(); } catch (e) { } }; pan.appendChild(hx);
         pan.appendChild(el('div', 'font-size:12px;color:#777;margin-top:6px', T('चाहें तो रंग का कोड (#1A56DB जैसा) भी लिख सकते हैं।')));
         function shade() { lr.style.background = 'linear-gradient(90deg,' + h2x(HS.h, HS.s, 0.1) + ',' + h2x(HS.h, HS.s, 0.5) + ',' + h2x(HS.h, HS.s, 0.96) + ')'; }
         function setFrom(x) { var q = x2h(x); HS = { h: q.h, s: q.s < 0.12 ? (q.l > 0.9 || q.l < 0.1 ? 0 : 0.85) : q.s, l: q.l }; hr.value = Math.round(HS.h); lr.value = Math.round(HS.l * 100); hx.value = String(x).toUpperCase(); shade(); }

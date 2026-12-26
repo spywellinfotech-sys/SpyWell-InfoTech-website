@@ -20,7 +20,7 @@ try{if(!sessionStorage.getItem('lc_src'))sessionStorage.setItem('lc_src',window.
 <div class="foot" id="foot" hidden><img src="/dyname/logo.webp" alt="LiveCard" width="18" height="18" style="vertical-align:middle;margin-right:4px">LiveCard.in से बनाया गया<a class="mk" href="/studio/" id="mkb">अपना कार्ड बनाएँ</a><a href="/dyname/privacy/">Privacy</a> · <a href="/dyname/disclaimer/">Disclaimer</a></div>
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://rxhanrtoaplwphmwpgqg.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
-<script src="/studio/qr.js"></script><script src="/studio/render.js?v=20261226cp"></script>
+<script src="/studio/qr.js"></script><script src="/studio/render.js?v=20261226cq"></script>
 <script>
 (function(){
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
@@ -83,6 +83,8 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
         gb.onclick=go;mi.onkeydown=function(e){if(e.key==='Enter')go()}})}
   }
   if(isSite){box.style.maxWidth='none';box.style.background='transparent'}
+  /* 26 Dec 2026 (John: "Card color, and Background color"): the page behind the card follows the chosen background colour */
+  try{if(!isSite&&t==='visiting'&&/^#[0-9a-f]{6}$/i.test(sty.bg||'')&&window.StudioRender&&StudioRender.mixHex){var pb=StudioRender.lumHex(sty.bg)<0.3?StudioRender.mixHex(sty.bg,'#ffffff',0.08):StudioRender.mixHex(sty.bg,'#000000',0.06);document.body.style.background=pb;document.documentElement.style.background=pb;var foo=document.getElementById('foot');if(foo&&StudioRender.lumHex(sty.bg)<0.3)foo.style.color='#d8d2c8'}}catch(e){}
   if(!isSite&&t==='visiting'){box.style.minHeight='0';box.style.margin='14px auto';box.style.width='calc(100% - 28px)';box.style.maxWidth='400px';box.style.borderRadius='20px';box.style.overflow='hidden';box.style.boxShadow='0 8px 28px rgba(122,10,16,.22)';box.style.border='1px solid #eadcc0';document.body.style.background='linear-gradient(180deg,#f3ead6,#ecd9d6)'}
   var tabs=document.createElement('div');tabs.id='sets';tabs.style.cssText='max-width:'+(isSite?'820px':'440px')+';margin:0 auto;display:none;gap:6px;overflow-x:auto;padding:8px;background:#f3ead6;position:sticky;top:0;z-index:9';
   box.parentNode.insertBefore(tabs,box);
