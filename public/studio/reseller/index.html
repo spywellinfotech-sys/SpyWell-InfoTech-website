@@ -110,7 +110,7 @@ async function applyPage(off){
   var c=h('div',{class:'c hero'});c.appendChild(h('div',{class:'nm',text:'🤝 LiveCard रीसेलर बनें'}));
   c.appendChild(h('div',{style:'margin-top:6px;font-size:14px',text:'अपने इलाके में दुकानदारों और बिज़नेस वालों के डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बनाइए और हर कार्ड पर कमीशन कमाइए।'}));app.appendChild(c);if(!off)app.appendChild(vid());
   var b=h('div',{class:'c'});
-  [['🪪','ग्राहकों के कार्ड बनाएँ','आपके पैनल से, उनके नाम और नंबर से'],['🔗','अपना कोड और लिंक','जो भी आपके लिंक से जुड़ेगा, आपका ग्राहक बनेगा'],['💳','PVC ₹899 · NFC ₹1199','हर कार्ड का कमीशन आपके पैनल में दिखेगा'],['💸','भुगतान','कमीशन LiveCard की तरफ़ से आपको दिया जाएगा']].forEach(function(x){
+  [['🪪','ग्राहकों के कार्ड बनाएँ','आपके पैनल से, उनके नाम और नंबर से'],['🔗','अपना कोड और लिंक','जो भी आपके लिंक से जुड़ेगा, आपका ग्राहक बनेगा'],['💳','PVC ₹899 · NFC ₹1199','फ़्री होम डिलीवरी। हर कार्ड का कमीशन आपके पैनल में दिखेगा'],['💸','भुगतान','कमीशन LiveCard की तरफ़ से आपको दिया जाएगा']].forEach(function(x){
     b.appendChild(h('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},[h('span',{text:x[0],style:'font-size:24px'}),h('div',{},[h('b',{text:x[1],style:'display:block'}),h('span',{class:'k',text:x[2]})])]))});
   app.appendChild(b);
   if(off){app.appendChild(h('div',{class:'c note',text:'आपका रीसेलर खाता अभी बंद है। जानकारी के लिए LiveCard से बात करें।'}));return}
@@ -154,7 +154,7 @@ function draw(){
   ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'विज़िटिंग कार्ड, शादी/फ़ंक्शन इन्विटेशन, ग्रीटिंग/ऑफ़र, पता कार्ड और कार कॉल QR, सब यहीं से।'}));
   ac.appendChild(h('a',{class:'btn red',href:'/store/?rs='+ME.code+'#cart',text:'💳 PVC / NFC कार्ड ऑर्डर करें'}));
   ac.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'ऑर्डर करते समय "कार्ड चुनें" में ग्राहक का कार्ड चुनें। आपके लिंक से जुड़े ग्राहक खुद ऑर्डर करें तो भी कमीशन आपको मिलेगा।'}));
-  ac.appendChild(h('button',{class:'btn alt',type:'button',text:'🛒 स्टोर लिंक ग्राहक को भेजें',onclick:function(){wa('','नमस्ते 🙏\nLiveCard PVC (₹899) और NFC (₹1199) स्मार्ट कार्ड यहाँ से मँगाएँ:\n'+storeLink())}}));
+  ac.appendChild(h('button',{class:'btn alt',type:'button',text:'🛒 स्टोर लिंक ग्राहक को भेजें',onclick:function(){wa('','नमस्ते 🙏\nLiveCard PVC (₹899) और NFC (₹1199) स्मार्ट कार्ड यहाँ से मँगाएँ, होम डिलीवरी फ़्री:\n'+storeLink())}}));
   app.appendChild(ac);
   var tb=h('div',{class:'tabs'});var body=h('div',{class:'c'});
   [['cards','🪪 बनाए कार्ड ('+L.cards.length+')'],['cust','👥 ग्राहक ('+L.customers.length+')'],['sales','💳 ऑर्डर ('+L.sales.length+')'],['pay','💸 भुगतान ('+L.payouts.length+')']].forEach(function(x){

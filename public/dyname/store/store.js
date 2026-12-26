@@ -30,6 +30,8 @@
       m.onclick = function () { cart[k]--; if (cart[k] < 1) delete cart[k]; saveCart(); paintCart(); }; pl.onclick = function () { cart[k] = Math.min(cart[k] + 1, 20); saveCart(); paintCart(); };
       q.appendChild(m); q.appendChild(v); q.appendChild(pl); r.appendChild(q); L.appendChild(r);
     });
+    var dl = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;border-radius:10px;background:#e9f8ef;color:#0f7a37;font-weight:800'); /* John Dec 26: PVC/NFC home delivery is free */
+    dl.appendChild(el('span', '', '🚚 होम डिलीवरी · Home delivery')); dl.appendChild(el('span', '', 'फ़्री · ₹0')); L.appendChild(dl);
     L.appendChild(el('div', 'text-align:right;font-size:20px;font-weight:900;color:#b8121a;margin-top:8px', 'कुल: ₹' + total()));
     $('checkout').classList.remove('hide'); paintCheckout();
   }
@@ -124,7 +126,7 @@
   function done(oid) {
     cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = '';
     C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', '✅ भुगतान मिल गया! ऑर्डर ' + (OCODE || '')));
-    C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर कूरियर से भेजा जाएगा। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
+    C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर आपके पते पर भेजा जाएगा, होम डिलीवरी फ़्री है। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
     $('cartl').innerHTML = ''; $('cartl').appendChild(el('p', 'color:#6b6b6b;margin:0', 'धन्यवाद!')); loadOrders(); $('orders').scrollIntoView({ behavior: 'smooth' });
   }
   var SHIP = { new: ['🆕 ऑर्डर मिला', '#fff4e5', '#8a5300'], printing: ['🖨 प्रिंट हो रहा है', '#eef4ff', '#1d4ed8'], packed: ['📦 पैक हो गया', '#eef4ff', '#1d4ed8'], shipped: ['🚚 भेज दिया', '#eef4ff', '#1d4ed8'], delivered: ['✅ पहुँच गया', '#e9f8ef', '#0f7a37'] };

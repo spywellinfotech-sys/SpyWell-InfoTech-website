@@ -70,6 +70,7 @@
       pr.appendChild(d);
     });
     b.appendChild(pr);
+    b.appendChild(el('div', 'margin:-6px 0 12px;text-align:center;font-size:14px;font-weight:800;color:#0f7a37', '🚚 फ़्री होम डिलीवरी · Free Home Delivery')); /* John Dec 26 */
     var buy = el('a', 'display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#ED1C24,#b8121a);color:#fff;font-weight:800;font-size:18px;padding:15px 10px;border-radius:14px;box-shadow:0 6px 16px rgba(237,28,36,.35)', '🛒 अभी खरीदें');
     buy.href = '/store/';
     var later = el('button', 'display:block;width:100%;margin-top:8px;border:0;background:none;color:#777;font-size:14.5px;font-weight:700;padding:10px;cursor:pointer', 'बाद में');
