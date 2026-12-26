@@ -1981,7 +1981,13 @@ function qrFull(x){var o=document.getElementById('qrfull');if(o)o.remove();var u
     /* 26 Dec 2026 (John: "QR download /share ka option nahi chahiye", "Na QR save karne ka"): QR only shown on screen for scanning.
        No download / print / PDF / share / copy buttons; long-press save, right-click, drag and selection stay blocked (LCQR.guard + overlay). */
     try{await LCQR.draw(cv,u,900,'paid',{uno:t.uno})}catch(e){}
-    tg.textContent='स्कैन करें · Scan Me';})}catch(e){}
+    tg.textContent='स्कैन करें · Scan Me';
+    /* 26 Dec 2026 (John: "Or screenshots disable karne h"): in the LiveCard app, screenshots and screen recording are blocked while this
+       page is open (ViNative.secure, app 1.0.141+), and allowed again once it closes. Browsers can't block screenshots; there the QR blurs
+       when the page is in the background (app switcher). */
+    var sec=function(on){try{if(window.ViNative&&ViNative.secure)ViNative.secure(on)}catch(e){}};sec(true);
+    var bl=function(){cv.style.filter=document.hidden?'blur(14px)':''};document.addEventListener('visibilitychange',bl);
+    var wt=setInterval(function(){if(!document.body.contains(o)){clearInterval(wt);sec(false);document.removeEventListener('visibilitychange',bl)}},400);})}catch(e){}
   o.appendChild(bd);document.body.style.overflow='hidden';document.body.appendChild(o)}
 /* Dec 18 2026 (John): physical-card buyers are premium users with a Verified tag */
 function premInit(){var q=$('pf-qr');if(!q||!sb)return;try{if(window.LCQR&&LCQR.storeUrl)q.href=LCQR.storeUrl()}catch(e){}

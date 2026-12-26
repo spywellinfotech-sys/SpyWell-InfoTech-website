@@ -1,3 +1,6 @@
+/* 26 Dec 2026: the LiveCard app blocks screenshots only while the QR page is open (ViNative.secure). A fresh page never has
+   the QR page open, so make sure the block is off here (this file loads on every livecard.in page). */
+(function () { try { if (window.ViNative && ViNative.secure) ViNative.secure(false); } catch (e) { } })();
 /* LiveCard: real WhatsApp logo everywhere (26 Dec 2026, John: "Ispe WhatsApp Button bhi change kar do, sab jagah").
    Swaps the 💬 / 📲 emoji used for WhatsApp buttons and links with the real WhatsApp logo.
    White logo when the text around it is light (green buttons/tiles), WhatsApp green when the text is dark.
