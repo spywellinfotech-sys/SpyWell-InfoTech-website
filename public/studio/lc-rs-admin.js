@@ -227,7 +227,7 @@
       var dc = panel('💰 डिफ़ॉल्ट कमीशन (हर कार्ड पर)');
       dc.appendChild(h('div', { class: 'k', style: 'font-size:12px', text: 'जिस रीसेलर का अलग कमीशन नहीं है, उसे यही मिलेगा। बदलाव सिर्फ़ नए ऑर्डर पर लागू होगा।' }));
       var p1 = inp('PVC', D.defaults.pvc, '100%', 'numeric'), n1 = inp('NFC', D.defaults.nfc, '100%', 'numeric'), i1 = inp('%', D.defaults.inv_pct == null ? 10 : D.defaults.inv_pct, '100%', 'numeric'), dm = h('div', { class: 'k' });
-      dc.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:6px' }, [h('label', { style: 'flex:1;font-weight:700;font-size:12px' }, ['PVC (₹699) पर ₹', p1]), h('label', { style: 'flex:1;font-weight:700;font-size:12px' }, ['NFC (₹1199) पर ₹', n1]), h('label', { style: 'flex:1;font-weight:700;font-size:12px' }, ['💌 इन्विटेशन शुल्क का %', i1])]));
+      dc.appendChild(h('div', { style: 'display:flex;gap:8px;margin-top:6px' }, [h('label', { style: 'flex:1;font-weight:700;font-size:12px' }, ['PVC (₹899) पर ₹', p1]), h('label', { style: 'flex:1;font-weight:700;font-size:12px' }, ['NFC (₹1199) पर ₹', n1]), h('label', { style: 'flex:1;font-weight:700;font-size:12px' }, ['💌 इन्विटेशन शुल्क का %', i1])]));
       dc.appendChild(bt('💾 सेव करें', '#0f766e', '#fff', async function () { var e = await sb.rpc('lc_rs_admin_defaults', { p_pvc: parseInt(p1.value, 10), p_nfc: parseInt(n1.value, 10), p_inv_pct: parseInt(i1.value, 10) }); if (e.error || !e.data || !e.data.ok) { dm.className = 'e'; dm.textContent = ERR.amount; return; } dm.className = 'k'; dm.textContent = '✅ सेव हो गया'; setTimeout(draw, 700); }));
       dc.appendChild(dm);
       return dc;

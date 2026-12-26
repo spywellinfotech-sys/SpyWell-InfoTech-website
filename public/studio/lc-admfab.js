@@ -175,7 +175,7 @@
       function qty(t) { var w = el('div', 'border:1.5px solid #eee;border-radius:12px;padding:8px;text-align:center'); w.appendChild(el('div', 'font-weight:800;font-size:14px', t)); var r = el('div', 'display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px'); var n = 0, v = el('b', 'font-size:20px;min-width:26px', '0');
         function b(t2, d) { var k = el('button', 'width:40px;height:40px;margin:0;min-height:0;padding:0;border:0;border-radius:50%;background:#d4141c;color:#fff;font-size:22px;cursor:pointer', t2); k.type = 'button'; k.onclick = function () { n = Math.max(0, Math.min(50, n + d)); v.textContent = n; sum(); }; return k; }
         r.appendChild(b('−', -1)); r.appendChild(v); r.appendChild(b('+', 1)); w.appendChild(r); qr.appendChild(w); return function () { return n; }; }
-      var gp = qty('PVC ₹699'), gn = qty('NFC ₹1199');
+      var gp = qty('PVC ₹899'), gn = qty('NFC ₹1199');
       var nm = inp('⭐ ग्राहक का नाम', 'text', c.owner || ''), mb = inp('⭐ मोबाइल', 'tel', (c.phone || '').replace(/\D/g, '').slice(-10)); mb.maxLength = 10;
       lab('⭐ पूरा पता (कार्ड यहाँ भेजना है)'); var ad = el('textarea', 'display:block;width:100%;box-sizing:border-box;margin:0;padding:12px;border:1.5px solid #e8a3a6;border-radius:12px;font-size:16px'); ad.rows = 2; B.appendChild(ad);
       var ci = inp('शहर'), stt = inp('राज्य'), pn = inp('⭐ पिन कोड', 'tel'); pn.maxLength = 6;
@@ -183,7 +183,7 @@
       [['cash', 'नकद'], ['upi', 'UPI'], ['phone', 'फ़ोन / बाद में']].forEach(function (p) { var k = el('button', 'flex:1;margin:0;min-height:0;padding:11px 4px;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer', p[1]); k.type = 'button'; k._k = p[0]; k.onclick = function () { PY = p[0]; pp(); }; pr.appendChild(k); });
       function pp() { Array.prototype.forEach.call(pr.children, function (k) { var on = k._k === PY; k.style.background = on ? '#d4141c' : '#fff'; k.style.color = on ? '#fff' : '#7a0a10'; k.style.border = '1.5px solid ' + (on ? '#d4141c' : '#f0d6d6'); }); } pp();
       var tt = inp('कुल रक़म (₹)', 'number'), touched = false; tt.oninput = function () { touched = true; };
-      function sum() { if (!touched) tt.value = gp() * 699 + gn() * 1199 || ''; }
+      function sum() { if (!touched) tt.value = gp() * 899 + gn() * 1199 || ''; }
       var nt = inp('नोट (हो तो)'), er = el('div', 'color:#b00020;font-weight:700;font-size:14px;margin-top:10px'); B.appendChild(er);
       var go2 = bigBtn('✅ ऑर्डर बनाएँ', 'linear-gradient(135deg,#16a34a,#0f7a37)', function () {
         er.textContent = ''; var m = mb.value.replace(/\D/g, '');
@@ -191,7 +191,7 @@
         if (!nm.value.trim()) { er.textContent = 'ग्राहक का नाम लिखें।'; return; }
         if (!/^[6-9]\d{9}$/.test(m)) { er.textContent = 'सही 10 अंक का मोबाइल लिखें।'; return; }
         if (!ad.value.trim() || !/^[1-9]\d{5}$/.test(pn.value.trim())) { er.textContent = 'पूरा पता और 6 अंक का पिन कोड लिखें।'; return; }
-        var t = parseInt(tt.value, 10); if (isNaN(t)) t = gp() * 699 + gn() * 1199;
+        var t = parseInt(tt.value, 10); if (isNaN(t)) t = gp() * 899 + gn() * 1199;
         if (!confirm('ऑर्डर बनाएँ? ' + (gp() ? gp() + ' PVC ' : '') + (gn() ? gn() + ' NFC ' : '') + '· ₹' + t + '\nडिफ़ॉल्ट प्रिंटर हो तो उसे छपाई के लिए चला जाएगा।')) return;
         go2.disabled = true; go2.textContent = 'बना रहे हैं…';
         rpc('lc_admin_offline_order', { p_print_design: c.id, p_pvc: gp(), p_nfc: gn(), p_name: nm.value.trim(), p_mobile: m, p_addr: ad.value.trim(), p_city: ci.value.trim(), p_state: stt.value.trim(), p_pin: pn.value.trim(), p_pay: PY, p_total: t, p_note: nt.value.trim() || null }).then(function (r) {

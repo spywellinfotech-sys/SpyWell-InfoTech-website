@@ -70,7 +70,7 @@ function cardPick(onCh){if(!DS.length)return h('div',{class:'note',html:T('Publi
 function draw(){app.textContent='';
   var tb=h('div',{class:'tabs'});[['shop',T('🛍️ Get a card','🛍️ कार्ड लें')],['orders',T('📦 My orders','📦 मेरे ऑर्डर')]].forEach(function(t){tb.appendChild(h('button',{class:TAB===t[0]?'on':'',text:t[1],onclick:function(){TAB=t[0];SEL=null;draw()}}))});app.appendChild(tb);
   if(TAB==='orders')return orders();if(SEL)return orderForm();
-  var qr=P['qr-pvc']||{price:699},nf=P['nfc-qr-pvc']||{price:1199};
+  var qr=P['qr-pvc']||{price:899},nf=P['nfc-qr-pvc']||{price:1199};
   var A=h('div',{class:'pd'});A.appendChild(h('h3',{text:T('A · Digital QR Card','A · डिजिटल QR कार्ड')}));A.appendChild(h('div',{class:'pr',html:T('FREE','फ़्री')}));A.appendChild(h('div',{class:'tag',text:T('Show on your phone and share the link.','फ़ोन में दिखाएँ और लिंक शेयर करें।')}));
   A.appendChild(h('ul',{html:T('<li>Your digital visiting card & unique link</li><li>Your QR code comes with the PVC/NFC card</li><li>✔ Verified tag for card buyers</li><li>Call, WhatsApp, email, location, save contact</li>','<li>आपका डिजिटल विज़िटिंग कार्ड और लिंक</li><li>आपका QR कोड: PVC/NFC कार्ड के साथ</li><li>कार्ड लेने वालों को ✔ Verified टैग</li><li>कॉल, WhatsApp, ईमेल, लोकेशन, कॉन्टैक्ट सेव</li>')}));
   if(USER&&DS.length){var cp=cardPick();A.appendChild(h('div',{style:'margin-top:8px'},[cp]));var qb=h('button',{class:'btn g',text:T('💳 Order real QR/NFC card','💳 असली QR/NFC कार्ड मँगाएँ'),onclick:async function(){qb.disabled=true;try{var t=await LCQR.tier(sb,D.id);if(t.paid)location.href='/studio/';else location.href=LCQR.storeUrl()}catch(e){}qb.disabled=false}});A.appendChild(qb);

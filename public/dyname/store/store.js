@@ -1,7 +1,7 @@
 /* LiveCard Store (livecard.in/store/): cart, choose the card to print, address from that card (editable), Razorpay, my orders. 18 Dec 2026 */
 (function () {
   var SB_URL = 'https://rxhanrtoaplwphmwpgqg.supabase.co', SB_KEY = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
-  var P = { pvc: { id: '4ac20708-dd49-4076-83b0-04ab352e8f0f', name: 'LiveCard PVC Smart Card', price: 699 }, nfc: { id: 'e06a7acf-7e8d-431b-a132-386d147711f0', name: 'LiveCard NFC Smart Card', price: 1199 } };
+  var P = { pvc: { id: '4ac20708-dd49-4076-83b0-04ab352e8f0f', name: 'LiveCard PVC Smart Card', price: 899 }, nfc: { id: 'e06a7acf-7e8d-431b-a132-386d147711f0', name: 'LiveCard NFC Smart Card', price: 1199 } };
   var HOME = /\/dyname\//.test(location.pathname) ? '/dyname/store/' : '/store/';
   var $ = function (id) { return document.getElementById(id); };
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
