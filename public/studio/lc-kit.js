@@ -33,7 +33,9 @@
     card_first: 'पहले कोई कार्ड चालू करें, स्टिकर उसी के साथ अपने-आप चालू होंगे।', consent: 'आगे बढ़ने के लिए सहमति पर टिक करें।', name: 'नाम लिखें (कम से कम 2 अक्षर)।',
     mobile: 'सही 10 अंक का मोबाइल नंबर लिखें।', email: 'ईमेल सही नहीं है।', not_your_kit: 'यह किट आपके स्टॉक में नहीं है।', bundle_done: 'इस किट का एक्टिवेशन पहले हो चुका है।',
     need_otp: 'पहले मोबाइल OTP से नंबर पक्का करें।', free: 'इस कार्ड की फ़ीस शून्य है, LiveCard से बात करें।', not_retailer: 'यह पैनल सिर्फ़ LiveCard रिटेलर के लिए है।', admin: 'सिर्फ़ एडमिन।',
-    net: 'इंटरनेट जाँचें और फिर से कोशिश करें।', status: 'यह किट इस काम के लिए सही स्थिति में नहीं है।'
+    net: 'इंटरनेट जाँचें और फिर से कोशिश करें।', no_order: 'आपके खाते में इस तरह के कार्ड का कोई भुगतान किया हुआ ऑनलाइन ऑर्डर नहीं मिला।', no_old: 'बदलने के लिए आपका पुराना कार्ड नहीं मिला।',
+    already: 'इस ऑर्डर पर किट पहले से जुड़ चुका है।', kit_mismatch: 'किट का कार्ड ऑर्डर से मेल नहीं खाता (PVC/NFC जाँचें)।', kit_notfound: 'यह किट नहीं मिला या पहले से इस्तेमाल हो चुका है।', not_paid: 'ऑर्डर का भुगतान पक्का नहीं है।',
+    no_card: 'ग्राहक का LiveCard नहीं मिला।', test_kit: 'टेस्ट किट असली ऑर्डर पर नहीं भेज सकते।', lc_notfound: 'यह LC ID नहीं मिली।', order: 'ऑर्डर नहीं मिला।', status: 'यह किट इस काम के लिए सही स्थिति में नहीं है।'
   };
   function err(r) { return ERR[(r && (r.error || r.code)) || 'net'] || ('कुछ गड़बड़ हुई (' + esc((r && (r.error || r.code)) || '') + ')'); }
   function loadRzp() { return new Promise(function (ok, no) { if (window.Razorpay) return ok(); var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }

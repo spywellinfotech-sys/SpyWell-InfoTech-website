@@ -12,7 +12,7 @@
 <div class="wrap" id="app"><div class="skel"></div><div class="skel" style="margin-top:12px;height:220px"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="/studio/lc-kit.js?v=1"></script>
+<script src="/studio/lc-kit.js?v=2"></script>
 <script>
 (async function () {
   var K = window.LCK, ic = K.ic, esc = K.esc, inr = K.inr, app = document.getElementById('app');
@@ -104,6 +104,30 @@
         '<label class="ck"><input type="checkbox" id="cons"> <span>मैं LiveCard की <a href="/terms/" target="_blank">शर्तें</a> और <a href="/refund/" target="_blank">रिफ़ंड नीति</a> मानता/मानती हूँ, और यह कार्ड अपने LiveCard खाते से जोड़ने की सहमति देता/देती हूँ।</span></label>' +
         '<button class="btn full pulse" id="go">' + ic('lock') + '<span id="gol">भुगतान करें</span></button><p class="mut" id="pm" style="text-align:center;margin:10px 0 0"></p></div>'
         : '<div class="card"><h2>' + ic('user') + 'पहले लॉगिन करें</h2><ol class="steps"><li>मोबाइल या ईमेल से LiveCard में लॉगिन करें</li><li>अपनी जानकारी भरें</li><li>फ़ीस भरें, कार्ड तुरंत चालू</li></ol><button class="btn full" id="lg" style="margin-top:8px">' + ic('user') + 'लॉगिन करके चालू करें</button></div>');
+    /* 26 Dec 2026: online buyer's ready kit (fee already paid) and replacing a damaged card (same LC ID) */
+    if (S && (INFO.order_paid || (INFO.port && INFO.port.length && !INFO.order_paid))) {
+      var xb = document.createElement('div'); xb.className = 'card';
+      if (INFO.order_paid) {
+        xb.innerHTML = '<h2>' + ic('check') + 'आपकी फ़ीस पहले ही भरी हुई है</h2><p class="mut">यह किट आपके ऑनलाइन ऑर्डर ' + esc(INFO.order_paid) + ' का है। एक टैप में यह कार्ड आपके LiveCard से जुड़ जाएगा, कोई फ़ीस नहीं।</p><button class="btn full green pulse" id="oc">' + ic('check') + 'बिना फ़ीस चालू करें</button><p class="mut" id="ocm" style="text-align:center;margin:10px 0 0"></p>';
+      } else {
+        xb.innerHTML = '<h2>' + ic('card') + 'पुराना कार्ड खराब या गुम हो गया?</h2><p class="mut">यह नया कार्ड आपके पुराने कार्ड की जगह लग जाएगा। आपका LiveCard और LC ID वही रहेंगे, पुराना कार्ड बंद हो जाएगा। ' +
+          (INFO.port_fee > 0 ? 'फ़ीस ' + inr(INFO.port_fee) + '।' : 'कोई फ़ीस नहीं।') + '</p>' +
+          INFO.port.map(function (o) { return '<div class="item"><div class="ic">' + K.kindIc(o.kind) + '</div><div class="nm"><b>' + K.kindName(o.kind) + (o.lc ? ' · ' + esc(o.lc) : '') + '</b><small>' + esc(o.link || o.code) + '</small></div><button class="btn sm" data-po="' + esc(o.code) + '">इसकी जगह लगाएँ</button></div>'; }).join('') +
+          '<p class="mut" id="ocm" style="text-align:center;margin:10px 0 0"></p>';
+      }
+      app.insertBefore(xb, app.children[1] || null);
+      var ob = document.getElementById('oc');
+      if (ob) ob.onclick = async function () { ob.disabled = true; var r = await K.rpc('lc_kit_order_claim', { p_token: T }); if (r && r.ok) { done(r.link && r.link.indexOf('/v/') === 0 ? r.link : ''); return; } ob.disabled = false; document.getElementById('ocm').textContent = K.err(r); };
+      xb.querySelectorAll('[data-po]').forEach(function (b) {
+        b.onclick = async function () {
+          if (!confirm('पुराना कार्ड बंद होकर यह नया कार्ड उसकी जगह चालू होगा। आगे बढ़ें?')) return;
+          b.disabled = true; var r = await K.rpc('lc_kit_port', { p_token: T, p_old: b.getAttribute('data-po') });
+          if (r && r.ok && r.free) { done(r.link && r.link.indexOf('/v/') === 0 ? r.link : ''); return; }
+          if (r && r.ok && r.code) { K.payCode(r.code, INFO.type + ' · ' + INFO.kit, async function () { var a = await K.rpc('lc_kit_act_info', { p_code: r.code }); done(a && a.link && a.link.indexOf('/v/') === 0 ? a.link : ''); }, function (m) { b.disabled = false; document.getElementById('ocm').textContent = m; }); return; }
+          b.disabled = false; document.getElementById('ocm').textContent = K.err(r);
+        };
+      });
+    }
     function sel() { return Array.prototype.slice.call(app.querySelectorAll('input[data-c]')).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-c'); }); }
     function draw() {
       var s = sel(), total = bundle ? INFO.bundle_fee : free.filter(function (i) { return s.indexOf(i.code) >= 0; }).reduce(function (a, i) { return a + i.fee; }, 0);
