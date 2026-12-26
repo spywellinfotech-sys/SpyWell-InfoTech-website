@@ -102,7 +102,7 @@ $('f-save').onclick=function(){var e=$('f-err'),ok=$('f-ok');e.textContent='';ok
       var extra=P.filter(function(q){return q&&q.id&&!ids[q.id]});P=srv.concat(extra);if(extra.length)store();else try{localStorage.setItem('vc_places',JSON.stringify(P))}catch(e){}
       draw();
       try{var ia=await sb.rpc('studio_info_access');if(ia&&ia.data&&!ia.data.full)window.__LIM=ia.data.free_places||1}catch(e){}
-      try{var r=await sb.rpc('studio_ref_me');if(r&&r.data&&r.data.enabled&&r.data.code)PROMO='https://livecard.in/studio/?ref='+r.data.code}catch(e){}}}}catch(e){}
+      try{var r=await sb.rpc('studio_ref_me');if(r&&r.data&&r.data.enabled&&r.data.code)PROMO='https://livecard.in/join/?r='+r.data.code}catch(e){}}}}catch(e){}
 })();
 })();
 </script><script src="/studio/app-update.js?v=11" defer></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script></body></html>

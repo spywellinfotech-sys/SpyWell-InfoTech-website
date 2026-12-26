@@ -48,7 +48,7 @@ var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div clas
 async function fn(body){var t=(await sb.auth.getSession()).data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t,apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:JSON.stringify(body)});try{return await r.json()}catch(e){return {error:'net'}}}
 var D=null,BV=null;
 function ubBtn(em){var m=h('span',{});var w=h('div',{class:'row'},[h('button',{class:'btn b sm',type:'button',text:'🔓 अनब्लॉक करें',onclick:async function(){m.className='k';m.textContent='⏳…';var r=await fn({action:'unblock',email:em});if(r&&r.ok){m.className='ok';m.textContent='✓ अनब्लॉक, रुके मेल अपने-आप दोबारा जाएँगे';setTimeout(load,1500)}else{m.className='e';m.textContent='नहीं हुआ: '+((r&&r.error)||'?')}}}),m]);return w}
-async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};try{var px=await sb.from('studio_settings').select('v').eq('k','meta_pixel_id').maybeSingle();D.px=px.data&&px.data.v||''}catch(e){D.px=''}try{var fc=await sb.rpc('lc_fcm_admin_get');D.fcm=fc.data||{}}catch(e){D.fcm={}}BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
+async function load(){var r=await sb.rpc('lc_admin_setup');D=r.data||{};try{D.pp=(await sb.rpc('lc_pp_public_info')).data}catch(e){D.pp=null}try{var px=await sb.from('studio_settings').select('v').eq('k','meta_pixel_id').maybeSingle();D.px=px.data&&px.data.v||''}catch(e){D.px=''}try{var fc=await sb.rpc('lc_fcm_admin_get');D.fcm=fc.data||{}}catch(e){D.fcm={}}BV=null;draw();await dnsCheck();draw();if(D.key){BV=await fn({action:'brevo'});draw()}}
 function st(ok,txt){return h('span',{class:'st '+(ok===true?'y':ok===false?'n':'i'),text:txt||(ok?'✓ हो गया':'बाकी')})}
 function item(c,ok,title,stTxt,how,body){var b=h('div',{class:'it'});b.appendChild(h('div',{class:'it2'},[h('div',{style:'flex:1'},[h('b',{text:title})]),st(ok,stTxt)]));if(how)b.appendChild(h('div',{class:'how',html:how}));if(body)b.appendChild(body);c.appendChild(b)}
 /* Brevo DNS records for livecard.in (from Brevo's domain page). Public values, checked here through Google's public DNS. */
@@ -162,6 +162,11 @@ function draw(){app.textContent='';
   /* 5. payments (info) */
   c=h('div',{class:'c'});c.appendChild(h('h2',{text:'💳 ग्राहक का पेमेंट'}));
   item(c,D.paid_n>0?true:null,'Razorpay पेमेंट',D.paid_n>0?'✓ चालू':'अभी कोई पेमेंट नहीं',D.paid_n>0?('अब तक '+D.paid_n+' पेड ऑर्डर, आख़िरी '+dt(D.last_paid)+'। आपसे कुछ नहीं चाहिए।'):'पहला पेमेंट आते ही यहाँ दिखेगा।',null);app.appendChild(c);
+  /* Partner Program (26 Dec 2026): defaults are set, nothing is required; one place to check rates / rules */
+  try{var PPI=D.pp;if(PPI){c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🎁 Partner Program'}));
+    item(c,true,'इनाम की दरें और नियम',PPI.enabled?'✓ चालू':'बंद',
+      'शुरुआती दरें लगी हैं: '+(PPI.rules||[]).map(function(r){return r.label+' '+(r.kind==='pct'?(+r.value)+'%':'₹'+(+r.value))}).join(', ')+'। इनाम '+PPI.hold_days+' दिन होल्ड के बाद पक्का, कम से कम निकासी ₹'+PPI.min_withdraw+'। चाहें तो बदल सकते हैं, नहीं तो कुछ करने की ज़रूरत नहीं।',
+      h('a',{class:'btn b sm',href:'/studio/partners/#rules',text:'दरें / नियम देखें'}));app.appendChild(c)}}catch(e){}
   /* automatic checks (lc_health) */
   var CK=D.checks||{};c=h('div',{class:'c'});c.appendChild(h('h2',{text:'🧪 अपने-आप होने वाली जाँच'}));
   function ck(k,title,how,every){var x=CK[k];var bad=x&&!x.ok,fail=bad&&x.steps?x.steps.filter(function(s){return !s.ok}).map(function(s){return s.s}):[];

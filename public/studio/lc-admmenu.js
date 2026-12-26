@@ -41,10 +41,11 @@
       ['🧪', 'Play टेस्टर लिस्ट', '#testers'],
       ['📲', 'ऐप इंस्टॉल की गिनती', '#apps'],
       ['🗑️', 'खाता हटाने के अनुरोध', '#delreq', 'del']] },
-    { id: 'money', ic: '🤝', t: 'कमाई और रीसेलर', c: '#134e4a,#0f766e', items: [
+    { id: 'money', ic: '🤝', t: 'कमाई, रीसेलर और Partner', c: '#134e4a,#0f766e', items: [
       ['💰', 'कमाई (मिला · बाकी · आज)', '#earn'],
       ['🤝', 'रीसेलर पैनल · कमीशन', '#resellers'],
       ['➕', 'रीसेलर जोड़ें', '#resellers-add'],
+      ['🎁', 'Partner Program · इनाम, निकासी, दरें', '/studio/partners/', 'partner'],
       ['🧾', 'सर्विस चार्ज और कीमतें', '#svc'],
       ['💳', 'पैसा, AI टोकन और प्लान', '#g-money'],
       ['🏆', 'लिंक व्यू इनाम (मासिक टॉप 3)', '#g-reward'],
@@ -100,12 +101,13 @@
     P.push(rpc('lc_admin_dock').then(function (d) { if (d) { c.leads = +d.leads_new || 0; c.orders = +d.store_new || 0; } }).catch(function () { }));
     P.push(rpc('lc_admin_print_alerts').then(function (d) { if (d) c.print = +d.n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_setup').then(function (d) { if (!d) return; var R = d.ret || {}; c.setup = (d.alerts || []).filter(function (x) { return x.lvl === 'red'; }).length + [!!d.key, !!d.printer, !!(R.name && R.addr && R.phone), d.rate_pvc > 0 && d.rate_nfc > 0].filter(function (x) { return !x; }).length; }).catch(function () { }));
+    P.push(rpc('lc_pp_admin_count').then(function (n) { c.partner = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_hire_apps_new').then(function (n) { c.hire = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_delete_requests').then(function (L) { if (L) c.del = L.filter(function (x) { return x.status === 'pending'; }).length; }).catch(function () { }));
     loading = Promise.all(P).then(function () { loading = null; cnt = c; try { sessionStorage.setItem(CK, JSON.stringify({ ts: Date.now(), c: c })); } catch (e) { } subs.forEach(function (f) { try { f(c); } catch (e) { } }); return c; });
     return loading;
   }
-  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire'].forEach(function (k) { n += +c[k] || 0; }); return n; }
+  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner'].forEach(function (k) { n += +c[k] || 0; }); return n; }
   setInterval(function () { if (subs.length && !document.hidden) counts(true); }, 60000);
 
   /* ---------- look ---------- */

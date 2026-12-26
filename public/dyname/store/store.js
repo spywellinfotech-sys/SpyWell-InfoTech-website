@@ -13,7 +13,8 @@
   function add(k, go) { if (!P[k]) return; cart[k] = Math.min((cart[k] || 0) + 1, 20); saveCart(); if (go || !$('cartl')) { location.href = HOME + '#cart'; return; } paintCart(); var c = $('cart'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-add]'); if (b) { e.preventDefault(); add(b.getAttribute('data-add'), b.getAttribute('data-go')); } });
   paintN();
-  var qs = new URLSearchParams(location.search); if (qs.get('add') && P[qs.get('add')]) { cart[qs.get('add')] = Math.max(cart[qs.get('add')] || 0, 1); saveCart(); try { history.replaceState(null, '', location.pathname + '#cart'); } catch (e) { } }
+  var qs = new URLSearchParams(location.search);
+  try { var rq = qs.get('ref') || qs.get('r'); if (rq && /^[A-Za-z0-9]{4,10}$/.test(rq)) localStorage.setItem('st_ref', rq.toUpperCase()); } catch (e) { } if (qs.get('add') && P[qs.get('add')]) { cart[qs.get('add')] = Math.max(cart[qs.get('add')] || 0, 1); saveCart(); try { history.replaceState(null, '', location.pathname + '#cart'); } catch (e) { } }
   if (!$('cartl')) return; // product pages: only the cart button
 
   var sb = null, ME = null, CARDS = [], SEL = null, touched = {};
@@ -97,6 +98,7 @@
     try { var pend = JSON.parse(sessionStorage.getItem('lc_store_pend') || 'null'); if (pend && pend.k === key && Date.now() - pend.t < 6 * 3600000) { oid = pend.o; OCODE = pend.c || ''; } } catch (e) { }
     try {
       if (!oid) {
+        try { var prc = localStorage.getItem('st_ref'); if (prc) { var pa = await sb.rpc('lc_pp_apply', { p_code: prc, p_source: 'link' }); if (pa && pa.data && pa.data.error !== 'login') localStorage.removeItem('st_ref'); } } catch (e) { } // Partner Program: link from a partner counts before the first order
         var r = await sb.rpc('lc_card_order', { p_items: items, p_design: SEL.id, p_name: v('o-name'), p_mobile: mob, p_email: v('o-mail'), p_addr: v('o-addr'), p_city: v('o-city'), p_state: v('o-state'), p_pin: v('o-pin'), p_note: v('o-note') });
         if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
         oid = r.data.order; OCODE = r.data.code || ''; try { sessionStorage.setItem('lc_store_pend', JSON.stringify({ k: key, o: oid, c: OCODE, t: Date.now() })); } catch (e) { }

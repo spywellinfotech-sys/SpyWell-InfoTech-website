@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin · Partner Program | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<!-- LiveCard Partner Program admin (26 Dec 2026). All changes go through lc_pp_admin_* (admin only, every change written to the append-only audit log).
+     Reward amounts are never edited; a wrong reward is reversed with a reason. Payouts: admin pays by hand, then records the payment reference here. -->
+<style>
+:root{--r:#ED1C24;--rd:#b3111a;--o:#EA580C;--g:#16A34A;--ink:#1f2430;--mut:#6b7280;--line:#eceef2;--bg:#f6f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+svg{width:18px;height:18px;flex:none}
+.top{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#9b0d14,#ED1C24 55%,#EA580C);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px -10px rgba(0,0,0,.4)}
+.top a{color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:10px}.top b{flex:1;font-size:17px}
+.wrap{max-width:980px;margin:auto;padding:12px 12px 70px}
+.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin:12px 0;box-shadow:0 2px 10px -7px rgba(0,0,0,.15)}
+.c h3{margin:0 0 8px;font-size:15.5px;display:flex;align-items:center;gap:8px}.c h3 svg{color:var(--r)}
+.k{color:var(--mut);font-size:12.5px}.e{color:#b00020;font-weight:700}.ok{color:var(--g);font-weight:800}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1.5px solid #f1c4c6;background:#fff;color:#7a0a10;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--r);color:#fff;border-color:var(--r)}.tab .n{background:#fde047;color:#7a0a10;border-radius:999px;padding:0 6px;margin-left:5px;font-size:11.5px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.num{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 11px}.num b{display:block;font-size:20px;letter-spacing:-.2px}.num span{color:var(--mut);font-size:12px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--mut);font-weight:700;font-size:12px;padding:6px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+input,select,textarea{font:14px system-ui,sans-serif;border:1.5px solid #d6d9e0;border-radius:10px;padding:8px 9px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--r)}
+.b{border:1.5px solid #f1c4c6;background:#fff;color:#7a0a10;border-radius:10px;padding:7px 11px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.b.p{background:var(--r);border-color:var(--r);color:#fff}.b.g{background:var(--g);border-color:var(--g);color:#fff}.b.d{color:#b91c1c;border-color:#fecaca}.b:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.p-pending,.p-requested{background:#fff4e5;color:#b45309}.p-approved{background:#e8f7ee;color:#15803d}.p-paid{background:#e0ecff;color:#1d4ed8}.p-reversed,.p-rejected{background:#f1f2f4;color:#4b5563}.p-flag{background:#fde8e8;color:#b91c1c}
+.sw{position:relative;display:inline-block;width:52px;height:30px}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#d1d5db;border-radius:99px;transition:.2s}.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+span{background:var(--g)}.sw input:checked+span:before{transform:translateX(22px)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.grid2 label{display:block;font-weight:700;font-size:12.5px;margin-bottom:3px}.grid2 input{width:100%}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#7c4a03;border-radius:12px;padding:9px 11px;font-size:12.5px;margin-top:8px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+</style></head><body>
+<div class="top"><a href="/studio/admin/">←</a><b>Partner Program · Admin</b><a href="/partner/" target="_blank">नियम पेज</a></div>
+<div class="wrap"><div class="c"><div class="tabs" id="tabs"></div></div><div id="app"><div class="c k">लोड हो रहा है…</div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var app=document.getElementById('app'),tabsEl=document.getElementById('tabs');
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c!=null&&c!==false)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function dt(t){if(!t)return '';var d=new Date(t);return d.toLocaleDateString('hi-IN',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})}
+var ST={pending:'होल्ड',approved:'पक्का',reversed:'वापस',requested:'अनुरोध',paid:'भुगतान हुआ',rejected:'नहीं हुआ'};
+var FL={same_mobile:'पार्टनर और ग्राहक का मोबाइल एक',same_device:'एक ही नेटवर्क/डिवाइस से कई ग्राहक',many_signups:'एक दिन में बहुत ग्राहक',admin_hold:'admin ने रोका'};
+function csv(name,rows){if(!rows.length){alert('कोई डेटा नहीं');return}var ks=Object.keys(rows[0]);var t='\ufeff'+ks.join(',')+'\n'+rows.map(function(r){return ks.map(function(k){var v=r[k];if(v&&typeof v==='object')v=JSON.stringify(v);v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n');
+ if(window.ViNative&&ViNative.saveFile){try{var uri=ViNative.saveFile(btoa(unescape(encodeURIComponent(t))),name,'text/csv');if(uri&&ViNative.shareFile)ViNative.shareFile(uri,'text/csv');alert('फ़ाइल सेव हो गई: '+name)}catch(e){alert('सेव नहीं हुई')}return}
+ var a=h('a',{href:URL.createObjectURL(new Blob([t],{type:'text/csv'})),download:name});document.body.appendChild(a);a.click();a.remove()}
+async function rpc(n,p){var r=await sb.rpc(n,p||{});if(r.error){alert('नहीं हुआ: '+(r.error.message||''));return null}return r.data}
+
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
+var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
+var OV=null,TAB=(location.hash||'#overview').slice(1);
+var TABS=[['overview','Overview'],['rewards','Rewards'],['withdrawals','Withdrawals'],['partners','Partners'],['rules','Reward Rates'],['campaigns','Campaigns'],['attr','Attribution'],['suspicious','Suspicious'],['reports','Reports'],['audit','Audit Log']];
+async function loadOv(){OV=await rpc('lc_pp_admin_overview')}
+function drawTabs(){tabsEl.textContent='';TABS.forEach(function(t){var b=h('button',{class:'tab'+(TAB===t[0]?' on':''),text:t[1],onclick:function(){TAB=t[0];try{history.replaceState(null,'','#'+TAB)}catch(e){}draw()}});
+ var n=t[0]==='withdrawals'?OV&&OV.totals.wd_open:t[0]==='suspicious'?OV&&OV.totals.review:0;if(n)b.appendChild(h('span',{class:'n',text:String(n)}));tabsEl.appendChild(b)})}
+async function draw(){drawTabs();app.textContent='';var f={overview:vOv,rewards:vRewards,withdrawals:vWd,partners:vPartners,rules:vRules,campaigns:vCamp,attr:vAttr,suspicious:vSus,reports:vRep,audit:vAudit}[TAB]||vOv;await f()}
+
+function setVal(k){return OV&&OV.settings&&OV.settings[k]}
+async function vOv(){var T=OV.totals;
+ var on=setVal('pp_enabled')==='1';var sw=h('input',{type:'checkbox'});sw.checked=on;
+ sw.onchange=async function(){if(!confirm(sw.checked?'Partner Program चालू करें?':'Partner Program बंद करें? (नए इनाम नहीं बनेंगे, पुराना हिसाब सुरक्षित रहेगा)')){sw.checked=!sw.checked;return}await rpc('lc_pp_admin_settings',{p:{pp_enabled:sw.checked?'1':'0'}});await loadOv();draw()};
+ app.appendChild(h('div',{class:'c'},[h('div',{class:'row'},[h('label',{class:'sw'},[sw,h('span')]),h('b',{style:'font-size:15px',text:on?'Partner Program चालू है':'Partner Program बंद है'})]),
+  h('div',{class:'k',style:'margin-top:6px',text:'हर यूज़र अपने-आप Partner है (कोई फ़ीस नहीं)। इनाम सिर्फ़ रेफ़र किए ग्राहक की पेड, पूरी हुई ख़रीद पर। रीसेलर कमीशन वाले ऑर्डर पर Partner इनाम नहीं बनता।'})]));
+ var g=h('div',{class:'nums'});[[T.partners,'Active partners'],[T.with_customers,'ग्राहक लाने वाले'],[T.customers,'रेफ़र ग्राहक'],[T.sales,'सफल बिक्री'],[rs(T.sale_inr),'बिक्री (रेफ़रल से)'],[rs(T.pending),'होल्ड पर इनाम'],[rs(T.approved),'पक्का इनाम'],[rs(T.paid),'भुगतान हो चुका'],[rs(T.reversed),'वापस हुआ'],[T.wd_open+' · '+rs(T.wd_open_inr),'खुले निकासी अनुरोध'],[T.review,'जाँच बाकी']].forEach(function(x){g.appendChild(h('div',{class:'num'},[h('b',{text:String(x[0])}),h('span',{text:x[1]})]))});
+ app.appendChild(h('div',{class:'c'},[h('h3',{text:'आँकड़े'}),g]));
+ var F=[['pp_hold_days','होल्ड (दिन)','भुगतान के बाद इतने दिन इनाम होल्ड पर रहेगा (रिफ़ंड का समय)'],['pp_min_withdraw','कम से कम निकासी (₹)',''],['pp_attr_days','ग्राहक कितने दिन तक गिना जाए','जुड़ने के बाद इतने दिन की ख़रीद पर इनाम'],['pp_join_days','कोड लगाने की अवधि (दिन)','खाता बनने के इतने दिन तक ही लिंक/कोड लगेगा'],['pp_tax_pct','टैक्स/खर्च कटौती %','इनाम से पहले बिक्री से इतना % घटेगा (GST आदि), 0 = पूरी रक़म'],['pp_day_limit','एक दिन में ग्राहक सीमा','इससे ज़्यादा होने पर जाँच के लिए रुकेगा']];
+ var gr=h('div',{class:'grid2'}),IN={};F.forEach(function(f){IN[f[0]]=h('input',{type:'number',min:'0',value:setVal(f[0])||''});gr.appendChild(h('div',{},[h('label',{text:f[1]}),IN[f[0]],f[2]?h('div',{class:'k',text:f[2]}):null]))});
+ var m=h('span',{});app.appendChild(h('div',{class:'c'},[h('h3',{text:'नियम (Settings)'}),gr,h('div',{class:'row',style:'margin-top:10px'},[h('button',{class:'b p',text:'💾 सेव करें',onclick:async function(){var p={};F.forEach(function(f){p[f[0]]=IN[f[0]].value});var r=await rpc('lc_pp_admin_settings',{p:p});if(r){m.className='ok';m.textContent='✓ सेव';await loadOv()}}}),m]),
+  h('div',{class:'note',text:'यह शुरुआती सेटिंग है (होल्ड 10 दिन, कम से कम ₹250 निकासी, ग्राहक 365 दिन तक)। बदलाव का पूरा रिकॉर्ड Audit Log में रहता है।'})]))}
+
+async function vRewards(){var q=h('input',{placeholder:'ऑर्डर कोड, पार्टनर/ग्राहक नाम, रेफ़रल कोड',style:'flex:1;min-width:200px'}),st=h('select',{},[['','सभी'],['pending','होल्ड'],['review','जाँच बाकी'],['approved','पक्का'],['reversed','वापस']].map(function(x){return h('option',{value:x[0],text:x[1]})}));
+ var box=h('div',{class:'tw'});var c=h('div',{class:'c'},[h('h3',{text:'Reward Transactions'}),h('div',{class:'row'},[q,st,h('button',{class:'b p',text:'खोजें',onclick:go}),h('button',{class:'b',text:'⬇ CSV',onclick:function(){csv('livecard-partner-rewards.csv',(L||[]).map(flat))}})]),box]);app.appendChild(c);
+ var L=null;function flat(x){return {id:x.id,date:x.at,order:x.order||x.key,product:x.p,sale:x.sale,base:x.base,reward:x.reward,status:x.st,flags:(x.flags||[]).join('|'),partner:x.pname,code:x.pcode,customer:x.cname,hold_until:x.hold,reversed_reason:x.why||''}}
+ async function go(){box.innerHTML='<div class="k">…</div>';L=await rpc('lc_pp_admin_rewards',{p_q:q.value,p_status:st.value,p_limit:300})||[];box.textContent='';
+  if(!L.length){box.appendChild(h('div',{class:'k',text:'कोई इनाम नहीं मिला।'}));return}
+  var tb=h('tbody');box.appendChild(h('table',{},[h('thead',{},[h('tr',{},['तारीख़','ऑर्डर / चीज़','पार्टनर → ग्राहक','बिक्री','इनाम','स्थिति',''].map(function(t){return h('th',{text:t})}))]),tb]));
+  L.forEach(function(x){var acts=h('div',{class:'row'});
+   function act(k,label,cls){return h('button',{class:'b '+(cls||''),text:label,onclick:async function(){var why=prompt(label+' का कारण लिखें (रिकॉर्ड में रहेगा):');if(!why)return;var r=await rpc('lc_pp_admin_reward_act',{p_id:x.id,p_act:k,p_reason:why});if(r&&r.error){alert({reason:'कारण लिखें',state:'इस हालत में यह नहीं हो सकता'}[r.error]||r.error);return}await loadOv();go()}})}
+   if(x.st==='pending'){acts.appendChild(act('approve','पक्का करें','g'));if((x.flags||[]).length)acts.appendChild(act('clear','जाँच ठीक'));else acts.appendChild(act('hold','रोकें'))}
+   if(x.st!=='reversed')acts.appendChild(act('reverse','वापस करें','d'));
+   tb.appendChild(h('tr',{},[h('td',{class:'k',text:dt(x.at)}),h('td',{},[h('b',{text:x.order||x.key}),h('div',{class:'k',text:x.p||''})]),h('td',{},[h('div',{text:x.pname+' ('+(x.pcode||'')+')'}),h('div',{class:'k',text:'→ '+x.cname})]),
+    h('td',{text:rs(x.sale)}),h('td',{},[h('b',{text:rs(x.reward)}),h('div',{class:'k',text:(x.calc||[]).map(function(l){return (l.label||l.cat)+' '+(l.kind==='pct'?(+l.value)+'%':rs(l.value))}).join(', ')})]),
+    h('td',{},[h('span',{class:'pill p-'+x.st,text:ST[x.st]}),(x.flags||[]).length?h('div',{},(x.flags||[]).map(function(f){return h('span',{class:'pill p-flag',style:'margin-top:3px',text:FL[f]||f})})):null,x.st==='pending'?h('div',{class:'k',text:'पक्का: '+dt(x.hold)}):null,x.why?h('div',{class:'k',text:x.why}):null]),h('td',{},[acts])]))})}
+ st.value=TAB==='rewards'&&OV.totals.review?'':'';go()}
+
+async function vWd(){var c=h('div',{class:'c'},[h('h3',{text:'Withdrawal Requests'}),h('div',{class:'k',text:'पैसे आप ख़ुद UPI/बैंक से भेजें, फिर यहाँ भुगतान नंबर (UTR) दर्ज करें। सिस्टम ख़ुद पैसे नहीं भेजता।'})]),box=h('div',{class:'tw'});c.appendChild(box);app.appendChild(c);
+ var L=await rpc('lc_pp_admin_withdrawals',{p_status:''})||[];
+ c.insertBefore(h('div',{class:'row',style:'margin:6px 0'},[h('button',{class:'b',text:'⬇ CSV',onclick:function(){csv('livecard-partner-withdrawals.csv',L.map(function(w){return {id:w.id,date:w.at,partner:w.pname,mobile:w.mobile,amount:w.amt,method:w.m,name:w.to&&w.to.name,upi:w.to&&w.to.upi,account:w.to&&w.to.acct,ifsc:w.to&&w.to.ifsc,status:w.st,paid_at:w.paid,pay_ref:w.ref,note:w.note}}))}})]),box);
+ if(!L.length){box.appendChild(h('div',{class:'k',text:'अभी कोई निकासी अनुरोध नहीं।'}));return}
+ L.forEach(function(w){var to=w.to||{};var acts=h('div',{class:'row',style:'margin-top:8px'});
+  if(w.st==='requested')acts.appendChild(h('button',{class:'b g',text:'मंज़ूर करें',onclick:async function(){var r=await rpc('lc_pp_admin_withdraw_act',{p_id:w.id,p_act:'approve',p_ref:null,p_note:null});if(r&&r.error){alert(r.error==='balance'?'पार्टनर का बैलेंस कम है (कोई इनाम वापस हुआ)। पहले जाँचें।':r.error);return}await loadOv();draw()}}));
+  if(w.st==='requested'||w.st==='approved'){var ref=h('input',{placeholder:'UTR / भुगतान नंबर',style:'width:180px'});acts.appendChild(ref);
+   acts.appendChild(h('button',{class:'b p',text:'भुगतान दर्ज करें',onclick:async function(){if(ref.value.trim().length<4){alert('भुगतान नंबर लिखें');return}if(!confirm(rs(w.amt)+' '+w.pname+' को भेज दिए? यह बदला नहीं जा सकेगा।'))return;var r=await rpc('lc_pp_admin_withdraw_act',{p_id:w.id,p_act:'paid',p_ref:ref.value,p_note:null});if(r&&r.error){alert(r.error);return}await loadOv();draw()}}));
+   acts.appendChild(h('button',{class:'b d',text:'मना करें',onclick:async function(){var n=prompt('कारण (पार्टनर को दिखेगा):');if(!n)return;var r=await rpc('lc_pp_admin_withdraw_act',{p_id:w.id,p_act:'reject',p_ref:null,p_note:n});if(r&&r.error){alert(r.error);return}await loadOv();draw()}}))}
+  box.appendChild(h('div',{class:'c',style:'margin:8px 0'},[h('div',{class:'row'},[h('b',{style:'font-size:17px',text:rs(w.amt)}),h('span',{class:'pill p-'+w.st,text:ST[w.st]}),h('span',{class:'k',text:'#'+w.id+' · '+dt(w.at)})]),
+   h('div',{style:'margin-top:4px',text:w.pname+(w.mobile?' · '+w.mobile:'')}),
+   h('div',{class:'mono',style:'margin-top:4px',text:(w.m==='upi'?'UPI: '+to.upi:'बैंक: '+to.acct+' · IFSC '+to.ifsc)+' · नाम: '+(to.name||'')}),
+   h('div',{class:'k',text:'पार्टनर बैलेंस: पक्का '+rs(w.bal.approved)+' · निकाला '+rs(w.bal.withdrawn)+' · बाकी '+rs(w.bal.net)}),
+   w.ref?h('div',{class:'k',text:'भुगतान नं.: '+w.ref+' · '+dt(w.paid)}):null,w.note?h('div',{class:'k',text:'नोट: '+w.note}):null,acts]))})}
+
+async function vPartners(){var q=h('input',{placeholder:'नाम, मोबाइल, ईमेल, LC ID या कोड',style:'flex:1;min-width:200px'}),box=h('div',{class:'tw'}),L=[];
+ app.appendChild(h('div',{class:'c'},[h('h3',{text:'Partners'}),h('div',{class:'row'},[q,h('button',{class:'b p',text:'खोजें',onclick:go}),h('button',{class:'b',text:'⬇ CSV',onclick:function(){csv('livecard-partners.csv',L.map(function(p){return {name:p.name,lc_id:p.lc,code:p.code,mobile:p.mobile,email:p.email,active:p.active,reseller:p.reseller,customers:p.customers,sales:p.bal.sales,total:p.bal.total,pending:p.bal.pending,approved:p.bal.approved,withdrawn:p.bal.withdrawn,available:p.bal.available}}))}})]),box]));
+ q.onkeydown=function(e){if(e.key==='Enter')go()};
+ async function go(){box.innerHTML='<div class="k">…</div>';L=await rpc('lc_pp_admin_partners',{p_q:q.value,p_limit:200})||[];box.textContent='';
+  var tb=h('tbody');box.appendChild(h('table',{},[h('thead',{},[h('tr',{},['पार्टनर','कोड','ग्राहक','बिक्री','कमाई (पक्का/होल्ड)','बाकी','स्थिति'].map(function(t){return h('th',{text:t})}))]),tb]));
+  L.forEach(function(p){var sw=h('input',{type:'checkbox'});sw.checked=p.active;sw.onchange=async function(){var n=sw.checked?'':prompt('रोकने का कारण (रिकॉर्ड में रहेगा):');if(!sw.checked&&!n){sw.checked=true;return}await rpc('lc_pp_admin_partner_set',{p_user:p.id,p_active:sw.checked,p_note:n||null})};
+   tb.appendChild(h('tr',{},[h('td',{},[h('b',{text:p.name}),h('div',{class:'k',text:[p.lc,p.mobile,p.email].filter(Boolean).join(' · ')}),p.reseller?h('span',{class:'pill p-paid',text:'रीसेलर भी'}):null]),h('td',{class:'mono',text:p.code}),h('td',{text:String(p.customers)}),h('td',{text:String(p.bal.sales)}),
+    h('td',{text:rs(p.bal.approved)+' / '+rs(p.bal.pending)}),h('td',{text:rs(p.bal.available)}),h('td',{},[h('label',{class:'sw'},[sw,h('span')])])]))})}
+ go()}
+
+async function vRules(){var c=h('div',{class:'c'},[h('h3',{text:'Reward Rates (हर कैटेगरी)'}),h('div',{class:'k',text:'% = बिक्री की रक़म का हिस्सा · ₹ = हर आइटम पर तय रक़म। नई दर सिर्फ़ आगे की बिक्री पर लगेगी।'})]);app.appendChild(c);
+ var tb=h('tbody');c.appendChild(h('div',{class:'tw'},[h('table',{},[h('thead',{},[h('tr',{},['कैटेगरी','तरीका','दर','चालू',''].map(function(t){return h('th',{text:t})}))]),tb])]));
+ (OV.rules||[]).forEach(function(r){var kd=h('select',{},[['pct','%'],['fixed','₹ / आइटम']].map(function(x){var o=h('option',{value:x[0],text:x[1]});if(x[0]===r.kind)o.selected=true;return o})),vl=h('input',{type:'number',min:'0',step:'0.5',value:String(+r.value),style:'width:90px'}),ac=h('input',{type:'checkbox'});ac.checked=r.active;var m=h('span',{});
+  tb.appendChild(h('tr',{},[h('td',{},[h('b',{text:r.label}),h('div',{class:'k mono',text:r.cat})]),h('td',{},[kd]),h('td',{},[vl]),h('td',{},[ac]),h('td',{},[h('button',{class:'b p',text:'सेव',onclick:async function(){var d=await rpc('lc_pp_admin_rule',{p_cat:r.cat,p_kind:kd.value,p_value:parseFloat(vl.value),p_active:ac.checked});if(d&&d.ok){m.className='ok';m.textContent=' ✓';await loadOv()}else if(d)alert('दर सही नहीं (0–100%)')}}),m])]))});
+ var pc=h('div',{class:'c'},[h('h3',{text:'स्टोर के सामान → कैटेगरी'}),h('div',{class:'k',text:'LiveCard स्टोर का कौन-सा सामान किस दर से गिना जाए।'})]);app.appendChild(pc);
+ (OV.products||[]).forEach(function(p){var sel=h('select',{},[h('option',{value:'',text:'इनाम नहीं'})].concat((OV.rules||[]).map(function(r){var o=h('option',{value:r.cat,text:r.label});if(r.cat===p.cat)o.selected=true;return o})));var m=h('span',{});
+  sel.onchange=async function(){var d=await rpc('lc_pp_admin_product',{p_product:p.id,p_cat:sel.value});if(d&&d.ok){m.className='ok';m.textContent=' ✓'}};
+  pc.appendChild(h('div',{class:'row',style:'padding:6px 0;border-top:1px solid #eceef2'},[h('span',{style:'flex:1',text:p.name+' · '+rs(p.price)}),sel,m]))})}
+
+async function vCamp(){var c=h('div',{class:'c'},[h('h3',{text:'नया Promotional Campaign'}),h('div',{class:'k',text:'तय तारीख़ों के बीच किसी कैटेगरी की दर बदलें (जैसे नए साल पर NFC 25%)।'})]);app.appendChild(c);
+ var nm=h('input',{placeholder:'नाम, जैसे New Year Offer'}),ct=h('select',{},(OV.rules||[]).map(function(r){return h('option',{value:r.cat,text:r.label})})),kd=h('select',{},[h('option',{value:'pct',text:'%'}),h('option',{value:'fixed',text:'₹ / आइटम'})]),vl=h('input',{type:'number',min:'0',placeholder:'दर'}),
+  s1=h('input',{type:'datetime-local'}),s2=h('input',{type:'datetime-local'});var m=h('div',{});
+ c.appendChild(h('div',{class:'grid2',style:'margin-top:8px'},[h('div',{},[h('label',{text:'नाम'}),nm]),h('div',{},[h('label',{text:'कैटेगरी'}),ct]),h('div',{},[h('label',{text:'तरीका'}),kd]),h('div',{},[h('label',{text:'दर'}),vl]),h('div',{},[h('label',{text:'शुरू'}),s1]),h('div',{},[h('label',{text:'ख़त्म'}),s2])]));
+ c.appendChild(h('button',{class:'b p',style:'margin-top:10px',text:'➕ Campaign बनाएँ',onclick:async function(){if(!s1.value||!s2.value){m.className='e';m.textContent='तारीख़ें चुनें';return}var d=await rpc('lc_pp_admin_campaign',{p_id:null,p_name:nm.value,p_cat:ct.value,p_kind:kd.value,p_value:parseFloat(vl.value),p_starts:new Date(s1.value).toISOString(),p_ends:new Date(s2.value).toISOString(),p_active:true});
+  if(d&&d.ok){await loadOv();draw()}else if(d){m.className='e';m.textContent={name:'नाम लिखें',value:'दर सही नहीं',dates:'ख़त्म की तारीख़ शुरू के बाद हो'}[d.error]||d.error}}}));c.appendChild(m);
+ var L=h('div',{class:'c'},[h('h3',{text:'सभी Campaigns'})]);app.appendChild(L);
+ if(!(OV.campaigns||[]).length)L.appendChild(h('div',{class:'k',text:'अभी कोई campaign नहीं।'}));
+ (OV.campaigns||[]).forEach(function(x){var live=x.active&&new Date(x.starts_at)<=new Date()&&new Date(x.ends_at)>new Date();var sw=h('input',{type:'checkbox'});sw.checked=x.active;sw.onchange=async function(){await rpc('lc_pp_admin_campaign',{p_id:x.id,p_name:null,p_cat:null,p_kind:null,p_value:null,p_starts:null,p_ends:null,p_active:sw.checked});await loadOv()};
+  L.appendChild(h('div',{class:'row',style:'padding:8px 0;border-top:1px solid #eceef2'},[h('div',{style:'flex:1'},[h('b',{text:x.name}),live?h('span',{class:'pill p-approved',style:'margin-left:6px',text:'चल रहा है'}):null,h('div',{class:'k',text:x.cat+' · '+(x.kind==='pct'?(+x.value)+'%':rs(x.value))+' · '+dt(x.starts_at)+' – '+dt(x.ends_at)})]),h('label',{class:'sw'},[sw,h('span')])]))})}
+
+async function vAttr(){var q=h('input',{placeholder:'ग्राहक का ईमेल, मोबाइल या LC ID',style:'flex:1;min-width:220px'}),box=h('div',{});
+ app.appendChild(h('div',{class:'c'},[h('h3',{text:'Referral Attribution History'}),h('div',{class:'k',text:'कौन-सा ग्राहक किस पार्टनर से जुड़ा, और हर बदलाव का रिकॉर्ड। बदलाव सिर्फ़ कारण के साथ, पुराने इनाम नहीं बदलते।'}),h('div',{class:'row',style:'margin-top:8px'},[q,h('button',{class:'b p',text:'देखें',onclick:go})]),box]));
+ async function go(){box.innerHTML='<div class="k">…</div>';var d=await rpc('lc_pp_admin_attr',{p_who:q.value});box.textContent='';if(!d)return;if(d.error){box.appendChild(h('div',{class:'e',text:'ग्राहक नहीं मिला'}));return}
+  box.appendChild(h('div',{style:'margin-top:10px'},[h('b',{text:(d.name||'—')+' · '+(d.email||'')}),h('div',{text:d.now?'अभी: '+(d.now.pname||'—')+' ('+d.now.code+') · '+dt(d.now.at)+' · '+(d.now.src||''):'अभी किसी पार्टनर से नहीं जुड़ा'})]));
+  (d.log||[]).forEach(function(l){box.appendChild(h('div',{class:'k',text:dt(l.at)+' · '+l.act+' · '+(l.old||'—')+' → '+(l.new||'—')+(l.src?' · '+l.src:'')+(l.why?' · '+l.why:'')}))});
+  var nc=h('input',{placeholder:'नए पार्टनर का कोड (ख़ाली = हटाएँ)',style:'text-transform:uppercase'}),why=h('input',{placeholder:'कारण (ज़रूरी)',style:'flex:1;min-width:180px'});
+  box.appendChild(h('div',{class:'row',style:'margin-top:10px'},[nc,why,h('button',{class:'b d',text:'बदलें',onclick:async function(){if(!confirm('पक्का बदलें? रिकॉर्ड में रहेगा।'))return;var r=await rpc('lc_pp_admin_reassign',{p_customer:d.customer,p_code:nc.value,p_reason:why.value});if(r&&r.error){alert({reason:'कारण लिखें (5+ अक्षर)',bad_code:'कोड सही नहीं',self:'ग्राहक ख़ुद का कोड नहीं',same:'पहले से यही'}[r.error]||r.error);return}if(r)alert(r.note||'हो गया');go()}})]))}}
+
+async function vSus(){var d=await rpc('lc_pp_admin_suspicious');if(!d)return;
+ var c=h('div',{class:'c'},[h('h3',{text:'जाँच के लिए रुके इनाम'}),h('div',{class:'k',text:'ये अपने-आप पक्के नहीं होते। Rewards टैब में "जाँच ठीक" या "वापस करें" दबाएँ।'})]);app.appendChild(c);
+ if(!d.flagged.length)c.appendChild(h('div',{class:'ok',text:'कोई इनाम जाँच में नहीं।'}));
+ d.flagged.forEach(function(x){c.appendChild(h('div',{style:'padding:6px 0;border-top:1px solid #eceef2'},[h('b',{text:(x.order||'#'+x.id)+' · '+rs(x.reward)}),h('div',{class:'k',text:(x.pname||'—')+' → '+(x.cname||'—')+' · '+dt(x.at)}),h('div',{},(x.flags||[]).map(function(f){return h('span',{class:'pill p-flag',style:'margin-right:4px',text:FL[f]||f})}))]))});
+ [['busy_partners','आज बहुत ग्राहक जोड़ने वाले',function(x){return x.pname+' ('+x.code+') · '+x.n+' आज'}],['shared_device','एक ही नेटवर्क से 3+ ग्राहक',function(x){return x.pname+' · '+x.n+' ग्राहक'}],['high_reverse','आधे से ज़्यादा इनाम वापस',function(x){return x.pname+' · '+x.rev+'/'+x.all}]].forEach(function(s){var L=d[s[0]]||[];
+  app.appendChild(h('div',{class:'c'},[h('h3',{text:s[1]})].concat(L.length?L.map(function(x){return h('div',{text:s[2](x)})}):[h('div',{class:'k',text:'कुछ नहीं'})])))})}
+
+async function vRep(){var T=OV.totals;
+ app.appendChild(h('div',{class:'c'},[h('h3',{text:'Sales & Reward Report'}),h('div',{class:'nums'},[[rs(T.sale_inr),'रेफ़रल से बिक्री'],[rs(T.pending+T.approved),'कुल इनाम (वापसी छोड़कर)'],[rs(T.paid),'भुगतान हो चुका'],[rs(T.approved-T.paid>0?T.approved-T.paid:0),'देना बाकी (पक्का)'],[T.sale_inr?(Math.round((T.pending+T.approved)*1000/T.sale_inr)/10)+'%':'—','इनाम / बिक्री']].map(function(x){return h('div',{class:'num'},[h('b',{text:x[0]}),h('span',{text:x[1]})])})),
+  h('div',{class:'row',style:'margin-top:10px'},[
+   h('button',{class:'b',text:'⬇ Rewards CSV',onclick:async function(){var L=await rpc('lc_pp_admin_rewards',{p_q:'',p_status:'',p_limit:1000})||[];csv('livecard-partner-rewards.csv',L.map(function(x){return {id:x.id,date:x.at,order:x.order||x.key,product:x.p,sale:x.sale,base:x.base,reward:x.reward,status:x.st,flags:(x.flags||[]).join('|'),partner:x.pname,code:x.pcode,customer:x.cname}}))}}),
+   h('button',{class:'b',text:'⬇ Withdrawals CSV',onclick:async function(){var L=await rpc('lc_pp_admin_withdrawals',{p_status:''})||[];csv('livecard-partner-withdrawals.csv',L.map(function(w){return {id:w.id,date:w.at,partner:w.pname,amount:w.amt,method:w.m,status:w.st,paid_at:w.paid,pay_ref:w.ref}}))}}),
+   h('button',{class:'b',text:'⬇ Partners CSV',onclick:async function(){var L=await rpc('lc_pp_admin_partners',{p_q:'',p_limit:500})||[];csv('livecard-partners.csv',L.map(function(p){return {name:p.name,lc_id:p.lc,code:p.code,customers:p.customers,sales:p.bal.sales,total:p.bal.total,available:p.bal.available,withdrawn:p.bal.withdrawn,active:p.active}}))}}),
+   h('button',{class:'b',text:'⬇ Audit CSV',onclick:async function(){var L=await rpc('lc_pp_admin_audit',{p_limit:2000})||[];csv('livecard-partner-audit.csv',L)}})]),
+  h('div',{class:'note',text:'टैक्स: पार्टनर को दिए इनाम पर TDS/GST जैसे नियम लागू हो सकते हैं। बड़े पैमाने पर प्रचार से पहले अपने CA/वकील से एक बार जाँच करवा लें।'})]))}
+
+async function vAudit(){var L=await rpc('lc_pp_admin_audit',{p_limit:300})||[];var c=h('div',{class:'c'},[h('h3',{text:'Audit Log (बदला या मिटाया नहीं जा सकता)'})]);app.appendChild(c);var tb=h('tbody');c.appendChild(h('div',{class:'tw'},[h('table',{},[h('thead',{},[h('tr',{},['समय','किसने','क्या','पहले → बाद','नोट'].map(function(t){return h('th',{text:t})}))]),tb])]));
+ if(!L.length)c.appendChild(h('div',{class:'k',text:'अभी कोई बदलाव नहीं।'}));
+ L.forEach(function(a){tb.appendChild(h('tr',{},[h('td',{class:'k',text:dt(a.at)}),h('td',{text:a.who}),h('td',{},[h('b',{text:a.act}),h('div',{class:'k',text:a.what+' '+(a.id||'')})]),h('td',{class:'mono',text:(a.before?JSON.stringify(a.before):'—')+' → '+(a.after?JSON.stringify(a.after):'—')}),h('td',{class:'k',text:a.note||''})]))})}
+
+await loadOv();if(!OV){app.innerHTML='<div class="c e">डेटा नहीं आया, पेज दोबारा खोलें।</div>';return}
+window.addEventListener('hashchange',function(){var x=(location.hash||'').slice(1);if(x&&x!==TAB&&TABS.some(function(t){return t[0]===x})){TAB=x;draw()}});
+if(!TABS.some(function(t){return t[0]===TAB}))TAB='overview';draw();
+})();
+</script><script src="/studio/app-update.js?v=11" defer></script><script src="/studio/lc-admfab.js?v=8" defer></script></body></html>

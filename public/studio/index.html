@@ -279,12 +279,12 @@ body:has(#v-login:not([hidden])) .top,body:has(#v-otp:not([hidden])) .top,body:h
 </div>
 <div class="ok" id="pf-ok2"></div>
 </form>
-<div id="c-hello"><div style="flex:1;min-width:0;position:relative;z-index:2"><b><span class="hw">👋</span> Welcome<span id="hl-n"></span></b><small>Your Identity. Your Digital Card.</small></div><button type="button" id="hl-ref" hidden style="position:relative;z-index:2;display:block;flex:none;width:auto;text-align:center;margin:0;padding:8px 12px;min-height:0;border:0;border-radius:12px;background:#fff;color:#7a0a10;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25)">🎁 रेफ़र करें, कमाएँ</button><i style="right:16px;top:10px">✨</i><i style="right:52px;top:34px;animation-delay:.7s;font-size:12px">✨</i><i style="right:24px;bottom:8px;animation-delay:1.3s;font-size:13px">⭐</i></div>
+<div id="c-hello"><div style="flex:1;min-width:0;position:relative;z-index:2"><b><span class="hw">👋</span> Welcome<span id="hl-n"></span></b><small>Your Identity. Your Digital Card.</small></div><button type="button" id="hl-ref" hidden style="position:relative;z-index:2;display:block;flex:none;width:auto;text-align:center;margin:0;padding:8px 12px;min-height:0;border:0;border-radius:12px;background:#fff;color:#7a0a10;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25)">Partner Program</button><i style="right:16px;top:10px">✨</i><i style="right:52px;top:34px;animation-delay:.7s;font-size:12px">✨</i><i style="right:24px;bottom:8px;animation-delay:1.3s;font-size:13px">⭐</i></div>
 <div class="card" id="c-plan" hidden></div>
 <div class="card" id="c-welcome" hidden style="background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff"><b style="font-size:18px">🎉 स्वागत है! अपना डिजिटल कार्ड बनाइए</b>
 <div style="margin-top:8px;font-size:15px">1️⃣ अपनी जानकारी भरें<br>2️⃣ कार्ड प्रकाशित करें<br>3️⃣ WhatsApp पर शेयर करें और QR बाँटें</div>
 <button type="button" id="wl-go" style="background:#f59a1a;color:#7a0a10;font-size:17px">➕ अपना पहला कार्ड बनाएँ</button><button type="button" id="wl-vid" onclick="window.lcHowTo&&lcHowTo()" style="background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.7);font-size:15px;margin-top:8px">▶️ वीडियो देखें: कार्ड कैसे बनाएँ (1 मिनट)</button></div>
-<div class="qa" id="c-qa" style="display:none"><button type="button" class="pri" data-tab="new"><i>➕</i>नया कार्ड बनाएँ</button><button type="button" data-tab="disc"><i>🔍</i>बिज़नेस खोजें</button><button type="button" data-tab="saved"><i>📇</i>CRM</button><button type="button" data-tab="ref" id="qa-ref" hidden><i>🎁</i>रेफ़र करें, कमाएँ</button></div>
+<div class="qa" id="c-qa" style="display:none"><button type="button" class="pri" data-tab="new"><i>➕</i>नया कार्ड बनाएँ</button><button type="button" data-tab="disc"><i>🔍</i>बिज़नेस खोजें</button><button type="button" data-tab="saved"><i>📇</i>CRM</button><button type="button" data-tab="ref" id="qa-ref" hidden><i>🎁</i>Partner Program</button></div>
 <div class="card" id="c-note" hidden></div>
 <div class="card" id="c-enq" hidden style="padding:10px 14px"></div>
 <div class="card" id="c-greet"></div>
@@ -1110,7 +1110,7 @@ async function loadList(){
     var setL=async function(v){LAY=v;localStorage.setItem('lc_layout',v);paintL();var cur=await sb.from('studio_profiles').select('card_json').eq('id',ME.id).maybeSingle();var cj=Object.assign({},(cur.data&&cur.data.card_json)||{});cj.home_layout=v;await sb.from('studio_profiles').update({card_json:cj}).eq('id',ME.id);if(v==='tiles'){sessionStorage.setItem('lc_lay','1');location.href='/studio/apphome/'}};
     lc.onclick=function(){setL('classic')};lt.onclick=function(){setL('tiles')}}catch(e){}
   try{var gq=sessionStorage.getItem('lc_go')||new URLSearchParams(location.search).get('go');sessionStorage.removeItem('lc_go');
-    if(gq==='store'){location.replace('/store/#checkout');return}if(gq==='jobs'){location.replace('/studio/jobs/'+(sessionStorage.getItem('lc_job')?'?job='+sessionStorage.getItem('lc_job'):''));return}if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat|finish)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
+    if(gq==='store'){location.replace('/store/#checkout');return}if(gq==='partner'){location.replace('/studio/partner/');return}if(gq==='jobs'){location.replace('/studio/jobs/'+(sessionStorage.getItem('lc_job')?'?job='+sessionStorage.getItem('lc_job'):''));return}if(gq&&/^(visiting|invitation|dir|disc|saved|me|ref|greeting|address|car|leads|places|inbox|chat|finish)$/.test(gq)){try{history.replaceState(null,'',location.pathname)}catch(e){}
       setTimeout(function(){if(gq==='finish'){lcFinishCard()}else if(gq==='visiting'||gq==='invitation'){var gb=document.querySelector('[data-new='+gq+']');if(gb)gb.click()}
         else if(gq==='ref'){setTab('home');if(typeof openRef==='function')openRef()}
         else if(gq==='inbox'){if(typeof openInbox==='function')openInbox()}else if(gq==='chat'){if(typeof openChat==='function')openChat()}else if(gq==='greeting')openGr();else if(gq==='address')openAd('home');
@@ -1822,7 +1822,7 @@ async function invHome(){
 /* ---- Refer & Earn ---- */
 try{var _rq=new URLSearchParams(location.search).get('ref');if(_rq&&/^[A-Za-z0-9]{4,10}$/.test(_rq))localStorage.setItem('st_ref',_rq.toUpperCase())}catch(e){}
 function closeRef(){var b=$('c-ref'),k=$('ref-bk');if(b)b.classList.remove('pop');if(k)k.remove();window.__refOpen=false}
-function openRef(){var b=$('c-ref');if(!b||b.hidden)return;if(!$('ref-bk')){var k=document.createElement('div');k.id='ref-bk';k.onclick=closeRef;document.body.appendChild(k)}b.classList.add('pop');window.__refOpen=true;refHome().then(function(){b.classList.add('pop');var cl=document.createElement('button');cl.type='button';cl.textContent='✕ बंद करें';cl.style.cssText='display:block;width:100%;margin:10px 0 0;background:#fff;color:#7a0a10;border:1px solid #d4141c';cl.onclick=closeRef;b.appendChild(cl)})}
+function openRef(){location.href='/studio/partner/'}
 function pairIU(){var a=$('c-insall'),b=$('c-uns');if(!a||!b)return;var w=a.parentNode;
   if(!w.classList||!w.classList.contains('lc-pair')){w=document.createElement('div');w.className='lc-pair';a.parentNode.insertBefore(w,a);w.appendChild(a);w.appendChild(b);
     if(window.ResizeObserver){var ro=new ResizeObserver(function(){[a,b].forEach(function(c){c.classList.toggle('lc-wide',c.scrollHeight>150)})});ro.observe(a);ro.observe(b)}}}
@@ -1867,36 +1867,11 @@ async function ptsHome(){
   }catch(e){box.hidden=true}
 }
 async function refHome(){
-  var box=$('c-ref');if(!box)return;
-  var r=await sb.rpc('studio_ref_me');var m=r&&r.data;
-  var en=!!(m&&m.enabled);var qb=$('qa-ref'),hb=$('hl-ref');if(qb)qb.hidden=!en;if(hb){hb.hidden=!en;hb.onclick=openRef}if(!en){box.hidden=true;box.classList.remove('pop')}
-  if(!m||!m.enabled){box.hidden=true;return}
-  try{var pc=localStorage.getItem('st_ref');if(pc&&!m.referred_by){var ap=await sb.rpc('studio_ref_apply',{p_code:pc});if(ap&&ap.data&&(ap.data.ok||ap.data.error!=='login')){localStorage.removeItem('st_ref');if(ap.data.ok)m.referred_by=true}}}catch(e){}
-  box.hidden=false;box.textContent='';box.style.cssText='background:linear-gradient(135deg,#fff4d6,#ffe1a8);border:1px solid #f0c56a;padding:20px 16px';
-  var rt=mk('b','','🎁 दोस्त को बुलाओ, कमाओ');rt.style.cssText='display:block;font-size:20px';box.appendChild(rt);
-  var u=location.origin+'/studio/?ref='+m.code;
-  var tx=mk('div','k','दोस्त पहली बार पेमेंट करे तो उसके भुगतान का '+m.pct+'% आपके वॉलेट में। वॉलेट से अगला प्लान सस्ता।');tx.style.cssText='margin:4px 0 6px;font-size:12px;line-height:1.35';box.appendChild(tx);
-  var st=mk('div','');st.style.cssText='display:flex;gap:5px;margin-bottom:6px';
-  [['👥','जुड़े',m.joined],['✅','पेमेंट किया',m.paid],['💰','वॉलेट','₹'+m.balance]].forEach(function(p){var c=mk('div','');c.style.cssText='flex:1;background:#fff;border-radius:10px;padding:5px 2px;text-align:center';var n=mk('b','',String(p[2]));n.style.cssText='display:block;font-size:17px;line-height:1.2;color:#b3141c';c.appendChild(n);var sp=mk('span','k',p[0]+' '+p[1]);sp.style.fontSize='11px';c.appendChild(sp);st.appendChild(c)});box.appendChild(st);
-  var cd=mk('div','','आपका कोड: '+m.code);cd.style.cssText='text-align:center;font-weight:800;font-size:18px;letter-spacing:2px;background:#fff;border:2px dashed #d4141c;border-radius:10px;padding:6px;color:#7a0a10';box.appendChild(cd);
-  var row=mk('div','');row.style.cssText='display:flex;gap:6px;margin-top:6px';
-  var wa=mk('a','','💬 WhatsApp पर भेजें');wa.href='https://wa.me/?text='+encodeURIComponent('मैं LiveCard पर अपना लाइव विज़िटिंग कार्ड, वेबसाइट, invitation कार्ड बनाता हूँ।\n\nआप भी बनाइए: '+u+'  (कोड: '+m.code+')');wa.target='_blank';wa.rel='noopener';
-  wa.style.cssText='flex:1;text-align:center;background:#1ea952;color:#fff;border-radius:10px;padding:9px 6px;text-decoration:none;font-weight:800;font-size:14px';
-  var cp=mk('button','alt','🔗 लिंक कॉपी');cp.type='button';cp.style.cssText='margin:0;flex:1;padding:9px 6px;font-size:14px;border-radius:10px;min-height:0';cp.onclick=async function(){try{await navigator.clipboard.writeText(u);cp.textContent='कॉपी हुआ ✓'}catch(e){cp.textContent='कॉपी नहीं हुआ'}setTimeout(function(){cp.textContent='🔗 लिंक कॉपी'},2000)};
-  row.appendChild(wa);row.appendChild(cp);box.appendChild(row);
-  if(!m.referred_by&&!m.paid&&!m.joined){var q=mk('div','k','किसी दोस्त ने कोड दिया है?');q.style.cssText='margin-top:6px;font-size:12px';box.appendChild(q);
-    var rw=mk('div','');rw.style.cssText='display:flex;gap:6px;margin-top:3px';var inp=document.createElement('input');inp.placeholder='रेफ़रल कोड';inp.maxLength=10;inp.style.cssText='flex:1;margin:0;text-transform:uppercase;padding:7px 10px;font-size:14px';
-    var go=mk('button','','लगाएँ');go.type='button';go.style.cssText='margin:0;width:auto;padding:0 14px;min-height:0;font-size:14px';var er=mk('div','e');
-    go.onclick=async function(){er.textContent='';var a=await sb.rpc('studio_ref_apply',{p_code:inp.value});var d=a&&a.data||{};if(d.ok){refHome();return}
-      er.textContent={bad_code:'कोड सही नहीं है।',already:'कोड पहले से लगा है।',too_late:'यह कोड सिर्फ़ पेमेंट से पहले लगता है।',self:'अपना कोड नहीं लगा सकते।',off:'अभी रेफ़रल बंद है।'}[d.error]||'लग नहीं पाया।'};
-    rw.appendChild(inp);rw.appendChild(go);box.appendChild(rw);box.appendChild(er)}
-  else if(m.referred_by){var rb=mk('div','k','✓ आप किसी के रेफ़रल से जुड़े हैं');rb.style.cssText='margin-top:5px;font-size:12px';box.appendChild(rb)}
-  var hd=box.firstChild,bd=mk('div','');while(hd.nextSibling)bd.appendChild(hd.nextSibling);
-  hd.textContent='';hd.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px';
-  var h1=mk('span','','🎁 रेफ़र करें, कमाएँ');h1.style.flex='1';var h2=mk('span','','👥 '+m.joined+' · 💰 ₹'+m.balance);h2.style.cssText='font-size:13px;font-weight:600;color:#7a0a10;background:#fff;border-radius:99px;padding:2px 9px';var h3=mk('span','','▼');h3.style.cssText='color:#b3141c;font-size:13px';
-  hd.appendChild(h1);hd.appendChild(h2);hd.appendChild(h3);
-  bd.hidden=!window.__refOpen;h3.textContent=bd.hidden?'▼':'▲';box.style.padding='10px 14px';
-  hd.onclick=function(){bd.hidden=!bd.hidden;window.__refOpen=!bd.hidden;h3.textContent=bd.hidden?'▼':'▲'};box.appendChild(bd);
+  // Partner Program (26 Dec 2026): the old refer box is replaced by the Partner Dashboard (/studio/partner/). Here only: apply a saved ?ref code once, show the entry buttons.
+  var box=$('c-ref');if(box){box.hidden=true;box.classList.remove('pop')}
+  var r=await sb.rpc('lc_pp_me');var m=r&&r.data;var en=!!(m&&m.enabled&&m.active!==false);
+  var qb=$('qa-ref'),hb=$('hl-ref');if(qb){qb.hidden=!en;var qi=qb.querySelector('i');qb.lastChild&&qb.lastChild.nodeType===3&&(qb.lastChild.nodeValue='Partner Program')}if(hb){hb.hidden=!en;hb.textContent='Partner Program';hb.onclick=openRef}
+  try{var pc=localStorage.getItem('st_ref');if(pc&&m&&!m.referred_by){var ap=await sb.rpc('lc_pp_apply',{p_code:pc,p_source:'link'});if(ap&&ap.data&&ap.data.error!=='login')localStorage.removeItem('st_ref')}else if(pc&&m&&m.referred_by)localStorage.removeItem('st_ref')}catch(e){}
 }
 function shareTools(x,url,shTx){
   var shr=mk('div','');shr.style.cssText='display:flex;gap:6px;margin-top:8px';
@@ -2721,7 +2696,7 @@ function locTile(){
   var P=(ADH&&ADH.cj&&Array.isArray(ADH.cj.places))?ADH.cj.places:[];
   var IC={'घर':'🏠','दुकान':'🏪','ऑफ़िस':'🏢','फ़ैक्टरी':'🏭','साइट':'🚧','गोदाम':'📦'};
   function txt(p,promo){var t=(IC[p.label]||'📍')+' '+p.label+(p.name?' · '+p.name:'')+'\n';if(p.addr)t+='पता: '+p.addr+'\n';if(p.mob)t+='मोबाइल: +91 '+p.mob+'\n';if(p.map)t+='📍 लोकेशन (दबाते ही रास्ता खुलेगा): '+p.map+'\n';return t+'\n📲 अपना डिजिटल कार्ड और लोकेशन कार्ड मुफ़्त बनाएँ: '+promo}
-  var PROMO='https://livecard.in/studio/';sb.rpc('studio_ref_me').then(function(r){if(r&&r.data&&r.data.enabled&&r.data.code)PROMO='https://livecard.in/studio/?ref='+r.data.code},function(){});
+  var PROMO='https://livecard.in/studio/';sb.rpc('studio_ref_me').then(function(r){if(r&&r.data&&r.data.enabled&&r.data.code)PROMO='https://livecard.in/join/?r='+r.data.code},function(){});
   if(!P.length){var e=mk('div','','अभी कोई जगह सेव नहीं है। दुकान, ऑफ़िस, फ़ैक्टरी, साइट की लोकेशन सेव करें और कहीं से भी भेजें।');e.style.cssText='color:#fff;font-size:14px;margin-top:10px;opacity:.95';box.appendChild(e)}
   P.forEach(function(p){var r=mk('div','');r.style.cssText='display:flex;align-items:center;gap:8px;padding:10px 12px;margin-top:8px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.18);color:#14203d';
     var n=mk('div','');n.style.cssText='flex:1;min-width:0';var b=mk('b','',(IC[p.label]||'📍')+' '+p.label+(p.name?' · '+p.name:''));b.style.cssText='display:block;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';n.appendChild(b);

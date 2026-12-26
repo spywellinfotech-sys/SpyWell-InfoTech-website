@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#ED1C24">
+<title>Partner Dashboard | LiveCard Partner Program</title><link rel="icon" href="/dyname/logo.png">
+<!-- LiveCard Partner Program (26 Dec 2026, John's spec). Every user's Partner Dashboard: overview, sharing link, customers, earnings, withdraw.
+     Data only through lc_pp_* RPCs (own rows only). Rewards only on genuine paid sales of referred customers; no reward for signup or invites. -->
+<style>
+:root{--r:#ED1C24;--rd:#b3111a;--o:#EA580C;--g:#16A34A;--ink:#151821;--mut:#6b7280;--line:#eceef2;--bg:#f5f6fa;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+svg{width:20px;height:20px;flex:none}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.top a.bk{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;background:#fff2f2;color:var(--r);text-decoration:none}
+.top .tt{flex:1;min-width:0}.top .tt b{display:block;font-size:16.5px;letter-spacing:.1px}.top .tt small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top img{height:30px;width:auto;border-radius:8px}
+.wrap{max-width:720px;margin:auto;padding:12px 12px 90px}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 16px;color:#fff;background:linear-gradient(135deg,#ED1C24 0%,#d0141c 45%,#EA580C 100%);box-shadow:0 14px 34px -14px rgba(237,28,36,.65)}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.10)}
+.hero:before{width:220px;height:220px;right:-70px;top:-90px}.hero:after{width:150px;height:150px;left:-50px;bottom:-80px}
+.hero .lbl{font-size:12.5px;opacity:.9;letter-spacing:.3px;text-transform:uppercase}
+.hero .amt{font-size:38px;font-weight:850;line-height:1.1;margin:2px 0 4px;letter-spacing:-.5px;animation:pop .6s ease}
+.hero .sub{font-size:13px;opacity:.92}
+.hero .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:700;margin-top:10px;backdrop-filter:blur(4px)}
+.hero .row{display:flex;gap:8px;margin-top:14px;position:relative;z-index:2}
+.hbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:14px;padding:11px 8px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none}
+.hbtn.w{background:#fff;color:var(--rd)}.hbtn.t{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.tabs{position:sticky;top:59px;z-index:15;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px -12px 0;padding:8px 12px;background:var(--bg)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:flex;align-items:center;gap:6px;border:1.5px solid #f3cfd1;background:#fff;color:#7a0a10;border-radius:999px;padding:8px 13px;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.tab svg{width:17px;height:17px}.tab.on{background:var(--r);color:#fff;border-color:var(--r);box-shadow:0 6px 16px -8px rgba(237,28,36,.8)}
+.sec{animation:up .35s ease}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 13px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 10px -6px rgba(17,24,39,.15)}
+.st .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center}
+.st b{font-size:22px;line-height:1.1;letter-spacing:-.3px}.st span{color:var(--mut);font-size:12.5px;font-weight:600}
+.c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;box-shadow:0 2px 10px -6px rgba(17,24,39,.12)}
+.c h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}.c h3 svg{color:var(--r)}
+.k{color:var(--mut);font-size:13px}.e{color:#b00020;font-weight:700;font-size:13.5px;margin-top:6px}.ok{color:var(--g);font-weight:800;font-size:13.5px;margin-top:6px}
+.lnk{display:flex;align-items:center;gap:8px;background:#fff6f6;border:1.5px dashed #f2a7ab;border-radius:14px;padding:10px 12px;margin-top:10px;font-weight:800;color:#7a0a10;word-break:break-all;font-size:14.5px}
+.code{font-size:26px;letter-spacing:4px;font-weight:900;color:var(--rd);text-align:center;margin:6px 0 2px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.b{display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid #f1c4c6;background:#fff;color:#7a0a10;border-radius:13px;padding:11px 10px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;min-height:46px}
+.b.p{background:var(--r);border-color:var(--r);color:#fff}.b.wa{background:#1fa855;border-color:#1fa855;color:#fff}.b.full{grid-column:1/-1}.b:disabled{opacity:.55}
+.b svg{width:19px;height:19px}
+.qr{display:flex;justify-content:center;margin-top:10px}.qr canvas,.qr img{width:200px;height:200px;border-radius:16px;border:1px solid var(--line);background:#fff;padding:8px}
+.li{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#ED1C24,#EA580C)}
+.li .m{flex:1;min-width:0}.li .m b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li .m small{color:var(--mut);font-size:12.5px}
+.li .r{text-align:right;flex:none}.li .r b{display:block;font-size:15px}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.p-pending{background:#fff4e5;color:#b45309}.p-approved{background:#e8f7ee;color:#15803d}.p-paid{background:#e0ecff;color:#1d4ed8}.p-reversed{background:#f1f2f4;color:#4b5563}
+.p-requested{background:#fff4e5;color:#b45309}.p-rejected{background:#fde8e8;color:#b91c1c}.p-buyer{background:#e8f7ee;color:#15803d}.p-none{background:#f1f2f4;color:#4b5563}
+.empty{text-align:center;padding:22px 8px;color:var(--mut)}.empty svg{width:42px;height:42px;color:#f2a7ab;display:block;margin:0 auto 6px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+input,select{width:100%;font:15px system-ui,sans-serif;border:1.5px solid #dcdfe6;border-radius:12px;padding:11px 12px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:0;border-color:var(--r);box-shadow:0 0 0 3px rgba(237,28,36,.12)}
+.seg{display:flex;background:#f1f2f6;border-radius:12px;padding:3px;gap:3px}.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px;font-weight:800;font-size:13.5px;color:#4b5563;cursor:pointer}.seg button.on{background:#fff;color:var(--rd);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.rule{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.rule:first-of-type{border-top:0}.rule b{color:var(--rd)}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#7c4a03;border-radius:14px;padding:10px 12px;font-size:13px;margin-top:12px}
+.steps{counter-reset:s;margin:8px 0 0;padding:0;list-style:none}.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14px}
+.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#fff1f1;color:var(--r);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px}
+.foot{text-align:center;color:var(--mut);font-size:12.5px;margin-top:18px}.foot a{color:var(--rd);font-weight:700}
+.skel{height:120px;border-radius:18px;background:linear-gradient(90deg,#eceef2 25%,#f6f7fa 50%,#eceef2 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:99;opacity:0;transition:opacity .2s}.toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:800;color:#7a0a10;font-size:14px;list-style:none}details summary::-webkit-details-marker{display:none}
+</style></head><body>
+<div class="top"><a class="bk" href="/studio/" aria-label="वापस"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+ <div class="tt"><b>Partner Dashboard</b><small>Share LiveCard. Grow Your Business. Earn Rewards.</small></div><img src="/studio/livecard-logo.png" alt="LiveCard"></div>
+<div class="wrap" id="app"><div class="skel"></div><div class="skel" style="margin-top:12px;height:200px"></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/qr.js"></script>
+<script>
+(async function(){
+var PK='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',PK,{auth:{storageKey:'spywell-studio-auth'}});
+var app=document.getElementById('app');
+var I={ // line icons (no emoji)
+ home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+ link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c2 .7 3.2 2.5 3.6 5.3"/>',
+ rupee:'<path d="M6 4h12M6 9h12M9 4c4 0 6 2 6 5s-2 5-6 5H6l8 7"/>',
+ wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.3"/>',
+ cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 8H6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<path d="M20 6L9 17l-5-5"/>',
+ send:'<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"/>',
+ down:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+ shield:'<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8c-2-3-6-3-6 0 0 1 1 1.5 2 1.5M12 8c2-3 6-3 6 0 0 1-1 1.5-2 1.5"/>'};
+function ic(n,col){return '<svg viewBox="0 0 24 24" fill="none" stroke="'+(col||'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+I[n]+'</svg>'}
+var WA='<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3.2 29l6.9-1.8c1.9 1 4 1.6 6 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.3c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.2 9.9 10 5.2 16 5.2s10.8 4.8 10.8 10.6S21.9 26.3 16 26.3zm5.9-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.4c.2.2 2.3 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>';
+function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function dt(t){if(!t)return '';var d=new Date(t);return d.toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2000)}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'कॉपी हो गया')}catch(e){prompt('कॉपी करें',t)}}
+var ST={pending:'होल्ड पर',approved:'पक्का',paid:'भुगतान हो गया',reversed:'वापस',requested:'अनुरोध भेजा',rejected:'नहीं हुआ'};
+
+var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/?go=partner');return}
+var ME=null,CUST=null,EARN=null,WD=null,TAB='overview';
+async function load(){var r=await sb.rpc('lc_pp_me');if(r.error||!r.data||r.data.error){app.innerHTML='';app.appendChild(h('div',{class:'c e',text:'Partner Dashboard नहीं खुला। इंटरनेट जाँचकर पेज दोबारा खोलें।'}));return false}ME=r.data;return true}
+if(!await load())return;
+try{var pc=localStorage.getItem('st_ref');if(pc&&!ME.referred_by){var ap=await sb.rpc('lc_pp_apply',{p_code:pc,p_source:'link'});if(ap.data&&ap.data.error!=='login')localStorage.removeItem('st_ref');if(ap.data&&ap.data.ok)await load()}}catch(e){}
+
+var TABS=[['overview','Overview','home'],['link','My Sharing Link','link'],['customers','My Customers','users'],['earnings','My Earnings','rupee'],['withdraw','Withdraw Earnings','wallet']];
+function shareText(){return 'मैं अपना डिजिटल विज़िटिंग कार्ड LiveCard पर बनाता हूँ। कॉल, WhatsApp, लोकेशन, वेबसाइट सब एक लिंक में।\n\nआप भी बनाइए: '+ME.link}
+function hero(){var b=ME.bal||{};var hx=h('div',{class:'hero'});
+ hx.appendChild(h('div',{class:'lbl',text:'Available Balance'}));hx.appendChild(h('div',{class:'amt',text:rs(b.available)}));
+ hx.appendChild(h('div',{class:'sub',text:'कुल कमाई '+rs(b.total)+' · होल्ड पर '+rs(b.pending)}));
+ hx.appendChild(h('div',{class:'chip',html:ic('shield','#fff').replace('<svg','<svg style="width:15px;height:15px"')+'<span>कोड '+ME.code+'</span>'}));
+ var row=h('div',{class:'row'});
+ row.appendChild(h('a',{class:'hbtn w',href:'https://wa.me/?text='+encodeURIComponent(shareText()),target:'_blank',rel:'noopener',html:WA.replace('<svg','<svg style="width:19px;height:19px;color:#1fa855"')+'<span>लिंक भेजें</span>'}));
+ row.appendChild(h('button',{class:'hbtn t',type:'button',html:ic('wallet','#fff')+'<span>निकालें</span>',onclick:function(){go('withdraw')}}));
+ hx.appendChild(row);return hx}
+function tabs(){var t=h('div',{class:'tabs',role:'tablist'});TABS.forEach(function(x){t.appendChild(h('button',{class:'tab'+(TAB===x[0]?' on':''),type:'button',html:ic(x[2])+'<span>'+x[1]+'</span>',onclick:function(){go(x[0])}}))});return t}
+function stat(n,label,icon,col,bg){return h('div',{class:'st'},[h('div',{class:'ic',style:'background:'+bg+';color:'+col,html:ic(icon)}),h('b',{text:n}),h('span',{text:label})])}
+function go(t){TAB=t;try{history.replaceState(null,'','#'+t)}catch(e){}draw();window.scrollTo({top:0,behavior:'smooth'})}
+
+function draw(){app.textContent='';
+ if(!ME.enabled){app.appendChild(h('div',{class:'c'},[h('h3',{html:ic('info')+'<span>Partner Program अभी बंद है</span>'}),h('div',{class:'k',text:'जल्द दोबारा शुरू होगा। आपका कोड और कमाई सुरक्षित है।'})]))}
+ else if(ME.active===false){app.appendChild(h('div',{class:'note',text:'आपका Partner खाता अभी रुका हुआ है। मदद के लिए admin@livecard.in पर लिखें।'}))}
+ app.appendChild(hero());app.appendChild(tabs());var sec=h('div',{class:'sec'});app.appendChild(sec);
+ ({overview:vOverview,link:vLink,customers:vCustomers,earnings:vEarnings,withdraw:vWithdraw}[TAB]||vOverview)(sec);
+ app.appendChild(h('div',{class:'foot',html:'LiveCard Partner Program · <a href="/partner/#terms">नियम और शर्तें</a> · <a href="/partner/#help">मदद / शिकायत</a>'}))}
+
+function vOverview(sec){var b=ME.bal||{};var g=h('div',{class:'grid'});
+ g.appendChild(stat(String(ME.customers||0),'Total Customers Referred','users','#ED1C24','#fff1f1'));
+ g.appendChild(stat(String(b.sales||0),'Successful Sales','cart','#16A34A','#e8f7ee'));
+ g.appendChild(stat(rs(b.total),'Total Earnings','rupee','#EA580C','#fff3e8'));
+ g.appendChild(stat(rs(b.available),'Available Balance','wallet','#ED1C24','#fff1f1'));
+ g.appendChild(stat(rs(b.pending),'Pending Rewards','clock','#b45309','#fff4e5'));
+ g.appendChild(stat(rs(b.withdrawn),'Withdrawn Amount','check','#1d4ed8','#e0ecff'));
+ sec.appendChild(g);
+ var how=h('div',{class:'c'},[h('h3',{html:ic('gift')+'<span>कैसे काम करता है</span>'}),h('ol',{class:'steps'},[
+  h('li',{text:'अपना शेयर लिंक WhatsApp, फ़ेसबुक या किसी को भी भेजें।'}),
+  h('li',{text:'वे आपके लिंक से LiveCard पर अपना फ़्री कार्ड बनाते हैं।'}),
+  h('li',{text:'जब वे LiveCard से PVC/NFC कार्ड या कोई paid चीज़ ख़रीदते हैं, उस बिक्री पर आपको इनाम मिलता है।'}),
+  h('li',{text:ME.hold_days+' दिन बाद इनाम पक्का होता है, फिर '+rs(ME.min_withdraw)+' से ज़्यादा होने पर निकाल सकते हैं।'})]),
+  h('div',{class:'note',text:'सिर्फ़ जुड़ने या लिंक भेजने पर कोई इनाम नहीं है। इनाम सिर्फ़ असली, पूरी हुई ख़रीद पर मिलता है। कमाई की कोई गारंटी नहीं।'})]);
+ sec.appendChild(how);
+ var rl=h('div',{class:'c'},[h('h3',{html:ic('rupee')+'<span>Sales Rewards (अभी की दरें)</span>'})]);
+ (ME.rules||[]).forEach(function(r){rl.appendChild(h('div',{class:'rule'},[h('span',{text:r.label}),h('b',{text:r.kind==='pct'?(+r.value)+'%':rs(r.value)+' प्रति आइटम'})]))});
+ (ME.campaigns||[]).forEach(function(c){rl.appendChild(h('div',{class:'note',text:'ऑफ़र: '+c.name+' · '+(c.kind==='pct'?(+c.value)+'%':rs(c.value))+' · '+dt(c.ends)+' तक'}))});
+ rl.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'दरें LiveCard बदल सकता है। जो इनाम बन चुका है, वह नहीं बदलता।'}));sec.appendChild(rl);
+ if(ME.can_apply){var inp=h('input',{maxlength:'10',placeholder:'जैसे AB12CD34',style:'text-transform:uppercase'}),m=h('div',{});
+  sec.appendChild(h('div',{class:'c'},[h('h3',{html:ic('users')+'<span>किसी ने कोड दिया है?</span>'}),h('div',{class:'k',text:'जिसने आपको LiveCard बताया, उनका कोड यहाँ लगाएँ।'}),inp,
+   h('button',{class:'b p full',type:'button',style:'margin-top:8px;width:100%',text:'कोड लगाएँ',onclick:async function(){m.className='';m.textContent='';var r=await sb.rpc('lc_pp_apply',{p_code:inp.value,p_source:'code'});var d=r.data||{};
+    if(d.ok){m.className='ok';m.textContent='✓ '+d.partner+' से जुड़ गए';await load();setTimeout(draw,900);return}
+    m.className='e';m.textContent={bad_code:'कोड सही नहीं है।',already:'आप पहले से किसी से जुड़े हैं।',too_late:'कोड सिर्फ़ खाता बनने के कुछ दिन तक और पहली ख़रीद से पहले लगता है।',self:'अपना कोड नहीं लगा सकते।',off:'अभी बंद है।'}[d.error]||'कोड नहीं लगा, दोबारा कोशिश करें।'}}),m]))}
+ else if(ME.referred_by){sec.appendChild(h('div',{class:'k',style:'margin-top:10px;text-align:center',text:'आप '+ME.referred_by+' के लिंक से जुड़े हैं।'}))}
+}
+
+function vLink(sec){var c=h('div',{class:'c'});sec.appendChild(c);
+ c.appendChild(h('h3',{html:ic('link')+'<span>My Sharing Link</span>'}));
+ c.appendChild(h('div',{class:'k',text:'यह लिंक जिसे भी भेजें, वह आपके ग्राहक के रूप में जुड़ता है।'}));
+ c.appendChild(h('div',{class:'lnk',html:ic('link','#ED1C24')+'<span>'+ME.link.replace('https://','')+'</span>'}));
+ var bt=h('div',{class:'btns'});
+ bt.appendChild(h('button',{class:'b p',type:'button',html:ic('copy')+'<span>Copy Link</span>',onclick:function(){copy(ME.link,'लिंक कॉपी हो गया')}}));
+ bt.appendChild(h('a',{class:'b wa',href:'https://wa.me/?text='+encodeURIComponent(shareText()),target:'_blank',rel:'noopener',html:WA.replace('<svg','<svg style="width:19px;height:19px"')+'<span>WhatsApp</span>'}));
+ if(navigator.share)bt.appendChild(h('button',{class:'b full',type:'button',html:ic('send')+'<span>और जगह शेयर करें</span>',onclick:function(){navigator.share({title:'LiveCard',text:shareText()}).catch(function(){})}}));
+ c.appendChild(bt);
+ var q=h('div',{class:'c'});sec.appendChild(q);q.appendChild(h('h3',{html:ic('qr')+'<span>QR Code</span>'}));q.appendChild(h('div',{class:'k',text:'दुकान, काउंटर या पोस्टर पर लगाएँ। स्कैन करते ही आपका लिंक खुलेगा।'}));
+ var cv=document.createElement('canvas'),url='';try{window.StudioQR.draw(cv,ME.link,900,'H');url=cv.toDataURL('image/png')}catch(e){}
+ q.appendChild(h('div',{class:'qr'},[h('img',{src:url,alt:'QR '+ME.code})]));
+ q.appendChild(h('div',{class:'btns'},[h('button',{class:'b p full',type:'button',html:ic('down')+'<span>Download QR Code</span>',onclick:function(){var fn='LiveCard-Partner-QR-'+ME.code+'.png';
+  if(window.ViNative&&ViNative.saveFile){try{var uri=ViNative.saveFile(url.split(',')[1],fn,'image/png');toast('QR फ़ोन में सेव हो गया');if(uri&&ViNative.shareFile)ViNative.shareFile(uri,'image/png')}catch(e){toast('सेव नहीं हुआ')}return}
+  var a=h('a',{href:url,download:fn});document.body.appendChild(a);a.click();a.remove()}})]));
+ var cd=h('div',{class:'c'},[h('h3',{html:ic('shield')+'<span>Referral Code</span>'}),h('div',{class:'k',text:'कोई लिंक न खोल सके तो यह कोड बताएँ, वे अपने Partner पेज पर लगा सकते हैं।'}),h('div',{class:'code',text:ME.code}),
+  h('button',{class:'b full',type:'button',style:'width:100%',html:ic('copy')+'<span>Copy Referral Code</span>',onclick:function(){copy(ME.code,'कोड कॉपी हो गया')}})]);sec.appendChild(cd)}
+
+async function vCustomers(sec){var c=h('div',{class:'c'},[h('h3',{html:ic('users')+'<span>My Customers</span>'}),h('div',{class:'k',text:'आपके लिंक या कोड से जुड़े लोग। उनकी निजी जानकारी नहीं दिखाई जाती।'})]);sec.appendChild(c);
+ if(!CUST){c.appendChild(h('div',{class:'skel',style:'height:70px;margin-top:10px'}));var r=await sb.rpc('lc_pp_my_customers');CUST=r.data||[];if(TAB!=='customers')return;c.lastChild.remove()}
+ if(!CUST.length){c.appendChild(h('div',{class:'empty',html:ic('users')+'अभी कोई ग्राहक नहीं जुड़ा। अपना लिंक भेजें।'}));c.appendChild(h('button',{class:'b p',type:'button',style:'width:100%',text:'मेरा लिंक',onclick:function(){go('link')}}));return}
+ var L=h('div',{style:'margin-top:6px'});c.appendChild(L);
+ CUST.forEach(function(x){var st=x.buys>0?h('span',{class:'pill p-buyer',text:x.buys+' ख़रीद'}):h('span',{class:'pill p-none',text:'अभी ख़रीद नहीं'});
+  var it=(x.items||[]).map(function(i){return i.p+' · '+(ST[i.s]||i.s)}).join(' | ');
+  L.appendChild(h('div',{class:'li'},[h('div',{class:'av',text:(x.n||'?').trim().charAt(0).toUpperCase()}),h('div',{class:'m'},[h('b',{text:x.n}),h('small',{text:'जुड़े: '+dt(x.at)+(x.valid?'':' · अवधि पूरी')+(it?' · '+it:'')})]),h('div',{class:'r'},[st,x.earned?h('b',{style:'margin-top:4px;color:#15803d',text:rs(x.earned)}):null])]))})}
+
+async function vEarnings(sec){var c=h('div',{class:'c'},[h('h3',{html:ic('rupee')+'<span>My Earnings</span>'})]);sec.appendChild(c);
+ if(!EARN){c.appendChild(h('div',{class:'skel',style:'height:70px;margin-top:10px'}));var r=await sb.rpc('lc_pp_my_earnings');EARN=r.data||[];if(TAB!=='earnings')return;c.lastChild.remove()}
+ if(!EARN.length){c.appendChild(h('div',{class:'empty',html:ic('rupee')+'अभी कोई इनाम नहीं। आपके ग्राहक की पहली ख़रीद पर यहाँ दिखेगा।'}));return}
+ EARN.forEach(function(x){var why=x.st==='pending'?(x.review?'जाँच में है':'पक्का होगा: '+dt(x.hold)):x.st==='reversed'?(x.why||'ऑर्डर रद्द / रिफ़ंड'):'';
+  var row=h('div',{class:'li'},[h('div',{class:'av',style:'background:linear-gradient(135deg,#16A34A,#0f7a37)',html:ic('cart','#fff')}),
+   h('div',{class:'m'},[h('b',{text:x.p||'ख़रीद'}),h('small',{text:x.ref+' · '+x.c+' · '+dt(x.at)+(why?' · '+why:'')})]),
+   h('div',{class:'r'},[h('b',{text:(x.st==='reversed'?'−':'+')+rs(x.reward),style:x.st==='reversed'?'color:#6b7280;text-decoration:line-through':'color:#15803d'}),h('span',{class:'pill p-'+x.st,text:ST[x.st]||x.st})])]);
+  var d=h('details',{style:'padding:0 0 8px 50px;font-size:12.5px;color:#6b7280'},[h('summary',{text:'हिसाब देखें'})]);
+  (x.calc||[]).forEach(function(l){d.appendChild(h('div',{text:(l.name||l.label||l.cat)+': बिक्री '+rs(l.amount)+(l.base!==l.amount?' (गिनती '+rs(l.base)+')':'')+' × '+(l.kind==='pct'?(+l.value)+'%':rs(l.value)+'/आइटम')+(l.campaign?' ('+l.campaign+')':'')+' = '+rs(l.reward)}))});
+  c.appendChild(row);c.appendChild(d)})}
+
+async function vWithdraw(sec){var b=ME.bal||{};
+ var top=h('div',{class:'grid'});top.appendChild(stat(rs(b.available),'निकाल सकते हैं','wallet','#ED1C24','#fff1f1'));top.appendChild(stat(rs(b.in_process),'प्रोसेस में','clock','#b45309','#fff4e5'));top.appendChild(stat(rs(b.withdrawn),'मिल चुका','check','#1d4ed8','#e0ecff'));sec.appendChild(top);
+ // payment method
+ var pm=h('div',{class:'c'},[h('h3',{html:ic('shield')+'<span>भुगतान का तरीका</span>'})]);sec.appendChild(pm);
+ var cur=ME.payout,M=(cur&&cur.method)||'upi',form=h('div',{});
+ function pform(){form.textContent='';var seg=h('div',{class:'seg'},[['upi','UPI'],['bank','बैंक खाता']].map(function(x){return h('button',{type:'button',class:M===x[0]?'on':'',text:x[1],onclick:function(){M=x[0];pform()}})}));form.appendChild(seg);
+  var nm=h('input',{maxlength:'80',placeholder:'खाते पर लिखा पूरा नाम'});nm.value=(cur&&cur.name)||'';form.appendChild(h('label',{text:'नाम'}));form.appendChild(nm);
+  var up,ac,ifs;if(M==='upi'){up=h('input',{maxlength:'80',placeholder:'जैसे 9876543210@ybl',inputmode:'email',autocapitalize:'off'});up.value=(cur&&cur.upi)||'';form.appendChild(h('label',{text:'UPI ID'}));form.appendChild(up)}
+  else{ac=h('input',{maxlength:'18',inputmode:'numeric',placeholder:cur&&cur.acct?cur.acct+' (बदलने के लिए नया लिखें)':'खाता नंबर'});ifs=h('input',{maxlength:'11',placeholder:'जैसे SBIN0001234',style:'text-transform:uppercase'});ifs.value=(cur&&cur.ifsc)||'';form.appendChild(h('label',{text:'खाता नंबर'}));form.appendChild(ac);form.appendChild(h('label',{text:'IFSC'}));form.appendChild(ifs)}
+  var m=h('div',{});form.appendChild(h('button',{class:'b p',type:'button',style:'width:100%;margin-top:10px',text:'सेव करें',onclick:async function(){m.className='';m.textContent='';
+   var r=await sb.rpc('lc_pp_payout_set',{p_method:M,p_name:nm.value,p_upi:up?up.value:null,p_acct:ac?ac.value:null,p_ifsc:ifs?ifs.value:null});var d=r.data||{};
+   if(d.ok){m.className='ok';m.textContent='✓ सेव हो गया';await load();setTimeout(draw,700);return}
+   m.className='e';m.textContent={name:'पूरा नाम लिखें।',upi:'UPI ID सही नहीं है।',acct:'खाता नंबर सही नहीं है।',ifsc:'IFSC सही नहीं है (11 अक्षर)।'}[d.error]||'सेव नहीं हुआ।'}}));form.appendChild(m)}
+ if(cur){var sum=h('div',{class:'li'},[h('div',{class:'av',html:ic(cur.method==='upi'?'send':'wallet','#fff')}),h('div',{class:'m'},[h('b',{text:cur.name}),h('small',{text:cur.method==='upi'?'UPI: '+cur.upi:'बैंक: '+cur.acct+' · '+cur.ifsc})])]);
+  pm.appendChild(sum);var ed=h('details',{},[h('summary',{text:'बदलें'}),form]);pm.appendChild(ed)}else{pm.appendChild(h('div',{class:'k',text:'पैसे भेजने के लिए एक बार भरें। यह सिर्फ़ आपको और LiveCard को दिखता है।'}));pm.appendChild(form)}
+ pform();
+ // request
+ var rq=h('div',{class:'c'},[h('h3',{html:ic('wallet')+'<span>Withdrawal Request</span>'})]);sec.appendChild(rq);
+ if(ME.open_wd){rq.appendChild(h('div',{class:'note',text:rs(ME.open_wd.amount_inr)+' का अनुरोध '+dt(ME.open_wd.requested_at)+' को भेजा गया ('+ST[ME.open_wd.status]+')। यह पूरा होने के बाद नया अनुरोध भेज सकते हैं।'}))}
+ else if((b.available||0)<ME.min_withdraw){rq.appendChild(h('div',{class:'k',text:'कम से कम '+rs(ME.min_withdraw)+' पक्का बैलेंस होने पर निकाल सकते हैं। अभी '+rs(b.available)+' है।'}))}
+ else if(!cur){rq.appendChild(h('div',{class:'k',text:'पहले ऊपर भुगतान का तरीका भरें।'}))}
+ else{var am=h('input',{type:'number',inputmode:'numeric',min:String(ME.min_withdraw),max:String(b.available)});am.value=b.available;var m2=h('div',{});
+  rq.appendChild(h('label',{text:'रक़म (₹'+ME.min_withdraw+' से '+rs(b.available)+' तक)'}));rq.appendChild(am);
+  rq.appendChild(h('button',{class:'b p',type:'button',style:'width:100%;margin-top:10px',html:ic('send')+'<span>निकासी का अनुरोध भेजें</span>',onclick:async function(){var bb=this;bb.disabled=true;m2.className='';m2.textContent='';
+   var r=await sb.rpc('lc_pp_withdraw',{p_amount:parseInt(am.value,10)||0});var d=r.data||{};bb.disabled=false;
+   if(d.ok){m2.className='ok';m2.textContent='✓ अनुरोध भेज दिया। भुगतान होते ही सूचना मिलेगी।';WD=null;await load();setTimeout(draw,1200);return}
+   m2.className='e';m2.textContent={min:'कम से कम '+rs(d.min)+'।',balance:'इतना बैलेंस नहीं है।',open:'पिछला अनुरोध अभी चल रहा है।',payout_info:'पहले भुगतान का तरीका भरें।',inactive:'खाता रुका हुआ है।',off:'अभी बंद है।'}[d.error]||'अनुरोध नहीं गया।'}}));rq.appendChild(m2)}
+ rq.appendChild(h('div',{class:'k',style:'margin-top:8px',text:'LiveCard जाँच के बाद रक़म आपके UPI/बैंक में भेजता है और भुगतान नंबर यहाँ दिखाता है।'}));
+ // history
+ var hi=h('div',{class:'c'},[h('h3',{html:ic('clock')+'<span>Payment History</span>'})]);sec.appendChild(hi);
+ if(!WD){var r=await sb.rpc('lc_pp_my_withdrawals');WD=r.data||[]}
+ if(TAB!=='withdraw')return;
+ if(!WD.length){hi.appendChild(h('div',{class:'empty',html:ic('wallet')+'अभी कोई निकासी नहीं।'}));return}
+ WD.forEach(function(w){hi.appendChild(h('div',{class:'li'},[h('div',{class:'av',style:'background:linear-gradient(135deg,#1d4ed8,#2563eb)',html:ic('wallet','#fff')}),
+  h('div',{class:'m'},[h('b',{text:rs(w.amt)+' · '+(w.m==='upi'?'UPI':'बैंक')}),h('small',{text:dt(w.at)+(w.ref?' · भुगतान नं. '+w.ref:'')+(w.note?' · '+w.note:'')})]),h('div',{class:'r'},[h('span',{class:'pill p-'+w.st,text:ST[w.st]||w.st})])]))})}
+
+var hs=(location.hash||'').replace('#','');if(TABS.some(function(x){return x[0]===hs}))TAB=hs;
+window.addEventListener('hashchange',function(){var x=(location.hash||'').replace('#','');if(x&&x!==TAB&&TABS.some(function(y){return y[0]===x})){TAB=x;draw()}});
+draw();
+})();
+</script><script src="/studio/app-update.js?v=11" defer></script></body></html>
