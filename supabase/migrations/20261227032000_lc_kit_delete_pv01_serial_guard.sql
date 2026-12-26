@@ -1,0 +1,4 @@
+-- John 27 Dec 2026: "Sab batch delete kar do", "Fir se batch bana kr printer ko bhejunga". Applied as
+-- lc_kit_delete_batch_pv01_and_serial_guard: B261226-PV-01 copied to lc_backup_kit_batches and removed (unsent, unused); TEST batch
+-- T261226-BZ-01 kept (test payment records). lc_kit_admin_make_batch: kit serial continues after the highest serial in
+-- lc_kits or in lc_backup_kit_batches, so a deleted kit number (whose design was mailed) is never reused. Body in DB.
