@@ -75,7 +75,13 @@ async function confirm(auth: string, orderId: string, paymentId: string) {
 async function paid(orderId: string, paymentId: string, paise: number) {
   const { data, error } = await sb.rpc("lc_kit_paid", { p_rzp_order: orderId, p_payment: paymentId, p_paise: paise });
   if (error) return { error: "db" };
-  const r = (data || {}) as any;
+  let r = (data || {}) as any;
+  if (r.error === "notfound") { // reseller bulk kit order (26 Dec 2026, "Vo Bulk me kits mangwa sakega")
+    const q = await sb.rpc("lc_kit_bulk_paid", { p_rzp_order: orderId, p_payment: paymentId, p_paise: paise });
+    if (q.error) return { error: "db" };
+    r = (q.data || {}) as any; r.bulk = true;
+    return r;
+  }
   if (r.ok && !r.already) await mailDone(String(r.code));
   return r;
 }
@@ -104,6 +110,28 @@ Deno.serve(async (req) => {
   if (b.action === "probe") return json({ ready: !!(c.enabled && c.key_id && c.secret), mode: c.key_id.startsWith("rzp_live_") ? "live" : c.key_id.startsWith("rzp_test_") ? "test" : "" });
   if (!c.enabled || !c.key_id || !c.secret) return json({ code: "not_configured" }, 503);
   const auth = "Basic " + btoa(`${c.key_id}:${c.secret}`);
+
+  if (b.action === "order" && /^KB[A-Z0-9]{10}$/.test(clip(b.code, 14).toUpperCase())) {
+    const code = clip(b.code, 14).toUpperCase();
+    const { data: o } = await sb.from("lc_kit_bulk_orders").select("id,code,status,total,rzp_order_id,ship_name,ship_mobile").eq("code", code).maybeSingle();
+    if (!o) return json({ code: "not_found" }, 404);
+    if (o.status !== "PENDING") return json({ code: "status", status: o.status }, 400);
+    const amount = o.total * 100;
+    const pre = { name: o.ship_name, contact: "+91" + o.ship_mobile };
+    if (o.rzp_order_id) {
+      const g = await fetch(`https://api.razorpay.com/v1/orders/${o.rzp_order_id}`, { headers: { Authorization: auth } });
+      if (g.ok) { const go = await g.json(); if (go.amount === amount && go.status !== "paid") return json({ order_id: go.id, key_id: c.key_id, amount, prefill: pre }); }
+    }
+    const r = await fetch("https://api.razorpay.com/v1/orders", {
+      method: "POST", headers: { "Content-Type": "application/json", Authorization: auth },
+      body: JSON.stringify({ amount, currency: "INR", receipt: "lckb_" + o.code, notes: { kind: "kit", bulk: o.code } }),
+    });
+    const ro = await r.json().catch(() => ({}));
+    if (!r.ok || !ro.id) return json({ code: r.status === 401 ? "bad_keys" : "order_failed" }, 502);
+    const up = await sb.from("lc_kit_bulk_orders").update({ rzp_order_id: ro.id, updated_at: new Date().toISOString() }).eq("id", o.id).eq("status", "PENDING");
+    if (up.error) return json({ code: "db" }, 500);
+    return json({ order_id: ro.id, key_id: c.key_id, amount, prefill: pre });
+  }
 
   if (b.action === "order") {
     const code = clip(b.code, 14).toUpperCase();
@@ -156,6 +184,19 @@ Deno.serve(async (req) => {
         const cap = items.find((x) => x.status === "captured" && Number(x.amount) === a.total * 100);
         let st = !g.ok ? "rzp_error" : items.length ? items.map((x) => x.status).join(",") : "no_payment";
         if (cap) { const r = await paid(String(a.rzp_order_id), String(cap.id), Number(cap.amount)); st = r.ok ? "activated" : (r.error || "failed"); }
+        out.push({ code: a.code, state: st });
+      } catch { out.push({ code: a.code, state: "error" }); }
+    }
+    const { data: bl } = await sb.from("lc_kit_bulk_orders").select("id,code,total,rzp_order_id").eq("status", "PENDING")
+      .not("rzp_order_id", "is", null).gte("created_at", since).order("id", { ascending: false }).limit(20);
+    for (const a of bl || []) {
+      try {
+        const g = await fetch(`https://api.razorpay.com/v1/orders/${a.rzp_order_id}/payments`, { headers: { Authorization: auth } });
+        const gj = await g.json().catch(() => ({}));
+        const items: any[] = (gj && gj.items) || [];
+        const cap = items.find((x) => x.status === "captured" && Number(x.amount) === a.total * 100);
+        let st = !g.ok ? "rzp_error" : items.length ? items.map((x) => x.status).join(",") : "no_payment";
+        if (cap) { const r = await paid(String(a.rzp_order_id), String(cap.id), Number(cap.amount)); st = r.ok ? "paid" : (r.error || "failed"); }
         out.push({ code: a.code, state: st });
       } catch { out.push({ code: a.code, state: "error" }); }
     }
