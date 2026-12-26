@@ -47,21 +47,23 @@ async function brevo(key: string, m: { fromEmail: string; fromName: string; to: 
   return t;
 }
 async function zipOf(urls: { url: string; name: string }[], zipName: string): Promise<Response> {
-  const got = await Promise.all(urls.map(async (x) => {
-    for (let i = 0; i < 2; i++) { const r = await fetch(x.url); if (r.ok) return [x.name, new Uint8Array(await r.arrayBuffer())] as const; }
-    throw new Error("file " + x.name);
-  }));
+  const got: (readonly [string, Uint8Array])[] = [];
+  for (const x of urls) { // one at a time (each file is built by its own request; parallel builds hit the CPU limit)
+    let ok = false;
+    for (let i = 0; i < 2 && !ok; i++) { const r = await fetch(x.url); if (r.ok) { got.push([x.name, new Uint8Array(await r.arrayBuffer())] as const); ok = true; } }
+    if (!ok) throw new Error("file " + x.name);
+  }
   const files: Record<string, [Uint8Array, { level: 0 }]> = {};
   for (const [n, b] of got) files[n] = [b, { level: 0 }];
   return new Response(zipSync(files), { headers: { ...cors, "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${zipName}"`, "Cache-Control": "no-store" } });
 }
 const lib = () => ({ PDFDocument, rgb, qrcode, hb });
 
-const PART = 50;
+const PART = 10; // kits per file (edge CPU limit)
 const FILES: Record<string, { label: string; name: string }> = {
   front: { label: "कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
   back: { label: "कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
-  stickers: { label: "QR स्टिकर 1.5x2 इंच (हर किट के 5, उसी Kit ID के)", name: "stickers-1.5x2in" },
+  stickers: { label: "QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 5 स्टिकर, उसी Kit ID के)", name: "stickers-1.5x2in" },
   labels: { label: "किट बॉक्स लेबल 3x4 इंच", name: "box-labels-3x4in" },
   list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
 };
@@ -128,15 +130,26 @@ async function merge(list: Uint8Array[]): Promise<Uint8Array> {
   return await d.save();
 }
 async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: string }> {
-  const [front, back, fontXB, fontB, logo] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png"].map(asset));
+  if (f === "list") {
+    const csv = ["kit,kit_id,card,qr_link,nfc_write_link"].concat(d.rows.flatMap((r: any) => r.cards.map((c: any) => [r.code, c.kid, c.item + " " + String(c.kind).toUpperCase(), kitUrl(c.kid), c.kind === "nfc" ? kitUrl(c.kid) + "?n=1" : ""].join(",")))).join("\n");
+    return { bytes: new TextEncoder().encode("\ufeff" + csv), type: "text/csv; charset=utf-8" };
+  }
+  const [front, back, fontXB, fontB, logo] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo-360.png"].map(asset));
   const cards = d.rows.flatMap((r: any) => r.cards.map((c: any) => ({ title: "LiveCard", url: kitUrl(c.kid), link: "livecard.in/" + c.kid, nfc: c.kind === "nfc" })));
   const plain = [{ title: "LiveCard", url: SITE, link: "livecard.in", nfc: false }];
   if (f === "front") return { bytes: await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: cards.length ? cards : plain, lcid: "", noBack: true }), type: "application/pdf" };
   if (f === "back") return { bytes: await addAppQr(lib(), await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: plain, lcid: "", noFront: true }), { url: SITE + "/getapp/", fontXB }), type: "application/pdf" };
   if (f === "stickers") {
-    const out: Uint8Array[] = [];
-    for (const r of d.rows) if (r.kid && r.stickers > 0) out.push(await buildMobileStickerPdf(lib(), { fontXB, fontB, logo, title: "LiveCard", url: kitUrl(r.kid), lcid: "", n: r.stickers }));
-    return { bytes: await merge(out), type: "application/pdf" };
+    // one sticker per kit is built, then placed side by side as many times as the kit has stickers (all the same Kit ID)
+    const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit stickers"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
+    const SW = 450 * 72 / 300 + 3 * 72 / 25.4, SH = 600 * 72 / 300 + 3 * 72 / 25.4;
+    for (const r of d.rows) {
+      if (!r.kid || r.stickers < 1) continue;
+      const one = await buildMobileStickerPdf(lib(), { fontXB, fontB, logo, title: "LiveCard", url: kitUrl(r.kid), lcid: "", n: 1 });
+      const [ep] = await doc.embedPdf(one, [0]), pg = doc.addPage([SW * r.stickers, SH]);
+      for (let k = 0; k < r.stickers; k++) pg.drawPage(ep, { x: k * SW, y: 0, width: SW, height: SH });
+    }
+    return { bytes: await doc.save(), type: "application/pdf" };
   }
   if (f === "labels") {
     const out: Uint8Array[] = [];
@@ -184,10 +197,13 @@ async function send(batchId: number, to: string, uid: string | null) {
   }
   const files: { name: string; bytes: Uint8Array }[] = [];
   if (d.total <= 10) {
-    const got = await Promise.all(Object.keys(FILES).map(async (f) => {
-      const r = await fetch(`${SELF()}?kb=${b.print_token}&p=1&f=${f}`); if (!r.ok) throw new Error("file " + f + " " + r.status);
-      return { name: fname(d, f), bytes: new Uint8Array(await r.arrayBuffer()) };
-    })).catch((e) => { console.log("attach", String(e)); return null; });
+    let got: { name: string; bytes: Uint8Array }[] | null = [];
+    try {
+      for (const f of Object.keys(FILES)) { // one at a time (CPU limit per build)
+        const r = await fetch(`${SELF()}?kb=${b.print_token}&p=1&f=${f}`); if (!r.ok) throw new Error("file " + f + " " + r.status);
+        got.push({ name: fname(d, f), bytes: new Uint8Array(await r.arrayBuffer()) });
+      }
+    } catch (e) { console.log("attach", String(e)); got = null; }
     if (got && got.reduce((a, x) => a + x.bytes.length, 0) <= 9 * 1048576) files.push(...got);
   }
   const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
