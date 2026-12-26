@@ -179,14 +179,14 @@ function drawCards(b){
       row.appendChild(h('button',{class:'sb',type:'button',text:z.email?'📧 Gmail बदलें':'📧 Gmail जोड़ें',onclick:async function(){var em=prompt('ग्राहक की Gmail लिखें',z.email||'');if(!em)return;var r=await sb.rpc('lc_rs_card_email',{p_design:z.design_id,p_email:em.trim()});
         if(r.error||!r.data||!r.data.ok){alert(r.data&&r.data.error==='email'?'Gmail सही नहीं है।':'नहीं हो पाया।');return}toast(r.data.moved?'✅ कार्ड ग्राहक के खाते में चला गया':'✅ Gmail जुड़ गया');load()}}))}
     if(live){row.appendChild(h('a',{class:'sb',href:cardUrl(z.slug,z.type),target:'_blank',text:'👁 देखें'}));
-      row.appendChild(h('button',{class:'sb',type:'button',text:'💬 ग्राहक को भेजें',onclick:function(){wa(z.mobile,custMsg(z,cardUrl(z.slug,z.type)))}}))}
+      row.appendChild(h('button',{class:'sb','data-wa':'1',type:'button',text:'💬 ग्राहक को भेजें',onclick:function(){wa(z.mobile,custMsg(z,cardUrl(z.slug,z.type)))}}))}
     it.appendChild(row);b.appendChild(it)});
   var T=L.tools||[];if(!T.length)return;
   b.appendChild(h('h2',{style:'margin-top:14px',text:'📸 फ़ोटो कार्ड और लिंक ('+T.length+')'}));
   T.forEach(function(z){var k=TOOLS[z.kind]||{n:z.kind,i:'📸'};var it=h('div',{class:'it'});
     it.appendChild(h('div',{class:'t1'},[h('b',{text:z.name||'-'}),h('span',{class:'tag tg-b',text:k.i+' '+k.n})]));
     it.appendChild(h('div',{class:'k',text:(z.mobile?'📞 '+z.mobile+' · ':'')+dt(z.at)}));
-    it.appendChild(h('div',{},[h('button',{class:'sb',type:'button',text:z.kind==='carqr'?'💬 लिंक फिर भेजें':'🔁 फिर से बनाएँ',onclick:function(){openTool(z.kind,z.name,z.mobile)}})]));b.appendChild(it)})}
+    it.appendChild(h('div',{},[h('button',{class:'sb','data-wa':z.kind==='carqr'?'1':null,type:'button',text:z.kind==='carqr'?'💬 लिंक फिर भेजें':'🔁 फिर से बनाएँ',onclick:function(){openTool(z.kind,z.name,z.mobile)}})]));b.appendChild(it)})}
 async function goLive(z){var q=null;try{q=await LCQuickPub.publish(sb,z.design_id)}catch(e){}
   if(q&&q.ok){toast('🟢 कार्ड लाइव हो गया');await load();doneSheet(Object.assign({},z,{slug:q.slug}));return}
   if(q&&q.pay&&z.type==='invitation'){paySheet(z);return}

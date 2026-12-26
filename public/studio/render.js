@@ -351,8 +351,11 @@
   var SOCSVG = {
     ig: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>',
     yt: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#e00"/></svg>',
-    fb: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M14 8V6.5c0-.7.3-1 1-1h2V2h-3c-3 0-4.5 1.8-4.5 4.3V8H7v3.5h2.5V22H14V11.5h2.8L17.3 8z"/></svg>'
+    fb: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M14 8V6.5c0-.7.3-1 1-1h2V2h-3c-3 0-4.5 1.8-4.5 4.3V8H7v3.5h2.5V22H14V11.5h2.8L17.3 8z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>'
   };
+  // real WhatsApp logo for every 💬 WhatsApp button/link on the page (John 26 Dec: "WhatsApp Button bhi change kar do, sab jagah")
+  try { if (typeof document !== 'undefined' && !window.LCWaIcon && !document.querySelector('script[src*="lc-waicon.js"]')) { var wsx = document.createElement('script'); wsx.src = '/studio/lc-waicon.js'; wsx.async = true; (document.head || document.documentElement).appendChild(wsx); } } catch (x) { }
 
   function picture(cls, im, shape) {
     var i = el('img', cls); i.src = im.url; i.alt = ''; i.loading = 'lazy';
@@ -646,11 +649,11 @@
       if (f.dealsin) { x.fillStyle = '#5a6a8c'; x.font = '400 34px ' + FF; wrapText(x, (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin, 900, '400 34px ' + FF, 2).forEach(function (l) { ty += 44; x.font = '400 34px ' + FF; x.fillText(l, W / 2, ty); }); }
       ty += 40; x.textAlign = 'left'; x.fillStyle = '#14203d';
       var rows = []; var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.miniweb) || V.url(f.website);
-      if (tel) rows.push(['📞', '+91 ' + tel.slice(0, 5) + ' ' + tel.slice(5)]); if (wa && wa !== tel) rows.push(['💬', 'WhatsApp +91 ' + wa]);
+      if (tel) rows.push(['📞', '+91 ' + tel.slice(0, 5) + ' ' + tel.slice(5)]); if (wa && wa !== tel) rows.push(['\u0000wa', 'WhatsApp +91 ' + wa]);
       extraPh(f).forEach(function (x) { rows.push([x[5], x[3]]); });
       if (em) rows.push(['✉️', em]); if (web) rows.push(['🌐', String(web).replace(/^https?:\/\//, '').slice(0, 40)]);
       if (f.address) wrapText(x, f.address, 620, '400 36px ' + FF, 3).forEach(function (l, i) { rows.push([i ? '' : '📍', l]); });
-      rows.forEach(function (rw) { if (ty > H - 120) return; x.font = '400 40px ' + FF; x.fillText(rw[0], 90, ty); x.font = '400 40px ' + FF; x.fillText(rw[1], 160, ty); ty += 62; });
+      rows.forEach(function (rw) { if (ty > H - 120) return; x.font = '400 40px ' + FF; if (rw[0] === '\u0000wa') { try { var wp = new Path2D(SOCSVG.wa.split('d="')[1].split('"')[0]); x.save(); x.translate(92, ty - 36); x.scale(42 / 24, 42 / 24); x.fillStyle = '#25D366'; x.fill(wp); x.restore(); } catch (e) { x.fillText('\uD83D\uDCAC', 90, ty); } } else x.fillText(rw[0], 90, ty); x.font = '400 40px ' + FF; x.fillText(rw[1], 160, ty); ty += 62; });
       try { var qc = document.createElement('canvas'); window.StudioQR.draw(qc, unescape(encodeURIComponent(url)), 360); x.fillStyle = '#fff'; x.fillRect(W - 290, H - 290, 230, 230); x.drawImage(qc, W - 285, H - 285, 220, 220); } catch (e) { }
       x.fillStyle = '#5a6a8c'; x.font = '400 30px ' + FF; x.textAlign = 'left'; x.fillText('LiveCard · livecard.in', 90, H - 70);
       return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, 'image/png'); });
@@ -907,7 +910,7 @@
     function ic(lbl, href, key, bg, sym, fg) { if (!href) return; var a = actA(link('', '', href), key); a.setAttribute('aria-label', lbl); var b = el('span', '', SOCSVG[sym] ? '' : sym); if (SOCSVG[sym]) b.innerHTML = SOCSVG[sym].replace(/width="22" height="22"/, 'width="26" height="26"'); b.style.cssText = 'width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 20px system-ui,sans-serif;color:' + (fg || '#fff') + ';background:' + bg + ';box-shadow:0 3px 8px rgba(0,0,0,.3)'; a.appendChild(b); a.appendChild(el('small', '', lbl)); a.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;color:inherit;text-decoration:none;font-size:11px;font-weight:700;width:58px'; row.appendChild(a); }
     ic(P('कॉल', 'Call'), tel && 'tel:+91' + tel, 'call', '#0f9d58', '📞');
     extraPh(f).forEach(function (x) { ic(P(x[1], x[2]), x[4], 'call', x[0] === 'landline' ? '#5f6b7a' : '#0b8a4a', x[5]); });
-    ic('WhatsApp', wa && 'https://wa.me/91' + wa, 'whatsapp', '#25d366', '💬');
+    ic('WhatsApp', wa && 'https://wa.me/91' + wa, 'whatsapp', '#25d366', 'wa');
     ic(P('लोकेशन', 'Location'), mpu, 'location', '#1a73e8', '📍');
     ic(P('ईमेल', 'Email'), emx && 'mailto:' + emx, 'email', '#ea4335', '✉️');
     ic('Instagram', V.url(f.instagram), 'social', 'linear-gradient(45deg,#f9a03a,#e1306c,#7a3fd1)', 'ig');
