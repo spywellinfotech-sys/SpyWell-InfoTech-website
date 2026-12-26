@@ -503,7 +503,7 @@
     function curBg() { var b = String(C.style.bg || '').toLowerCase(); if (!b) return ''; for (var i = 0; i < BGP.length; i++) if (BGP[i][2] === b) return BGP[i][0]; return 'custom'; }
     function setBg(x) { var s = C.style; if (!x) { delete s.bg; delete s.fg; } else { s.bg = x; s.fg = lum(x) < 0.3 ? '#f2efe6' : '#1f1f1f'; } fixAc(); }
     M = M.concat(colourRow('🖼️ बैकग्राउंड का रंग', bgItems, curBg, function (x) { setBg(x[2]); },
-      { id: 'bg', get: function () { return curBg() === 'custom' ? C.style.bg : ''; }, start: function () { return C.style.bg || '#eef5ff'; }, set: function (x) { setBg(x); } }));
+      { id: 'bg', get: function () { return curBg() === 'custom' ? C.style.bg : ''; }, start: function () { return curBg() === 'custom' ? C.style.bg : '#e3ecfa'; }, set: function (x) { setBg(x); } }));
     if (!document.getElementById('lc-cpk-css')) { var cpcs = document.createElement('style'); cpcs.id = 'lc-cpk-css'; cpcs.textContent = '.lc-cpk::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #333;box-shadow:0 1px 4px rgba(0,0,0,.4)}.lc-cpk::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #333}'; document.head.appendChild(cpcs); }
     all();
     /* ---------- more (optional, folded away) ---------- */
