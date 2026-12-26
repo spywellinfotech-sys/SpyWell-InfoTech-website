@@ -934,7 +934,7 @@
     var pyb = payBtn(d, 'fl-bt', 'background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border:2px solid #fff', L); if (pyb) w.appendChild(pyb);
     if (mini) { var mb = actA(link('fl-bt', isPF(d) ? '💼 ' + P('पोर्टफ़ोलियो देखें', 'Portfolio') : '🌐 ' + P('मिनी वेबसाइट देखें', 'Mini Website'), mini), 'miniweb'); mb.style.background = 'linear-gradient(135deg,#1d4ed8,#3b82f6)'; mb.style.color = '#fff'; mb.style.border = '2px solid #fff'; w.appendChild(mb); }
     var shp = el('div', 'pf-sharep'); shp.hidden = true; var built = false;
-    var shb = el('button', 'fl-bt', '🔗 ' + P('LiveCard शेयर करें', 'Share LiveCard')); shb.type = 'button'; shb.style.background = 'linear-gradient(90deg,#f39a1f,#d4141c)'; shb.style.color = '#fff';
+    var shb = el('button', 'fl-bt', '🔗 ' + P('यह कार्ड शेयर करें', 'Share this Card')); shb.type = 'button'; shb.style.background = 'linear-gradient(90deg,#f39a1f,#d4141c)'; shb.style.color = '#fff';
     shb.onclick = function () { if (!built) { built = true; var acts = el('div', 'sr-act'); acts.appendChild(saveCardBtn(root, f)); shp.appendChild(acts); shp.appendChild(shareBar(f, opts, root)); } shp.hidden = !shp.hidden; };
     w.appendChild(shb); w.appendChild(shp); root.appendChild(w);
   }
@@ -975,7 +975,7 @@
     if (rvp) bd.appendChild(rvp);
     var yv2 = ytBox(f, P('मेरा वीडियो', 'My Video')); if (yv2) bd.appendChild(yv2);
     var shp = el('div', 'pf-sharep'); shp.hidden = true; var built = false;
-    var shb = el('button', 'pf-share', '🔗 ' + P('LiveCard शेयर करें', 'Share LiveCard')); shb.type = 'button';
+    var shb = el('button', 'pf-share', '🔗 ' + P('यह कार्ड शेयर करें', 'Share this Card')); shb.type = 'button';
     shb.onclick = function () { if (!built) { built = true; var acts = el('div', 'sr-act'); acts.appendChild(saveCardBtn(root, f)); shp.appendChild(acts); shp.appendChild(shareBar(f, opts, root)); } shp.hidden = !shp.hidden; };
     bd.appendChild(shb); bd.appendChild(shp);
   }
