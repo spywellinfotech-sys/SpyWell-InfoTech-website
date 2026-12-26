@@ -1,0 +1,248 @@
+// LiveCard kit batch print files (26 Dec 2026). John: "10 kit ka ek Batch Ka Design bana ke mujhe mail pe bhejo",
+// "Design Printer ko bhejne ka system ... admin panel se hona chahiye batch kitne kit ka print karana hai, Or send to printer ka button",
+// "Kit ke sabhi QR pe Kit ID print hogi".
+// Every QR of a kit (its card, its 5 stickers, its box label) is the kit's own Kit link livecard.in/LCK… with the Kit ID printed under it.
+// Same card art and builders as the named-card printer files (lc-print/card.ts, imported at a fixed commit).
+// Calls:
+//   GET ?kb=<batch print token>&p=<part>&f=front|back|stickers|labels|list|zip   one file of 50 kits, built on click
+//   POST {action:'send', batch, to:'admin'|'printer'}  admin JWT: mail the files (links; attached for up to 10 kits)
+//   POST {action:'send_admin', batch}  x-lc-key (database): same mail to the admin only
+import { createClient } from "jsr:@supabase/supabase-js@2";
+import { PDFDocument, rgb } from "npm:pdf-lib@1.17.1";
+import qrcode from "npm:qrcode-generator@1.4.4";
+import * as hb from "npm:harfbuzzjs@1.6.4";
+import { zipSync } from "npm:fflate@0.8.2";
+import { buildCardPdf, buildQrPdf, buildMobileStickerPdf } from "../lc-print/card.ts";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-lc-key",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Expose-Headers": "Content-Disposition",
+};
+const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const SITE = "https://livecard.in";
+const SELF = () => Deno.env.get("SUPABASE_URL") + "/functions/v1/lc-kit-print";
+const ASSET_SRC = ["https://raw.githubusercontent.com/spywellinfotech-sys/SpyWell-InfoTech-website/main/public/studio/print/", SITE + "/studio/print/"];
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" } as any)[c]);
+const page = (msg: string, st = 200) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;padding:30px;text-align:center;color:#7a0a10">${esc(msg)}</body>`, { status: st, headers: { ...cors, "Content-Type": "text/html; charset=utf-8" } });
+const cache: Record<string, Uint8Array> = {};
+async function asset(name: string): Promise<Uint8Array> {
+  if (cache[name]) return cache[name];
+  let last = "";
+  for (const base of ASSET_SRC) {
+    try { const r = await fetch(base + name); if (r.ok) { cache[name] = new Uint8Array(await r.arrayBuffer()); return cache[name]; } last = base + " " + r.status; } catch (e) { last = String(e); }
+  }
+  throw new Error("asset " + name + " " + last);
+}
+function b64(u: Uint8Array) { let s = ""; const n = 0x8000; for (let i = 0; i < u.length; i += n) s += String.fromCharCode(...u.subarray(i, i + n)); return btoa(s); }
+async function brevo(key: string, m: { fromEmail: string; fromName: string; to: string; toName: string; subject: string; html: string; text: string; files?: { name: string; bytes: Uint8Array }[] }) {
+  const body: any = { sender: { email: m.fromEmail, name: m.fromName }, to: [{ email: m.to, name: m.toName || m.to }], subject: m.subject, htmlContent: m.html, textContent: m.text,
+    replyTo: { email: m.fromEmail, name: m.fromName } };
+  if (m.files && m.files.length) body.attachment = m.files.map((f) => ({ name: f.name, content: b64(f.bytes) }));
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": key, "Content-Type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
+  const t = await r.text();
+  if (!r.ok) throw new Error("brevo " + r.status + " " + t.slice(0, 200));
+  return t;
+}
+async function zipOf(urls: { url: string; name: string }[], zipName: string): Promise<Response> {
+  const got = await Promise.all(urls.map(async (x) => {
+    for (let i = 0; i < 2; i++) { const r = await fetch(x.url); if (r.ok) return [x.name, new Uint8Array(await r.arrayBuffer())] as const; }
+    throw new Error("file " + x.name);
+  }));
+  const files: Record<string, [Uint8Array, { level: 0 }]> = {};
+  for (const [n, b] of got) files[n] = [b, { level: 0 }];
+  return new Response(zipSync(files), { headers: { ...cors, "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${zipName}"`, "Cache-Control": "no-store" } });
+}
+const lib = () => ({ PDFDocument, rgb, qrcode, hb });
+
+const PART = 50;
+const FILES: Record<string, { label: string; name: string }> = {
+  front: { label: "कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
+  back: { label: "कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
+  stickers: { label: "QR स्टिकर 1.5x2 इंच (हर किट के 5, उसी Kit ID के)", name: "stickers-1.5x2in" },
+  labels: { label: "किट बॉक्स लेबल 3x4 इंच", name: "box-labels-3x4in" },
+  list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
+};
+const kitUrl = (kid: string) => SITE + "/" + kid;
+async function data(token: string, part: number) {
+  const t = String(token || "").replace(/[^a-f0-9]/g, "");
+  if (t.length < 24) return null;
+  const { data: b } = await sb.from("lc_kit_batches").select("id,batch_no,qty,test,type_id,print_token").eq("print_token", t).maybeSingle();
+  if (!b) return null;
+  const { data: ty } = await sb.from("lc_kit_types").select("code,name,kit_price,pvc,nfc,stickers").eq("id", b.type_id).maybeSingle();
+  const { data: all } = await sb.from("lc_kits").select("id,kit_code,serial").eq("batch_id", b.id).order("serial").limit(5000);
+  const kits = all || [], parts = Math.max(1, Math.ceil(kits.length / PART)), p = Math.min(Math.max(1, part || 1), parts);
+  const slice = kits.slice((p - 1) * PART, p * PART), ids = slice.map((k: any) => k.id);
+  const { data: items } = ids.length ? await sb.from("lc_kit_items").select("id,kit_id,kind,link_id,item_code").in("kit_id", ids).order("id").limit(2000) : { data: [] as any[] };
+  const rows = slice.map((k: any) => {
+    const its = (items || []).filter((i: any) => i.kit_id === k.id);
+    const cards = its.filter((i: any) => i.kind !== "sticker" && i.link_id).sort((x: any, y: any) => (x.kind === "nfc" ? 1 : 0) - (y.kind === "nfc" ? 1 : 0) || x.id - y.id);
+    const kid = cards.length ? cards[0].link_id : "";
+    return { code: k.kit_code, kid, cards: cards.map((c: any) => ({ kind: c.kind, kid, item: c.item_code })), stickers: its.filter((i: any) => i.kind === "sticker").length };
+  });
+  return { b, ty, rows, parts, p, total: kits.length };
+}
+// John 26 Dec 2026: "PvC card pe back side me Hamare app download karne ka QR bhi print hona chahiye": an app-download panel
+// (livecard.in/getapp/) over the last two feature tiles of the back art (landscape art turned 90 deg in a portrait page).
+async function addAppQr(lib: any, bytes: Uint8Array, a: any): Promise<Uint8Array> {
+  const { PDFDocument, rgb, qrcode, hb } = lib;
+  const doc = await PDFDocument.load(bytes), p = doc.getPage(0);
+  const W = 638, BL = 24, U = (53.98 / W) * 72 / 25.4, PH = p.getHeight();
+  // landscape units (1011 x 638, y down) -> pdf points
+  const P = (x: number, y: number): [number, number] => [(W - y + BL) * U, PH - (x + BL) * U];
+  const rectL = (x0: number, y0: number, x1: number, y1: number, o: any) => { const [X, Y] = P(x1, y1); p.drawRectangle({ x: X, y: Y, width: (y1 - y0) * U, height: (x1 - x0) * U, ...o }); };
+  const rr = (x0: number, y0: number, x1: number, y1: number, r: number) => { // rounded rect path in landscape units -> svg (page top-down)
+    const pt = (x: number, y: number) => { const [X, Y] = P(x, y); return X.toFixed(2) + ' ' + (PH - Y).toFixed(2); };
+    return `M ${pt(x0 + r, y0)} L ${pt(x1 - r, y0)} Q ${pt(x1, y0)} ${pt(x1, y0 + r)} L ${pt(x1, y1 - r)} Q ${pt(x1, y1)} ${pt(x1 - r, y1)} L ${pt(x0 + r, y1)} Q ${pt(x0, y1)} ${pt(x0, y1 - r)} L ${pt(x0, y0 + r)} Q ${pt(x0, y0)} ${pt(x0 + r, y0)} Z`;
+  };
+  const red = rgb(0.83, 0.08, 0.11), wine = rgb(0.48, 0.04, 0.06), ink = rgb(0.15, 0.15, 0.17), white = rgb(1, 1, 1);
+  const x0 = 708, y0 = 366, x1 = 980, y1 = 514;
+  p.drawSvgPath(rr(x0, y0, x1, y1, 16), { x: 0, y: PH, color: white, borderColor: red, borderWidth: 2.2 * U });
+  // QR (upright when the card is held in landscape)
+  const qs = 124, qx = x1 - 10 - qs, qy = (y0 + y1) / 2 - qs / 2;
+  const q = qrcode(0, 'M'); q.addData(String(a.url)); q.make();
+  const n = q.getModuleCount(), cell = qs / n;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) rectL(qx + c * cell, qy + r * cell, qx + (c + 1) * cell + 0.04, qy + (r + 1) * cell + 0.04, { color: rgb(0, 0, 0) });
+  // text, shaped with HarfBuzz and drawn as outlines, turned with the art
+  const face = new hb.Face(new hb.Blob(a.fontXB)), font = new hb.Font(face), upem = face.upem || 1000;
+  const shape = (txt: string) => { const buf = new hb.Buffer(); buf.addText(txt); buf.guessSegmentProperties(); hb.shape(font, buf); const inf = buf.getGlyphInfos(), pos = buf.getGlyphPositions(); let adv = 0; const gl: any[] = []; inf.forEach((g: any, i: number) => { gl.push({ d: font.glyphToPath(g.codepoint), x: adv + pos[i].xOffset, y: pos[i].yOffset }); adv += pos[i].xAdvance; }); return { adv: adv / upem, gl }; };
+  const tx0 = x0 + 10, tw = qx - 16 - tx0;
+  const line = (txt: string, cy: number, size: number, color: any) => {
+    let s = size, sh = shape(txt); while (s > 10 && sh.adv * s > tw) s -= 1;
+    const sc = s / upem, lx = tx0 + (tw - sh.adv * s) / 2, base = cy + 0.277 * s; let d = '';
+    for (const g of sh.gl) { if (!g.d) continue; d += g.d.replace(/(-?[\d.]+(?:e-?\d+)?)[ ,](-?[\d.]+(?:e-?\d+)?)/g, (_: string, px: string, py: string) => { const xl = lx + (g.x + +px) * sc, yl = base - (g.y + +py) * sc; const [X, Y] = P(xl, yl); return X.toFixed(3) + ' ' + (PH - Y).toFixed(3); }) + ' '; }
+    if (d) p.drawSvgPath(d, { x: 0, y: PH, color, borderWidth: 0 });
+  };
+  const cy = (y0 + y1) / 2;
+  line('LiveCard ऐप', cy - 40, 25, red);
+  line('डाउनलोड करें', cy - 4, 24, wine);
+  line('स्कैन करें →', cy + 36, 18, ink);
+  return await doc.save();
+}
+
+async function merge(list: Uint8Array[]): Promise<Uint8Array> {
+  const d = await PDFDocument.create(); d.setTitle("LiveCard kit print"); d.setCreator("LiveCard.in"); d.setProducer("LiveCard.in");
+  for (const x of list) { const s = await PDFDocument.load(x); const pg = await d.copyPages(s, s.getPageIndices()); pg.forEach((q) => d.addPage(q)); }
+  return await d.save();
+}
+async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: string }> {
+  const [front, back, fontXB, fontB, logo] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png"].map(asset));
+  const cards = d.rows.flatMap((r: any) => r.cards.map((c: any) => ({ title: "LiveCard", url: kitUrl(c.kid), link: "livecard.in/" + c.kid, nfc: c.kind === "nfc" })));
+  const plain = [{ title: "LiveCard", url: SITE, link: "livecard.in", nfc: false }];
+  if (f === "front") return { bytes: await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: cards.length ? cards : plain, lcid: "", noBack: true }), type: "application/pdf" };
+  if (f === "back") return { bytes: await addAppQr(lib(), await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: plain, lcid: "", noFront: true }), { url: SITE + "/getapp/", fontXB }), type: "application/pdf" };
+  if (f === "stickers") {
+    const out: Uint8Array[] = [];
+    for (const r of d.rows) if (r.kid && r.stickers > 0) out.push(await buildMobileStickerPdf(lib(), { fontXB, fontB, logo, title: "LiveCard", url: kitUrl(r.kid), lcid: "", n: r.stickers }));
+    return { bytes: await merge(out), type: "application/pdf" };
+  }
+  if (f === "labels") {
+    const out: Uint8Array[] = [];
+    for (const r of d.rows) if (r.kid) out.push(await buildQrPdf(lib(), { fontXB, fontB, logo, wIn: 3, hIn: 4, title: (d.ty?.name || "LiveCard Kit") + " · " + r.kid, url: kitUrl(r.kid), lcid: "" }));
+    return { bytes: await merge(out), type: "application/pdf" };
+  }
+  const csv = ["kit,kit_id,card,qr_link,nfc_write_link"].concat(d.rows.flatMap((r: any) => r.cards.map((c: any) => [r.code, c.kid, c.item + " " + String(c.kind).toUpperCase(), kitUrl(c.kid), c.kind === "nfc" ? kitUrl(c.kid) + "?n=1" : ""].join(",")))).join("\n");
+  return { bytes: new TextEncoder().encode("\ufeff" + csv), type: "text/csv; charset=utf-8" };
+}
+const fname = (d: any, f: string) => `${d.b.batch_no}${d.parts > 1 ? "-part" + d.p : ""}-${FILES[f].name}.${f === "list" ? "csv" : "pdf"}`;
+async function download(u: URL): Promise<Response> {
+  const f = u.searchParams.get("f") || "zip", p = Number(u.searchParams.get("p")) || 1;
+  const d = await data(u.searchParams.get("kb") || "", p);
+  if (!d) return page("यह लिंक नहीं मिला। LiveCard से संपर्क करें: admin@livecard.in", 404);
+  if (f === "zip") return await zipOf(Object.keys(FILES).map((k) => ({ url: `${SELF()}?kb=${d.b.print_token}&p=${d.p}&f=${k}`, name: fname(d, k) })), `${d.b.batch_no}${d.parts > 1 ? "-part" + d.p : ""}-print-files.zip`);
+  if (!FILES[f]) return page("Wrong link", 400);
+  const x = await file(d, f);
+  return new Response(x.bytes, { headers: { ...cors, "Content-Type": x.type, "Content-Disposition": `${u.searchParams.get("view") === "1" ? "inline" : "attachment"}; filename="${fname(d, f)}"`, "Cache-Control": "no-store" } });
+}
+async function send(batchId: number, to: string, uid: string | null) {
+  const { data: b } = await sb.from("lc_kit_batches").select("id,batch_no,print_token,test").eq("id", batchId).maybeSingle();
+  if (!b) return { error: "batch" };
+  if (to === "printer" && b.test) return { error: "test_batch" };
+  const d = await data(b.print_token, 1);
+  if (!d || !d.total) return { error: "empty" };
+  const { data: c } = await sb.from("lc_print_cfg").select("admin_email,from_email,from_name").eq("id", 1).maybeSingle();
+  const { data: k } = await sb.rpc("lc_pr_test_key");
+  if (!k) return { error: "nokey" };
+  const admin = String(c?.admin_email || "admin@livecard.in").trim();
+  let pr: any = null;
+  if (to === "printer") {
+    const { data: pid } = await sb.rpc("lc_pr_pick");
+    if (!pid) return { error: "no_printer" };
+    const { data: p } = await sb.from("lc_printers").select("id,name,shop,email").eq("id", pid).maybeSingle();
+    if (!p || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.email || "").trim())) return { error: "printer_email" };
+    pr = p;
+  }
+  const ty = d.ty || {}, perKit = (ty.pvc || 0) + (ty.nfc || 0), nCards = d.total * (perKit || 1);
+  const links: string[] = [];
+  for (let p = 1; p <= d.parts; p++) {
+    const base = `${SELF()}?kb=${b.print_token}&p=${p}`;
+    links.push(`<p style="margin:12px 0 4px"><b>${d.parts > 1 ? "हिस्सा " + p + " (किट " + ((p - 1) * PART + 1) + "-" + Math.min(p * PART, d.total) + ")" : "फ़ाइलें"}</b></p>` +
+      `<p style="margin:0 0 8px"><a href="${esc(base + "&f=zip")}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">⬇️ सब फ़ाइलें एक ZIP में</a></p>` +
+      Object.keys(FILES).map((f) => `<div style="margin:2px 0">• <a href="${esc(base + "&f=" + f)}">${esc(FILES[f].label)}</a></div>`).join(""));
+  }
+  const files: { name: string; bytes: Uint8Array }[] = [];
+  if (d.total <= 10) {
+    const got = await Promise.all(Object.keys(FILES).map(async (f) => {
+      const r = await fetch(`${SELF()}?kb=${b.print_token}&p=1&f=${f}`); if (!r.ok) throw new Error("file " + f + " " + r.status);
+      return { name: fname(d, f), bytes: new Uint8Array(await r.arrayBuffer()) };
+    })).catch((e) => { console.log("attach", String(e)); return null; });
+    if (got && got.reduce((a, x) => a + x.bytes.length, 0) <= 9 * 1048576) files.push(...got);
+  }
+  const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
+<h2 style="color:#d4141c;margin:0 0 6px">🖨 LiveCard किट प्रिंट · बैच ${esc(b.batch_no)}</h2>
+<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर और 1 बॉक्स लेबल)। ${files.length ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
+<ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
+<li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
+<li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
+<li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)। लेबल: हर किट का एक 3 x 4 इंच लेबल।</li>
+<li>एक किट = कार्ड + उसी Kit ID वाले स्टिकर + उसी Kit ID वाला लेबल, एक पैकेट में। Kit ID हर QR के नीचे छपी है।</li>
+${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
+</ul>${links.join("")}
+<p style="color:#999;font-size:12px;margin-top:14px">LiveCard.in · एडमिन पैनल से भेजा गया · admin@livecard.in</p></div>`;
+  const text = `LiveCard किट प्रिंट · बैच ${b.batch_no} · ${d.total} किट\n` + Array.from({ length: d.parts }, (_, i) => `${SELF()}?kb=${b.print_token}&p=${i + 1}&f=zip`).join("\n");
+  const subject = `${b.test ? "TEST · " : ""}LiveCard किट प्रिंट · ${b.batch_no} · ${d.total} किट`;
+  const from = { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard" };
+  if (pr) {
+    await brevo(String(k), { ...from, to: String(pr.email).trim(), toName: pr.shop || pr.name || "Printer", subject, html, text, files });
+    try { await brevo(String(k), { ...from, to: admin, toName: "LiveCard Admin", subject: "कॉपी: " + subject + " · " + (pr.shop || pr.name), html: `<p style="font:14px Arial">यह मेल प्रिंटर <b>${esc(pr.shop || pr.name)}</b> (${esc(pr.email)}) को भेजा गया।</p>` + html, text }); } catch (e) { console.log("admin copy", String(e)); }
+    await sb.from("lc_kit_batches").update({ sent_at: new Date().toISOString(), sent_to: (pr.shop || pr.name || "") + " <" + String(pr.email).trim() + ">" }).eq("id", b.id);
+    await sb.from("lc_kit_audit").insert({ action: "batch_sent", obj: b.batch_no, data: { printer: pr.id, by: uid, kits: d.total } });
+    return { ok: true, to: pr.shop || pr.name, files: files.length };
+  }
+  await brevo(String(k), { ...from, to: admin, toName: "LiveCard Admin", subject, html, text, files });
+  await sb.from("lc_kit_batches").update({ mailed_admin_at: new Date().toISOString() }).eq("id", b.id);
+  return { ok: true, to: admin, files: files.length };
+}
+async function isAdmin(req: Request): Promise<string | null> {
+  const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!tok) return null;
+  const u = await sb.auth.getUser(tok);
+  if (u.error || !u.data?.user) return null;
+  const { data: r } = await sb.from("studio_roles").select("role").eq("user_id", u.data.user.id).eq("role", "admin").maybeSingle();
+  return r ? u.data.user.id : null;
+}
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (req.method === "GET") return download(new URL(req.url)).catch((e) => { console.log("dl", String((e as Error)?.stack || e)); return page("फ़ाइल नहीं बन पाई, थोड़ी देर बाद दोबारा खोलें।", 500); });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  let b: any = {};
+  try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  try {
+    const key = req.headers.get("x-lc-key");
+    if (key) {
+      const { data: c } = await sb.from("lc_print_cfg").select("fn_key").eq("id", 1).maybeSingle();
+      if (!c || c.fn_key !== key) return json({ error: "denied" }, 403);
+      if (b.action === "send_admin") return json(await send(Number(b.batch) || 0, "admin", null));
+      return json({ error: "action" }, 400);
+    }
+    const uid = await isAdmin(req);
+    if (!uid) return json({ error: "admin" }, 403);
+    if (b.action === "send") return json(await send(Number(b.batch) || 0, b.to === "printer" ? "printer" : "admin", uid));
+    return json({ error: "action" }, 400);
+  } catch (e) {
+    console.log("lc-kit-print", String((e as Error)?.stack || e));
+    return json({ error: "server", detail: String((e as Error)?.message || e).slice(0, 200) }, 500);
+  }
+});
