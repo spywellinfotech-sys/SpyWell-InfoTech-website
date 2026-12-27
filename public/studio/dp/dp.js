@@ -351,7 +351,7 @@
   EM.growth = function (c, R, t, th) {
     glow(c, R * 1.2, th.acc, 0.22);
     var H = [0.35, 0.55, 0.78, 1.05];
-    for (var i = 0; i < 4; i++) { var h = R * H[i] * eo(k(t, 0.2 + i * 0.15, 1.0 + i * 0.15)); c.fillStyle = i === 3 ? th.acc : 'rgba(255,255,255,.85)'; rr(c, -R * 0.8 + i * R * 0.42, R * 0.6 - h, R * 0.3, h, R * 0.05); c.fill(); }
+    for (var i = 0; i < 4; i++) { var h = R * H[i] * (0.35 + 0.65 * eo(k(t, i * 0.15, 0.8 + i * 0.15))); c.fillStyle = i === 3 ? th.acc : 'rgba(255,255,255,.85)'; rr(c, -R * 0.8 + i * R * 0.42, R * 0.6 - h, R * 0.3, h, R * 0.05); c.fill(); }
     var p = eo(k(t, 0.8, 1.8)); c.strokeStyle = th.acc; c.lineWidth = R * 0.06; c.lineCap = 'round'; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(-R * 0.85, R * 0.1); var px = -R * 0.85 + p * R * 1.75, py = R * 0.1 - p * R * 0.9; c.lineTo(-R * 0.3, -R * 0.05); if (p > 0.4) c.lineTo(Math.min(px, R * 0.2), Math.max(py, -R * 0.2)); if (p > 0.6) c.lineTo(px, py); c.stroke();
     if (p > 0.9) { c.fillStyle = th.acc; c.save(); c.translate(R * 0.9, -R * 0.8); c.rotate(-0.8); c.beginPath(); c.moveTo(R * 0.14, 0); c.lineTo(-R * 0.1, -R * 0.12); c.lineTo(-R * 0.1, R * 0.12); c.closePath(); c.fill(); c.restore(); }
@@ -374,27 +374,27 @@
     var ey = tall ? H * 0.295 : H * 0.265, ER = (tall ? 270 : 165) * s;
     var vg = c.createRadialGradient(W / 2, ey, 0, W / 2, ey, W * 0.75); vg.addColorStop(0, hexA(th.light ? '#ffffff' : acc, th.light ? 0.6 : 0.18)); vg.addColorStop(1, hexA(th.light ? '#ffffff' : '#000000', th.light ? 0 : 0.25)); c.fillStyle = vg; c.fillRect(0, 0, W, H);
     if (th.ring) { c.save(); c.translate(W / 2, ey); c.rotate(t * 0.08); c.strokeStyle = hexA(acc, 0.16); c.lineWidth = 2 * s; for (var r = 1; r <= 3; r++) { c.beginPath(); c.arc(0, 0, ER * (1.15 + r * 0.32), 0, 6.28); c.stroke(); } for (var q = 0; q < 36; q++) { c.rotate(0.1745); c.beginPath(); c.arc(0, -ER * 2.11, 4 * s, 0, 6.28); c.fillStyle = hexA(acc, 0.22); c.fill(); } c.restore(); }
-    particles(c, W, H, t, th, s, k(t, 0, 0.8));
+    particles(c, W, H, t, th, s, 0.5 + 0.5 * k(t, 0, 0.8));
     // thin inner frame
     c.strokeStyle = hexA(th.light ? acc : '#ffffff', th.light ? 0.35 : 0.22); c.lineWidth = 3 * s; rr(c, 22 * s, 22 * s, W - 44 * s, H - 44 * s, 34 * s); c.stroke();
     // top: date pill + LiveCard stamp
-    var tp = eo(k(t, 0.3, 1.0)); c.globalAlpha = tp; c.font = '700 ' + (tall ? 32 : 28) * s + 'px ' + BF;
+    var tp = 0.6 + 0.4 * eo(k(t, 0, 0.8)); c.globalAlpha = tp; c.font = '700 ' + (tall ? 32 : 28) * s + 'px ' + BF;
     var dt = DP.dateText(e.d), dw = c.measureText(dt).width + 44 * s, dh = (tall ? 58 : 52) * s, dx = 50 * s, dy = (tall ? 70 : 52) * s;
     c.fillStyle = hexA(th.light ? '#ffffff' : '#000000', th.light ? 0.75 : 0.28); rr(c, dx, dy, dw, dh, dh / 2); c.fill();
     c.fillStyle = th.light ? ink : '#ffffff'; c.fillText(dt, dx + 22 * s, dy + dh * 0.68);
     if (spec.A && spec.A.stamp) { var ss = (tall ? 130 : 108) * s; c.drawImage(spec.A.stamp, W - ss - 44 * s, dy - 10 * s, ss, ss); }
     c.globalAlpha = 1;
     // emblem
-    var ep = eb(k(t, 0.1, 1.1)), bob = Math.sin(t * 1.6) * 6 * s;
-    c.save(); c.translate(W / 2, ey + bob); c.scale(ep, ep); c.globalAlpha = cl(ep * 1.4); (EM[th.em] || EM.sunrise)(c, ER, t, th); c.restore(); c.globalAlpha = 1;
+    var ep = 0.82 + 0.18 * eb(k(t, 0, 1.0)), bob = Math.sin(t * 1.6) * 6 * s;
+    c.save(); c.translate(W / 2, ey + bob); c.scale(ep, ep); c.globalAlpha = 1; (EM[th.em] || EM.sunrise)(c, ER, t, th); c.restore(); c.globalAlpha = 1;
     // headline
     var hy = tall ? H * 0.535 : H * 0.53, maxW = W - 150 * s;
     var hf = fit(c, e.h, maxW, 2, (tall ? 104 : 86) * s, 46 * s, HF, '');
     var lh = hf.f * 1.22;
     hf.L.forEach(function (ln, i) {
-      var p = eo(k(t, 0.65 + i * 0.15, 1.35 + i * 0.15)); if (p <= 0) return;
-      c.save(); c.globalAlpha = p; c.font = hf.f + 'px ' + HF; c.textAlign = 'center';
-      var y = hy + i * lh + (1 - p) * 40 * s, tw = c.measureText(ln).width;
+      var p = eo(k(t, i * 0.12, 0.7 + i * 0.12));
+      c.save(); c.globalAlpha = 0.75 + 0.25 * p; c.font = hf.f + 'px ' + HF; c.textAlign = 'center';
+      var y = hy + i * lh + (1 - p) * 24 * s, tw = c.measureText(ln).width;
       var hg = c.createLinearGradient(W / 2 - tw / 2, 0, W / 2 + tw / 2, 0);
       if (th.light) { hg.addColorStop(0, ink); hg.addColorStop(1, ink); } else { hg.addColorStop(0, '#ffffff'); hg.addColorStop(1, acc); }
       c.shadowColor = th.light ? 'rgba(255,255,255,.6)' : 'rgba(0,0,0,.35)'; c.shadowBlur = 14 * s; c.fillStyle = hg; c.fillText(ln, W / 2, y);
@@ -403,7 +403,7 @@
       c.restore();
     });
     // divider + message
-    var mp = eo(k(t, 1.3, 2.0)), my = hy + (hf.L.length - 1) * lh + (tall ? 70 : 52) * s;
+    var mp = eo(k(t, 0.7, 1.4)), my = hy + (hf.L.length - 1) * lh + (tall ? 70 : 52) * s;
     c.globalAlpha = mp; c.fillStyle = acc; c.save(); c.translate(W / 2, my - (tall ? 22 : 18) * s); c.fillRect(-60 * s * mp, -2 * s, 120 * s * mp, 4 * s); c.rotate(0.785); c.fillRect(-7 * s, -7 * s, 14 * s, 14 * s); c.restore();
     var mf = fit(c, spec.msg || '', W - 190 * s, tall ? 4 : 3, (tall ? 44 : 36) * s, 26 * s, BF, '500');
     c.fillStyle = th.light ? ink : 'rgba(255,255,255,.94)'; c.textAlign = 'center'; c.font = '500 ' + mf.f + 'px ' + BF;
@@ -414,7 +414,7 @@
     c.restore();
   };
   function footer(c, W, H, t, s, tall, th, spec) {
-    var p = eb(k(t, 1.8, 2.7)); if (p <= 0) return;
+    var p = eb(k(t, 1.2, 2.0)); if (p <= 0) return;
     var fh = (tall ? 230 : 172) * s, fw = W - 100 * s, fx = 50 * s, fy = H - fh - (tall ? 110 : 50) * s + (1 - p) * 80 * s;
     c.save(); c.globalAlpha = cl(p * 1.3);
     c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 30 * s; c.shadowOffsetY = 10 * s; c.fillStyle = 'rgba(255,255,255,.96)'; rr(c, fx, fy, fw, fh, 30 * s); c.fill();
