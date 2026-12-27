@@ -929,7 +929,7 @@
     setTimeout(fitBk, 60); setTimeout(fitBk, 700); try { window.addEventListener('resize', fitBk); } catch (x) {}
     w.appendChild(sc); var hint = el('div', 'fl-hint', '👆 ' + P('कार्ड टैप करें, पलटेगा', 'Tap the card to flip')); w.appendChild(hint);
     var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), emx = V.email(f.email), row = el('div', 'fl-ics');
-    var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, f.address, f.city].filter(Boolean).join(', '))) : '';
+    var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, fullAddr(f, ['city'])].filter(Boolean).join(', '))) : '';
     function ic(lbl, href, key, bg, sym, fg) { if (!href) return; var a = actA(link('', '', href), key); a.setAttribute('aria-label', lbl); var b = el('span', '', SOCSVG[sym] ? '' : sym); if (SOCSVG[sym]) b.innerHTML = SOCSVG[sym].replace(/width="22" height="22"/, 'width="26" height="26"'); b.style.cssText = 'width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:800 20px system-ui,sans-serif;color:' + (fg || '#fff') + ';background:' + bg + ';box-shadow:0 3px 8px rgba(0,0,0,.3)'; a.appendChild(b); a.appendChild(el('small', '', lbl)); a.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:3px;color:inherit;text-decoration:none;font-size:11px;font-weight:700;width:58px'; row.appendChild(a); }
     ic(P('कॉल', 'Call'), tel && 'tel:+91' + tel, 'call', '#0f9d58', '📞');
     extraPh(f).forEach(function (x) { ic(P(x[1], x[2]), x[4], 'call', x[0] === 'landline' ? '#5f6b7a' : '#0b8a4a', x[5]); });
@@ -981,7 +981,7 @@
     [['in', f.linkedin, '#0a66c2'], ['ig', f.instagram, 'linear-gradient(45deg,#f9a03a,#e1306c,#7a3fd1)'], ['yt', ytLink(f), '#e00'], ['fb', f.facebook, '#1877f2']].forEach(function (x) { var u = V.url(x[1]); if (!u) return; var a = link('pf-sc', x[0], u); a.style.background = x[2]; if (SOCSVG[x[0]]) { a.innerHTML = SOCSVG[x[0]]; a.setAttribute('aria-label', ({ ig: 'Instagram', yt: 'YouTube', fb: 'Facebook' })[x[0]] || ''); a.style.display = 'inline-flex'; a.style.alignItems = 'center'; a.style.justifyContent = 'center'; } soc.appendChild(a); });
     if (soc.children.length) { bd.appendChild(el('div', 'pf-fu', P('फ़ॉलो करें', 'Follow Us'))); bd.appendChild(soc); }
     var q2 = el('div', 'pf-2');
-    var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, f.address, f.city].filter(Boolean).join(', '))) : '';
+    var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, fullAddr(f, ['city'])].filter(Boolean).join(', '))) : '';
     if (mpu) q2.appendChild(actA(link('pf-chat', '📍 ' + P('लोकेशन', 'Location'), mpu), 'location'));
     var rvp = reviewBox(f, P);
     if (q2.children.length) bd.appendChild(q2);
