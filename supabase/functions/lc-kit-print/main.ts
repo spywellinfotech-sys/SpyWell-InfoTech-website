@@ -79,7 +79,7 @@ for (const [k] of KIT_CHECK) if (!FILES[k]) throw new Error("kit file missing in
 async function data(token: string, part: number) {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
   if (t.length < 24) return null;
-  const { data: b } = await sb.from("lc_kit_batches").select("id,batch_no,qty,test,type_id,print_token").eq("print_token", t).maybeSingle();
+  const { data: b } = await sb.from("lc_kit_batches").select("id,batch_no,qty,test,type_id,print_token,note").eq("print_token", t).maybeSingle();
   if (!b) return null;
   const { data: ty } = await sb.from("lc_kit_types").select("code,name,kit_price,pvc,nfc,stickers").eq("id", b.type_id).maybeSingle();
   const { data: all } = await sb.from("lc_kits").select("id,kit_code,serial").eq("batch_id", b.id).order("serial").limit(5000);
@@ -203,12 +203,37 @@ async function download(u: URL): Promise<Response> {
   const d = await data(u.searchParams.get("kb") || "", p);
   if (!d) return page("यह लिंक नहीं मिला। LiveCard से संपर्क करें: admin@livecard.in", 404);
   if (f === "zip") return await zipOf(Object.keys(FILES).map((k) => ({ url: `${SELF()}?kb=${d.b.print_token}&p=${d.p}&f=${k}`, name: fname(d, k) })), `${d.b.batch_no}${d.parts > 1 ? "-part" + d.p : ""}-print-files.zip`);
+  if (f === "mail") return new Response(mailHtml(d.b, d, true), { headers: { ...cors, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }); // preview of the printer mail text, no mail sent
   if (!FILES[f]) return page("Wrong link", 400);
   const x = await file(d, f);
   return new Response(x.bytes, { headers: { ...cors, "Content-Type": x.type, "Content-Disposition": `${u.searchParams.get("view") === "1" ? "inline" : "attachment"}; filename="${fname(d, f)}"`, "Cache-Control": "no-store" } });
 }
+function mailHtml(b: any, d: any, attached: boolean): string {
+  const note = String(b.note || "").trim();
+  const ty = d.ty || {}, perKit = (ty.pvc || 0) + (ty.nfc || 0), nCards = d.total * (perKit || 1);
+  const links: string[] = [];
+  for (let p = 1; p <= d.parts; p++) {
+    const base = `${SELF()}?kb=${b.print_token}&p=${p}`;
+    links.push(`<p style="margin:12px 0 4px"><b>${d.parts > 1 ? "हिस्सा " + p + " (किट " + ((p - 1) * PART + 1) + "-" + Math.min(p * PART, d.total) + ")" : "फ़ाइलें"}</b></p>` +
+      `<p style="margin:0 0 8px"><a href="${esc(base + "&f=zip")}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">⬇️ सब फ़ाइलें एक ZIP में</a></p>` +
+      Object.keys(FILES).map((f) => `<div style="margin:2px 0">• <a href="${esc(base + "&f=" + f)}">${esc(FILES[f].label)}</a></div>`).join(""));
+  }
+  return `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
+<h2 style="color:#d4141c;margin:0 0 6px">🖨 LiveCard किट प्रिंट · बैच ${esc(b.batch_no)}</h2>
+<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर, 1 टेबल स्टैंड, 1 दीवार स्टिकर और लिफ़ाफ़े का 1 स्टिकर)। ${attached ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
+<ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
+<li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
+<li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
+<li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)।</li>
+<li>टेबल स्टैंड 3 x 4 इंच और दीवार स्टिकर 4 x 6 इंच: हर किट का 1-1, उसी Kit ID के QR के साथ (गोल कोने)।</li>
+<li>लिफ़ाफ़े का स्टिकर: 4 x 3.1 इंच, कार्ड के पीछे वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (जैसे ${esc(d.rows?.[0]?.code || "")})। इस पर कोई QR नहीं जो कार्ड खोले।</li>
+<li>एक किट = कार्ड + उसी Kit ID वाले 5 स्टिकर, टेबल स्टैंड और दीवार स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
+${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
+</ul>${note ? `<div style="margin:12px 0;padding:12px 14px;border:2px solid #d4141c;border-radius:12px;background:#fff5f5"><b style="color:#d4141c">LiveCard का संदेश / Message from LiveCard:</b><br>${esc(note).replace(/\n/g, "<br>")}</div>` : ""}${links.join("")}
+<p style="color:#999;font-size:12px;margin-top:14px">LiveCard.in · एडमिन पैनल से भेजा गया · admin@livecard.in</p></div>`;
+}
 async function send(batchId: number, to: string, uid: string | null) {
-  const { data: b } = await sb.from("lc_kit_batches").select("id,batch_no,print_token,test").eq("id", batchId).maybeSingle();
+  const { data: b } = await sb.from("lc_kit_batches").select("id,batch_no,print_token,test,note").eq("id", batchId).maybeSingle();
   if (!b) return { error: "batch" };
   if (to === "printer" && b.test) return { error: "test_batch" };
   const d = await data(b.print_token, 1);
@@ -227,14 +252,6 @@ async function send(batchId: number, to: string, uid: string | null) {
     if (!p || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(p.email || "").trim())) return { error: "printer_email" };
     pr = p;
   }
-  const ty = d.ty || {}, perKit = (ty.pvc || 0) + (ty.nfc || 0), nCards = d.total * (perKit || 1);
-  const links: string[] = [];
-  for (let p = 1; p <= d.parts; p++) {
-    const base = `${SELF()}?kb=${b.print_token}&p=${p}`;
-    links.push(`<p style="margin:12px 0 4px"><b>${d.parts > 1 ? "हिस्सा " + p + " (किट " + ((p - 1) * PART + 1) + "-" + Math.min(p * PART, d.total) + ")" : "फ़ाइलें"}</b></p>` +
-      `<p style="margin:0 0 8px"><a href="${esc(base + "&f=zip")}" style="display:inline-block;background:#d4141c;color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px">⬇️ सब फ़ाइलें एक ZIP में</a></p>` +
-      Object.keys(FILES).map((f) => `<div style="margin:2px 0">• <a href="${esc(base + "&f=" + f)}">${esc(FILES[f].label)}</a></div>`).join(""));
-  }
   // build every file of part 1 first (one at a time, CPU limit): if any item is missing or fails, nothing is mailed
   const got: { name: string; bytes: Uint8Array }[] = [];
   for (const [f, nm] of KIT_CHECK) {
@@ -247,19 +264,7 @@ async function send(batchId: number, to: string, uid: string | null) {
   }
   const files: { name: string; bytes: Uint8Array }[] = [];
   if (d.total <= 10 && got.reduce((a, x) => a + x.bytes.length, 0) <= 9 * 1048576) files.push(...got);
-  const html = `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
-<h2 style="color:#d4141c;margin:0 0 6px">🖨 LiveCard किट प्रिंट · बैच ${esc(b.batch_no)}</h2>
-<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर, 1 टेबल स्टैंड, 1 दीवार स्टिकर और लिफ़ाफ़े का 1 स्टिकर)। ${files.length ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
-<ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
-<li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
-<li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
-<li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)।</li>
-<li>टेबल स्टैंड 3 x 4 इंच और दीवार स्टिकर 4 x 6 इंच: हर किट का 1-1, उसी Kit ID के QR के साथ (गोल कोने)।</li>
-<li>लिफ़ाफ़े का स्टिकर: 4 x 3.1 इंच, कार्ड के पीछे वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (LC-PV-000001)। इस पर कोई QR नहीं जो कार्ड खोले।</li>
-<li>एक किट = कार्ड + उसी Kit ID वाले 5 स्टिकर, टेबल स्टैंड और दीवार स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
-${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
-</ul>${links.join("")}
-<p style="color:#999;font-size:12px;margin-top:14px">LiveCard.in · एडमिन पैनल से भेजा गया · admin@livecard.in</p></div>`;
+  const html = mailHtml(b, d, files.length > 0);
   const text = `LiveCard किट प्रिंट · बैच ${b.batch_no} · ${d.total} किट\n` + Array.from({ length: d.parts }, (_, i) => `${SELF()}?kb=${b.print_token}&p=${i + 1}&f=zip`).join("\n");
   const subject = `${b.test ? "TEST · " : ""}LiveCard किट प्रिंट · ${b.batch_no} · ${d.total} किट`;
   const from = { fromEmail: c?.from_email || "admin@livecard.in", fromName: c?.from_name || "LiveCard" };
