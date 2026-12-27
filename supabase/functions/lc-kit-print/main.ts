@@ -63,11 +63,11 @@ const PART = 10; // kits per file (edge CPU limit)
 const FILES: Record<string, { label: string; name: string }> = {
   front: { label: "1. कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
   back: { label: "1. कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
-  stickers: { label: "2. QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 6 स्टिकर, उसी Kit ID के)", name: "qr-stickers-1.5x2in" },
-  wall: { label: "3. दीवार स्टिकर 4x6 इंच (हर किट का 1, उसी Kit ID का)", name: "wall-sticker-4x6in" },
-  labels: { label: "4. लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच (कार्ड वाला डिज़ाइन, कंपनी का पता और किट नंबर; कोई किट QR नहीं)", name: "envelope-stickers-4in" },
-  tsticker: { label: "6. टेबल स्टिकर (QR) 3x4 इंच (हर किट का 1, उसी Kit ID का)", name: "table-sticker-qr-3x4in" },
-  tcard: { label: "6. टेबल स्टिकर (कार्ड डिज़ाइन) 3 इंच चौड़ा (हर किट का 1)", name: "table-sticker-card-3in" },
+  stickers: { label: "2. QR स्टिकर 1.5x2 इंच, A4 शीट पर (हर किट के 6, उसी Kit ID के)", name: "qr-stickers-1.5x2in" },
+  wall: { label: "3. दीवार स्टिकर 4x6 इंच, A4 शीट पर (हर किट का 1, उसी Kit ID का)", name: "wall-sticker-4x6in" },
+  labels: { label: "4. लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच, A4 शीट पर (कार्ड वाला डिज़ाइन, कंपनी का पता और किट नंबर; कोई किट QR नहीं)", name: "envelope-stickers-4in" },
+  tsticker: { label: "6. टेबल स्टिकर (QR) 3x4 इंच, A4 शीट पर (हर किट का 1, उसी Kit ID का)", name: "table-sticker-qr-3x4in" },
+  tcard: { label: "6. टेबल स्टिकर (कार्ड डिज़ाइन) 3 इंच चौड़ा, A4 शीट पर (हर किट का 1)", name: "table-sticker-card-3in" },
   list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
 };
 const kitUrl = (kid: string) => SITE + "/" + kid;
@@ -194,6 +194,48 @@ async function buildTent(d: any, a: any): Promise<Uint8Array> {
   return await doc.save();
 }
 
+// John 27 Dec 2026: "Paper waste na ho Alag alag size ke sticker alag alag page pe banao", "A4 size pe banao": every sticker size is
+// ganged on its own A4 sheets (portrait, piece turned 90 deg when that fits more), pieces in kit order, crop marks in the margin.
+// pieces: { bytes (pdf), page, times }; bleed: the piece's bleed in pt (pieces with bleed touch, trim marks inset by it); gap between
+// pieces without bleed.
+async function gang(pieces: { bytes: Uint8Array; page: number; times: number; tag?: string }[], o: { title: string; bleed: number; gap: number }): Promise<Uint8Array> {
+  const SW = 595.28, SH = 841.89, M = 22; // A4, 22 pt margin for marks and caption
+  const doc = await PDFDocument.create(); doc.setTitle("LiveCard " + o.title + " (A4)"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
+  const fr = await doc.embedFont(StandardFonts.Helvetica), K = rgb(0, 0, 0);
+  const emb = new Map<Uint8Array, any[]>();
+  const list: { ep: any; tag: string }[] = [];
+  for (const pc of pieces) {
+    if (!emb.has(pc.bytes)) { const src = await PDFDocument.load(pc.bytes); emb.set(pc.bytes, await doc.embedPdf(pc.bytes, src.getPageIndices())); }
+    const ep = emb.get(pc.bytes)![pc.page];
+    for (let k = 0; k < pc.times; k++) list.push({ ep, tag: pc.tag || "" });
+  }
+  if (!list.length) { doc.addPage([SW, SH]); return await doc.save(); }
+  const w0 = list[0].ep.width, h0 = list[0].ep.height, g = o.gap;
+  const fit = (w: number, h: number) => ({ c: Math.floor((SW - 2 * M + g) / (w + g)), r: Math.floor((SH - 2 * M + g) / (h + g)) });
+  const a = fit(w0, h0), b = fit(h0, w0), rot = b.c * b.r > a.c * a.r;
+  const { c: C, r: R } = rot ? b : a, w = rot ? h0 : w0, h = rot ? w0 : h0, per = Math.max(1, C * R), sheets = Math.ceil(list.length / per);
+  const gw = C * w + (C - 1) * g, gh = R * h + (R - 1) * g, x0 = (SW - gw) / 2, yTop = (SH + gh) / 2;
+  for (let s = 0; s < sheets; s++) {
+    const pg = doc.addPage([SW, SH]), items = list.slice(s * per, (s + 1) * per);
+    items.forEach((it, i) => {
+      const c = i % C, r = Math.floor(i / C), x = x0 + c * (w + g), y = yTop - (r + 1) * h - r * g;
+      if (rot) pg.drawPage(it.ep, { x: x + w, y, width: h, height: w, rotate: degrees(90) });
+      else pg.drawPage(it.ep, { x, y, width: w, height: h });
+    });
+    // crop marks at every trim line, outside the grid
+    const used = Math.ceil(items.length / C), L = 9, off = 3, bl = o.bleed;
+    const xs: number[] = [], ys: number[] = [];
+    for (let c = 0; c < C; c++) { const x = x0 + c * (w + g); xs.push(x + bl, x + w - bl); }
+    for (let r = 0; r < used; r++) { const y = yTop - (r + 1) * h - r * g; ys.push(y + bl, y + h - bl); }
+    const yb = yTop - used * h - (used - 1) * g;
+    for (const x of xs) { pg.drawLine({ start: { x, y: yTop + off }, end: { x, y: yTop + off + L }, thickness: 0.3, color: K }); pg.drawLine({ start: { x, y: yb - off }, end: { x, y: yb - off - L }, thickness: 0.3, color: K }); }
+    for (const y of ys) { pg.drawLine({ start: { x: x0 - off, y }, end: { x: x0 - off - L, y }, thickness: 0.3, color: K }); pg.drawLine({ start: { x: x0 + gw + off, y }, end: { x: x0 + gw + off + L, y }, thickness: 0.3, color: K }); }
+    const tags = items.map((it) => it.tag).filter(Boolean), cap = `LiveCard · ${o.title} · A4 sheet ${s + 1}/${sheets} · ${items.length} pcs` + (tags.length ? ` · ${tags[0]}${tags.length > 1 && tags[tags.length - 1] !== tags[0] ? " to " + tags[tags.length - 1] : ""}` : "");
+    pg.drawText(cap, { x: M, y: 8, size: 6.5, font: fr, color: rgb(0.4, 0.4, 0.45) });
+  }
+  return await doc.save();
+}
+
 async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: string }> {
   if (f === "list") {
     const csv = ["kit,kit_id,card,qr_link,nfc_write_link"].concat(d.rows.flatMap((r: any) => r.cards.map((c: any) => [r.code, c.kid, c.item + " " + String(c.kind).toUpperCase(), kitUrl(c.kid), c.kind === "nfc" ? kitUrl(c.kid) + "?n=1" : ""].join(",")))).join("\n");
@@ -206,30 +248,29 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
   const backPdf = async () => await addAppQr(lib(), await buildCardPdf(lib(), { front, back, fontXB, fontB, cards: plain, lcid: "", noFront: true }), { url: SITE + "/getapp/", fontXB });
   if (f === "back") return { bytes: await backPdf(), type: "application/pdf" };
   if (f === "stickers") {
-    // one sticker per kit is built, then placed side by side as many times as the kit has stickers (all the same Kit ID)
-    const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit stickers"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
-    const SW = 450 * 72 / 300 + 3 * 72 / 25.4, SH = 600 * 72 / 300 + 3 * 72 / 25.4;
+    // one sticker per kit is built and placed as many times as the kit has stickers (all the same Kit ID), ganged on A4
+    const pcs = [];
     for (const r of d.rows) {
       const ns = Math.max(r.stickers || 0, Number(d.ty?.stickers) || 0); if (!r.kid || ns < 1) continue;
-      const one = await buildMobileStickerPdf(lib(), { fontXB, fontB, logo, title: "LiveCard", url: kitUrl(r.kid), lcid: "", n: 1 });
-      const [ep] = await doc.embedPdf(one, [0]), pg = doc.addPage([SW * ns, SH]);
-      for (let k = 0; k < ns; k++) pg.drawPage(ep, { x: k * SW, y: 0, width: SW, height: SH });
+      pcs.push({ bytes: await buildMobileStickerPdf(lib(), { fontXB, fontB, logo, title: "LiveCard", url: kitUrl(r.kid), lcid: "", n: 1 }), page: 0, times: ns, tag: r.code });
     }
-    return { bytes: await doc.save(), type: "application/pdf" };
+    return { bytes: await gang(pcs, { title: "QR stickers 1.5 x 2 in", bleed: 1.5 * 72 / 25.4, gap: 0 }), type: "application/pdf" };
   }
   if (f === "tsticker" || f === "wall") {
     // John 26 Dec 2026: "WALL Sticker 4*6 Table stand sticker 3*4 nhi h": one of each per kit, same design as the named-card printer files
     const out: Uint8Array[] = [], wIn = f === "wall" ? 4 : 3, hIn = f === "wall" ? 6 : 4; // tsticker = the 3x4 table sticker
-    for (const r of d.rows) if (r.kid) out.push(await buildQrPdf(lib(), { fontXB, fontB, logo, wIn, hIn, title: "LiveCard", url: kitUrl(r.kid), lcid: "" }));
-    return { bytes: await merge(out), type: "application/pdf" };
+    const pcs = [];
+    for (const r of d.rows) if (r.kid) pcs.push({ bytes: await buildQrPdf(lib(), { fontXB, fontB, logo, wIn, hIn, title: "LiveCard", url: kitUrl(r.kid), lcid: "" }), page: 0, times: 1, tag: r.code });
+    return { bytes: await gang(pcs, { title: f === "wall" ? "wall stickers 4 x 6 in" : "table stickers (QR) 3 x 4 in", bleed: 0, gap: 6 }), type: "application/pdf" };
   }
   if (f === "tcard") {
     // printer's sheet item 6, second piece: the card design (card back with the app QR) as a landscape sticker 3 in wide (+1.5 mm bleed)
     const bp = await backPdf(), src = await PDFDocument.load(bp), sp = src.getPage(0), w = sp.getWidth(), h = sp.getHeight();
     const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit table sticker (card design)"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
     const [ep] = await doc.embedPdf(bp, [0]), s2 = (3 * 72 + 2 * 1.5 * 72 / 25.4) / h;
-    for (const r of d.rows) { if (!r.kid) continue; const pg = doc.addPage([h * s2, w * s2]); pg.drawPage(ep, { x: h * s2, y: 0, width: w * s2, height: h * s2, rotate: degrees(90) }); }
-    return { bytes: await doc.save(), type: "application/pdf" };
+    const pg = doc.addPage([h * s2, w * s2]); pg.drawPage(ep, { x: h * s2, y: 0, width: w * s2, height: h * s2, rotate: degrees(90) });
+    const one = await doc.save(), n = d.rows.filter((r: any) => r.kid).length;
+    return { bytes: await gang([{ bytes: one, page: 0, times: n, tag: "" }], { title: "table stickers (card design) 3 in", bleed: 1.5 * 72 / 25.4, gap: 0 }), type: "application/pdf" };
   }
   if (f === "labels") {
     // John 26 Dec 2026: "Ek envelope pe upar sticker lagana hai", "card pe jo back side pe design hai vo lagwa do", "KIT KA QR nhi",
@@ -257,7 +298,8 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
       pg.drawText(addr, { x: L, y: 17.5, size: az, font: fr, color: MUT });
       pg.drawText("admin@livecard.in  ·  www.livecard.in", { x: L, y: 9, size: 6.6, font: fb, color: RED });
     }
-    return { bytes: await doc.save(), type: "application/pdf" };
+    const all = await doc.save(), kits = d.rows.map((r: any) => r.code);
+    return { bytes: await gang(kits.map((c: string, i: number) => ({ bytes: all, page: i, times: 1, tag: c })), { title: "envelope stickers 4 x 3.1 in", bleed: 1.5 * 72 / 25.4, gap: 0 }), type: "application/pdf" };
   }
   const csv = ["kit,kit_id,card,qr_link,nfc_write_link"].concat(d.rows.flatMap((r: any) => r.cards.map((c: any) => [r.code, c.kid, c.item + " " + String(c.kind).toUpperCase(), kitUrl(c.kid), c.kind === "nfc" ? kitUrl(c.kid) + "?n=1" : ""].join(",")))).join("\n");
   return { bytes: new TextEncoder().encode("\ufeff" + csv), type: "text/csv; charset=utf-8" };
@@ -288,7 +330,7 @@ function mailHtml(b: any, d: any, attached: boolean): string {
 <p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 6} QR स्टिकर, 1 दीवार स्टिकर, लिफ़ाफ़े का 1 स्टिकर और 2 टेबल स्टिकर)। ${attached ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
 <ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
 <li>1. कार्ड: PVC, 54 x 86 mm, 2 mm bleed, हर किट 1। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है। पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
-<li>2. QR स्टिकर 1.5 x 2 इंच: हर पेज एक किट के ${ty.stickers ?? 6} स्टिकर (गोल कोने)।</li>
+<li>सब स्टिकर A4 शीट पर हैं, हर साइज़ की अलग फ़ाइल, किनारे पर कटिंग के निशान। किट के क्रम में लगे हैं, हर स्टिकर पर उसका Kit ID या किट नंबर है।</li>\n<li>2. QR स्टिकर 1.5 x 2 इंच: हर किट के ${ty.stickers ?? 6} (गोल कोने)।</li>
 <li>3. दीवार स्टिकर 4 x 6 इंच: हर किट का 1, उसी Kit ID के QR के साथ।</li>
 <li>4. लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच: कार्ड वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (जैसे ${esc(d.rows?.[0]?.code || "")}), कोई QR नहीं। लिफ़ाफ़ा 10 x 4.5 इंच।</li>
 <li>5. टेबल स्टैंड शीट (11.5 x 3 इंच): इसकी फ़ाइल नहीं है।</li>
