@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>आज का पोस्ट · LiveCard</title><meta name="robots" content="noindex">
+<meta property="og:title" content="आज का खास पोस्ट · LiveCard"><meta property="og:description" content="हर दिन का त्योहार और खास दिन, आपके नाम-नंबर के साथ एनिमेटेड पोस्ट।"><meta property="og:image" content="https://livecard.in/studio/vicard-icon.png">
+<link rel="icon" href="/studio/vicard-icon.png">
+<link rel="preload" href="/studio/dp/f/hind-devanagari-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/studio/dp/f/rozha-one-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+:root{--red:#d4141c;--wine:#8b1a2b;--ink:#1d1d26;--mut:#6b6b78;--line:#ececf2;--bg:#f6f6fa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Hind,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 4px 18px rgba(139,26,43,.25)}
+.top a{display:flex;color:#fff;text-decoration:none}.top h1{margin:0;font-size:19px;font-weight:700;flex:1}.top small{opacity:.85;font-size:12px}
+main{max-width:980px;margin:0 auto;padding:12px 12px 60px}
+@media(min-width:900px){main{display:grid;grid-template-columns:400px 1fr;gap:18px;align-items:start}#pvbox{position:sticky;top:80px}}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:66px;padding:7px 4px 6px;border-radius:16px;background:#fff;border:1.5px solid var(--line);text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;position:relative}
+.day b{display:block;font-size:20px;line-height:1.1}.day span{display:block;font-size:11px;color:var(--mut)}.day i{display:block;font-style:normal;font-size:10.5px;line-height:1.2;color:var(--red);font-weight:700;margin-top:3px;height:26px;overflow:hidden}
+.day.sp::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,#ffb300,#d4141c)}
+.day.on{background:linear-gradient(135deg,#d4141c,#8b1a2b);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(212,20,28,.3);transform:translateY(-2px)}.day.on span,.day.on i{color:#ffe3e3}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(20,20,40,.04)}
+.occ{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:700 13px Hind,sans-serif;cursor:pointer;transition:all .15s}
+.chip.on{background:#fff1f1;border-color:var(--red);color:var(--red)}
+.pv{display:flex;justify-content:center;background:radial-gradient(circle at 50% 30%,#fff,#f0f0f6);border-radius:18px;padding:12px}
+#cv{display:block;border-radius:16px;box-shadow:0 14px 34px rgba(20,20,40,.22);background:#222;max-width:100%}
+.seg{display:flex;background:#f1f1f6;border-radius:14px;padding:4px;margin:12px 0 4px}.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:11px;font:700 13.5px Hind,sans-serif;color:var(--mut);cursor:pointer}.seg button.on{background:#fff;color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+h3{margin:0 0 8px;font-size:15px}.k{color:var(--mut);font-size:13px}
+.who{display:flex;gap:12px;align-items:center}.who .ph{width:52px;height:52px;border-radius:50%;background:#fbe4e5 center/cover;flex:none;display:flex;align-items:center;justify-content:center;color:var(--red);font-weight:700;font-size:22px;border:2px solid #fff;box-shadow:0 0 0 2px #f3c6c8}
+.who b{display:block;font-size:15.5px}.who small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.lnk{border:0;background:none;color:var(--red);font:700 13.5px Hind,sans-serif;cursor:pointer;padding:6px 0}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:9px 0 3px}input.t{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:500 15px Hind,sans-serif;color:var(--ink);background:#fff}
+input.t:focus{outline:none;border-color:var(--red)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.sw:first-of-type{border-top:0}
+.tg{position:relative;width:46px;height:26px;flex:none}.tg input{opacity:0;width:0;height:0}.tg span{position:absolute;inset:0;border-radius:99px;background:#d9d9e3;transition:.2s;cursor:pointer}.tg span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg input:checked+span{background:var(--red)}.tg input:checked+span::after{transform:translateX(20px)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;padding:14px 16px;font:700 16px Hind,sans-serif;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.btn:active{transform:scale(.98)}.btn svg{width:22px;height:22px;flex:none}
+.b1{background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 10px 24px rgba(212,20,28,.28);position:relative;overflow:hidden}
+.b1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sh 3.2s ease-in-out infinite}
+@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.b2{background:#fff;color:var(--red);border:1.5px solid #f1c3c5;margin-top:9px}
+.wa{background:#25d366;color:#fff;box-shadow:0 8px 20px rgba(37,211,102,.3)}
+.sv{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.prog{height:10px;border-radius:99px;background:#f1f1f6;overflow:hidden;margin:12px 0 6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb300,#d4141c);border-radius:99px;transition:width .2s}
+#res video,#res img{display:block;width:100%;max-width:360px;margin:6px auto 4px;border-radius:14px;background:#111}
+.note{background:#fff8e6;border:1px solid #ffe2a6;border-radius:12px;padding:9px 11px;font-size:13px;margin-top:8px}
+.login{background:linear-gradient(135deg,#fff5f5,#fff);border:1.5px dashed #f1c3c5}
+.adm{border:1.5px solid #ffe2a6;background:#fffdf6}
+.cap{white-space:pre-wrap;background:#f7f7fb;border-radius:12px;padding:10px 12px;font-size:13px;color:#33333d;max-height:150px;overflow:auto}
+[hidden]{display:none!important}
+</style>
+<script src="/studio/lc-play.js?v=2"></script>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/dp/days.js?v=1"></script>
+<script src="/studio/dp/dp.js?v=1"></script>
+<script src="/studio/vendor/mp4-muxer.min.js"></script>
+</head><body>
+<div class="top"><a href="/studio/" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>आज का पोस्ट<br><small id="tsub">हर दिन का खास पोस्ट, आपके नाम के साथ</small></h1></div>
+<main>
+ <div id="pvbox">
+  <div class="days" id="days"></div>
+  <div class="card">
+   <div class="occ" id="occ"></div>
+   <div class="pv"><canvas id="cv"></canvas></div>
+   <div class="seg" id="fmt"><button data-f="tall" class="on">स्टेटस / रील (9:16)</button><button data-f="sq">पोस्ट (1:1)</button></div>
+   <div class="occ" id="msgs" style="margin:8px 0 0"></div>
+  </div>
+ </div>
+ <div>
+  <div class="card login" id="login" hidden>
+   <h3>अपने नाम और नंबर वाला पोस्ट बनाइए</h3>
+   <div class="k">लॉगिन करते ही आपके LiveCard से नाम, नंबर, फ़ोटो और कार्ड का लिंक पोस्ट पर अपने आप लग जाएगा।</div>
+   <button class="btn b1" id="b-login" style="margin-top:10px">लॉगिन करें</button>
+  </div>
+  <div class="card" id="whoc" hidden>
+   <h3>पोस्ट पर आपकी जानकारी</h3>
+   <div class="who"><div class="ph" id="w-ph"></div><div style="flex:1;min-width:0"><b id="w-n"></b><small id="w-b"></small><small id="w-m"></small></div></div>
+   <button class="lnk" id="w-ed">जानकारी बदलें</button>
+   <div id="w-form" hidden>
+    <label class="f">नाम</label><input class="t" id="f-n" maxlength="40">
+    <label class="f">दुकान / काम</label><input class="t" id="f-b" maxlength="50">
+    <label class="f">मोबाइल</label><input class="t" id="f-m" maxlength="15" inputmode="tel">
+    <div class="k" style="margin-top:6px">यह बदलाव सिर्फ़ इस पोस्ट के लिए है, आपका कार्ड नहीं बदलेगा।</div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="sw"><div><b>फ़ोटो / लोगो दिखाएँ</b><div class="k">आपके कार्ड वाली फ़ोटो</div></div><label class="tg"><input type="checkbox" id="o-ph" checked><span></span></label></div>
+   <div class="sw"><div><b>हल्का संगीत</b><div class="k">वीडियो में धीमी धुन</div></div><label class="tg"><input type="checkbox" id="o-mu" checked><span></span></label></div>
+   <div class="sw adm" id="admrow" hidden style="border-radius:12px;padding:9px 10px;margin-top:6px"><div><b>LiveCard ब्रांड वाला पोस्ट</b><div class="k">एडमिन: LiveCard के पेज और ग्रुप के लिए</div></div><label class="tg"><input type="checkbox" id="o-br"><span></span></label></div>
+  </div>
+  <div class="card">
+   <button class="btn b1" id="b-vid"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg>एनिमेटेड वीडियो बनाएँ</button>
+   <button class="btn b2" id="b-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>फ़ोटो वाला पोस्ट</button>
+   <div id="pg" hidden><div class="prog"><i id="pgi"></i></div><div class="k" id="pgt">आपके फ़ोन पर वीडियो बन रहा है…</div></div>
+   <div id="res" hidden></div>
+  </div>
+  <div class="card"><h3>कैप्शन</h3><div class="cap" id="cap"></div><button class="lnk" id="b-cap">कैप्शन कॉपी करें</button></div>
+  <div class="card" id="adml" hidden><a class="lnk" href="/studio/dailyposts/" style="text-decoration:none">एडमिन: पूरे साल का कैलेंडर और रोज़ का नोटिफ़िकेशन</a></div>
+ </div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var Q=new URLSearchParams(location.search),TODAY=DP.today(),S={d:Q.get('d')&&/^\d{4}-\d\d-\d\d$/.test(Q.get('d'))?Q.get('d'):TODAY,i:0,m:0,f:'tall',who:{},photo:null,brand:false,admin:false,user:null,busy:false};
+var A=null,cv=$('cv'),ctx=cv.getContext('2d'),t0=performance.now(),WAI='<svg viewBox="0 0 24 24"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+function entries(){return DP.forDate(S.d)}
+function E(){var L=entries();return L[Math.min(S.i,L.length-1)]}
+function MSG(){var e=E(),m=e.m||[];return m[Math.min(S.m,m.length-1)]||''}
+function spec(forExport){var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link,photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
+/* day strip: today + 13 */
+function strip(){var b=$('days');b.textContent='';var d0=DP.parse(TODAY);
+ var list=[];for(var i=0;i<14;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);list.push(DP.ymd(d))}
+ if(list.indexOf(S.d)<0)list.unshift(S.d);
+ list.forEach(function(ds){var d=DP.parse(ds),L=DP.forDate(ds),sp=!L[0].gm,el=document.createElement('div');el.className='day'+(sp?' sp':'')+(ds===S.d?' on':'');
+  el.innerHTML='<span></span><b></b><i></i>';el.children[0].textContent=ds===TODAY?'आज':DP.WD[d.getDay()].slice(0,3);el.children[1].textContent=d.getDate();el.children[2].textContent=sp?L[0].t:'सुप्रभात';
+  el.onclick=function(){S.d=ds;S.i=0;S.m=0;strip();sel();clearRes();hit('view')};b.appendChild(el);if(ds===S.d)setTimeout(function(){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}},50)})}
+function sel(){var L=entries(),o=$('occ');o.textContent='';if(L.length>1)L.forEach(function(e,i){var c=document.createElement('button');c.className='chip'+(i===S.i?' on':'');c.textContent=e.gm?'सुप्रभात':e.t;c.onclick=function(){S.i=i;S.m=0;sel();clearRes()};o.appendChild(c)});o.hidden=L.length<2;
+ var m=$('msgs');m.textContent='';(E().m||[]).forEach(function(x,i){var c=document.createElement('button');c.className='chip'+(i===S.m?' on':'');c.textContent='संदेश '+(i+1);c.onclick=function(){S.m=i;sel();clearRes()};m.appendChild(c)});
+ $('tsub').textContent=DP.dateText(S.d);cap();t0=performance.now()}
+function cap(){$('cap').textContent=DP.caption(spec())}
+/* live preview */
+function size(){var tall=S.f==='tall',vw=Math.min(window.innerWidth-60,380),w=tall?Math.min(vw,300):Math.min(vw,340),h=tall?w*16/9:w,dpr=Math.min(window.devicePixelRatio||1,2);
+ cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+function loop(){if(!document.hidden&&A&&!S.busy){var t=((performance.now()-t0)/1000)%(DP.DUR+1.5);DP.draw(ctx,cv.width,cv.height,Math.min(t,DP.DUR),spec())}requestAnimationFrame(loop)}
+document.querySelectorAll('#fmt button').forEach(function(b){b.onclick=function(){S.f=b.dataset.f;document.querySelectorAll('#fmt button').forEach(function(x){x.classList.toggle('on',x===b)});size();t0=performance.now();clearRes()}});
+['o-ph','o-br'].forEach(function(id){$(id).onchange=function(){if(id==='o-br')S.brand=$(id).checked;cap();clearRes();t0=performance.now()}});
+/* who */
+function showWho(){var w=S.who;$('w-n').textContent=w.name||'अपना नाम जोड़ें';$('w-b').textContent=w.biz||'';$('w-m').textContent=[w.mob,w.link].filter(Boolean).join(' · ');
+ var ph=$('w-ph');if(S.photo&&w.pu){ph.style.backgroundImage='url("'+w.pu.replace(/"/g,'')+'")';ph.textContent=''}else{ph.style.backgroundImage='';ph.textContent=(w.name||'L').trim().charAt(0).toUpperCase()}}
+$('w-ed').onclick=function(){var f=$('w-form');f.hidden=!f.hidden;$('f-n').value=S.who.name||'';$('f-b').value=S.who.biz||'';$('f-m').value=S.who.mob||''};
+['f-n','f-b','f-m'].forEach(function(id){$(id).oninput=function(){S.who.name=$('f-n').value.trim();S.who.biz=$('f-b').value.trim();S.who.mob=$('f-m').value.replace(/[^\d +]/g,'').trim();
+ try{localStorage.setItem('lc_dp_who',JSON.stringify({name:S.who.name,biz:S.who.biz,mob:S.who.mob,u:S.user&&S.user.id}))}catch(e){}showWho();cap();clearRes()}});
+/* making the file */
+function fname(ext){return 'LiveCard-'+E().id+'-'+S.d+'.'+ext}
+function clearRes(){var r=$('res');if(!S.busy){r.hidden=true;r.textContent=''}}
+async function safe(fn){try{return await fn()}catch(e){if(S.photo&&/taint|insecure|SecurityError/i.test(String(e&&(e.name+e.message)))){S.photo=null;showWho();return await fn()}throw e}}
+$('b-vid').onclick=async function(){if(S.busy)return;S.busy=true;var b=this;b.disabled=true;$('b-img').disabled=true;$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर वीडियो बन रहा है… यह पेज खुला रखें';
+ var tall=S.f==='tall',W=720,H=tall?1280:720,mu=$('o-mu').checked,blob=null,prog=function(p){$('pgi').style.width=Math.round(p*100)+'%'};
+ try{blob=await safe(function(){return DP.mp4(spec(true),W,H,prog,mu)})}catch(e){console.warn('mp4',e);blob=null}
+ if(!blob){try{$('pgt').textContent='वीडियो बन रहा है… स्क्रीन चालू रखें (7 सेकंड)';blob=await safe(function(){return DP.record(spec(true),W,H,prog,mu)})}catch(e){console.warn('rec',e);blob=null}}
+ S.busy=false;b.disabled=false;$('b-img').disabled=false;$('pg').hidden=true;
+ if(!blob||!blob.size){var sb=await safe(function(){return DP.still(spec(true),1080,tall?1920:1080)});show(sb,fname('jpg'),'image/jpeg','इस फ़ोन में वीडियो नहीं बन पाया, इसलिए फ़ोटो वाला पोस्ट बना दिया है।');return}
+ var type=(blob.type||'video/mp4').split(';')[0];show(blob,fname(type.indexOf('webm')>-1?'webm':'mp4'),type,type.indexOf('webm')>-1?'यह वीडियो WEBM में बना है। WhatsApp न ले तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।':'');hit('video')};
+$('b-img').onclick=async function(){if(S.busy)return;var tall=S.f==='tall';try{var b=await safe(function(){return DP.still(spec(true),1080,tall?1920:1080)});show(b,fname('jpg'),'image/jpeg','');hit('photo')}catch(e){alert('फ़ोटो नहीं बन पाई। दोबारा कोशिश करें।')}};
+function show(blob,fn,type,warn){var r=$('res');r.hidden=false;r.textContent='';var ok=document.createElement('div');ok.style.cssText='font-weight:700;color:#0a7a3b;margin-top:12px;text-align:center';ok.textContent=type.indexOf('video')===0?'आपका वीडियो तैयार है':'आपका पोस्ट तैयार है';r.appendChild(ok);
+ var url=URL.createObjectURL(blob),m;if(type.indexOf('video')===0){m=document.createElement('video');m.controls=true;m.playsInline=true;m.loop=true;m.muted=true;m.autoplay=true;m.src=url}else{m=document.createElement('img');m.src=url;m.alt='पोस्ट'}r.appendChild(m);
+ var row=document.createElement('div');row.className='row2';r.appendChild(row);
+ var sh=document.createElement('button');sh.className='btn wa';sh.innerHTML=WAI+'<span>WhatsApp / शेयर</span>';row.appendChild(sh);
+ var sv=document.createElement('button');sv.className='btn sv';sv.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span>फ़ोन में सेव</span>';row.appendChild(sv);
+ var st=document.createElement('div');st.className='k';st.style.cssText='margin-top:8px;text-align:center';r.appendChild(st);
+ if(warn){var n=document.createElement('div');n.className='note';n.textContent=warn;r.appendChild(n)}
+ var NV=window.ViNative,URI='',saving=null,capt=DP.caption(spec());
+ function b64(){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)})}
+ function nsave(){if(saving)return saving;saving=b64().then(function(d){var u='';try{u=NV.saveFile(d,fn,type)||''}catch(e){}if(!u&&type==='image/jpeg'&&NV.save){try{u=NV.save(d,fn.replace(/\.jpg$/,''))||''}catch(e){}}URI=u;return u});return saving}
+ sv.onclick=async function(){if(NV&&(NV.saveFile||NV.save)){st.textContent='फ़ोन में सेव हो रहा है…';var u=await nsave();st.textContent=u?'फ़ोन में सेव हो गया (Downloads/LiveCard या Pictures)':'सेव नहीं हो पाया, दोबारा कोशिश करें';hit('save');return}
+  var l=document.createElement('a');l.href=url;l.download=fn;document.body.appendChild(l);l.click();l.remove();st.textContent='डाउनलोड हो गया';hit('save')};
+ sh.onclick=async function(){hit('share');try{navigator.clipboard&&navigator.clipboard.writeText(capt).catch(function(){})}catch(e){}
+  if(NV&&(NV.saveFile||NV.save)&&(NV.shareFile||NV.shareFileText||NV.shareImgText)){st.textContent='शेयर खुल रहा है…';var u=URI||await nsave();if(u){try{if(type==='image/jpeg'&&NV.shareImgText&&!/Download/i.test(u))NV.shareImgText(u,capt);else if(NV.shareFileText)NV.shareFileText(u,type,capt);else NV.shareFile(u,type);st.textContent='WhatsApp चुनें, फिर स्टेटस या किसी को भेजें';return}catch(e){}}}
+  try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:capt});st.textContent='';return}}catch(e){if(e&&e.name==='AbortError')return}
+  st.textContent='इस ब्राउज़र में सीधा शेयर नहीं होता। फ़ाइल डाउनलोड हो रही है, फिर WhatsApp में स्टेटस या चैट से गैलरी में चुनें।';sv.onclick()};
+ r.scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('b-cap').onclick=function(){var t=DP.caption(spec());function done(){$('b-cap').textContent='कॉपी हो गया';setTimeout(function(){$('b-cap').textContent='कैप्शन कॉपी करें'},1800)}
+ try{if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){fb()});return}}catch(e){}fb();function fb(){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(e){}x.remove();done()}};
+/* light usage count (one small call, no personal data) */
+var HIT={};function hit(k){if(!window.__sb||HIT[k+S.d])return;HIT[k+S.d]=1;try{window.__sb.rpc('lc_dp_hit',{p_kind:k,p_day:S.d}).then(function(){},function(){})}catch(e){}}
+$('b-login').onclick=function(){try{sessionStorage.setItem('lc_go','today')}catch(e){}location.href='/studio/?go=today'};
+/* start */
+strip();sel();size();window.addEventListener('resize',function(){size()});
+Promise.all([DP.fonts(),DP.assets()]).then(function(r){A=r[1];loop()});
+(async function(){
+ var sb=null;try{sb=window.__sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}})}catch(e){}
+ var u=null;try{var ss=sb&&await sb.auth.getSession();u=ss&&ss.data&&ss.data.session&&ss.data.session.user}catch(e){}
+ hit('view');
+ if(!u){$('login').hidden=false;cap();return}
+ S.user=u;$('whoc').hidden=false;
+ try{var ad=await sb.rpc('studio_is_admin');if(ad&&ad.data===true){S.admin=true;$('admrow').hidden=false;$('adml').hidden=false}}catch(e){}
+ var f={},dd=null;try{var d=await sb.from('studio_designs').select('slug,status,content_json').eq('user_id',u.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(5);
+  var L=(d.data||[]);dd=L.filter(function(x){return x.status==='published'})[0]||L[0]||null;f=(dd&&dd.content_json&&dd.content_json.fields)||{}}catch(e){}
+ var pf={};try{var p=await sb.from('studio_profiles').select('full_name,phone').eq('id',u.id).maybeSingle();pf=p.data||{}}catch(e){}
+ var slug=dd&&dd.status==='published'&&dd.slug?String(dd.slug).replace(/^lc(?=\d{6,7}$)/i,'LC'):'';
+ S.who={name:String(f.name||pf.full_name||'').trim().slice(0,40),biz:String(f.business||f.company||'').trim().slice(0,50),mob:String(f.mobile||pf.phone||'').replace(/\D/g,'').slice(-10),link:slug?'livecard.in/v/'+slug:'livecard.in'};
+ try{var sv=JSON.parse(localStorage.getItem('lc_dp_who')||'null');if(sv&&sv.u===u.id){if(sv.name)S.who.name=sv.name;if(sv.biz!=null)S.who.biz=sv.biz;if(sv.mob)S.who.mob=sv.mob}}catch(e){}
+ var im=(dd&&dd.content_json&&dd.content_json.images)||{},pu=(im.photo&&im.photo.url)||(im.logo&&im.logo.url)||'';
+ if(/^https:\/\//.test(pu)){S.who.pu=pu;var pi=await DP.img(pu,true);if(pi){S.photo=pi}}
+ showWho();cap();t0=performance.now()
+})();
+})();
+</script>
+<script src="/studio/app-update.js?v=11" defer></script>
+</body></html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>रोज़ का पोस्ट · एडमिन · LiveCard</title><meta name="robots" content="noindex">
+<link rel="icon" href="/studio/vicard-icon.png">
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+200C-200D,U+25CC}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+:root{--red:#d4141c;--ink:#1d1d26;--mut:#6b6b78;--line:#ececf2}
+*{box-sizing:border-box}html,body{margin:0;background:#f6f6fa;color:var(--ink);font:500 15px/1.45 Hind,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff}
+.top a{display:flex;color:#fff}.top h1{margin:0;font-size:18px;flex:1}
+main{max-width:900px;margin:0 auto;padding:12px 12px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}.k{color:var(--mut);font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}@media(min-width:620px){.seg{grid-template-columns:repeat(4,1fr)}}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 8px;font:700 14px Hind,sans-serif;cursor:pointer;color:var(--ink);text-align:left}
+.seg button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}
+.seg button.on{border-color:var(--red);background:#fff4f4;color:var(--red)}
+.btn{border:0;border-radius:14px;padding:12px 14px;font:700 15px Hind,sans-serif;cursor:pointer;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;width:100%}
+.btn.alt{background:#fff;color:var(--red);border:1.5px solid #f1c3c5;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:700;font-size:12px}td.n{text-align:right;font-weight:700}
+.mon{margin:14px 0 6px;font-weight:700;color:var(--red)}
+.dl{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.dl .d{flex:none;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#fff1f1,#fff7e6);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:17px;line-height:1;color:var(--red)}
+.dl .d small{font-size:10px;color:var(--mut);font-weight:500;margin-top:2px}.dl b{display:block;font-size:14.5px}.dl span{font-size:12px;color:var(--mut)}
+.dl.past{opacity:.45}.dl.now .d{background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff}.dl.now .d small{color:#ffe3e3}
+.msg{margin-top:8px;font-size:13.5px}.ok{color:#0a7a3b}.er{color:#b00020}
+[hidden]{display:none!important}
+</style>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/dp/days.js?v=1"></script>
+<script src="/studio/dp/dp.js?v=1"></script>
+</head><body>
+<div class="top"><a href="/studio/admin/" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>रोज़ का खास पोस्ट</h1></div>
+<main>
+ <div class="card" id="deny" hidden>यह पेज सिर्फ़ एडमिन के लिए है। <a href="/studio/">लॉगिन करें</a></div>
+ <div id="app" hidden>
+  <div class="card">
+   <h2>हर सुबह 8 बजे का नोटिफ़िकेशन</h2>
+   <div class="k">ऐप वाले यूज़र को रोज़ सुबह उस दिन का पोस्ट बनाने का नोटिफ़िकेशन जाता है। टैप करते ही उनका नाम-नंबर वाला पोस्ट उनके फ़ोन पर बनता है। <span id="devs"></span></div>
+   <div class="seg" id="mode">
+    <button data-m="off">बंद<small>किसी को नहीं</small></button>
+    <button data-m="test">टेस्ट<small>सिर्फ़ एडमिन को</small></button>
+    <button data-m="special">खास दिनों पर<small>त्योहार और खास दिन</small></button>
+    <button data-m="all">हर दिन<small>खास दिन + सुप्रभात</small></button>
+   </div>
+   <div class="msg" id="mmsg"></div>
+   <button class="btn alt" id="b-test">अभी मुझे टेस्ट नोटिफ़िकेशन भेजें</button>
+   <div class="msg" id="tmsg"></div>
+  </div>
+  <div class="card"><h2>पिछले 14 दिन</h2><table><thead><tr><th>दिन</th><th>नोटिफ़िकेशन</th><th style="text-align:right">खोला</th><th style="text-align:right">वीडियो</th><th style="text-align:right">फ़ोटो</th><th style="text-align:right">शेयर</th></tr></thead><tbody id="st"></tbody></table></div>
+  <div class="card"><h2>पूरे साल का कैलेंडर</h2><div class="k">किसी दिन पर टैप करें: उस दिन का पोस्ट खुलेगा। वहाँ "LiveCard ब्रांड वाला पोस्ट" चालू करके LiveCard के पेज और ग्रुप के लिए वीडियो बनाएँ।</div><div id="cal"></div></div>
+ </div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}});
+var ML={off:'नोटिफ़िकेशन बंद हैं।',test:'अभी सिर्फ़ एडमिन को रोज़ सुबह 8 बजे नोटिफ़िकेशन जाएगा।',special:'त्योहार और खास दिनों पर सभी ऐप यूज़र को सुबह 8 बजे नोटिफ़िकेशन जाएगा।',all:'हर दिन सुबह 8 बजे सभी ऐप यूज़र को नोटिफ़िकेशन जाएगा।'};
+function cal(){var b=$('cal'),T=DP.today(),last='',D=window.DP_DATA.days,seen={};
+ D.forEach(function(e){if(seen[e.d])return;seen[e.d]=1;var d=DP.parse(e.d),m=DP.MON[d.getMonth()]+' '+d.getFullYear();if(m!==last){var h=document.createElement('div');h.className='mon';h.textContent=m;b.appendChild(h);last=m}
+  var all=D.filter(function(x){return x.d===e.d}).map(function(x){return x.t}),a=document.createElement('a');a.className='dl'+(e.d<T?' past':'')+(e.d===T?' now':'');a.href='/studio/today/?d='+e.d;
+  a.innerHTML='<div class="d"></div><div><b></b><span></span></div>';a.children[0].textContent=d.getDate();var sm=document.createElement('small');sm.textContent=DP.WD[d.getDay()].slice(0,3);a.children[0].appendChild(sm);a.querySelector('b').textContent=all[0];a.querySelector('span').textContent=all.slice(1).join(' · ');b.appendChild(a)})}
+async function load(){var r=await sb.rpc('lc_dp_admin');if(r.error){$('deny').hidden=false;return}$('app').hidden=false;var d=r.data||{};
+ document.querySelectorAll('#mode button').forEach(function(x){x.classList.toggle('on',x.dataset.m===d.mode)});$('mmsg').textContent=ML[d.mode]||'';$('devs').textContent='अभी '+(d.devices||0)+' यूज़र के फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू हैं।';
+ var by={};(d.stats||[]).forEach(function(s){(by[s.d]=by[s.d]||{})[s.kind]=s.n});var lg={};(d.log||[]).forEach(function(l){lg[l.d]=l});
+ var tb=$('st');tb.textContent='';var t=DP.parse(DP.today());for(var i=0;i<14;i++){var dd=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=DP.ymd(dd),s=by[k]||{},l=lg[k],tr=document.createElement('tr');
+  [dd.getDate()+' '+DP.MON[dd.getMonth()].slice(0,3),l?({test:'टेस्ट',special:'सभी को',all:'सभी को'}[l.mode]||l.mode):'-',s.view||0,s.video||0,s.photo||0,s.share||0].forEach(function(v,j){var td=document.createElement('td');td.textContent=v;if(j>1)td.className='n';tr.appendChild(td)});tb.appendChild(tr)}}
+document.querySelectorAll('#mode button').forEach(function(x){x.onclick=async function(){if((x.dataset.m==='all'||x.dataset.m==='special')&&!confirm('सभी ऐप यूज़र को रोज़ सुबह नोटिफ़िकेशन जाएगा। चालू करें?'))return;var r=await sb.rpc('lc_dp_admin_set',{p_mode:x.dataset.m});if(r.error){$('mmsg').textContent='बदल नहीं पाया: '+r.error.message;return}load()}});
+$('b-test').onclick=async function(){var b=this;b.disabled=true;var r=await sb.rpc('lc_dp_admin_test');b.disabled=false;var m=$('tmsg');
+ if(r.error){m.className='msg er';m.textContent='नहीं भेज पाया: '+r.error.message;return}
+ if(r.data===0){m.className='msg er';m.textContent='आपके फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू नहीं हैं। ऐप खोलकर नोटिफ़िकेशन की अनुमति दें।';return}
+ if(r.data===-1){m.className='msg er';m.textContent='10 मिनट में 3 टेस्ट हो गए। थोड़ी देर बाद भेजें।';return}
+ m.className='msg ok';m.textContent='भेज दिया। ऐप में 15 मिनट के अंदर नोटिफ़िकेशन आ जाएगा।'};
+cal();
+sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}load()});
+})();
+</script>
+</body></html>
