@@ -294,6 +294,14 @@
   function fmtDate(v) { if (!V.date(v)) return ''; var p = v.split('-'); if (CARDL === 'pa') { var dd = new Date(+p[0], +p[1] - 1, +p[2]); return PA_D[dd.getDay()] + ', ' + (+p[2]) + ' ' + PA_M[+p[1] - 1] + ' ' + p[0]; } try { return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(LOC[CARDL] || 'hi-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return p[2] + '-' + p[1] + '-' + p[0]; } }
   function fmtTime(v) { if (!V.time(v)) return ''; var h = +v.slice(0, 2), m = v.slice(3); if (CARDL === 'en' || (CARDL !== 'hi' && !TW[CARDL])) return ((h % 12) || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM'); var w = TW[CARDL] || TW.hi, s = h < 12 ? w[0] : h < 16 ? w[1] : h < 19 ? w[2] : w[3]; return s + ' ' + ((h % 12) || 12) + ':' + m + ' ' + w[4]; }
   function maps(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+  // John 27 Dec 2026: "Mere card me pincode show nahi ho raha" -> full address = address, city, state + " - PIN" (skips parts already written in the address, cleans stray commas).
+  function fullAddr(f, keys) {
+    var a = String((f && f.address) || '').replace(/\s*\n\s*/g, ', ').replace(/\s*,(\s*,)+/g, ',').replace(/[\s,]+$/, '').replace(/^[\s,]+/, '').trim(), low = a.toLowerCase(), bits = a ? [a] : [];
+    (keys || ['city', 'state']).forEach(function (k) { var v = String((f && f[k]) || '').trim(); if (v && low.indexOf(v.toLowerCase()) < 0) bits.push(v); });
+    var out = bits.join(', '), pn = String((f && f.pin) || '').replace(/\s+/g, '');
+    if (/^[0-9]{6}$/.test(pn) && out.replace(/\s+/g, '').indexOf(pn) < 0) out += (out ? ' - ' : '') + pn;
+    return out;
+  }
 
   /* Tolerant normaliser: whatever is stored, the renderer only sees this safe shape. */
   var SVI = [[/repair|रिपेयर|मरम्मत|service|सर्विस|fix/i, '🛠️'], [/deliver|डिलीवरी|transport|ट्रांसपोर्ट|shipping|supply|सप्लाई/i, '🚚'], [/wholesale|थोक|bulk|trade|ट्रेड/i, '📦'], [/sale|बिक्री|buy|shop|दुकान|retail/i, '🛒'], [/design|डिज़ाइन|print|प्रिंट/i, '🎨'], [/consult|सलाह|advice|training|class|कोचिंग|शिक्षा/i, '🎓'], [/install|फिटिंग|इंस्टॉल|construction|निर्माण/i, '🏗️'], [/food|खाना|catering|कैटरिंग|restaurant|होटल/i, '🍽️'], [/medic|दवा|health|हेल्थ|clinic/i, '💊'], [/car|गाड़ी|taxi|टैक्सी|vehicle/i, '🚗'], [/home|घर|property|प्रॉपर्टी|land|ज़मीन/i, '🏠'], [/online|web|app|software|digital|डिजिटल/i, '💻'], [/charcoal|कोयला|wood|लकड़ी|coal/i, '🔥']], SVD = ['⭐', '✅', '💼', '📌', '🎯', '🌟'];
@@ -548,7 +556,7 @@
     extraPh(f).forEach(function (x) { L.push((x[0] === 'landline' ? 'TEL;TYPE=WORK,VOICE:' : 'TEL;TYPE=CELL:') + x[4].replace(/^tel:/, '')); });
     if (em) L.push('EMAIL:' + vesc(em));
     if (web) L.push('URL:' + web);
-    if (f.address && !compact) L.push('ADR;TYPE=WORK:;;' + vesc(f.address) + ';;;;');
+    if ((f.address || f.city || f.pin) && !compact) L.push('ADR;TYPE=WORK:;;' + vesc(String(f.address || '').replace(/\s*\n\s*/g, ', ').replace(/[\s,]+$/, '')) + ';' + vesc(f.city || '') + ';' + vesc(f.state || '') + ';' + vesc(/^[0-9]{6}$/.test(String(f.pin || '').trim()) ? String(f.pin).trim() : '') + ';India');
     L.push('END:VCARD'); return L.join('\r\n');
   }
   function saveVcard(f) {
@@ -662,7 +670,7 @@
       if (tel) rows.push(['📞', '+91 ' + tel.slice(0, 5) + ' ' + tel.slice(5)]); if (wa && wa !== tel) rows.push(['\u0000wa', 'WhatsApp +91 ' + wa]);
       extraPh(f).forEach(function (x) { rows.push([x[5], x[3]]); });
       if (em) rows.push(['✉️', em]); if (web) rows.push(['🌐', String(web).replace(/^https?:\/\//, '').slice(0, 40)]);
-      if (f.address) wrapText(x, f.address, 620, '400 36px ' + FF, 3).forEach(function (l, i) { rows.push([i ? '' : '📍', l]); });
+      if (f.address) wrapText(x, fullAddr(f), 620, '400 36px ' + FF, 3).forEach(function (l, i) { rows.push([i ? '' : '📍', l]); });
       rows.forEach(function (rw) { if (ty > H - 120) return; x.font = '400 40px ' + FF; if (rw[0] === '\u0000wa') { try { var wp = new Path2D(SOCSVG.wa.split('d="')[1].split('"')[0]); x.save(); x.translate(92, ty - 36); x.scale(42 / 24, 42 / 24); x.fillStyle = '#25D366'; x.fill(wp); x.restore(); } catch (e) { x.fillText('\uD83D\uDCAC', 90, ty); } } else x.fillText(rw[0], 90, ty); x.font = '400 40px ' + FF; x.fillText(rw[1], 160, ty); ty += 62; });
       try { var qc = document.createElement('canvas'); window.StudioQR.draw(qc, unescape(encodeURIComponent(url)), 360); x.fillStyle = '#fff'; x.fillRect(W - 290, H - 290, 230, 230); x.drawImage(qc, W - 285, H - 285, 220, 220); } catch (e) { }
       x.fillStyle = '#5a6a8c'; x.font = '400 30px ' + FF; x.textAlign = 'left'; x.fillText('LiveCard · livecard.in', 90, H - 70);
@@ -803,7 +811,7 @@
     if (f.name) top.appendChild(el('b', 'bz-nm', f.name)); if (f.designation) top.appendChild(el('div', 'bz-ds', f.designation));
     if (f.dealsin) top.appendChild(el('div', 'bz-ds', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin));
     fr.appendChild(top);
-    var tel = V.tel(f.mobile), em = V.email(f.email), web = V.url(f.website) || V.url(f.miniweb), ad = [f.address, f.city].filter(Boolean).join(', ');
+    var tel = V.tel(f.mobile), em = V.email(f.email), web = V.url(f.website) || V.url(f.miniweb), ad = fullAddr(f, ['city']);
     var ls = el('div', 'bz-ls');
     [[tel && ('+91 ' + tel.slice(0, 5) + ' ' + tel.slice(5)), tel && 'tel:+91' + tel], [web && web.replace(/^https?:\/\//, '').replace(/\/$/, ''), web], [ad, ''], [em, em && 'mailto:' + em]].forEach(function (r) {
       if (!r[0]) return; var row = el('div', 'bz-r'); row.appendChild(el('i', 'bz-dot')); row.appendChild(r[1] ? link('', r[0], r[1]) : el('span', '', r[0])); ls.appendChild(row);
@@ -906,7 +914,7 @@
     function ed(n, key) { if (!EDF || !n) return; n.style.outline = '1.5px dashed rgba(255,255,255,.75)'; n.style.outlineOffset = '2px'; n.style.borderRadius = n.style.borderRadius || '6px'; n.style.cursor = 'pointer'; n.title = '✏️'; n.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); EDF(key); }); }
     if (EDF) { Array.prototype.forEach.call(tx.children, function (c) { var k = c.className === 'fl-nm' ? 'name' : c.className === 'fl-co' ? 'business' : (c.textContent === f.designation ? 'designation' : 'dealsin'); ed(c, k); }); ed(fr.querySelector('img.pf-ph') || fr.querySelector('.lc-stw'), 'photo'); ed(fr.querySelector('.fl-lg'), 'photo'); var eh = el('div', '', '✏️ ' + P('कार्ड पर जिस चीज़ को बदलना है उसे दबाएँ', 'Tap any text on the card to edit it')); eh.style.cssText = 'position:absolute;left:0;right:0;top:-2px;text-align:center;font-size:11px;font-weight:700;opacity:.9'; fr.appendChild(eh); }
     if (d.services.length) { bk.appendChild(el('h4', '', '⚙️ ' + P('प्रोडक्ट और सेवाएँ', 'Products & Services'))); bk.appendChild(el('div', 'fl-svl', d.services.slice(0, 6).map(function (x) { return svName(x); }).join(', ') + (d.services.length > 6 ? ' …' : ''))); var hrl = el('div', 'fl-hr'); hrl.setAttribute('role', 'separator'); try { hrl.style.background = fth[1]; } catch (x) { } bk.appendChild(hrl); }
-    var ad = [f.address, f.city, f.state].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', '); if (ad) { var adp = el('p', '', '📍 ' + ad); bk.appendChild(adp); if (opts && typeof opts.onEditField === 'function') { adp.style.cursor = 'pointer'; adp.addEventListener('click', function (e) { e.stopPropagation(); opts.onEditField('address'); }); } }
+    var ad = fullAddr(f); if (ad) { var adp = el('p', '', '📍 ' + ad); bk.appendChild(adp); if (opts && typeof opts.onEditField === 'function') { adp.style.cursor = 'pointer'; adp.addEventListener('click', function (e) { e.stopPropagation(); opts.onEditField('address'); }); } }
     var em = V.email(f.email), web = V.url(f.website), mini = V.url(f.miniweb);
     var xph = extraPh(f); if (xph.length) { var npl = el('p', ''); xph.forEach(function (x, i) { if (i) npl.appendChild(document.createTextNode('  ')); var na = actA(link('', x[5] + ' ' + x[3], x[4]), 'call'); na.onclick = function (e) { e.stopPropagation(); }; npl.appendChild(na); }); bk.appendChild(npl); }
     if (em || web) { var pl = el('p', ''); if (em) { var ea = link('', '✉️ ' + em, 'mailto:' + em); ea.onclick = function (e) { e.stopPropagation(); }; pl.appendChild(ea); } if (em && web) pl.appendChild(document.createTextNode('  ')); if (web) { var wa0 = link('', '🌐 ' + web.replace(/^https?:\/\//, '').replace(/\/$/, ''), web); wa0.onclick = function (e) { e.stopPropagation(); }; pl.appendChild(wa0); } bk.appendChild(pl); }
@@ -966,7 +974,7 @@
     if (d.services.length) tile('⚙️', P('प्रोडक्ट और सेवाएँ', 'Products & Services'), 's', function (pn) { var w = el('div', 'sr-svs'); d.services.forEach(function (x) { w.appendChild(el('span', 'sr-chip', svName(x))); }); pn.appendChild(w); });
     if (mini) { var tm = link('pf-tile', '', mini); tm.appendChild(el('i', '', isPF(d) ? '💼' : '🌐')); tm.appendChild(el('span', '', isPF(d) ? P('पोर्टफ़ोलियो', 'Portfolio') : P('मिनी वेबसाइट', 'Mini Website'))); tiles.appendChild(actA(tm, 'miniweb')); }
     if (tiles.children.length) { bd.appendChild(tiles); bd.appendChild(panel); var t0 = tb.s || tb.a; if (t0) t0.onclick(); }
-    var ib = el('div', 'pf-info'), ad2 = [f.address, f.city, f.state].filter(Boolean).join(', '), wb2 = web || mini;
+    var ib = el('div', 'pf-info'), ad2 = fullAddr(f), wb2 = web || mini;
     [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); });
     if (ib.children.length) bd.appendChild(ib);
     var soc = el('div', 'pf-soc');
@@ -1111,10 +1119,10 @@
     var yv3 = ytBox(f, T('मेरा वीडियो')); if (yv3) bd.appendChild(yv3);
     if (d.services.length) { var sv = el('div', 'sr-svs'); sv.appendChild(el('div', 'sr-sub', T('सेवाएँ'))); d.services.forEach(function (s) { sv.appendChild(el('span', 'sr-chip', svName(s))); }); bd.appendChild(sv); }
     if (!biz) extraPh(f).forEach(function (x) { var row = el('div', 'sr-row'); row.appendChild(el('small', '', T(x[1]))); row.appendChild(actA(link('', x[3], x[4]), 'call')); bd.appendChild(row); });
-    if (!biz) [['मोबाइल', tel && ('+91 ' + tel)], ['ईमेल', em], ['पता', f.address], ['वेबसाइट', web && web.replace(/^https?:\/\//, '').replace(/\/$/, '')], ['मिनी वेबसाइट', mini && mini.replace(/^https?:\/\//, '').replace(/\/$/, '')]].forEach(function (r) {
+    if (!biz) [['मोबाइल', tel && ('+91 ' + tel)], ['ईमेल', em], ['पता', f.address && fullAddr(f)], ['वेबसाइट', web && web.replace(/^https?:\/\//, '').replace(/\/$/, '')], ['मिनी वेबसाइट', mini && mini.replace(/^https?:\/\//, '').replace(/\/$/, '')]].forEach(function (r) {
       if (!r[1]) return; var row = el('div', 'sr-row'); row.appendChild(el('small', '', T(r[0] === 'मिनी वेबसाइट' && isPF(d) ? 'पोर्टफ़ोलियो' : r[0]))); if (r[0] === 'मोबाइल') row.appendChild(actA(link('', r[1], 'tel:+91' + tel), 'call')); else if (r[0] === 'मिनी वेबसाइट') row.appendChild(actA(link('', r[1], mini), 'miniweb')); else row.appendChild(el('div', '', r[1])); bd.appendChild(row);
     });
-    if (pf) { var ib = el('div', 'pf-info'), ad2 = [f.address, f.city, f.state].filter(Boolean).join(', '), wb2 = V.url(f.website) || V.url(f.miniweb); [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); }); if (ib.children.length) bd.appendChild(ib); }
+    if (pf) { var ib = el('div', 'pf-info'), ad2 = fullAddr(f), wb2 = V.url(f.website) || V.url(f.miniweb); [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); }); if (ib.children.length) bd.appendChild(ib); }
     var soc = el('div', 'sr-soc');
     [['Facebook', f.facebook], ['Instagram', f.instagram], ['YouTube', ytLink(f)], ['LinkedIn', f.linkedin]].forEach(function (s) { var u = V.url(s[1]); if (u) soc.appendChild(link('', s[0], u)); });
     if (soc.children.length) { if (pf) bd.appendChild(el('div', 'pf-fu', T('फ़ॉलो करें'))); bd.appendChild(soc); }
@@ -1366,7 +1374,7 @@
       if (window.StudioQR) { var qw = el('div', ''); qw.style.cssText = 'text-align:center;margin-top:12px'; var qcv = document.createElement('canvas'); qcv.style.cssText = 'width:150px;height:150px;background:#fff;padding:8px;border-radius:12px'; try { StudioQR.draw(qcv, unescape(encodeURIComponent(purl)), 6); qw.appendChild(qcv); qw.appendChild(el('div', 'ws-sd', 'स्कैन करें और पोर्टफोलियो खोलें')); qw.lastChild.style.cssText = 'display:block;font-size:.85em;opacity:.8;margin-top:4px'; ci.appendChild(qw); } catch (e) { } }
     }
     if (!cg.children.length && !soc.children.length) drop(ci);
-    if (mapUrl) { var mi = sec(T('हमें यहाँ खोजें')); if (f.address) mi.appendChild(el('p', 'ws-about', f.address)); if (!opts.demo && f.address) { var fr = el('iframe', 'ws-map'); fr.setAttribute('loading', 'lazy'); fr.setAttribute('title', 'map'); fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade'); fr.src = 'https://maps.google.com/maps?q=' + encodeURIComponent([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', ')) + '&output=embed'; mi.appendChild(fr); } var mb = actA(link('ws-navbtn ws-mapbtn', T('🧭 रास्ता देखें'), mapUrl), 'map'); mi.appendChild(mb); }
+    if (mapUrl) { var mi = sec(T('हमें यहाँ खोजें')); if (f.address) mi.appendChild(el('p', 'ws-about', fullAddr(f))); if (!opts.demo && f.address) { var fr = el('iframe', 'ws-map'); fr.setAttribute('loading', 'lazy'); fr.setAttribute('title', 'map'); fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade'); fr.src = 'https://maps.google.com/maps?q=' + encodeURIComponent([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', ')) + '&output=embed'; mi.appendChild(fr); } var mb = actA(link('ws-navbtn ws-mapbtn', T('🧭 रास्ता देखें'), mapUrl), 'map'); mi.appendChild(mb); }
     if (tel || wa || mapUrl) { var cb = el('div', 'ws-cta'), cin = el('div', 'ws-in'); cin.appendChild(el('h2', '', T('आज ही संपर्क करें'))); var ca = el('div', 'sr-act ws-act'); if (tel) ca.appendChild(actA(link('sr-call', T('📞 कॉल करें'), 'tel:+91' + tel), 'call')); if (wa) ca.appendChild(actA(link('', T('💬 WhatsApp'), 'https://wa.me/91' + wa), 'whatsapp')); if (V.tel(f.sms)) ca.appendChild(actA(link('', T('✉️ मैसेज'), 'sms:+91' + V.tel(f.sms)), 'sms')); if (mapUrl) ca.appendChild(actA(link('', T('📍 लोकेशन'), mapUrl), 'map')); var pyc = payBtn(d, '', 'cursor:pointer;display:flex;align-items:center;justify-content:center;flex:1 1 9em;max-width:12em;min-height:2.8em;padding:.5em 1em;border:0;border-radius:2em;background:var(--bg);color:#0f7a37;font:inherit;font-weight:800'); if (pyc) ca.appendChild(pyc); cin.appendChild(ca); cb.appendChild(cin); root.appendChild(cb); }
     if (typeof opts.onEnquiry === 'function') {
       var es = el('div', 'ws-sec'), ei = el('div', 'ws-in'); ei.appendChild(el('h2', '', T('पूछताछ भेजें'))); ei.appendChild(el('div', 'ws-bar'));
