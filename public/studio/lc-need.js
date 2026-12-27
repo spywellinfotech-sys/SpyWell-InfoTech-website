@@ -166,7 +166,7 @@
       var r = await sb.rpc('lc_my_card_todo'); if (r.error || !Array.isArray(r.data)) return;
       /* 24 Dec 2026: a new account that never made a card (Google login straight from the app, no questions before) gets the same
          required questions, and the card is made from them (LC9999878 joined with 0 cards) */
-      if (!r.data.length) { var cn = await sb.from('studio_designs').select('id', { count: 'exact', head: true }).eq('user_id', user.id); if (cn.error || cn.count > 0) return; await waitFree(); return await create(sb, user); }
+      if (!r.data.length) { var cn = await sb.from('studio_designs').select('id', { count: 'exact', head: true }).eq('user_id', user.id); if (cn.error || cn.count > 0) return; /* 27 Dec 2026: someone who logged in only to save a scanned card is not forced to make a card for 24 h (lc_need_wait, set by the save-on-login step) */ try { if ((+localStorage.getItem('lc_need_wait') || 0) > Date.now()) { window.__lcNeedOn = false; return; } } catch (e) { } await waitFree(); return await create(sb, user); }
       var L = r.data, c = L.filter(function (x) { return x.missing && x.missing.length })[0];
       if (!c) { window.__lcNeedOn = false; return mini(sb, user, L[0]) }
       await waitFree();
