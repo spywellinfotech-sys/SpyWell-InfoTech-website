@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}});
-var ML={off:'नोटिफ़िकेशन बंद हैं।',test:'अभी सिर्फ़ एडमिन को रोज़ सुबह 8 बजे नोटिफ़िकेशन जाएगा।',special:'त्योहार और खास दिनों पर सभी ऐप यूज़र को सुबह 8 बजे नोटिफ़िकेशन जाएगा।',all:'हर दिन सुबह 8 बजे सभी ऐप यूज़र को नोटिफ़िकेशन जाएगा।'};
+var ML={off:'नोटिफ़िकेशन बंद हैं।',test:'टेस्ट: सुबह 8 बजे सिर्फ़ एडमिन को जाएगा। आपके फ़ोन पर पहुँचते ही 9 बजे यह अपने आप सभी ऐप यूज़र के लिए चालू हो जाएगा।',special:'त्योहार और खास दिनों पर सभी ऐप यूज़र को सुबह 8 बजे नोटिफ़िकेशन जाएगा।',all:'हर दिन सुबह 8 बजे सभी ऐप यूज़र को नोटिफ़िकेशन जाएगा।'};
 function cal(){var b=$('cal'),T=DP.today(),last='',D=window.DP_DATA.days,seen={};
  D.forEach(function(e){if(seen[e.d])return;seen[e.d]=1;var d=DP.parse(e.d),m=DP.MON[d.getMonth()]+' '+d.getFullYear();if(m!==last){var h=document.createElement('div');h.className='mon';h.textContent=m;b.appendChild(h);last=m}
   var all=D.filter(function(x){return x.d===e.d}).map(function(x){return x.t}),a=document.createElement('a');a.className='dl'+(e.d<T?' past':'')+(e.d===T?' now':'');a.href='/studio/today/?d='+e.d;
