@@ -61,22 +61,22 @@ const lib = () => ({ PDFDocument, rgb, qrcode, hb });
 
 const PART = 10; // kits per file (edge CPU limit)
 const FILES: Record<string, { label: string; name: string }> = {
-  front: { label: "कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
-  back: { label: "कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
-  stickers: { label: "QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 5 स्टिकर, उसी Kit ID के)", name: "stickers-1.5x2in" },
-  stand: { label: "टेबल स्टैंड (टेंट) खुला 3 x 11.25 इंच, 350 GSM: आगे-पीछे दोनों तरफ़ उसी Kit ID का QR (हर किट का 1)", name: "table-tent-flat-3x11.25in" },
-  standdie: { label: "टेबल स्टैंड की कटिंग/मोड़ गाइड (कट, मोड़ की लाइन, टैब का स्लॉट), स्टैंड फ़ाइल के ठीक बराबर साइज़", name: "table-tent-dieline" },
-  tsticker: { label: "टेबल स्टिकर 3x4 इंच (हर किट का 1, उसी Kit ID का)", name: "table-sticker-3x4in" },
-  wall: { label: "QR दीवार स्टिकर 4x6 इंच (हर किट का 1, उसी Kit ID का)", name: "wall-sticker-4x6in" },
-  labels: { label: "लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच (कार्ड के पीछे वाला डिज़ाइन, कंपनी का पता और किट नंबर; कोई किट QR नहीं)", name: "envelope-stickers-4in" },
+  front: { label: "1. कार्ड आगे (हर कार्ड का अपना QR और Kit ID)", name: "cards-front" },
+  back: { label: "1. कार्ड पीछे (सब कार्ड पर एक जैसा, ऐप डाउनलोड QR के साथ)", name: "card-back" },
+  stickers: { label: "2. QR स्टिकर 1.5x2 इंच (हर पेज एक किट के 6 स्टिकर, उसी Kit ID के)", name: "qr-stickers-1.5x2in" },
+  wall: { label: "3. दीवार स्टिकर 4x6 इंच (हर किट का 1, उसी Kit ID का)", name: "wall-sticker-4x6in" },
+  labels: { label: "4. लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच (कार्ड वाला डिज़ाइन, कंपनी का पता और किट नंबर; कोई किट QR नहीं)", name: "envelope-stickers-4in" },
+  tsticker: { label: "6. टेबल स्टिकर (QR) 3x4 इंच (हर किट का 1, उसी Kit ID का)", name: "table-sticker-qr-3x4in" },
+  tcard: { label: "6. टेबल स्टिकर (कार्ड डिज़ाइन) 3 इंच चौड़ा (हर किट का 1)", name: "table-sticker-card-3in" },
   list: { label: "लिस्ट (CSV): किट, Kit ID, NFC में लिखने का लिंक", name: "list" },
 };
 const kitUrl = (kid: string) => SITE + "/" + kid;
 // John 26 Dec 2026: "Chhute na, aage se". Every item of the old named-card printer job must have a kit version; the build stops if
 // one is missing. Old job: card front, card back, table stand 3x4, wall sticker 4x6, address sticker 4x3, mobile stickers 1.5x2.
 // Address sticker: left out of kits by John ("Kit me address wale sticker nahi banenge"); the envelope sticker carries the company address.
-const KIT_CHECK: [string, string][] = [["front", "कार्ड आगे"], ["back", "कार्ड पीछे"], ["stand", "टेबल स्टैंड (टेंट)"], ["standdie", "टेबल स्टैंड गाइड"], ["tsticker", "टेबल स्टिकर 3x4"], ["wall", "दीवार स्टिकर 4x6"],
-  ["stickers", "मोबाइल/QR स्टिकर 1.5x2"], ["labels", "लिफ़ाफ़े का स्टिकर"], ["list", "लिस्ट"]];
+// John 27 Dec 2026, printer's "One Kit" sheet: "Is Format me pura batch banana hai, 5 no. Ko chhod ke" (no table stand sheet file)
+const KIT_CHECK: [string, string][] = [["front", "कार्ड आगे"], ["back", "कार्ड पीछे"], ["stickers", "QR स्टिकर 1.5x2 (6)"], ["wall", "दीवार स्टिकर 4x6"],
+  ["labels", "लिफ़ाफ़े का स्टिकर"], ["tsticker", "टेबल स्टिकर QR 3x4"], ["tcard", "टेबल स्टिकर कार्ड डिज़ाइन"], ["list", "लिस्ट"]];
 for (const [k] of KIT_CHECK) if (!FILES[k]) throw new Error("kit file missing in FILES: " + k);
 async function data(token: string, part: number) {
   const t = String(token || "").replace(/[^a-f0-9]/g, "");
@@ -210,19 +210,26 @@ async function file(d: any, f: string): Promise<{ bytes: Uint8Array; type: strin
     const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit stickers"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
     const SW = 450 * 72 / 300 + 3 * 72 / 25.4, SH = 600 * 72 / 300 + 3 * 72 / 25.4;
     for (const r of d.rows) {
-      if (!r.kid || r.stickers < 1) continue;
+      const ns = Math.max(r.stickers || 0, Number(d.ty?.stickers) || 0); if (!r.kid || ns < 1) continue;
       const one = await buildMobileStickerPdf(lib(), { fontXB, fontB, logo, title: "LiveCard", url: kitUrl(r.kid), lcid: "", n: 1 });
-      const [ep] = await doc.embedPdf(one, [0]), pg = doc.addPage([SW * r.stickers, SH]);
-      for (let k = 0; k < r.stickers; k++) pg.drawPage(ep, { x: k * SW, y: 0, width: SW, height: SH });
+      const [ep] = await doc.embedPdf(one, [0]), pg = doc.addPage([SW * ns, SH]);
+      for (let k = 0; k < ns; k++) pg.drawPage(ep, { x: k * SW, y: 0, width: SW, height: SH });
     }
     return { bytes: await doc.save(), type: "application/pdf" };
   }
-  if (f === "stand" || f === "standdie") return { bytes: await buildTent(d, f === "standdie" ? null : { fontXB, fontB, logo }), type: "application/pdf" };
   if (f === "tsticker" || f === "wall") {
     // John 26 Dec 2026: "WALL Sticker 4*6 Table stand sticker 3*4 nhi h": one of each per kit, same design as the named-card printer files
     const out: Uint8Array[] = [], wIn = f === "wall" ? 4 : 3, hIn = f === "wall" ? 6 : 4; // tsticker = the 3x4 table sticker
     for (const r of d.rows) if (r.kid) out.push(await buildQrPdf(lib(), { fontXB, fontB, logo, wIn, hIn, title: "LiveCard", url: kitUrl(r.kid), lcid: "" }));
     return { bytes: await merge(out), type: "application/pdf" };
+  }
+  if (f === "tcard") {
+    // printer's sheet item 6, second piece: the card design (card back with the app QR) as a landscape sticker 3 in wide (+1.5 mm bleed)
+    const bp = await backPdf(), src = await PDFDocument.load(bp), sp = src.getPage(0), w = sp.getWidth(), h = sp.getHeight();
+    const doc = await PDFDocument.create(); doc.setTitle("LiveCard kit table sticker (card design)"); doc.setCreator("LiveCard.in"); doc.setProducer("LiveCard.in");
+    const [ep] = await doc.embedPdf(bp, [0]), s2 = (3 * 72 + 2 * 1.5 * 72 / 25.4) / h;
+    for (const r of d.rows) { if (!r.kid) continue; const pg = doc.addPage([h * s2, w * s2]); pg.drawPage(ep, { x: h * s2, y: 0, width: w * s2, height: h * s2, rotate: degrees(90) }); }
+    return { bytes: await doc.save(), type: "application/pdf" };
   }
   if (f === "labels") {
     // John 26 Dec 2026: "Ek envelope pe upar sticker lagana hai", "card pe jo back side pe design hai vo lagwa do", "KIT KA QR nhi",
@@ -278,14 +285,15 @@ function mailHtml(b: any, d: any, attached: boolean): string {
   }
   return `<div style="font:15px Arial,sans-serif;color:#222;max-width:620px">
 <h2 style="color:#d4141c;margin:0 0 6px">🖨 LiveCard किट प्रिंट · बैच ${esc(b.batch_no)}</h2>
-<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 5} QR स्टिकर, 1 टेबल स्टैंड, 1 टेबल स्टिकर, 1 दीवार स्टिकर और लिफ़ाफ़े का 1 स्टिकर)। ${attached ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
+<p style="margin:0 0 10px">${esc(ty.name || "किट")}: <b>${d.total} किट</b> (${nCards} कार्ड, हर किट में ${ty.stickers ?? 6} QR स्टिकर, 1 दीवार स्टिकर, लिफ़ाफ़े का 1 स्टिकर और 2 टेबल स्टिकर)। ${attached ? "सब फ़ाइलें इस मेल के साथ लगी हैं, नीचे के लिंक से भी डाउनलोड कर सकते हैं।" : "फ़ाइलें नीचे के लिंक से डाउनलोड करें।"}</p>
 <ul style="margin:0 0 10px;padding-left:18px;font-size:14px">
-<li>कार्ड: PVC, 54 x 86 mm, 2 mm bleed। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है।</li>
-<li>पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
-<li>स्टिकर: हर पेज एक किट के ${ty.stickers ?? 5} स्टिकर (1.5 x 2 इंच, गोल कोने)।</li>
-<li>टेबल स्टैंड: खुद लॉक होने वाला टेंट, खुला 3 x 11.25 इंच, 350 GSM मैट। आगे-पीछे दोनों पैनल पर उसी Kit ID का QR छपा है; कटिंग, मोड़ और टैब का स्लॉट गाइड फ़ाइल में (उसी साइज़ की)। लिफ़ाफ़े में बीच के मोड़ (apex) से आधा मोड़कर रखें।</li>\n<li>टेबल स्टिकर 3 x 4 इंच और दीवार स्टिकर 4 x 6 इंच: हर किट का 1-1, उसी Kit ID के QR के साथ (गोल कोने)।</li>
-<li>लिफ़ाफ़े का स्टिकर: 4 x 3.1 इंच, कार्ड के पीछे वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (जैसे ${esc(d.rows?.[0]?.code || "")})। इस पर कोई QR नहीं जो कार्ड खोले।</li>
-<li>एक किट = कार्ड + उसी Kit ID वाले 5 स्टिकर, टेबल स्टैंड, टेबल स्टिकर और दीवार स्टिकर, एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
+<li>1. कार्ड: PVC, 54 x 86 mm, 2 mm bleed, हर किट 1। आगे की फ़ाइल में हर पेज एक कार्ड है, हर कार्ड का QR और Kit ID अलग है। पीछे की फ़ाइल एक ही पेज है, हर कार्ड के पीछे यही छापें (${nCards} कॉपी)।</li>
+<li>2. QR स्टिकर 1.5 x 2 इंच: हर पेज एक किट के ${ty.stickers ?? 6} स्टिकर (गोल कोने)।</li>
+<li>3. दीवार स्टिकर 4 x 6 इंच: हर किट का 1, उसी Kit ID के QR के साथ।</li>
+<li>4. लिफ़ाफ़े का स्टिकर 4 x 3.1 इंच: कार्ड वाला डिज़ाइन, नीचे कंपनी का पता, ईमेल, वेबसाइट और किट नंबर (जैसे ${esc(d.rows?.[0]?.code || "")}), कोई QR नहीं। लिफ़ाफ़ा 10 x 4.5 इंच।</li>
+<li>5. टेबल स्टैंड शीट (11.5 x 3 इंच): इसकी फ़ाइल नहीं है।</li>
+<li>6. टेबल स्टिकर, हर किट का 1 सेट: QR वाला 3 x 4 इंच (उसी Kit ID का) और कार्ड डिज़ाइन वाला 3 इंच चौड़ा।</li>
+<li>एक किट = ऊपर की सब चीज़ें एक बंद (सील) लिफ़ाफ़े में, ऊपर उसी किट नंबर का स्टिकर। सब फ़ाइलें एक ही क्रम में हैं (पहला कार्ड = पहले स्टिकर = पहला लिफ़ाफ़ा); मिलान के लिए लिस्ट (CSV) में किट नंबर और Kit ID दोनों हैं।</li>
 ${ty.nfc ? "<li><b>NFC:</b> हर NFC कार्ड में लिस्ट (CSV) का nfc_write_link लिखें।</li>" : ""}
 </ul>${note ? `<div style="margin:12px 0;padding:12px 14px;border:2px solid #d4141c;border-radius:12px;background:#fff5f5"><b style="color:#d4141c">LiveCard का संदेश / Message from LiveCard:</b><br>${esc(note).replace(/\n/g, "<br>")}</div>` : ""}${links.join("")}
 <p style="color:#999;font-size:12px;margin-top:14px">LiveCard.in · एडमिन पैनल से भेजा गया · admin@livecard.in</p></div>`;
