@@ -98,16 +98,16 @@ async function rload(){var r=await sb.rpc('lc_rf_admin');if(r.error)return;var d
  $('rnums').textContent=(d.picked||0)+' यूज़र ने अपनी राशि चुनी है · '+(d.off||0)+' ने सूचना बंद की है';
  var b=d.by||{};$('rby').textContent=RN.map(function(n,i){return b[i+1]?n+' '+b[i+1]:''}).filter(Boolean).join(' · ');
  var by={};(d.stats||[]).forEach(function(s){(by[s.d]=by[s.d]||{})[s.kind]=s.n});var lg={};(d.log||[]).forEach(function(l){lg[l.d]=l});
- var tb=$('rst');tb.textContent='';var t=DP.parse(DP.today());for(var i=0;i<14;i++){var dd=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=DP.ymd(dd),s=by[k]||{},l=lg[k],tr=document.createElement('tr');
-  [dd.getDate()+' '+DP.MON[dd.getMonth()].slice(0,3),l?(l.mode==='test'?'टेस्ट ':'')+l.rows:'-',s.view||0,s.open||0,s.off||0].forEach(function(v,j){var td=document.createElement('td');td.textContent=v;if(j>0)td.className='n';tr.appendChild(td)});tb.appendChild(tr)}}
+ var tb=$('rst');tb.textContent='';var t=new Date(),MO=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'],Z=function(n){return(n<10?'0':'')+n};for(var i=0;i<14;i++){var dd=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dd.getFullYear()+'-'+Z(dd.getMonth()+1)+'-'+Z(dd.getDate()),s=by[k]||{},l=lg[k],tr=document.createElement('tr');
+  [dd.getDate()+' '+MO[dd.getMonth()],l?(l.mode==='test'?'टेस्ट ':'')+l.rows:'-',s.view||0,s.open||0,s.off||0].forEach(function(v,j){var td=document.createElement('td');td.textContent=v;if(j>0)td.className='n';tr.appendChild(td)});tb.appendChild(tr)}}
 document.querySelectorAll('#rmode button').forEach(function(x){x.onclick=async function(){if(x.dataset.m==='all'&&!confirm('सभी ऐप यूज़र को रोज़ सुबह 7 बजे राशिफल की सूचना जाएगी। चालू करें?'))return;var r=await sb.rpc('lc_rf_admin_set',{p_mode:x.dataset.m});if(r.error){$('rmsg').textContent='बदल नहीं पाया: '+r.error.message;return}rload()}});
 $('rb-test').onclick=async function(){var b=this;b.disabled=true;var r=await sb.rpc('lc_rf_admin_test');b.disabled=false;var m=$('rtmsg');
  if(r.error){m.className='msg er';m.textContent='नहीं भेज पाया: '+r.error.message;return}
  if(r.data===0){m.className='msg er';m.textContent='आपके फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू नहीं हैं।';return}
  if(r.data===-1){m.className='msg er';m.textContent='10 मिनट में 3 टेस्ट हो गए। थोड़ी देर बाद भेजें।';return}
  m.className='msg ok';m.textContent='भेज दिया। ऐप में 15 मिनट के अंदर सूचना आ जाएगी।';rload()};
-cal();
-sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}load();rload()});
+sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}try{load()}catch(e){}try{rload()}catch(e){}});
+try{cal()}catch(e){console.log('cal',e)}
 })();
 </script>
 </body></html>
