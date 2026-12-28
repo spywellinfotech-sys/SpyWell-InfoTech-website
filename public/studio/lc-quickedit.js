@@ -9,7 +9,7 @@
       ['👤 ज़रूरी जानकारी', ['name', 'mobile', 'business', 'designation', 'whatsapp', 'mobile2', 'landline', 'email']],
       ['📍 पता', ['address', 'city', 'state', 'pin', 'maplink']],
       ['🏪 कारोबार के बारे में', ['dealsin', 'about', 'hours']],
-      ['🌐 सोशल मीडिया और लिंक', ['facebook', 'instagram', 'youtube', 'linkedin', 'website', 'gbiz', 'ytvideo']],
+      ['🌐 सोशल मीडिया और लिंक', ['facebook', 'instagram', 'youtube', 'linkedin', 'telegram', 'xhandle', 'booking', 'website', 'gbiz', 'ytvideo']],
       ['💳 पेमेंट QR (UPI)', ['upi', 'upi_name']]
     ],
     invitation: [
