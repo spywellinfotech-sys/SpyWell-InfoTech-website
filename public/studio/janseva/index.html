@@ -55,7 +55,8 @@ canvas.cv{display:block;border-radius:14px;box-shadow:0 14px 34px rgba(20,20,40,
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/dp/dp.js?v=3"></script>
 <script src="/studio/vendor/mp4-muxer.min.js"></script>
-<script src="/studio/janseva/janseva.js?v=1"></script>
+<script src="/studio/qr.js"></script>
+<script src="/studio/janseva/janseva.js?v=2"></script>
 </head><body>
 <div class="top"><a href="/studio/" id="b-back" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>जनप्रतिनिधि टूल<small>सब कुछ आपके फ़ोन पर बनता है, कहीं अपलोड नहीं होता</small></h1></div>
 <div class="tabs" id="tabs"><button data-t="sup" class="on">समर्थकों का लिंक</button><button data-t="np">नाम पट्टी</button><button data-t="tr">श्रद्धांजलि पोस्ट</button></div>
@@ -81,6 +82,10 @@ canvas.cv{display:block;border-radius:14px;box-shadow:0 14px 34px rgba(20,20,40,
     <div class="row2"><button class="btn b2" id="sup-cp">लिंक कॉपी करें</button><a class="btn wa" id="sup-wa" target="_blank" rel="noopener">WhatsApp पर भेजें</a></div>
     <a class="btn b2" id="sup-try">खुद बनाकर देखें</a>
     <a class="btn b2" id="sup-web">अपना जनसेवा पेज देखें</a>
+    <h3 style="margin-top:16px">QR पोस्टर</h3>
+    <div class="k">कार्यालय में लगाएँ या सोशल मीडिया पर डालें। लोग कैमरे से स्कैन करके सीधे अपना शुभकामना पोस्ट बना सकते हैं।</div>
+    <div class="row2"><button class="btn b1" id="sup-a4">A4 पोस्टर (प्रिंट)</button><button class="btn b2" id="sup-sq" style="margin-top:0">सोशल मीडिया (1:1)</button></div>
+    <div class="res" id="sup-res"></div>
    </div>
    <div class="note">चुनाव के समय आचार संहिता लागू रहती है। उस दौरान प्रचार वाले पोस्ट का हिसाब आपकी टीम को खुद रखना होगा। LiveCard किसी पार्टी का निशान या रंग नहीं लगाता।</div>
   </div>
@@ -159,6 +164,8 @@ function setTab(t){TAB=t;['sup','np','tr'].forEach(function(k){$('t-'+k).hidden=
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
 /* ---------- me (card data) ---------- */
 var ME={name:'',post:'',area:'',logo:null,photo:null,slug:''},CARDS=[];
+function posterGo(sq){if(!ME.slug)return;DP.assets().then(function(A){return JS.posterBlob({name:ME.name,post:ME.post,area:ME.area,photo:ME.photo||ME.logo,logo:A&&A.logo,url:'https://livecard.in/studio/today/?nt='+ME.slug},sq)}).then(function(b){out('sup-res',b,'LiveCard-QR-poster-'+(sq?'1x1':'A4')+'.jpg','image/jpeg','')})}
+$('sup-a4').onclick=function(){posterGo(false)};$('sup-sq').onclick=function(){posterGo(true)};
 function paintMe(){$('me-n').textContent=ME.name||'';$('me-b').textContent=[ME.post,ME.area].filter(Boolean).join(' · ');$('me-ph').style.backgroundImage=ME.pu?'url("'+ME.pu.replace(/"/g,'')+'")':'';
  if(ME.slug){var sl=ME.slug,u='https://livecard.in/studio/today/?nt='+sl;$('sup-box').hidden=false;$('sup-none').hidden=true;$('sup-l').textContent=u;$('sup-try').href='/studio/today/?nt='+sl;$('sup-web').href='/web/'+sl;
   var msg=(ME.name?ME.name+' की ओर से: ':'')+'हर त्योहार और खास दिन पर अपने नाम से शुभकामना पोस्ट बनाइए और शेयर कीजिए:\n'+u;$('sup-wa').href='https://wa.me/?text='+encodeURIComponent(msg);$('sup-cp').onclick=function(){copy(u);toast('लिंक कॉपी हो गया')}}
