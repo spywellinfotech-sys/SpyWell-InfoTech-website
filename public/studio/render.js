@@ -88,6 +88,9 @@
       ['instagram', 'Instagram लिंक', 'url', 200],
       ['youtube', 'YouTube लिंक', 'url', 200],
       ['linkedin', 'LinkedIn लिंक', 'url', 200],
+      ['telegram', 'Telegram: यूज़रनेम या t.me लिंक', 'text', 100],
+      ['xhandle', 'X (Twitter): यूज़रनेम या लिंक', 'text', 100],
+      ['booking', 'अपॉइंटमेंट / बुकिंग लिंक: Calendly, Practo, Google Calendar आदि (कार्ड पर "अपॉइंटमेंट लें" बटन दिखेगा)', 'url', 300],
       ['upi', '💳 पेमेंट के लिए UPI ID, जैसे naam@okicici (कार्ड पर "पेमेंट करें" बटन दिखेगा)', 'text', 60],
       ['upi_name', 'UPI पर नाम (जिसके खाते में पैसा आएगा)', 'text', 50]
     ]
@@ -369,6 +372,9 @@
   }
 
   var SOCSVG = {
+    tg: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M21.5 4.3 2.9 11.5c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.4-1.5zM9.7 14.6l-.4 4 -1.4-4.6 10.3-6.5z"/></svg>',
+    x: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>',
     ig: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>',
     yt: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#fff"/><path d="M10 9l5 3-5 3z" fill="#e00"/></svg>',
     fb: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#fff" d="M14 8V6.5c0-.7.3-1 1-1h2V2h-3c-3 0-4.5 1.8-4.5 4.3V8H7v3.5h2.5V22H14V11.5h2.8L17.3 8z"/></svg>',
@@ -877,6 +883,11 @@
   // 23 Dec 2026 (John: "Mere card me YouTube ka button nahi dikh raha, jab ki Url Save kiya h"): a channel link (youtube.com/@name)
   // saved in the video box is not a video, so it shows as the YouTube button instead of nothing.
   function ytLink(f) { var v = String((f && f.ytvideo) || '').trim(); return (f && f.youtube) || (v && !ytId(v) && /(^|\/\/|\.)(youtube\.com|youtu\.be)\//i.test(v) ? v : ''); }
+  /* 28 Dec 2026 (feature-gap audit): Telegram, X and a booking link, like other card apps */
+  function hdl(v, host, rx) { v = String(v || '').trim(); if (!v) return ''; var m = rx.exec(v); if (m) return 'https://' + host + '/' + m[1]; v = v.replace(/^@/, ''); return /^[A-Za-z0-9_]{3,32}$/.test(v) ? 'https://' + host + '/' + v : ''; }
+  function tgLink(f) { return hdl(f && f.telegram, 't.me', /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z0-9_]{3,32})\/?$/i); }
+  function xLink(f) { return hdl(f && f.xhandle, 'x.com', /^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]{1,15})\/?(?:\?.*)?$/i); }
+  function bookLink(f) { return V.url(f && f.booking); }
   function ytBox(f, title) {
     var id = ytId(f.ytvideo); if (!id) return null; var sh = /\/shorts\//.test(String(f.ytvideo));
     var w = el('div', 'yt-own'); w.style.cssText = 'margin:14px auto 0;max-width:' + (sh ? '260px' : '100%') + ';text-align:center';
@@ -944,6 +955,9 @@
     ic('Facebook', V.url(f.facebook), 'social', '#1877f2', 'fb');
     ic('YouTube', V.url(ytLink(f)), 'social', '#e00', 'yt');
     ic('LinkedIn', V.url(f.linkedin), 'social', '#0a66c2', 'in');
+    ic('Telegram', tgLink(f), 'social', '#229ed9', 'tg');
+    ic('X', xLink(f), 'social', '#111', 'x');
+    ic(P('अपॉइंटमेंट', 'Appointment'), bookLink(f), 'booking', '#7c3aed', 'cal');
     ic('Google ⭐', V.url(f.gbiz), 'gbiz', '#fff', 'G', '#1a73e8');
     if (row.children.length) { row.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:12px 6px;margin:12px 0 2px'; w.appendChild(row); }
     var yv = ytBox(f, P('मेरा वीडियो', 'My Video')); if (yv) w.appendChild(yv);
@@ -982,11 +996,12 @@
     [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); });
     if (ib.children.length) bd.appendChild(ib);
     var soc = el('div', 'pf-soc');
-    [['in', f.linkedin, '#0a66c2'], ['ig', f.instagram, 'linear-gradient(45deg,#f9a03a,#e1306c,#7a3fd1)'], ['yt', ytLink(f), '#e00'], ['fb', f.facebook, '#1877f2']].forEach(function (x) { var u = V.url(x[1]); if (!u) return; var a = link('pf-sc', x[0], u); a.style.background = x[2]; if (SOCSVG[x[0]]) { a.innerHTML = SOCSVG[x[0]]; a.setAttribute('aria-label', ({ ig: 'Instagram', yt: 'YouTube', fb: 'Facebook' })[x[0]] || ''); a.style.display = 'inline-flex'; a.style.alignItems = 'center'; a.style.justifyContent = 'center'; } soc.appendChild(a); });
+    [['in', f.linkedin, '#0a66c2'], ['ig', f.instagram, 'linear-gradient(45deg,#f9a03a,#e1306c,#7a3fd1)'], ['yt', ytLink(f), '#e00'], ['fb', f.facebook, '#1877f2'], ['tg', tgLink(f), '#229ed9'], ['x', xLink(f), '#111']].forEach(function (x) { var u = V.url(x[1]); if (!u) return; var a = link('pf-sc', x[0], u); a.style.background = x[2]; if (SOCSVG[x[0]]) { a.innerHTML = SOCSVG[x[0]]; a.setAttribute('aria-label', ({ ig: 'Instagram', yt: 'YouTube', fb: 'Facebook', tg: 'Telegram', x: 'X' })[x[0]] || ''); a.style.display = 'inline-flex'; a.style.alignItems = 'center'; a.style.justifyContent = 'center'; } soc.appendChild(a); });
     if (soc.children.length) { bd.appendChild(el('div', 'pf-fu', P('फ़ॉलो करें', 'Follow Us'))); bd.appendChild(soc); }
     var q2 = el('div', 'pf-2');
     var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, fullAddr(f, ['city'])].filter(Boolean).join(', '))) : '';
     if (mpu) q2.appendChild(actA(link('pf-chat', '📍 ' + P('लोकेशन', 'Location'), mpu), 'location'));
+    var bku = bookLink(f); if (bku) { var bka = actA(link('pf-chat', '', bku), 'booking'); bka.innerHTML = '<span style="display:inline-flex;width:1.2em;height:1.2em;margin-right:.35em">' + SOCSVG.cal.replace(/width="22" height="22"/, 'width="100%" height="100%"') + '</span>'; bka.appendChild(document.createTextNode(P('अपॉइंटमेंट लें', 'Book appointment'))); bka.style.background = 'linear-gradient(135deg,#7c3aed,#5b21b6)'; bka.style.color = '#fff'; bka.style.borderColor = '#fff'; q2.appendChild(bka); }
     var rvp = reviewBox(f, P);
     if (q2.children.length) bd.appendChild(q2);
     if (rvp) bd.appendChild(rvp);
@@ -1128,7 +1143,7 @@
     });
     if (pf) { var ib = el('div', 'pf-info'), ad2 = fullAddr(f), wb2 = V.url(f.website) || V.url(f.miniweb); [['📍', ad2, ''], ['✉️', em, em && 'mailto:' + em], ['🌐', wb2 && wb2.replace(/^https?:\/\//, '').replace(/\/$/, ''), wb2]].forEach(function (q) { if (!q[1]) return; var rw = el('div', 'pf-ir'); rw.appendChild(el('i', '', q[0])); rw.appendChild(el('span', '', q[1])); ib.appendChild(rw); }); if (ib.children.length) bd.appendChild(ib); }
     var soc = el('div', 'sr-soc');
-    [['Facebook', f.facebook], ['Instagram', f.instagram], ['YouTube', ytLink(f)], ['LinkedIn', f.linkedin]].forEach(function (s) { var u = V.url(s[1]); if (u) soc.appendChild(link('', s[0], u)); });
+    [['Facebook', f.facebook], ['Instagram', f.instagram], ['YouTube', ytLink(f)], ['LinkedIn', f.linkedin], ['Telegram', tgLink(f)], ['X', xLink(f)], [T('अपॉइंटमेंट लें'), bookLink(f), 'booking']].forEach(function (s) { var u = V.url(s[1]); if (u) soc.appendChild(s[2] ? actA(link('', s[0], u), s[2]) : link('', s[0], u)); });
     if (soc.children.length) { if (pf) bd.appendChild(el('div', 'pf-fu', T('फ़ॉलो करें'))); bd.appendChild(soc); }
     bd.appendChild(shareBar(f, opts, root));
     root.appendChild(bd);
@@ -1372,7 +1387,7 @@
     });
     ci.appendChild(cg);
     var soc = el('div', 'sr-soc');
-    [['Facebook', f.facebook, '📘'], ['Instagram', f.instagram, '📸'], ['YouTube', ytLink(f), '▶️'], ['LinkedIn', f.linkedin, '💼']].forEach(function (x) { var u = V.url(x[1]); if (u) { var sl = link('', x[2] + ' ' + x[0], u), k = ({ 'Facebook': 'fb', 'Instagram': 'ig', 'YouTube': 'yt' })[x[0]]; if (k) { sl.innerHTML = '<span style="display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.35em">' + SOCSVG[k] + '</span>' + x[0]; } soc.appendChild(sl); } });
+    [['Facebook', f.facebook, '📘'], ['Instagram', f.instagram, '📸'], ['YouTube', ytLink(f), '▶️'], ['LinkedIn', f.linkedin, '💼'], ['Telegram', tgLink(f), ''], ['X', xLink(f), ''], [T('अपॉइंटमेंट लें'), bookLink(f), '']].forEach(function (x) { var u = V.url(x[1]); if (u) { var sl = link('', (x[2] ? x[2] + ' ' : '') + x[0], u), k = ({ 'Facebook': 'fb', 'Instagram': 'ig', 'YouTube': 'yt', 'Telegram': 'tg', 'X': 'x' })[x[0]] || (x[0] === T('अपॉइंटमेंट लें') ? 'cal' : ''); if (k) { sl.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.45em;height:1.45em;padding:.2em;border-radius:.4em;vertical-align:-.38em;margin-right:.4em;background:' + ({ fb: '#1877f2', ig: 'linear-gradient(45deg,#f9a03a,#e1306c,#7a3fd1)', yt: '#e00', tg: '#229ed9', x: '#111', cal: '#7c3aed' })[k] + '">' + SOCSVG[k].replace(/width="22" height="22"/, 'width="100%" height="100%"') + '</span>'; sl.appendChild(document.createTextNode(x[0])); } soc.appendChild(sl); } });
     if (soc.children.length) ci.appendChild(soc);
     var tools = el('div', 'sr-act');
     if (vcardText(f, false)) { var sv0 = el('button', 'sr-save', T('📇 कॉन्टैक्ट सेव करें')); sv0.type = 'button'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; tools.appendChild(sv0); }
