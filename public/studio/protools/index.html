@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>प्रो टूल · ईमेल सिग्नेचर, कॉल बैकग्राउंड, QR वॉलपेपर · LiveCard</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#8f0a12">
+<link rel="icon" href="/studio/vicard-icon.png">
+<link rel="preload" href="/studio/dp/f/hind-devanagari-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+:root{--red:#d4141c;--wine:#8f0a12;--ink:#1d1d26;--mut:#6b6b78;--line:#ececf2;--bg:#f6f4f4;--gold:#c9a227}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Hind,system-ui,sans-serif}
+button,select,input{font-family:inherit}
+.hd{position:relative;overflow:hidden;color:#fff;background:radial-gradient(130% 120% at 85% 0%,#e0242c 0%,#a10d16 45%,#5e060c 100%);padding:0 0 58px}
+.hd::after{content:"";position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);animation:glow 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes glow{from{transform:translate(0,0)}to{transform:translate(-30px,20px)}}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.top a{display:flex;color:#fff;text-decoration:none;width:38px;height:38px;border-radius:12px;align-items:center;justify-content:center;background:rgba(255,255,255,.14);flex:none}
+.top h1{margin:0;font-size:19px;font-weight:700;flex:1;line-height:1.2}.top small{display:block;opacity:.85;font-size:12.5px;font-weight:500}
+.lead{position:relative;z-index:2;padding:4px 18px 0;font-size:14px;opacity:.92;max-width:640px;margin:0 auto}
+main{position:relative;z-index:3;max-width:640px;margin:-40px auto 0;padding:0 12px 48px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 6px 24px rgba(94,6,12,.07);animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:12px 6px 10px;text-align:center;cursor:pointer;color:var(--ink);transition:transform .15s,box-shadow .2s,border-color .2s}
+.tab:active{transform:scale(.97)}
+.tab .g{width:44px;height:44px;margin:0 auto 6px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
+.tab b{display:block;font-size:14px;line-height:1.25}.tab small{display:block;font-size:11px;color:var(--mut);line-height:1.3;margin-top:2px}
+.tab.on{border-color:var(--red);box-shadow:0 8px 20px rgba(212,20,28,.16)}
+.g1{background:linear-gradient(135deg,#2f6fde,#1a3f9c)}.g2{background:linear-gradient(135deg,#7c3aed,#4c1d95)}.g3{background:linear-gradient(135deg,#e2242c,#8f0a12)}
+h2{margin:0 0 4px;font-size:17px}.k{color:var(--mut);font-size:13.5px;margin:0 0 10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:13px 14px;font-weight:700;font-size:15.5px;cursor:pointer;background:linear-gradient(135deg,#e2242c,#a10d16);color:#fff;box-shadow:0 6px 16px rgba(212,20,28,.25);margin:8px 0 0}
+.btn.alt{background:#fff;color:var(--wine);border:1.5px solid #f0c9cb;box-shadow:none}
+.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.prev{border:1px dashed #e3d6d6;border-radius:16px;padding:14px;background:#fff;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer}
+.chip.on{border-color:var(--red);color:var(--wine);background:#fff5f5}
+.cv{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.12);background:#eee}
+.cvw{max-width:300px;margin:0 auto}
+.steps{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#faf7f2;border:1px solid #f0e6d2;font-size:13.5px;color:#4a4236}
+.steps b{color:#2b2418}.steps ol{margin:4px 0 0;padding-left:20px}.steps li{margin:2px 0}
+.msg{min-height:20px;margin-top:8px;font-size:13.5px;font-weight:700;color:#11733f;text-align:center}
+.msg.err{color:#b00020}
+.sel{width:100%;margin:0 0 10px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+.empty{text-align:center;padding:26px 10px}.empty .ic{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:#fff0f0;color:var(--red)}
+.ld{display:flex;align-items:center;justify-content:center;gap:10px;padding:30px 0;color:var(--mut)}
+.sp{width:20px;height:20px;border-radius:50%;border:2.5px solid #f0c9cb;border-top-color:var(--red);animation:rot 0.8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+textarea.pt{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:14px/1.5 system-ui,sans-serif;resize:vertical}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<script src="/studio/lc-play.js?v=2"></script>
+<script src="/studio/appback.js?v=2"></script>
+<div class="hd">
+ <div class="top"><a href="/studio/" aria-label="वापस"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+  <h1>प्रो टूल<small>आपके कार्ड से अपने-आप बनते हैं</small></h1></div>
+ <div class="lead">ईमेल के नीचे सिग्नेचर, वीडियो कॉल का बैकग्राउंड और लॉक स्क्रीन का QR वॉलपेपर। हर जगह आपका LiveCard दिखेगा।</div>
+</div>
+<main>
+ <div class="card" id="ld"><div class="ld"><span class="sp"></span>आपका कार्ड खुल रहा है…</div></div>
+ <div class="card" id="login" hidden><div class="empty"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><h2>पहले लॉगिन करें</h2><p class="k">लॉगिन के बाद आपके कार्ड से ये टूल अपने-आप बन जाएँगे।</p><a class="btn" href="/studio/?next=protools" style="text-decoration:none">लॉगिन करें</a></div></div>
+ <div class="card" id="nocard" hidden><div class="empty"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M13 10h5M13 13.5h4M6 16h5"/></svg></div><h2>पहले अपना विज़िटिंग कार्ड बनाएँ</h2><p class="k">कार्ड बनते ही सिग्नेचर, बैकग्राउंड और QR वॉलपेपर यहीं तैयार मिलेंगे।</p><a class="btn" href="/studio/?new=visiting" style="text-decoration:none">कार्ड बनाएँ</a></div></div>
+
+ <div id="app" hidden>
+  <div class="card">
+   <select class="sel" id="pick" hidden aria-label="कार्ड चुनें"></select>
+   <div class="msg err" id="warn" hidden style="margin:0 0 10px">यह कार्ड अभी लाइव नहीं है, इसलिए QR और "मेरा डिजिटल कार्ड" बटन livecard.in खोलेंगे। कार्ड लाइव करते ही ये आपका कार्ड खोलेंगे।</div>
+   <div class="tabs">
+    <button type="button" class="tab on" data-t="sig"><div class="g g1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></div><b>ईमेल सिग्नेचर</b><small>Gmail, Outlook</small></button>
+    <button type="button" class="tab" data-t="bg"><div class="g g2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></div><b>कॉल बैकग्राउंड</b><small>Meet, Zoom, Teams</small></button>
+    <button type="button" class="tab" data-t="wp"><div class="g g3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M11 18.5h2"/></svg></div><b>QR वॉलपेपर</b><small>लॉक स्क्रीन पर</small></button>
+   </div>
+  </div>
+
+  <!-- email signature -->
+  <div class="card" id="t-sig">
+   <h2>ईमेल सिग्नेचर</h2><p class="k">हर ईमेल के नीचे आपका नाम, नंबर और "मेरा डिजिटल कार्ड" बटन।</p>
+   <div class="chips" id="sig-st"><button type="button" class="chip on" data-s="0">क्लासिक</button><button type="button" class="chip" data-s="1">मॉडर्न</button><button type="button" class="chip" data-s="2">सादा</button></div>
+   <div class="prev" id="sig-prev"></div>
+   <button type="button" class="btn" id="sig-copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg>सिग्नेचर कॉपी करें</button>
+   <div class="row"><button type="button" class="btn alt" id="sig-html">HTML कोड कॉपी</button><button type="button" class="btn alt" id="sig-txt">फ़ोन वाला (सादा)</button></div>
+   <div class="msg" id="sig-m"></div>
+   <div class="steps"><b>Gmail (कंप्यूटर) में लगाएँ</b><ol><li>Gmail खोलें, ऊपर दाएँ सेटिंग (गियर) → सभी सेटिंग देखें</li><li>"सिग्नेचर" में नया बनाएँ, खाने में दबाकर पेस्ट करें</li><li>नीचे "बदलाव सेव करें" दबाएँ</li></ol><b style="display:block;margin-top:8px">फ़ोन के Gmail ऐप में</b>सेटिंग → अपना खाता → मोबाइल सिग्नेचर में "फ़ोन वाला (सादा)" पेस्ट करें। फ़ोन ऐप में सिर्फ़ सादा लिखावट चलती है।</div>
+  </div>
+
+  <!-- video call background -->
+  <div class="card" id="t-bg" hidden>
+   <h2>वीडियो कॉल बैकग्राउंड</h2><p class="k">मीटिंग में पीछे आपका नाम, पद और कार्ड का QR। सामने वाला स्कैन करके कार्ड देख लेगा।</p>
+   <div class="chips" id="bg-st"><button type="button" class="chip on" data-s="0">ऑफ़िस सफ़ेद</button><button type="button" class="chip" data-s="1">गहरा नीला</button><button type="button" class="chip" data-s="2">LiveCard लाल</button><button type="button" class="chip" data-s="3">सुनहरा</button></div>
+   <canvas class="cv" id="bg-cv" width="1920" height="1080"></canvas>
+   <button type="button" class="btn" id="bg-save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>बैकग्राउंड सेव करें</button>
+   <div class="msg" id="bg-m"></div>
+   <div class="steps"><b>मीटिंग में लगाएँ</b><ol><li><b>Google Meet:</b> मीटिंग में ⋮ → बैकग्राउंड बदलें → "+" से यह फ़ोटो चुनें</li><li><b>Zoom:</b> Settings → Background &amp; Effects → "+" → Add Image</li><li><b>Teams:</b> Effects → Backgrounds → Add new</li></ol>अपने कैमरे में लिखावट उल्टी दिख सकती है, सामने वाले को सीधी दिखती है।</div>
+  </div>
+
+  <!-- lock screen QR wallpaper -->
+  <div class="card" id="t-wp" hidden>
+   <h2>लॉक स्क्रीन QR वॉलपेपर</h2><p class="k">फ़ोन उठाइए, स्क्रीन दिखाइए, सामने वाला स्कैन करके आपका कार्ड सेव कर लेगा। आपके फ़ोन में इंटरनेट न हो तब भी।</p>
+   <div class="chips" id="wp-st"><button type="button" class="chip on" data-s="0">LiveCard लाल</button><button type="button" class="chip" data-s="1">रात नीली</button><button type="button" class="chip" data-s="2">काला सुनहरा</button><button type="button" class="chip" data-s="3">हल्का</button></div>
+   <div class="cvw"><canvas class="cv" id="wp-cv" width="1080" height="2340"></canvas></div>
+   <button type="button" class="btn" id="wp-save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>वॉलपेपर सेव करें</button>
+   <div class="msg" id="wp-m"></div>
+   <div class="steps"><b>लॉक स्क्रीन पर लगाएँ</b><ol><li>गैलरी में यह फ़ोटो खोलें (Download / LiveCard फ़ोल्डर)</li><li>⋮ → "वॉलपेपर के रूप में सेट करें" → लॉक स्क्रीन</li></ol>QR नीचे की तरफ़ रखा है ताकि घड़ी और सूचनाएँ उसे न ढकें।</div>
+  </div>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/lc-ga.js"></script>
+<script src="/studio/qr.js"></script>
+<script src="/studio/protools/pt.js?v=1"></script>
+<script src="/studio/app-update.js?v=11" defer></script>
+</body></html>
