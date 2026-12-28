@@ -37,11 +37,13 @@
   DP.today = function () { var n = new Date(Date.now() + (new Date().getTimezoneOffset() + 330) * 6e4); return ymd(n); }; // India date on any phone
   DP.parse = function (s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
   DP.dateText = function (s) { var d = DP.parse(s); return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + WD[d.getDay()]; };
+  // सुविचार of the day: a different line every day (the list repeats only after it runs out)
+  DP.suv = function (s, off) { var g = (window.DP_DATA || {}).gm || []; if (!g.length) return ''; var n = Math.round((DP.parse(s) - new Date(2026, 11, 27)) / 864e5) + (off || 0); return g[((n % g.length) + g.length) % g.length]; };
   DP.forDate = function (s) {
     var D = window.DP_DATA || { days: [], gm: [] }, L = D.days.filter(function (e) { return e.d === s; });
     var d = DP.parse(s), doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-    var gm = { d: s, id: 'gm', th: 'morning', t: 'सुप्रभात', h: 'सुप्रभात, शुभ ' + WD[d.getDay()], m: [], tag: '#GoodMorning', gm: 1 };
-    var g = D.gm || []; for (var i = 0; i < 3 && g.length; i++) gm.m.push(g[(doy + i * 11) % g.length]);
+    var gm = { d: s, id: 'gm', th: 'morning', t: 'सुविचार', h: 'सुप्रभात, शुभ ' + WD[d.getDay()], m: [], tag: '#Suvichar #GoodMorning', gm: 1 };
+    var g = D.gm || []; for (var i = 0; i < 3 && g.length; i++) gm.m.push(DP.suv(s, i * 45));
     if (!L.length) L = [gm]; else L = L.concat([gm]);
     return L;
   };
@@ -405,14 +407,27 @@
     // divider + message
     var mp = eo(k(t, 0.7, 1.4)), my = hy + (hf.L.length - 1) * lh + (tall ? 70 : 52) * s;
     c.globalAlpha = mp; c.fillStyle = acc; c.save(); c.translate(W / 2, my - (tall ? 22 : 18) * s); c.fillRect(-60 * s * mp, -2 * s, 120 * s * mp, 4 * s); c.rotate(0.785); c.fillRect(-7 * s, -7 * s, 14 * s, 14 * s); c.restore();
-    var mf = fit(c, spec.msg || '', W - 190 * s, tall ? 4 : 3, (tall ? 44 : 36) * s, 26 * s, BF, '500');
+    if (e.gm) { c.save(); c.textAlign = 'center'; c.font = '700 ' + (tall ? 28 : 24) * s + 'px ' + BF; c.fillStyle = th.light ? acc : hexA(acc, 0.95); c.fillText('आज का सुविचार', W / 2, my + (tall ? 36 : 26) * s); c.restore(); my += (tall ? 66 : 48) * s; }
+    var band = tall && spec.suv && !e.gm;
+    var mf = fit(c, e.gm ? '“' + (spec.msg || '') + '”' : (spec.msg || ''), W - 190 * s, band ? 3 : (tall ? 4 : 3), (e.gm ? (tall ? 54 : 42) : tall ? (band ? 40 : 44) : 36) * s, 26 * s, BF, '500');
     c.fillStyle = th.light ? ink : 'rgba(255,255,255,.94)'; c.textAlign = 'center'; c.font = '500 ' + mf.f + 'px ' + BF;
     mf.L.forEach(function (ln, i) { c.fillText(ln, W / 2, my + (tall ? 48 : 38) * s + i * mf.f * 1.42 + (1 - mp) * 20 * s); });
     c.textAlign = 'left'; c.globalAlpha = 1;
+    if (band) suvBand(c, W, H, t, s, th, spec.suv);
     // footer card
     footer(c, W, H, t, s, tall, th, spec);
     c.restore();
   };
+  function suvBand(c, W, H, t, s, th, txt) {
+    var p = eo(k(t, 1.5, 2.2)); if (p <= 0) return;
+    var bh = 150 * s, bw = W - 140 * s, bx = 70 * s, by = H - 230 * s - 110 * s - bh - 26 * s + (1 - p) * 20 * s;
+    c.save(); c.globalAlpha = p; c.fillStyle = th.light ? 'rgba(255,255,255,.72)' : 'rgba(0,0,0,.22)'; rr(c, bx, by, bw, bh, 26 * s); c.fill();
+    c.strokeStyle = hexA(th.acc, 0.55); c.lineWidth = 2 * s; rr(c, bx, by, bw, bh, 26 * s); c.stroke();
+    c.textAlign = 'center'; c.font = '700 ' + 24 * s + 'px ' + BF; c.fillStyle = th.light ? th.acc : th.acc; c.fillText('आज का सुविचार', W / 2, by + 38 * s);
+    var f = fit(c, '“' + txt + '”', bw - 60 * s, 2, 34 * s, 22 * s, BF, '500'); c.font = '500 ' + f.f + 'px ' + BF; c.fillStyle = th.light ? th.ink : '#ffffff';
+    var y0 = by + (f.L.length > 1 ? 82 : 98) * s; f.L.forEach(function (ln, i) { c.fillText(ln, W / 2, y0 + i * f.f * 1.35); });
+    c.restore();
+  }
   function footer(c, W, H, t, s, tall, th, spec) {
     var p = eb(k(t, 1.2, 2.0)); if (p <= 0) return;
     var fh = (tall ? 230 : 172) * s, fw = W - 100 * s, fx = 50 * s, fy = H - fh - (tall ? 110 : 50) * s + (1 - p) * 80 * s;
@@ -448,7 +463,8 @@
 
   /* ---------- caption ---------- */
   DP.caption = function (spec) {
-    var e = spec.e, w = spec.who || {}, L = [e.h, '', spec.msg || ''];
+    var e = spec.e, w = spec.who || {}, L = [e.h, '', e.gm ? 'आज का सुविचार: ' + (spec.msg || '') : (spec.msg || '')];
+    if (spec.suv && !e.gm) L.push('', 'आज का सुविचार: ' + spec.suv);
     if (spec.brand || !w.name) { L.push('', 'अपना डिजिटल विज़िटिंग कार्ड बनाएँ, अभी फ़्री: https://livecard.in'); }
     else { L.push('', '- ' + w.name + (w.biz ? ', ' + w.biz : '')); if (w.mob) L.push('मोबाइल: ' + w.mob); if (w.link && /\/v\//.test(w.link)) L.push('मेरा डिजिटल कार्ड: https://' + w.link.replace(/^https?:\/\//, '')); L.push('अपना डिजिटल कार्ड बनाएँ: https://livecard.in'); }
     L.push('', (e.tag ? e.tag + ' ' : '') + '#LiveCard');

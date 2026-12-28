@@ -106,6 +106,7 @@ input.t:focus{outline:none;border-color:var(--red)}
   </div>
   <div class="card">
    <div class="sw"><div><b>फ़ोटो / लोगो दिखाएँ</b><div class="k">आपके कार्ड वाली फ़ोटो</div></div><label class="tg"><input type="checkbox" id="o-ph" checked><span></span></label></div>
+   <div class="sw"><div><b>आज का सुविचार</b><div class="k">हर दिन नया सकारात्मक विचार, पोस्ट और कैप्शन में</div></div><label class="tg"><input type="checkbox" id="o-sv" checked><span></span></label></div>
    <div class="sw"><div><b>हल्का संगीत</b><div class="k">वीडियो में धीमी धुन</div></div><label class="tg"><input type="checkbox" id="o-mu" checked><span></span></label></div>
    <div class="sw adm" id="admrow" hidden style="border-radius:12px;padding:9px 10px;margin-top:6px"><div><b>LiveCard ब्रांड वाला पोस्ट</b><div class="k">एडमिन: LiveCard के पेज और ग्रुप के लिए</div></div><label class="tg"><input type="checkbox" id="o-br"><span></span></label></div>
   </div>
@@ -132,15 +133,15 @@ try{WAP=WAI.match(/ d="([^"]+)"/)[1]}catch(e){}
 function entries(){return DP.forDate(S.d)}
 function E(){var L=entries();return L[Math.min(S.i,L.length-1)]}
 function MSG(){var e=E(),m=e.m||[];return m[Math.min(S.m,m.length-1)]||''}
-function spec(forExport){var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link||'livecard.in',photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
+function spec(forExport){var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),suv:$('o-sv')&&$('o-sv').checked?DP.suv(S.d):'',who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link||'livecard.in',photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
 /* day strip: today + 13 */
 function strip(){var b=$('days');b.textContent='';var d0=DP.parse(TODAY);
  var list=[];for(var i=0;i<14;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);list.push(DP.ymd(d))}
  if(list.indexOf(S.d)<0)list.unshift(S.d);
  list.forEach(function(ds){var d=DP.parse(ds),L=DP.forDate(ds),sp=!L[0].gm,el=document.createElement('div');el.className='day'+(sp?' sp':'')+(ds===S.d?' on':'');
-  el.innerHTML='<span></span><b></b><i></i>';el.children[0].textContent=ds===TODAY?'आज':DP.WD[d.getDay()].slice(0,3);el.children[1].textContent=d.getDate();el.children[2].textContent=sp?L[0].t:'सुप्रभात';
+  el.innerHTML='<span></span><b></b><i></i>';el.children[0].textContent=ds===TODAY?'आज':DP.WD[d.getDay()].slice(0,3);el.children[1].textContent=d.getDate();el.children[2].textContent=sp?L[0].t:'सुविचार';
   el.onclick=function(){S.d=ds;S.i=0;S.m=0;strip();sel();clearRes();hit('view')};b.appendChild(el);if(ds===S.d)setTimeout(function(){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}},50)})}
-function sel(){var L=entries(),o=$('occ');o.textContent='';if(L.length>1)L.forEach(function(e,i){var c=document.createElement('button');c.className='chip'+(i===S.i?' on':'');c.textContent=e.gm?'सुप्रभात':e.t;c.onclick=function(){S.i=i;S.m=0;sel();clearRes()};o.appendChild(c)});o.hidden=L.length<2;
+function sel(){var L=entries(),o=$('occ');o.textContent='';if(L.length>1)L.forEach(function(e,i){var c=document.createElement('button');c.className='chip'+(i===S.i?' on':'');c.textContent=e.gm?'सुविचार':e.t;c.onclick=function(){S.i=i;S.m=0;sel();clearRes()};o.appendChild(c)});o.hidden=L.length<2;
  var m=$('msgs');m.textContent='';(E().m||[]).forEach(function(x,i){var c=document.createElement('button');c.className='chip'+(i===S.m?' on':'');c.textContent='संदेश '+(i+1);c.onclick=function(){S.m=i;sel();clearRes()};m.appendChild(c)});
  $('tsub').textContent=DP.dateText(S.d);cap();t0=performance.now()}
 function cap(){$('cap').textContent=DP.caption(spec())}
@@ -149,7 +150,7 @@ function size(){var tall=S.f==='tall',vw=Math.min(window.innerWidth-60,380),w=ta
  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
 function loop(){if(!document.hidden&&A&&!S.busy){var t=((performance.now()-t0)/1000)%(DP.DUR+1.5);DP.draw(ctx,cv.width,cv.height,Math.min(t,DP.DUR),spec())}requestAnimationFrame(loop)}
 document.querySelectorAll('#fmt button').forEach(function(b){b.onclick=function(){S.f=b.dataset.f;document.querySelectorAll('#fmt button').forEach(function(x){x.classList.toggle('on',x===b)});size();t0=performance.now();clearRes()}});
-['o-ph','o-br'].forEach(function(id){$(id).onchange=function(){if(id==='o-br')S.brand=$(id).checked;cap();clearRes();t0=performance.now()}});
+['o-ph','o-br','o-sv'].forEach(function(id){$(id).onchange=function(){if(id==='o-br')S.brand=$(id).checked;cap();clearRes();t0=performance.now()}});
 /* who */
 function showWho(){var w=S.who;$('w-n').textContent=w.name||'अपना नाम जोड़ें';$('w-b').textContent=w.biz||'';$('w-m').textContent=[w.mob,w.link].filter(Boolean).join(' · ');
  var ph=$('w-ph');if(S.photo&&w.pu){ph.style.backgroundImage='url("'+w.pu.replace(/"/g,'')+'")';ph.textContent=''}else{ph.style.backgroundImage='';ph.textContent=(w.name||'L').trim().charAt(0).toUpperCase()}}
