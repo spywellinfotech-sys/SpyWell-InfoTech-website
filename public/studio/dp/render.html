@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>LiveCard post renderer</title>
+<!-- Used only by the LiveCard social runner (GitHub Actions, headless Chrome): makes the day's post video the same way
+     the phone does on /studio/today/, so the user's Facebook / Instagram gets exactly the same post. -->
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+body{margin:0;font:500 14px Hind,sans-serif}
+</style>
+<script src="/studio/dp/days.js?v=1"></script>
+<script src="/studio/dp/dp.js?v=2"></script>
+<script src="/studio/vendor/mp4-muxer.min.js"></script>
+</head><body><p id="st">loading</p>
+<script>
+(function(){
+var A=null,ready=Promise.all([DP.fonts(),DP.assets()]).then(function(r){A=r[1];document.getElementById('st').textContent='ready';return true});
+function b64(blob){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)})}
+// job: {d:'YYYY-MM-DD', who:{name,biz,mob,link,photo}}
+window.lcSpec=async function(job){await ready;var d=job.d||DP.today(),L=DP.forDate(d),e=L[0],w=job.who||{},photo=null;
+ if(w.photo&&/^https:\/\//.test(w.photo)){try{photo=await DP.img(w.photo,true)}catch(x){photo=null}}
+ var brand=!w.name;return {e:e,msg:(e.m||[])[0]||'',suv:DP.suv(d),who:brand?{}:{name:w.name,biz:w.biz||'',mob:w.mob||'',link:w.link||'livecard.in',photo:photo},brand:brand,A:A}};
+window.lcRender=async function(job){var sp=await lcSpec(job),blob=null,err='';
+ try{blob=await DP.mp4(sp,720,1280,function(){},job.music!==false)}catch(x){err=String(x&&x.message||x)}
+ if((!blob||!blob.size)&&sp.who.photo){sp.who.photo=null;try{blob=await DP.mp4(sp,720,1280,function(){},job.music!==false)}catch(x){err=String(x&&x.message||x)}}
+ if(!blob||!blob.size)return {ok:false,error:err||'no video'};
+ var cap='';try{cap=DP.caption(sp)}catch(x){}
+ return {ok:true,type:blob.type,size:blob.size,caption:cap,b64:await b64(blob)}};
+})();
+</script></body></html>

@@ -38,6 +38,8 @@
       ['📅', 'रोज़ का खास पोस्ट · सुबह 8 बजे नोटिफ़िकेशन', '/studio/dailyposts/'],
       ['✨', 'आज का राशिफल · सुबह 7 बजे सूचना', '/studio/dailyposts/#rf'],
       ['🔥', 'आज के ट्रेंडिंग टॉपिक · सुबह 9:30 सूचना', '/studio/dailyposts/#tt'],
+      ['🎬', 'LiveCard रील पोस्ट · FB, Instagram, YouTube', '/studio/socialpost/'],
+      ['🔗', 'यूज़र का ऑटो-पोस्ट · Facebook / Instagram सेटअप', '/studio/setup/#social'],
       ['📈', 'लिंक व्यू रिपोर्ट', '#g-links'],
       ['🌐', 'डायरेक्टरी, डोमेन और इंडस्ट्री', '#g-dir']] },
     { id: 'users', ic: '👥', t: 'यूज़र और लीड', c: '#92400e,#d97706', items: [
