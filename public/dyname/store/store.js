@@ -68,8 +68,9 @@
     var two = el('div'); two.className = 'two'; C.appendChild(two);
     [['o-city', 'शहर', 40], ['o-pin', 'पिन कोड', 6, 'numeric']].forEach(function (x) { var w = el('div'); w.appendChild(el('label', '', x[1])); var i = el('input'); i.id = x[0]; i.maxLength = x[2]; if (x[3]) i.setAttribute('inputmode', x[3]); i.oninput = function () { touched[x[0]] = 1; }; w.appendChild(i); two.appendChild(w); });
     inp('o-state', 'राज्य', false, 40); inp('o-note', 'कुछ कहना है? (खाली छोड़ सकते हैं)', false, 200);
+    var cb = el('div'); cb.id = 'o-credit'; C.appendChild(cb); loadCredit();
     var er = el('div'); er.className = 'err'; er.id = 'o-err'; C.appendChild(er);
-    var pay = el('button', '', '💳 ₹' + total() + ' का भुगतान करें (UPI / कार्ड / नेटबैंकिंग)'); pay.className = 'btn'; pay.type = 'button'; pay.id = 'o-pay'; C.appendChild(pay);
+    var pay = el('button', '', payLabel()); pay.className = 'btn'; pay.type = 'button'; pay.id = 'o-pay'; C.appendChild(pay);
     pay.onclick = placeOrder;
     var def = CARDS.filter(function (d) { return d.status === 'published'; })[0] || CARDS[0]; pick(def);
   }
@@ -81,8 +82,27 @@
     var mob = (fv(d, 'mobile') || fv(d, 'whatsapp') || (ME.phone || '')).replace(/\D/g, '').slice(-10);
     setv('o-name', fv(d, 'name') || (ME.user_metadata && ME.user_metadata.full_name) || '', 1); setv('o-mob', mob, 1); setv('o-mail', ME.email || fv(d, 'email'), 1);
     setv('o-addr', fv(d, 'address'), 1); setv('o-city', fv(d, 'city'), 1); setv('o-state', fv(d, 'state'), 1); setv('o-pin', fv(d, 'pin').replace(/\D/g, ''), 1);
-    var pb = $('o-pay'); if (pb) pb.textContent = '💳 ₹' + total() + ' का भुगतान करें (UPI / कार्ड / नेटबैंकिंग)';
+    var pb = $('o-pay'); if (pb) pb.textContent = payLabel();
   }
+  /* Refer & Earn (28 Dec 2026, John: "Refer and earn me reward honge vo purchase pe redeem honge"): the buyer's confirmed reward
+     balance can pay part or all of the order. The server decides the amount (lc_pp_redeem_apply); Razorpay is charged only the rest. */
+  var CREDIT = { avail: 0, held: 0 }, USEC = true;
+  function useAmt() { return USEC ? Math.min(CREDIT.avail, total()) : 0; }
+  function payLabel() { var u = useAmt(), d = total() - u;
+    if (u > 0 && d <= 0) return '✅ ₹' + total() + ' का ऑर्डर रेफ़र इनाम से पक्का करें';
+    return '💳 ₹' + d + ' का भुगतान करें' + (u > 0 ? ' (₹' + u + ' इनाम से कटे)' : ' (UPI / कार्ड / नेटबैंकिंग)'); }
+  function paintCredit() {
+    var B = $('o-credit'); if (!B) return; B.innerHTML = '';
+    if (!(CREDIT.avail > 0)) { if (CREDIT.held > 0) B.appendChild(el('div', 'margin-top:12px;font-size:13px;color:#6b6b6b', '₹' + CREDIT.held + ' का रेफ़र इनाम एक अधूरे ऑर्डर पर रुका है। वह ऑर्डर पूरा न हुआ तो इनाम कुछ देर में वापस आ जाएगा।')); return; }
+    var w = el('label', 'display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px;border-radius:14px;border:1.5px solid #bfe8cf;background:linear-gradient(135deg,#f0fbf4,#ffffff);cursor:pointer;font-weight:400');
+    var cbx = document.createElement('input'); cbx.type = 'checkbox'; cbx.checked = USEC; cbx.style.cssText = 'width:22px;height:22px;flex:none;accent-color:#16A34A;margin:0';
+    cbx.onchange = function () { USEC = cbx.checked; paintCredit(); var pb = $('o-pay'); if (pb && !pb.disabled) pb.textContent = payLabel(); };
+    var tx = el('div', 'flex:1;min-width:0'); tx.appendChild(el('b', 'display:block;color:#0f7a37;font-size:15px', 'रेफ़र इनाम इस्तेमाल करें'));
+    var u = Math.min(CREDIT.avail, total());
+    tx.appendChild(el('span', 'font-size:13px;color:#3f4a44', 'आपके पास ₹' + CREDIT.avail + ' का इनाम है।' + (USEC ? ' इस ऑर्डर में ₹' + u + ' कटेंगे' + (total() - u > 0 ? ', बाकी ₹' + (total() - u) + ' का भुगतान करें।' : ', कुछ भी भुगतान नहीं करना।') : '')));
+    w.appendChild(cbx); w.appendChild(tx); B.appendChild(w);
+  }
+  async function loadCredit() { if (!sb || !ME) return; try { var r = await sb.rpc('lc_pp_credit'); var d = (r && r.data) || {}; CREDIT = { avail: (+d.available || 0) + (+d.held || 0), held: 0 }; /* balance held on an unfinished order is freed again when this order uses it */ } catch (e) { } paintCredit(); var pb = $('o-pay'); if (pb && !pb.disabled) pb.textContent = payLabel(); }
   var ERR = { login: 'पहले लॉग इन करें।', design: 'कार्ड चुनें।', addr: 'पूरा पता लिखें।', pin: 'पिन कोड 6 अंकों का लिखें।', city: 'शहर लिखें।', mobile: 'सही 10 अंकों का मोबाइल नंबर लिखें।', name: 'नाम लिखें।', slow: 'बहुत सारे ऑर्डर एक साथ। थोड़ी देर बाद कोशिश करें।', items: 'कार्ट खाली है।', closed: 'स्टोर अभी बंद है।' };
   function loadRzp() { return new Promise(function (ok, bad) { if (window.Razorpay) { ok(); return; } var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
   async function fn(body) { var r = await fetch(SB_URL + '/functions/v1/lc-store-pay', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY }, body: JSON.stringify(body) }); var j = {}; try { j = await r.json(); } catch (e) { } if (!r.ok) throw new Error(j.code || 'fail'); return j; }
@@ -96,7 +116,8 @@
     var items = Object.keys(cart).filter(function (k) { return P[k] && cart[k] > 0; }).map(function (k) { return { id: P[k].id, q: cart[k] }; });
     pb.disabled = true; var old = pb.textContent; pb.textContent = '⏳ ऑर्डर बन रहा है…';
     // same cart + card + address as the last unpaid try -> reuse that order (no duplicate orders on a second "pay" press)
-    var key = JSON.stringify([items, SEL.id, v('o-name'), mob, v('o-addr'), v('o-city'), v('o-pin')]), oid = null; OCODE = '';
+    var wantC = useAmt() > 0;
+    var key = JSON.stringify([items, SEL.id, v('o-name'), mob, v('o-addr'), v('o-city'), v('o-pin'), wantC ? 'c' : '']), oid = null; OCODE = '';
     try { var pend = JSON.parse(sessionStorage.getItem('lc_store_pend') || 'null'); if (pend && pend.k === key && Date.now() - pend.t < 6 * 3600000) { oid = pend.o; OCODE = pend.c || ''; } } catch (e) { }
     try {
       if (!oid) {
@@ -104,6 +125,12 @@
         var r = await sb.rpc('lc_card_order', { p_items: items, p_design: SEL.id, p_name: v('o-name'), p_mobile: mob, p_email: v('o-mail'), p_addr: v('o-addr'), p_city: v('o-city'), p_state: v('o-state'), p_pin: v('o-pin'), p_note: v('o-note') });
         if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
         oid = r.data.order; OCODE = r.data.code || ''; try { sessionStorage.setItem('lc_store_pend', JSON.stringify({ k: key, o: oid, c: OCODE, t: Date.now() })); } catch (e) { }
+      }
+      if (wantC) {
+        pb.textContent = '⏳ इनाम लगाया जा रहा है…';
+        var rc = await sb.rpc('lc_pp_redeem_apply', { p_order: oid, p_use: true }); var dc = (rc && rc.data) || {};
+        if (dc.paid) { try { sessionStorage.removeItem('lc_store_pend'); } catch (x) { } try { await fn({ action: 'credit_done', order: oid, mobile: mob }); } catch (x) { } done(oid, true); return; }
+        if (dc.error === 'none') { CREDIT.avail = 0; paintCredit(); }
       }
       await openPay(oid, mob, v('o-name'), v('o-mail'), pb, er, old);
     } catch (e) { er.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; }
@@ -123,9 +150,9 @@
     rz.open();
   }
   var OCODE = ''; // random order code shown to the buyer (John: order count must not show)
-  function done(oid) {
-    cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = '';
-    C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', '✅ भुगतान मिल गया! ऑर्डर ' + (OCODE || '')));
+  function done(oid, byCredit) {
+    cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = ''; CREDIT = { avail: 0, held: 0 };
+    C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', (byCredit ? '✅ ऑर्डर पक्का! पूरा भुगतान आपके रेफ़र इनाम से हुआ। ऑर्डर ' : '✅ भुगतान मिल गया! ऑर्डर ') + (OCODE || '')));
     C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर आपके पते पर भेजा जाएगा, होम डिलीवरी फ़्री है। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
     $('cartl').innerHTML = ''; $('cartl').appendChild(el('p', 'color:#6b6b6b;margin:0', 'धन्यवाद!')); loadOrders(); $('orders').scrollIntoView({ behavior: 'smooth' });
   }
@@ -145,10 +172,11 @@
       var pg = el('span', 'background:' + (o.paid ? '#e9f8ef;color:#0f7a37' : '#fff4e5;color:#8a5300'), o.paid ? '💳 भुगतान मिला' : '⏳ भुगतान बाकी'); pg.className = 'tag'; h.appendChild(pg);
       h.appendChild(el('small', 'margin-left:auto;color:#6b6b6b', new Date(o.at).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }))); b.appendChild(h);
       b.appendChild(el('div', 'margin-top:6px', (o.items || []).map(function (i) { return i.name + ' × ' + i.q; }).join(', ')));
+      if (o.credit > 0) b.appendChild(el('div', 'color:#0f7a37;font-weight:700', '🎁 रेफ़र इनाम से ₹' + o.credit + (o.total - o.credit > 0 ? ' · ऑनलाइन ₹' + (o.total - o.credit) : ' · पूरा भुगतान इनाम से')));
       if (o.card) b.appendChild(el('div', '', '🖨 प्रिंट: ' + (o.card.title || '') + (o.card.slug ? ' (livecard.in/v/' + String(o.card.slug || '').replace(/^lc(?=\d{7})/,'LC') + ')' : '')));
       b.appendChild(el('div', 'color:#444', '🚚 ' + [o.name, o.mobile, o.addr].filter(Boolean).join(', ')));
       if (!o.paid && o.status !== 'cancel' && Date.now() - Date.parse(o.at) < 6 * 86400000 && (o.items || []).some(function (i) { return i.id === P.pvc.id || i.id === P.nfc.id; })) {
-        var pe = el('div', 'color:#b00020;font-size:13px;margin-top:4px'), pbn = el('button', 'margin-top:8px;padding:10px', '💳 अभी भुगतान करें · ₹' + o.total); pbn.className = 'btn'; pbn.type = 'button';
+        var pe = el('div', 'color:#b00020;font-size:13px;margin-top:4px'), pbn = el('button', 'margin-top:8px;padding:10px', '💳 अभी भुगतान करें · ₹' + (o.total - (o.credit || 0))); pbn.className = 'btn'; pbn.type = 'button';
         pbn.onclick = function () { var t = pbn.textContent; openPay(o.id, String(o.mobile || '').replace(/\D/g, '').slice(-10), o.name || '', (ME && ME.email) || '', pbn, pe, t).catch(function () { pe.textContent = 'भुगतान नहीं खुल पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pbn.disabled = false; pbn.textContent = t; }); };
         b.appendChild(pbn); b.appendChild(pe);
       }

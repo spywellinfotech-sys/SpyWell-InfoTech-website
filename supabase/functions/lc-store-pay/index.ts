@@ -3,6 +3,8 @@
 // Only stores owned by an admin (LiveCard's own) take Razorpay. Amount always comes from the saved order, never from the browser.
 // Actions (no login, buyer is a guest): create {slug, order, mobile} -> Razorpay order; verify {order_id, payment_id, signature}.
 // Webhook: Razorpay POST with x-razorpay-signature (events payment.captured, order.paid), checked with the webhook secret.
+// 28 Dec 2026 Refer & Earn: an order can use the buyer's reward balance (studio_store_orders.credit_inr, set by lc_pp_redeem_apply).
+// Razorpay is charged only total - credit_inr. A fully covered order is marked paid in the database (pay='credit'); action credit_done mails it.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -55,7 +57,11 @@ async function mailOrder(id: number) {
     const items = (o.items || []).map((i: any) => `${i.name} × ${i.q} = ₹${i.price * i.q}`);
     const f = o.card?.fields || {}, link = o.card?.slug ? `https://livecard.in/v/${encodeURIComponent(o.card.slug)}` : "";
     const cardRows: [string, string][] = [["Name", f.name], ["Business", f.business], ["Designation", f.designation], ["Mobile", f.mobile], ["WhatsApp", f.whatsapp], ["Email", f.email], ["Website", f.website], ["Address", [f.address, f.city, f.state, f.pin].filter(Boolean).join(", ")]].filter((r) => r[1]) as any;
-    const paidTxt = o.paid_at ? `Paid online (Razorpay ${o.payment || ""})` : o.pay === "upi" ? "UPI (check payment)" : o.pay === "rzp" ? "Razorpay — not paid yet" : "Cash on delivery";
+    const { data: cr } = await sb.from("studio_store_orders").select("credit_inr,pay").eq("id", id).maybeSingle();
+    const credit = Number(cr?.credit_inr || 0), byCredit = cr?.pay === "credit";
+    const paidTxt = (o.paid_at ? (byCredit ? "Paid fully from Refer & Earn balance" : `Paid online (Razorpay ${o.payment || ""})`) : o.pay === "upi" ? "UPI (check payment)" : o.pay === "rzp" ? "Razorpay — not paid yet" : "Cash on delivery")
+      + (credit > 0 && !byCredit ? ` · Refer & Earn balance ₹${credit}, online ₹${o.total - credit}` : "");
+    const paidHi = o.paid_at ? (byCredit ? "पूरा भुगतान आपके रेफ़र इनाम से" : "भुगतान मिल गया" + (credit > 0 ? ` (रेफ़र इनाम से ₹${credit}, ऑनलाइन ₹${o.total - credit})` : "")) : paidTxt;
     const tbl = (rows: [string, string][]) => `<table style="border-collapse:collapse;font:14px Arial">${rows.map(([k, v]) => `<tr><td style="padding:4px 10px 4px 0;color:#666;vertical-align:top">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
     const send = async (to: string, subject: string, html: string, text: string) => {
       const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": brevoKey, "Content-Type": "application/json", accept: "application/json" },
@@ -74,7 +80,7 @@ async function mailOrder(id: number) {
     }
     if (o.email && !o.mail_buyer_at) {
       const html = `<div style="font:14px Arial;color:#222"><h2 style="color:#d4141c;margin:0 0 8px">✅ आपका LiveCard ऑर्डर मिल गया (${esc(o.code || "")})</h2>
-<p>${items.map(esc).join("<br>")}<br><b>कुल: ₹${o.total}</b> · ${esc(o.paid_at ? "भुगतान मिल गया" : paidTxt)}</p>
+<p>${items.map(esc).join("<br>")}<br><b>कुल: ₹${o.total}</b> · ${esc(paidHi)}</p>
 <h3 style="margin:16px 0 6px">🚚 डिलीवरी पता</h3>${tbl([["नाम", o.name], ["मोबाइल", o.mobile], ["पता", o.addr]])}
 ${link ? `<p>🖨 प्रिंट होने वाला कार्ड: <a href="${link}">${link}</a></p>` : ""}
 <p>कूरियर और ट्रैकिंग नंबर आपके LiveCard खाते में "मेरे ऑर्डर" में दिखेगा: <a href="https://livecard.in/store/#orders">livecard.in/store</a></p>
@@ -85,12 +91,12 @@ ${link ? `<p>🖨 प्रिंट होने वाला कार्ड: 
   } catch (e) { console.log("mail", String((e as Error)?.message || e)); }
 }
 
-// mark paid exactly once; amount (paise) must match the saved order total
+// mark paid exactly once; amount (paise) must match the saved order total minus the reward balance used on it
 async function markPaid(rzpOrder: string, payId: string, paise: number | null, mail = true): Promise<boolean> {
-  const { data: o } = await sb.from("studio_store_orders").select("id,total,paid_at").eq("rzp_order_id", rzpOrder).maybeSingle();
+  const { data: o } = await sb.from("studio_store_orders").select("id,total,credit_inr,paid_at").eq("rzp_order_id", rzpOrder).maybeSingle();
   if (!o) return false;
   if (o.paid_at) return true;
-  if (paise !== null && paise !== o.total * 100) return false;
+  if (paise !== null && paise !== (o.total - (o.credit_inr || 0)) * 100) return false;
   const u = await sb.from("studio_store_orders").update({ paid_at: new Date().toISOString(), rzp_payment_id: payId, pay: "rzp" })
     .eq("id", o.id).is("paid_at", null);
   if (!u.error && mail) await mailOrder(o.id);
@@ -125,6 +131,15 @@ Deno.serve(async (req) => {
     const k = c.key_id || "";
     return json({ env, ready: !!(c.key_id && c.secret), mode: k.startsWith("rzp_live_") ? "live" : k.startsWith("rzp_test_") ? "test" : "", webhook: !!c.webhook });
   }
+  // order paid fully from the Refer & Earn balance (database already marked it paid): send the usual order mails once
+  if (b.action === "credit_done") {
+    const oid = parseInt(clip(b.order, 12)) || 0, mob = clip(b.mobile, 20).replace(/\D/g, "").slice(-10);
+    if (!oid || !/^[6-9]\d{9}$/.test(mob)) return json({ code: "bad_request" }, 400);
+    const { data: o } = await sb.from("studio_store_orders").select("id,cust_mobile,paid_at,pay").eq("id", oid).maybeSingle();
+    if (!o || o.cust_mobile !== mob || !o.paid_at || o.pay !== "credit") return json({ code: "not_found" }, 404);
+    await mailOrder(o.id);
+    return json({ ok: true });
+  }
   if (!c.enabled || !c.key_id || !c.secret) return json({ code: "not_configured" }, 503);
   const auth = "Basic " + btoa(`${c.key_id}:${c.secret}`);
 
@@ -146,7 +161,7 @@ Deno.serve(async (req) => {
       if (ia.error || ia.data !== true) return json({ code: "forbidden" }, 403);
     }
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
-    const { data: list } = await sb.from("studio_store_orders").select("id,design_id,total,rzp_order_id")
+    const { data: list } = await sb.from("studio_store_orders").select("id,design_id,total,credit_inr,rzp_order_id")
       .is("paid_at", null).not("rzp_order_id", "is", null).gte("created_at", since).order("id", { ascending: false }).limit(40);
     const out: any[] = [];
     for (const o of list || []) {
@@ -156,7 +171,7 @@ Deno.serve(async (req) => {
         const g = await fetch(`https://api.razorpay.com/v1/orders/${o.rzp_order_id}/payments`, { headers: { Authorization: auth } });
         const gj = await g.json().catch(() => ({}));
         const items: any[] = (gj && gj.items) || [];
-        const cap = items.find((x) => x.status === "captured" && Number(x.amount) === o.total * 100);
+        const cap = items.find((x) => x.status === "captured" && Number(x.amount) === (o.total - (o.credit_inr || 0)) * 100);
         let st = !g.ok ? "rzp_error" : items.length ? items.map((x) => x.status).join(",") : "no_payment";
         if (cap) st = (await markPaid(String(o.rzp_order_id), String(cap.id), Number(cap.amount), false)) ? "marked_paid" : "mismatch";
         out.push({ id: o.id, total: o.total, state: st });
@@ -172,7 +187,7 @@ Deno.serve(async (req) => {
     if (!slug || !oid || !/^[6-9]\d{9}$/.test(mob)) return json({ code: "bad_request" }, 400);
     const { data: d } = await sb.from("studio_designs").select("id,title,content_json").eq("slug", slug).eq("status", "published").maybeSingle();
     if (!d) return json({ code: "not_found" }, 404);
-    const { data: o } = await sb.from("studio_store_orders").select("id,code,design_id,total,cust_mobile,cust_name,status,paid_at,rzp_order_id,created_at")
+    const { data: o } = await sb.from("studio_store_orders").select("id,code,design_id,total,credit_inr,cust_mobile,cust_name,status,paid_at,rzp_order_id,created_at")
       .eq("id", oid).eq("design_id", d.id).maybeSingle();
     if (!o || o.cust_mobile !== mob) return json({ code: "not_found" }, 404);
     if (o.paid_at) return json({ code: "already_paid" }, 400);
@@ -180,8 +195,9 @@ Deno.serve(async (req) => {
     if (Date.now() - Date.parse(o.created_at) > 7 * 86400000) return json({ code: "too_old" }, 400);
     const { data: ok } = await sb.rpc("lc_rzp_store_ok", { p_design: d.id });
     if (ok !== true) return json({ code: "not_configured" }, 503);
-    if (!(o.total >= 1)) return json({ code: "bad_amount" }, 400);
-    const amount = o.total * 100;
+    const due = o.total - (o.credit_inr || 0);
+    if (!(due >= 1)) return json({ code: o.credit_inr ? "already_paid" : "bad_amount" }, 400);
+    const amount = due * 100;
     const shop = clip(d.content_json?.fields?.business || d.title || "LiveCard", 60);
     if (o.rzp_order_id) {   // reuse the Razorpay order if it is still open
       const g = await fetch(`https://api.razorpay.com/v1/orders/${o.rzp_order_id}`, { headers: { Authorization: auth } });

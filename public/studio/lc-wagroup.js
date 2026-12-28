@@ -101,7 +101,7 @@
     ls(K_POP, URL0); css();
     var t = T(), ov = document.createElement('div'); ov.className = 'lcwag-ov';
     ov.innerHTML = '<div class="lcwag-sh" role="dialog" aria-label="' + t.t + '"><div class="lcwag-hd"><div class="lg">' + logo('#fff', 36) + '</div><b>' + t.s + ' से जुड़िए</b><small>LiveCard परिवार अब WhatsApp पर</small></div>' +
-      '<ul class="lcwag-li"><li><i>✓</i>नए ऑफ़र और फ़ीचर की खबर सबसे पहले</li><li><i>✓</i>कार्ड से ज़्यादा ग्राहक पाने के टिप्स</li><li><i>✓</i>Partner Program से कमाई के तरीके</li></ul>' +
+      '<ul class="lcwag-li"><li><i>✓</i>नए ऑफ़र और फ़ीचर की खबर सबसे पहले</li><li><i>✓</i>कार्ड से ज़्यादा ग्राहक पाने के टिप्स</li><li><i>✓</i>दोस्तों को रेफ़र करके इनाम पाने के तरीके</li></ul>' +
       '<button class="lcwag-bt" type="button">' + logo('#fff', 20) + '<span>' + t.t + '</span></button>' +
       '<div class="lcwag-pv">' + (isCh() ? 'चैनल में आपका नंबर किसी को नहीं दिखता।' : 'आप खुद जुड़ते हैं, कोई आपको जोड़ता नहीं।') + '</div>' +
       '<button class="lcwag-lt" type="button">बाद में</button></div>';
