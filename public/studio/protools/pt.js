@@ -193,6 +193,36 @@
     } catch (e) { say(mid, 'सेव नहीं हुआ, दोबारा कोशिश करें', true); }
   }
 
+
+  /* ---------- 4) Google Wallet pass (lc-gwallet; shown when the admin has switched it on) ---------- */
+  var GW = 'off', ADM = false;
+  async function gwInit(sb) {
+    try {
+      if (window.__PT_MOCK_GW) { GW = window.__PT_MOCK_GW; ADM = true; }
+      else { var r = await sb.rpc('lc_gw_pub'); GW = (r && r.data && r.data.mode) || 'off'; if (GW === 'test') { var a = await sb.rpc('studio_is_admin'); ADM = a && a.data === true; } }
+    } catch (e) { GW = 'off'; }
+    gwShow();
+  }
+  function gwShow() { var on = GW === 'all' || (GW === 'test' && ADM); $('gw').classList.toggle('on', on); if (on && GW === 'test') $('gw-m').textContent = 'अभी सिर्फ़ एडमिन टेस्ट'; }
+  async function gwGo() {
+    var m = $('gw-m'), b = $('gw-b');
+    if (!C.link) { m.style.color = '#b00020'; m.textContent = 'पहले कार्ड लाइव करें'; return; }
+    b.disabled = true; m.style.color = ''; m.textContent = 'तैयार हो रहा है…'; hit('gw');
+    try {
+      var url = '';
+      if (window.__PT_MOCK_GW) url = 'https://pay.google.com/gp/v/save/MOCK';
+      else {
+        var ss = await window.__sb.auth.getSession(), t = ss.data.session.access_token;
+        var r = await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-gwallet', { method: 'POST', headers: { 'content-type': 'application/json', apikey: 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', authorization: 'Bearer ' + t }, body: JSON.stringify({ action: 'link', design_id: C.id }) });
+        var j = await r.json(); url = j && j.url || '';
+        if (!url) throw new Error((j && j.error) || 'x');
+      }
+      m.textContent = 'Google Wallet खुल रहा है, वहाँ "Save" दबाएँ';
+      window.__gwLast = url;
+      if (NV && NV.openAuth) NV.openAuth(url); else if (!window.__PT_MOCK_GW) location.href = url;
+    } catch (e) { m.style.color = '#b00020'; m.textContent = String(e.message) === 'notlive' ? 'पहले कार्ड लाइव करें' : 'अभी नहीं हो पाया, थोड़ी देर बाद फिर कोशिश करें'; }
+    b.disabled = false;
+  }
   /* ---------- UI ---------- */
   function draw() { drawSig(); if (TAB === 'bg') drawBg(); if (TAB === 'wp') drawWp(); }
   function chips(id, key, fn) { var w = $(id); w.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; ST[key] = +b.getAttribute('data-s'); [].forEach.call(w.children, function (c) { c.classList.toggle('on', c === b); }); fn(); hit(key + ST[key]); }); }
@@ -210,6 +240,7 @@
     $('bg-save').onclick = function () { drawBg(); saveCanvas($('bg-cv'), 'LiveCard-call-background-' + (C.slug || 'card') + '.png', 'bg-m'); hit('bg_save'); };
     $('wp-save').onclick = function () { drawWp(); saveCanvas($('wp-cv'), 'LiveCard-QR-wallpaper-' + (C.slug || 'card') + '.png', 'wp-m'); hit('wp_save'); };
     $('pick').onchange = function () { pick(+this.value); };
+    $('gw-b').onclick = gwGo;
   }
 
   async function start() {
@@ -234,6 +265,7 @@
     if (!CARDS.length) { $('nocard').hidden = false; return; }
     if (CARDS.length > 1) { var p = $('pick'); p.hidden = false; p.innerHTML = CARDS.map(function (c, i) { return '<option value="' + i + '">' + esc(c.name + (c.biz ? ' · ' + c.biz : '') + (c.slug ? ' (' + c.slug + ')' : ' (ड्राफ़्ट)')) + '</option>'; }).join(''); }
     $('app').hidden = false;
+    gwInit(sb);
     var t = new URLSearchParams(location.search).get('t');
     await pick(0);
     if (t === 'bg' || t === 'wp') setTab(t);
