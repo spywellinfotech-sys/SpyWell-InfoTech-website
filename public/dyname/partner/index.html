@@ -33,7 +33,7 @@ ol,ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
  <a class="b" href="/studio/partner/">मेरा रेफ़र पेज खोलें</a></div>
 
 <div class="c"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4h12M6 9h12M9 4c4 0 6 2 6 5s-2 5-6 5H6l8 7"/></svg>किस ख़रीद पर कितना इनाम</h2>
- <table id="rates"><tr><td>PVC Card</td><td>15%</td></tr><tr><td>NFC Card</td><td>15%</td></tr><tr><td>Digital Card Upgrade</td><td>20%</td></tr><tr><td>Mini Website</td><td>15%</td></tr><tr><td>QR Stand / Sticker</td><td>15%</td></tr><tr><td>Business Website</td><td>10%</td></tr><tr><td>Eligible Renewal</td><td>10%</td></tr><tr><td>Digital Invitation</td><td>10%</td></tr></table>
+ <table id="rates"><tr><td>PVC स्मार्ट कार्ड</td><td>₹90 प्रति कार्ड</td></tr><tr><td>NFC स्मार्ट कार्ड</td><td>₹120 प्रति कार्ड</td></tr></table>
  <p class="k">अभी की दरें ऊपर हैं। LiveCard ये दरें, ऑफ़र और योग्य प्रोडक्ट समय-समय पर बदल सकता है; जो इनाम बन चुका है, वह नहीं बदलता। अभी PVC (₹899) और NFC (₹1199) कार्ड paid हैं (होम डिलीवरी फ़्री); डिजिटल कार्ड और ऐप अभी फ़्री हैं, इसलिए उन पर इनाम नहीं बनता।</p></div>
 
 <div class="c" id="terms"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>नियम और शर्तें</h2>
@@ -61,6 +61,6 @@ ol,ul{padding-left:20px;margin:6px 0}li{margin:5px 0}
 </div>
 <script>
 (function(){fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_pp_public_info',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:'{}'}).then(function(r){return r.json()}).then(function(d){
- if(!d||!d.rules)return;var t=document.getElementById('rates');t.textContent='';d.rules.forEach(function(r){var tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=r.label;b.textContent=r.kind==='pct'?(+r.value)+'%':'₹'+(+r.value)+' प्रति आइटम';tr.appendChild(a);tr.appendChild(b);t.appendChild(tr)});
+ if(!d||!d.rules)return;var t=document.getElementById('rates');t.textContent='';d.rules.forEach(function(r){var tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');var HN={'PVC Card':'PVC स्मार्ट कार्ड','NFC Card':'NFC स्मार्ट कार्ड','Digital Card Upgrade':'डिजिटल कार्ड अपग्रेड','Mini Website':'मिनी वेबसाइट','QR Stand / Sticker':'QR स्टैंड / स्टिकर','Business Website':'बिज़नेस वेबसाइट','Eligible Renewal':'रिन्यूअल','Digital Invitation':'डिजिटल निमंत्रण'};a.textContent=HN[r.label]||r.label;b.textContent=r.kind==='pct'?(+r.value)+'%':'₹'+(+r.value)+' प्रति कार्ड';tr.appendChild(a);tr.appendChild(b);t.appendChild(tr)});
  var tx=document.getElementById('terms').innerHTML;tx=tx.replace('10 दिन होल्ड','<b>'+d.hold_days+' दिन</b> होल्ड').replace('कम से कम ₹250','कम से कम ₹'+d.min_withdraw).replace('30 दिन के अंदर',d.join_days+' दिन के अंदर').replace('365 दिन तक',d.attr_days+' दिन तक');document.getElementById('terms').innerHTML=tx}).catch(function(){})})();
 </script></body></html>
