@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>आज के ट्रेंडिंग टॉपिक · LiveCard</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1736">
+<link rel="icon" href="/studio/vicard-icon.png">
+<link rel="preload" href="/studio/dp/f/hind-devanagari-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Rozha;src:url(/studio/dp/f/rozha-one-devanagari-400-normal.woff2) format("woff2");font-weight:400}
+:root{--ink:#161a2b;--mut:#677089;--line:#e9ecf4;--bg:#f3f5fb;--navy:#0b1736;--hot:#ff6a2b;--hot2:#e11d48}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Hind,system-ui,sans-serif}
+.hd{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 100% at 90% 0%,#7a1f3d 0%,#2a1d5c 38%,#0b1736 78%);padding:0 0 58px}
+.hd svg.chart{position:absolute;left:0;right:0;bottom:22px;width:100%;height:120px;opacity:.55;pointer-events:none}
+.hd svg.chart path.l{stroke-dasharray:900;stroke-dashoffset:900;animation:dr 2.4s cubic-bezier(.3,.7,.2,1) .2s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.hd .dot{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd2a6;opacity:0;animation:fl 5s linear infinite}
+@keyframes fl{0%{opacity:0;transform:translateY(0)}15%{opacity:.85}100%{opacity:0;transform:translateY(-120px)}}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.top a{display:flex;color:#fff;text-decoration:none;width:36px;height:36px;border-radius:12px;align-items:center;justify-content:center;background:rgba(255,255,255,.1)}
+.top h1{margin:0;font-size:19px;font-weight:700;flex:1;line-height:1.2}.top small{display:block;opacity:.78;font-size:12.5px;font-weight:500}
+.hero{position:relative;z-index:2;padding:4px 18px 0;display:flex;align-items:center;gap:14px}
+.flame{flex:none;width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,#ff9a3c,#e11d48 60%,#7a1f3d);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(225,29,72,.45),inset 0 0 0 1px rgba(255,255,255,.18)}
+.flame svg{animation:fk 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes fk{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.07) rotate(1.5deg)}}
+.hero h2{margin:0;font:400 29px/1.15 Rozha,Hind,serif;letter-spacing:.2px}
+.hero p{margin:3px 0 0;font-size:13.5px;opacity:.86;line-height:1.4}
+.vf{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:4px 10px;border-radius:99px}
+main{position:relative;z-index:3;max-width:680px;margin:-38px auto 0;padding:0 12px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 6px 24px rgba(11,23,54,.07)}
+.tp{position:relative;animation:up .45s ease both;overflow:hidden}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tp .rk{position:absolute;right:14px;top:6px;font:400 46px/1 Rozha,serif;color:#eef0f7;pointer-events:none}
+.row1{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative}
+.ci{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.chip{font-size:12px;font-weight:700;color:var(--mut);background:#f3f4f9;border-radius:99px;padding:3px 10px}
+.hot{font-size:12px;font-weight:700;color:#c2410c;background:#fff3ea;border-radius:99px;padding:3px 9px;display:inline-flex;align-items:center;gap:4px}
+.hot i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);animation:bl 1.4s ease-in-out infinite}
+@keyframes bl{50%{opacity:.25}}
+.tp h3{margin:0 0 4px;font-size:18.5px;line-height:1.3;position:relative;padding-right:30px}
+.tp p{margin:0;color:#3a4057;font-size:15px;line-height:1.6}
+.src{display:flex;align-items:flex-start;gap:6px;margin-top:10px;font-size:12.5px;color:var(--mut);line-height:1.45}
+.src svg{flex:none;margin-top:1px;color:#16a34a}
+.src a{color:#1d4ed8;text-decoration:none;font-weight:700;white-space:nowrap}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:11px 14px;font:700 14.5px Hind,sans-serif;cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn svg{flex:none}
+.b1{flex:1;background:linear-gradient(135deg,#ff6a2b,#e11d48);color:#fff;box-shadow:0 8px 18px rgba(225,29,72,.25);position:relative;overflow:hidden}
+.b1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sh 3.4s ease-in-out infinite}
+@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.b2{background:#fff;color:#0b1736;border:1.5px solid #dfe3ee}
+.note{background:#fff8e6;border:1px solid #ffe2a6;border-radius:14px;padding:10px 12px;font-size:13.5px;margin:0 0 12px}
+.sk{height:150px;border-radius:22px;margin:0 0 12px;background:linear-gradient(100deg,#fff 30%,#f1f3f9 50%,#fff 70%);background-size:300% 100%;animation:sk 1.3s linear infinite;border:1px solid var(--line)}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+.row{display:flex;align-items:center;gap:12px}
+.bell{flex:none;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#fff0ea;color:#c2410c}
+.tg{position:relative;width:50px;height:28px;flex:none}.tg input{opacity:0;width:0;height:0}.tg span{position:absolute;inset:0;border-radius:99px;background:#d9d9e3;transition:.2s;cursor:pointer}.tg span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg input:checked+span{background:linear-gradient(135deg,#ff6a2b,#e11d48)}.tg input:checked+span::after{transform:translateX(22px)}
+.k{color:var(--mut);font-size:13px}
+.lnk{border:0;background:none;color:#c2410c;font:700 14px Hind,sans-serif;cursor:pointer;padding:6px 0;text-decoration:none}
+.dis{font-size:12px;color:var(--mut);text-align:center;margin:14px 8px 0;line-height:1.55}
+.adm{border:1.5px solid #ffe2a6;background:#fffdf6}
+.empty{text-align:center;padding:26px 16px}.empty b{display:block;font-size:17px;margin:8px 0 4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#0b1736;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+[hidden]{display:none!important}
+</style>
+<script src="/studio/lc-play.js?v=2"></script>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/tt/tt.js?v=1"></script>
+</head><body>
+<div class="hd" id="hd">
+ <svg class="chart" viewBox="0 0 400 120" preserveAspectRatio="none"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ffb37a" stop-opacity=".2"/><stop offset="1" stop-color="#ffb37a"/></linearGradient><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3c" stop-opacity=".28"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></linearGradient></defs><path d="M0 100 L40 88 L80 94 L120 70 L160 78 L200 52 L240 60 L280 34 L320 42 L360 14 L400 8 L400 120 L0 120Z" fill="url(#fg)"/><path class="l" d="M0 100 L40 88 L80 94 L120 70 L160 78 L200 52 L240 60 L280 34 L320 42 L360 14 L400 8" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+ <div class="top"><a href="/studio/" aria-label="वापस"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>आज के ट्रेंडिंग टॉपिक<small id="dt"></small></h1></div>
+ <div class="hero"><span class="flame"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5c.8 3.4 4.6 5.3 4.6 10A4.6 4.6 0 0 1 12 17.1a4.6 4.6 0 0 1-4.6-4.6c0-1.9.8-3.2 1.8-4.2.3 1.3 1 2.2 2.1 2.6 0-3.3.7-6 .7-8.4z"/><path d="M6 20.2h12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+  <div><h2>आज देश में क्या चर्चा में है</h2><p>सुबह के ताज़ा टॉपिक, आसान शब्दों में। किसी भी टॉपिक से अपना पोस्ट बनाकर शेयर करें।</p>
+  <span class="vf"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7CFFB2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg>सिर्फ़ भरोसेमंद ख़बरों से जाँचे हुए</span></div></div>
+</div>
+<main>
+ <div id="stale" class="note" hidden></div>
+ <div id="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+ <div class="card" id="ntf">
+  <div class="row"><span class="bell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span>
+   <div style="flex:1;min-width:0"><b style="display:block;font-size:15px">रोज़ सुबह ट्रेंडिंग टॉपिक की सूचना</b><small class="k" id="nsub">सुबह 9:30 बजे</small></div>
+   <label class="tg" id="tgw"><input type="checkbox" id="tg" aria-label="ट्रेंडिंग टॉपिक की सूचना"><span></span></label></div>
+  <a class="btn b2" id="nlogin" href="/studio/?go=trending" hidden style="margin-top:10px">सूचना के लिए लॉगिन करें</a>
+ </div>
+ <div class="card adm" id="adm" hidden><div class="row"><div style="flex:1"><b>एडमिन</b><br><small class="k">चालू/बंद, टॉपिक छिपाएँ, आँकड़े</small></div><a class="lnk" href="/studio/dailyposts/#tt">खोलें ›</a></div></div>
+ <p class="dis">टॉपिक Google Trends और Google News (भारत) से लिए जाते हैं। वही टॉपिक दिखता है जिसकी ख़बर किसी नामी समाचार वेबसाइट या सरकारी वेबसाइट पर है। सार LiveCard अपने आसान शब्दों में लिखता है, पूरी जानकारी के लिए स्रोत पर पढ़ें। राजनीति, अपराध और दुखद ख़बरें यहाँ नहीं दिखाई जातीं।</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var sb=null;try{sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}})}catch(e){}
+var Q=new URLSearchParams(location.search),UID=null,ME=null,E=TT.esc;
+function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){x.classList.remove('on')},2200)}
+function fmt(ds){try{var p=ds.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long'})}catch(e){return ds}}
+(function dots(){var h=$('hd');for(var i=0;i<9;i++){var d=document.createElement('i');d.className='dot';d.style.left=(8+Math.random()*84)+'%';d.style.bottom=(20+Math.random()*60)+'px';d.style.animationDelay=(Math.random()*5)+'s';h.appendChild(d)}})();
+var SHIELD='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M8.8 12.2l2.3 2.3 4.3-4.6"/></svg>';
+var PEN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+function render(v){
+  var L=$('list');
+  if(!v){L.innerHTML='<div class="card empty"><b>टॉपिक नहीं खुल पाए</b><div class="k">इंटरनेट देखें और पेज दोबारा खोलें।</div><button class="btn b2" style="margin:12px auto 0" onclick="location.reload()">दोबारा कोशिश करें</button></div>';return}
+  if(v.on===false){L.innerHTML='<div class="card empty"><b>यह सुविधा अभी बंद है</b><div class="k">जल्द ही फिर से शुरू होगी।</div></div>';$('ntf').hidden=true;return}
+  var it=v.items||[];
+  $('dt').textContent=v.d?fmt(v.d):'';
+  if(v.d&&!v.fresh){var s=$('stale');s.hidden=false;s.textContent='आज के टॉपिक अभी तैयार हो रहे हैं। तब तक '+fmt(v.d)+' के टॉपिक देखें।'}
+  if(!it.length){L.innerHTML='<div class="card empty"><b>टॉपिक जल्द आ रहे हैं</b><div class="k">हर सुबह नए टॉपिक आते हैं। थोड़ी देर बाद देखें।</div></div>';return}
+  L.innerHTML=it.map(function(x,n){var c=TT.cat(x.cat),srcs=(x.srcs||[]),link=srcs.filter(function(s){return /^https:\/\//.test(s.u||'')})[0];
+    var hot=x.via==='news'?'<span class="hot"><i></i>आज की बड़ी ख़बर</span>':'<span class="hot"><i></i>Google पर ट्रेंडिंग'+(x.traffic?' · '+TT.num(x.traffic)+' खोज':'')+'</span>';
+    return '<div class="card tp" style="animation-delay:'+(n*0.05)+'s"><span class="rk">'+(n+1)+'</span><div class="row1"><span class="ci" style="background:'+c[1]+'">'+TT.icon(x.cat,19)+'</span><span class="chip">'+c[0]+'</span>'+hot+'</div>'+
+     '<h3>'+E(x.title)+'</h3><p>'+E(x.text)+'</p>'+
+     '<div class="src">'+SHIELD+'<span>पुष्टि: '+E(srcs.map(function(s){return s.n}).join(', ')||'Google News')+(link?' · <a href="'+E(link.u)+'" target="_blank" rel="noopener nofollow" data-src="1">स्रोत पर पढ़ें ›</a>':'')+'</span></div>'+
+     '<div class="acts"><a class="btn b1" href="/studio/today/?tt='+encodeURIComponent(v.d+'.'+x.i)+'" data-post="1">'+PEN+'इस टॉपिक का पोस्ट बनाएँ</a></div></div>'}).join('');
+  [].forEach.call(L.querySelectorAll('[data-src]'),function(a){a.onclick=function(){TT.hit('src')}});
+  [].forEach.call(L.querySelectorAll('[data-post]'),function(a){a.onclick=function(){TT.hit('post')}});
+}
+TT.load().then(render);
+function paintN(){var on=!ME||ME.notify!==false;$('tg').checked=on;
+  $('nsub').textContent=!UID?'सुबह 9:30 बजे आज के टॉपिक':on?(ME&&ME.device===false?'चालू है। सूचना LiveCard ऐप में आती है।':'चालू है · सुबह 9:30 बजे'):'बंद है। जब चाहें फिर चालू करें।'}
+$('tg').onchange=function(){var on=this.checked;if(!UID){this.checked=true;location.href='/studio/?go=trending';return}
+  ME=ME||{};ME.notify=on;paintN();TT.hit(on?'on':'off');
+  sb.rpc('lc_tt_set',{p_notify:on}).then(function(r){if(r&&r.error){toast('सेव नहीं हुआ, फिर से कोशिश करें');ME.notify=!on;paintN();return}if(r&&r.data)ME=r.data;paintN();toast(on?'रोज़ सुबह की सूचना चालू':'ट्रेंडिंग टॉपिक की सूचना बंद')},function(){toast('इंटरनेट देखें और फिर से कोशिश करें');ME.notify=!on;paintN()})};
+paintN();
+try{var vk='lc_tt_v_'+new Date(Date.now()+(new Date().getTimezoneOffset()+330)*6e4).toISOString().slice(0,10);if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');TT.hit('view')}}catch(e){}
+if(Q.get('n')==='1'){TT.hit('open');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+if(sb)sb.auth.getSession().then(function(s){var u=s&&s.data&&s.data.session&&s.data.session.user;if(!u){$('nlogin').hidden=false;$('tgw').hidden=true;paintN();return}
+  UID=u.id;sb.rpc('lc_tt_me').then(function(r){ME=r&&r.data||{notify:true};paintN()},function(){paintN()});
+  sb.rpc('studio_is_admin').then(function(r){if(r&&r.data===true)$('adm').hidden=false},function(){});
+},function(){});
+})();
+</script>
+<script src="/studio/app-update.js?v=11" defer></script>
+</body></html>

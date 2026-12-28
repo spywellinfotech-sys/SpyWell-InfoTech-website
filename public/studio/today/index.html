@@ -67,16 +67,18 @@ input.t:focus{outline:none;border-color:var(--red)}
 .app:active{transform:scale(.95)}.app i{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center}.app i svg{width:26px;height:26px}
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(246,246,250,0),#f6f6fa 35%);display:none}
 @media(max-width:899px){.sbar{display:block}main{padding-bottom:110px}}
+.tt #dptabs{display:none!important}
 [hidden]{display:none!important}
 </style>
 <script src="/studio/lc-play.js?v=2"></script>
 <script src="/studio/appback.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/dp/days.js?v=1"></script>
-<script src="/studio/dp/dp.js?v=1"></script>
+<script src="/studio/dp/dp.js?v=2"></script>
+<script src="/studio/tt/tt.js?v=1"></script>
 <script src="/studio/vendor/mp4-muxer.min.js"></script>
 <script src="/studio/dp/tabs.js?v=1" defer></script></head><body>
-<div class="top"><a href="/studio/" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>आज का पोस्ट<br><small id="tsub">हर दिन का खास पोस्ट, आपके नाम के साथ</small></h1></div>
+<div class="top"><a href="/studio/" id="b-back" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1 id="h1t">आज का पोस्ट<br><small id="tsub">हर दिन का खास पोस्ट, आपके नाम के साथ</small></h1></div>
 <main>
  <div id="pvbox">
   <div class="days" id="days"></div>
@@ -106,7 +108,7 @@ input.t:focus{outline:none;border-color:var(--red)}
   </div>
   <div class="card">
    <div class="sw"><div><b>फ़ोटो / लोगो दिखाएँ</b><div class="k">आपके कार्ड वाली फ़ोटो</div></div><label class="tg"><input type="checkbox" id="o-ph" checked><span></span></label></div>
-   <div class="sw"><div><b>आज का सुविचार</b><div class="k">हर दिन नया सकारात्मक विचार, पोस्ट और कैप्शन में</div></div><label class="tg"><input type="checkbox" id="o-sv" checked><span></span></label></div>
+   <div class="sw" id="svrow"><div><b>आज का सुविचार</b><div class="k">हर दिन नया सकारात्मक विचार, पोस्ट और कैप्शन में</div></div><label class="tg"><input type="checkbox" id="o-sv" checked><span></span></label></div>
    <div class="sw"><div><b>हल्का संगीत</b><div class="k">वीडियो में धीमी धुन</div></div><label class="tg"><input type="checkbox" id="o-mu" checked><span></span></label></div>
    <div class="sw adm" id="admrow" hidden style="border-radius:12px;padding:9px 10px;margin-top:6px"><div><b>LiveCard ब्रांड वाला पोस्ट</b><div class="k">एडमिन: LiveCard के पेज और ग्रुप के लिए</div></div><label class="tg"><input type="checkbox" id="o-br"><span></span></label></div>
   </div>
@@ -130,12 +132,12 @@ var $=function(i){return document.getElementById(i)};
 var Q=new URLSearchParams(location.search),TODAY=DP.today(),S={d:Q.get('d')&&/^\d{4}-\d\d-\d\d$/.test(Q.get('d'))?Q.get('d'):TODAY,i:0,m:0,f:'tall',who:{},photo:null,brand:false,admin:false,user:null,busy:false};
 var WAP='';var A=null,cv=$('cv'),ctx=cv.getContext('2d'),t0=performance.now(),WAI='<svg viewBox="0 0 24 24"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
 try{WAP=WAI.match(/ d="([^"]+)"/)[1]}catch(e){}
-function entries(){return DP.forDate(S.d)}
+function entries(){return S.tt?[S.tt]:DP.forDate(S.d)}
 function E(){var L=entries();return L[Math.min(S.i,L.length-1)]}
 function MSG(){var e=E(),m=e.m||[];return m[Math.min(S.m,m.length-1)]||''}
-function spec(forExport){var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),suv:$('o-sv')&&$('o-sv').checked?DP.suv(S.d):'',who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link||'livecard.in',photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
+function spec(forExport){var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),suv:!S.tt&&$('o-sv')&&$('o-sv').checked?DP.suv(S.d):'',who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link||'livecard.in',photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
 /* day strip: today + 13 */
-function strip(){var b=$('days');b.textContent='';var d0=DP.parse(TODAY);
+function strip(){var b=$('days');b.textContent='';if(S.tt){b.hidden=true;return}var d0=DP.parse(TODAY);
  var list=[];for(var i=0;i<14;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);list.push(DP.ymd(d))}
  if(list.indexOf(S.d)<0)list.unshift(S.d);
  list.forEach(function(ds){var d=DP.parse(ds),L=DP.forDate(ds),sp=!L[0].gm,el=document.createElement('div');el.className='day'+(sp?' sp':'')+(ds===S.d?' on':'');
@@ -143,7 +145,7 @@ function strip(){var b=$('days');b.textContent='';var d0=DP.parse(TODAY);
   el.onclick=function(){S.d=ds;S.i=0;S.m=0;strip();sel();clearRes();hit('view')};b.appendChild(el);if(ds===S.d)setTimeout(function(){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}},50)})}
 function sel(){var L=entries(),o=$('occ');o.textContent='';if(L.length>1)L.forEach(function(e,i){var c=document.createElement('button');c.className='chip'+(i===S.i?' on':'');c.textContent=e.gm?'सुविचार':e.t;c.onclick=function(){S.i=i;S.m=0;sel();clearRes()};o.appendChild(c)});o.hidden=L.length<2;
  var m=$('msgs');m.textContent='';(E().m||[]).forEach(function(x,i){var c=document.createElement('button');c.className='chip'+(i===S.m?' on':'');c.textContent='संदेश '+(i+1);c.onclick=function(){S.m=i;sel();clearRes()};m.appendChild(c)});
- $('tsub').textContent=DP.dateText(S.d);cap();t0=performance.now()}
+ $('tsub').textContent=S.tt?'आज का ट्रेंड · '+DP.dateText(S.d):DP.dateText(S.d);cap();t0=performance.now()}
 function cap(){$('cap').textContent=DP.caption(spec())}
 /* live preview */
 function size(){var tall=S.f==='tall',vw=Math.min(window.innerWidth-60,380),w=tall?Math.min(vw,300):Math.min(vw,340),h=tall?w*16/9:w,dpr=Math.min(window.devicePixelRatio||1,2);
@@ -210,9 +212,15 @@ $('b-cap').onclick=function(){var t=DP.caption(spec());function done(){$('b-cap'
 /* light usage count (one small call, no personal data) */
 function copyText(x){var ok=false;try{var ta=document.createElement('textarea');ta.value=x;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,x.length);ok=document.execCommand('copy');ta.remove()}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(x).catch(function(){})}catch(e){}return ok}
 function toast(m){var d=document.getElementById('dp-toast');if(!d){d=document.createElement('div');d.id='dp-toast';d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#1d1d26;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px Hind,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s';document.body.appendChild(d)}d.textContent=m;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},4500)}
-var HIT={};function hit(k){if(!window.__sb||HIT[k+S.d])return;HIT[k+S.d]=1;try{window.__sb.rpc('lc_dp_hit',{p_kind:k,p_day:S.d}).then(function(){},function(){})}catch(e){}}
-$('b-login').onclick=function(){try{sessionStorage.setItem('lc_go','today')}catch(e){}location.href='/studio/?go=today'};
+var HIT={};function hit(k){if(S.tt||TTQ){if(k!=='view'&&!HIT['tt'+k]){HIT['tt'+k]=1;TT.hit(k)}return}if(!window.__sb||HIT[k+S.d])return;HIT[k+S.d]=1;try{window.__sb.rpc('lc_dp_hit',{p_kind:k,p_day:S.d}).then(function(){},function(){})}catch(e){}}
+$('b-login').onclick=function(){var g=TTQ?'trending':'today';try{sessionStorage.setItem('lc_go',g)}catch(e){}location.href='/studio/?go='+g};
 /* start */
+var TTQ=/^\d{4}-\d\d-\d\d\.\d{1,2}$/.test(Q.get('tt')||'')?Q.get('tt'):'';
+function ttGo(){if(!TTQ)return;document.documentElement.classList.add('tt');$('h1t').firstChild.nodeValue='ट्रेंडिंग पोस्ट';$('b-back').href='/studio/trending/';$('svrow').hidden=true;$('days').hidden=true;
+ TT.load().then(function(v){var p=TTQ.split('.'),it=v&&v.d===p[0]&&(v.items||[]).filter(function(x){return String(x.i)===p[1]})[0];
+  if(!it){toast('यह टॉपिक अब सूची में नहीं है। आज का पोस्ट दिखा रहे हैं।');TTQ='';document.documentElement.classList.remove('tt');$('h1t').firstChild.nodeValue='आज का पोस्ट';$('b-back').href='/studio/';$('svrow').hidden=false;$('days').hidden=false;strip();sel();return}
+  S.tt=TT.entry(v.d,it);S.d=v.d;S.i=0;S.m=0;strip();sel();clearRes();t0=performance.now()})}
+ttGo();
 strip();sel();size();window.addEventListener('resize',function(){size()});
 Promise.all([DP.fonts(),DP.assets()]).then(function(r){A=r[1];loop();if(Q.get('s')==='1')setTimeout(openSh,400)});
 (async function(){

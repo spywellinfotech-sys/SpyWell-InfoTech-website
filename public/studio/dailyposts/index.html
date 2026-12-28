@@ -29,17 +29,37 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 .dl .d small{font-size:10px;color:var(--mut);font-weight:500;margin-top:2px}.dl b{display:block;font-size:14.5px}.dl span{font-size:12px;color:var(--mut)}
 .dl.past{opacity:.45}.dl.now .d{background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff}.dl.now .d small{color:#ffe3e3}
 .msg{margin-top:8px;font-size:13.5px}.ok{color:#0a7a3b}.er{color:#b00020}
+.tti{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid var(--line)}.tti .ci{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff}.tti b{display:block;font-size:14.5px}.tti p{margin:2px 0 0;font-size:13px;color:#3a4057}.tti small{display:block;color:var(--mut);font-size:12px;margin-top:3px}.tti.off{opacity:.45}.tti button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;font:700 12.5px Hind,sans-serif;cursor:pointer}.runs{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5;word-break:break-word}
 [hidden]{display:none!important}
 </style>
 <script src="/studio/appback.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/dp/days.js?v=1"></script>
-<script src="/studio/dp/dp.js?v=1"></script>
+<script src="/studio/dp/dp.js?v=2"></script>
+<script src="/studio/tt/tt.js?v=1"></script>
 </head><body>
-<div class="top"><a href="/studio/admin/" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>रोज़ का खास पोस्ट</h1></div>
+<div class="top"><a href="/studio/admin/" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>रोज़ का पोस्ट · राशिफल · ट्रेंडिंग</h1></div>
 <main>
  <div class="card" id="deny" hidden>यह पेज सिर्फ़ एडमिन के लिए है। <a href="/studio/">लॉगिन करें</a></div>
  <div id="app" hidden>
+  <div class="card" id="tt">
+   <h2>आज के ट्रेंडिंग टॉपिक · सुबह 9:30 बजे</h2>
+   <div class="k">रोज़ सुबह 6:10 बजे Google Trends भारत से टॉपिक आते हैं। वही टॉपिक रखा जाता है जिसकी ख़बर किसी नामी समाचार वेबसाइट (या सरकारी वेबसाइट) पर हो; कम पड़ें तो Google News के खेल, मनोरंजन, टेक, कारोबार, विज्ञान सेक्शन से। राजनीति, अपराध, मौत-हादसे, गपशप, सट्टा वगैरह अपने आप हट जाते हैं, और Claude छोटा हिंदी सार अपने शब्दों में लिखता है। पोस्ट यूज़र के फ़ोन पर बनता है। <a href="/studio/trending/">पेज देखें ›</a></div>
+   <div class="seg" id="ton"><button data-v="1">सुविधा चालू<small>पेज और होम कार्ड दिखेंगे</small></button><button data-v="0">सुविधा बंद<small>पेज, कार्ड, सूचना सब बंद</small></button></div>
+   <div class="seg" id="tmode">
+    <button data-m="off">सूचना बंद<small>किसी को नहीं</small></button>
+    <button data-m="test">टेस्ट<small>सिर्फ़ एडमिन को</small></button>
+    <button data-m="all">सभी को<small>हर सुबह 9:30 बजे</small></button>
+   </div>
+   <div class="msg" id="ttmsg"></div>
+   <div class="k" id="tnums" style="margin-top:8px"></div>
+   <div id="titems" style="margin-top:8px"></div>
+   <button class="btn alt" id="tb-ref">टॉपिक अभी दोबारा लाएँ</button>
+   <button class="btn alt" id="tb-test">अभी मुझे ट्रेंडिंग की टेस्ट सूचना भेजें</button>
+   <div class="msg" id="tbmsg"></div>
+   <table style="margin-top:10px"><thead><tr><th>दिन</th><th style="text-align:right">सूचना</th><th style="text-align:right">पढ़ा</th><th style="text-align:right">पोस्ट खोला</th><th style="text-align:right">वीडियो+फ़ोटो</th><th style="text-align:right">शेयर</th><th style="text-align:right">बंद किया</th></tr></thead><tbody id="tst"></tbody></table>
+   <div class="runs" id="truns"></div>
+  </div>
   <div class="card" id="rf">
    <h2>आज का राशिफल · सुबह 7 बजे</h2>
    <div class="k">हर ऐप यूज़र को सुबह 7 बजे उसकी राशि की सूचना जाती है (राशि न चुनी हो तो "अपनी राशि चुनें")। जिसने सूचना बंद की, उसे नहीं जाती। राशिफल यूज़र के फ़ोन पर ही बनता है। <a href="/studio/rashifal/">पेज देखें ›</a></div>
@@ -106,7 +126,33 @@ $('rb-test').onclick=async function(){var b=this;b.disabled=true;var r=await sb.
  if(r.data===0){m.className='msg er';m.textContent='आपके फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू नहीं हैं।';return}
  if(r.data===-1){m.className='msg er';m.textContent='10 मिनट में 3 टेस्ट हो गए। थोड़ी देर बाद भेजें।';return}
  m.className='msg ok';m.textContent='भेज दिया। ऐप में 15 मिनट के अंदर सूचना आ जाएगी।';rload()};
-sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}try{load()}catch(e){}try{rload()}catch(e){}});
+var TML={off:'ट्रेंडिंग की सूचना बंद है।',test:'टेस्ट: सुबह 9:30 बजे सिर्फ़ एडमिन को जाएगी।',all:'हर सुबह 9:30 बजे सभी ऐप यूज़र को (जिन्होंने बंद नहीं की) सूचना जाती है। टॉपिक देर से आएँ तो 11:30 या 1:30 बजे।'};
+async function tload(){var r=await sb.rpc('lc_tt_admin');if(r.error)return;var d=r.data||{};
+ document.querySelectorAll('#ton button').forEach(function(x){x.classList.toggle('on',x.dataset.v===d.on)});
+ document.querySelectorAll('#tmode button').forEach(function(x){x.classList.toggle('on',x.dataset.m===d.mode)});$('ttmsg').textContent=d.on==='0'?'सुविधा बंद है: यूज़र को पेज, होम कार्ड और सूचना नहीं दिखेंगे।':(TML[d.mode]||'');
+ var it=d.items||[],sh=it.filter(function(x){return !x.hide}).length;
+ $('tnums').textContent=(d.d?('सूची: '+d.d+' · '+sh+' टॉपिक दिख रहे हैं'+(it.length>sh?' ('+(it.length-sh)+' छिपाए)':'')+(d.ai?' · Claude ने लिखे':' · बिना Claude (टेम्पलेट)')):'अभी कोई सूची नहीं')+' · '+(d.off||0)+' यूज़र ने सूचना बंद की';
+ var b=$('titems');b.textContent='';it.forEach(function(x){var c=TT.cat(x.cat),row=document.createElement('div');row.className='tti'+(x.hide?' off':'');
+  row.innerHTML='<span class="ci" style="background:'+c[1]+'">'+TT.icon(x.cat,17)+'</span><div style="flex:1;min-width:0"><b></b><p></p><small></small></div><button></button>';
+  row.querySelector('b').textContent=(x.i+1)+'. '+x.title;row.querySelector('p').textContent=x.text;row.querySelector('small').textContent=c[0]+' · '+TT.srcText(x)+(x.traffic?' · '+TT.num(x.traffic)+' खोज':'');
+  var bt=row.querySelector('button');bt.textContent=x.hide?'दिखाएँ':'छिपाएँ';bt.onclick=async function(){bt.disabled=true;var q=await sb.rpc('lc_tt_admin_hide',{p_d:d.d,p_i:x.i,p_hide:!x.hide});if(q.error)alert('नहीं हुआ: '+q.error.message);tload()};b.appendChild(row)});
+ var by={};(d.stats||[]).forEach(function(s){(by[s.d]=by[s.d]||{})[s.kind]=s.n});var lg={};(d.log||[]).forEach(function(l){lg[l.d]=l});
+ var tb=$('tst');tb.textContent='';var t=new Date(),MO=['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस'],Z=function(n){return(n<10?'0':'')+n};for(var i=0;i<14;i++){var dd=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=dd.getFullYear()+'-'+Z(dd.getMonth()+1)+'-'+Z(dd.getDate()),s=by[k]||{},l=lg[k],tr=document.createElement('tr');
+  [dd.getDate()+' '+MO[dd.getMonth()],l?(l.mode==='test'?'टेस्ट ':'')+l.rows:'-',s.view||0,s.post||0,(s.video||0)+(s.photo||0),s.share||0,s.off||0].forEach(function(v,j){var td=document.createElement('td');td.textContent=v;if(j>0)td.className='n';tr.appendChild(td)});tb.appendChild(tr)}
+ $('truns').textContent='पिछली बार लाने की कोशिशें: '+(d.runs||[]).slice(0,4).map(function(x){return new Date(x.at).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+(x.ok?x.n+' टॉपिक':'नहीं मिले')}).join(' | ')}
+document.querySelectorAll('#ton button').forEach(function(x){x.onclick=async function(){if(x.dataset.v==='0'&&!confirm('ट्रेंडिंग टॉपिक की पूरी सुविधा बंद करें?'))return;var r=await sb.rpc('lc_tt_admin_set',{p_k:'on',p_v:x.dataset.v});if(r.error){$('ttmsg').textContent='बदल नहीं पाया: '+r.error.message;return}tload()}});
+document.querySelectorAll('#tmode button').forEach(function(x){x.onclick=async function(){if(x.dataset.m==='all'&&!confirm('सभी ऐप यूज़र को रोज़ सुबह 9:30 बजे ट्रेंडिंग टॉपिक की सूचना जाएगी। चालू करें?'))return;var r=await sb.rpc('lc_tt_admin_set',{p_k:'mode',p_v:x.dataset.m});if(r.error){$('ttmsg').textContent='बदल नहीं पाया: '+r.error.message;return}tload()}});
+$('tb-ref').onclick=async function(){var b=this;b.disabled=true;var r=await sb.rpc('lc_tt_admin_refresh');var m=$('tbmsg');
+ if(r.error){b.disabled=false;m.className='msg er';m.textContent='नहीं हुआ: '+r.error.message;return}
+ if(r.data===-1){b.disabled=false;m.className='msg er';m.textContent='आधे घंटे में 4 बार हो गया। थोड़ी देर बाद करें।';return}
+ m.className='msg ok';m.textContent='नए टॉपिक ला रहे हैं… करीब 1 मिनट लगेगा।';setTimeout(function(){b.disabled=false;tload();m.textContent='सूची ताज़ा कर दी।'},60000)};
+$('tb-test').onclick=async function(){var b=this;b.disabled=true;var r=await sb.rpc('lc_tt_admin_test');b.disabled=false;var m=$('tbmsg');
+ if(r.error){m.className='msg er';m.textContent='नहीं भेज पाया: '+r.error.message;return}
+ if(r.data===0){m.className='msg er';m.textContent='आपके फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू नहीं हैं।';return}
+ if(r.data===-1){m.className='msg er';m.textContent='10 मिनट में 3 टेस्ट हो गए। थोड़ी देर बाद भेजें।';return}
+ if(r.data===-2){m.className='msg er';m.textContent='अभी कोई टॉपिक नहीं है।';return}
+ m.className='msg ok';m.textContent='भेज दिया। ऐप में 15 मिनट के अंदर सूचना आ जाएगी।'};
+sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}try{load()}catch(e){}try{rload()}catch(e){}try{tload()}catch(e){}setTimeout(function(){var h=location.hash&&document.getElementById(location.hash.slice(1));if(h)h.scrollIntoView({block:'start'})},900)});
 try{cal()}catch(e){console.log('cal',e)}
 })();
 </script>
