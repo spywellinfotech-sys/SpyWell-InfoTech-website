@@ -286,7 +286,7 @@ async function admin(req: Request, c: Cfg, b: any) {
       const langs = TEMPLATES[name].langs || ["hi"];
       for (const lang of langs) {
         const k = name + ":" + lang;
-        if (have[k] && !/^REJECTED/.test(have[k])) { out[k] = have[k]; continue; }
+        if (have[k]) { out[k] = have[k]; continue; } // rejected ones keep their name; texts are changed in code, not re-sent as is
         const r = await graph(c, `/${c.waba_id}/message_templates`, { method: "POST", body: JSON.stringify(tplPayload(name, lang)) });
         out[k] = r.ok ? (r.j.status || "PENDING") : "ERROR: " + String(r.j?.error?.error_user_msg || r.j?.error?.message || r.status).slice(0, 140);
       }

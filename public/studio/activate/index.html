@@ -165,4 +165,19 @@
 
   if (A) payPage(); else if (T) main(); else msg('qr', 'कार्ड का QR स्कैन करें', 'अपने LiveCard कार्ड या स्टिकर का QR स्कैन करें, या NFC कार्ड फ़ोन से टच करें।');
 })();
+</script>
+<script>/* 28 Dec 2026: "card active" message on WhatsApp from LiveCard's number, only with the customer's tick (shown once the WhatsApp setup is live). */
+(function () {
+  var L = window.LCK; if (!L) return; var on = false;
+  L.rpc('lc_wa_pub').then(function (d) { var t = false; try { t = localStorage.getItem('lc_wa_test') === '1'; } catch (e) { } on = !!(d && d.orders && (d.mode === 'all' || (d.mode === 'test' && t))); if (on) put(); });
+  function put() {
+    var c = document.getElementById('cons'); if (!c || document.getElementById('waop')) return;
+    var lb = c.closest('label') || c.parentNode, w = document.createElement('label'); w.className = 'ck';
+    w.innerHTML = '<input type="checkbox" id="waop" checked> <span><b>कार्ड चालू होने की ख़बर WhatsApp पर पाएँ</b>: LiveCard अपने WhatsApp नंबर से इस मोबाइल पर भेजेगा। कोई विज्ञापन नहीं, STOP लिखकर बंद कर सकते हैं।</span>';
+    lb.parentNode.insertBefore(w, lb.nextSibling);
+  }
+  new MutationObserver(function () { if (on) put(); }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+  var orig = L.payCode;
+  L.payCode = async function (code) { var w = document.getElementById('waop'); if (on && w && code) { try { await L.rpc('lc_wa_act_optin', { p_code: code, p_on: !!w.checked }); } catch (e) { } } return orig.apply(this, arguments); };
+})();
 </script></body></html>

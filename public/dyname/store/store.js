@@ -69,6 +69,11 @@
     [['o-city', 'शहर', 40], ['o-pin', 'पिन कोड', 6, 'numeric']].forEach(function (x) { var w = el('div'); w.appendChild(el('label', '', x[1])); var i = el('input'); i.id = x[0]; i.maxLength = x[2]; if (x[3]) i.setAttribute('inputmode', x[3]); i.oninput = function () { touched[x[0]] = 1; }; w.appendChild(i); two.appendChild(w); });
     inp('o-state', 'राज्य', false, 40); inp('o-note', 'कुछ कहना है? (खाली छोड़ सकते हैं)', false, 200);
     var cb = el('div'); cb.id = 'o-credit'; C.appendChild(cb); loadCredit();
+    // 28 Dec 2026: order updates on WhatsApp from LiveCard's number, only with the buyer's tick (shown once the WhatsApp setup is live)
+    var wa = el('label', 'display:none;align-items:flex-start;gap:9px;margin:12px 0 0;padding:10px 12px;border:1.5px solid #c9f0d9;background:#f3fdf7;border-radius:12px;font-size:14px;line-height:1.4;cursor:pointer');
+    wa.id = 'o-wa'; wa.innerHTML = '<input type="checkbox" id="o-wack" checked style="width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#128c7e"><span><b style="color:#0f7a37">ऑर्डर की हर ख़बर WhatsApp पर पाएँ</b><br><span style="color:#555">LiveCard अपने WhatsApp नंबर से इस मोबाइल पर पेमेंट, छपाई, कूरियर और डिलीवरी की जानकारी भेजेगा। कोई विज्ञापन नहीं। कभी भी STOP लिखकर बंद कर सकते हैं।</span></span>';
+    C.appendChild(wa);
+    (async function () { try { var w = await sb.rpc('lc_wa_pub'); var d = w && w.data; var t = false; try { t = localStorage.getItem('lc_wa_test') === '1'; } catch (e) { } if (d && d.orders && (d.mode === 'all' || (d.mode === 'test' && t))) wa.style.display = 'flex'; } catch (e) { } })();
     var er = el('div'); er.className = 'err'; er.id = 'o-err'; C.appendChild(er);
     var pay = el('button', '', payLabel()); pay.className = 'btn'; pay.type = 'button'; pay.id = 'o-pay'; C.appendChild(pay);
     pay.onclick = placeOrder;
@@ -126,6 +131,7 @@
         if (r.error || !r.data || r.data.error) { er.textContent = ERR[(r.data && r.data.error) || ''] || 'ऑर्डर नहीं बन पाया। इंटरनेट जाँचकर दोबारा कोशिश करें।'; pb.disabled = false; pb.textContent = old; return; }
         oid = r.data.order; OCODE = r.data.code || ''; try { sessionStorage.setItem('lc_store_pend', JSON.stringify({ k: key, o: oid, c: OCODE, t: Date.now() })); } catch (e) { }
       }
+      try { var wae = document.getElementById('o-wa'); if (wae && wae.style.display !== 'none') await sb.rpc('lc_wa_order_optin', { p_order: oid, p_on: !!document.getElementById('o-wack').checked }); } catch (e) { }
       if (wantC) {
         pb.textContent = '⏳ इनाम लगाया जा रहा है…';
         var rc = await sb.rpc('lc_pp_redeem_apply', { p_order: oid, p_use: true }); var dc = (rc && rc.data) || {};
