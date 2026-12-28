@@ -216,10 +216,10 @@ var HIT={};function hit(k){if(S.tt||TTQ){if(k!=='view'&&!HIT['tt'+k]){HIT['tt'+k
 $('b-login').onclick=function(){var g=TTQ?'trending':'today';try{sessionStorage.setItem('lc_go',g)}catch(e){}location.href='/studio/?go='+g};
 /* start */
 var TTQ=/^\d{4}-\d\d-\d\d\.\d{1,2}$/.test(Q.get('tt')||'')?Q.get('tt'):'';
-function ttGo(){if(!TTQ)return;document.documentElement.classList.add('tt');$('h1t').firstChild.nodeValue='ट्रेंडिंग पोस्ट';$('b-back').href='/studio/trending/';$('svrow').hidden=true;$('days').hidden=true;
+function ttGo(){if(!TTQ)return;document.documentElement.classList.add('tt');cv.style.opacity='0';$('h1t').firstChild.nodeValue='ट्रेंडिंग पोस्ट';$('b-back').href='/studio/trending/';$('svrow').hidden=true;$('days').hidden=true;
  TT.load().then(function(v){var p=TTQ.split('.'),it=v&&v.d===p[0]&&(v.items||[]).filter(function(x){return String(x.i)===p[1]})[0];
-  if(!it){toast('यह टॉपिक अब सूची में नहीं है। आज का पोस्ट दिखा रहे हैं।');TTQ='';document.documentElement.classList.remove('tt');$('h1t').firstChild.nodeValue='आज का पोस्ट';$('b-back').href='/studio/';$('svrow').hidden=false;$('days').hidden=false;strip();sel();return}
-  S.tt=TT.entry(v.d,it);S.d=v.d;S.i=0;S.m=0;strip();sel();clearRes();t0=performance.now()})}
+  if(!it){cv.style.opacity='1';toast('यह टॉपिक अब सूची में नहीं है। आज का पोस्ट दिखा रहे हैं।');TTQ='';document.documentElement.classList.remove('tt');$('h1t').firstChild.nodeValue='आज का पोस्ट';$('b-back').href='/studio/';$('svrow').hidden=false;$('days').hidden=false;strip();sel();return}
+  S.tt=TT.entry(v.d,it);S.d=v.d;S.i=0;S.m=0;strip();sel();clearRes();t0=performance.now();cv.style.transition='opacity .3s';cv.style.opacity='1'})}
 ttGo();
 strip();sel();size();window.addEventListener('resize',function(){size()});
 Promise.all([DP.fonts(),DP.assets()]).then(function(r){A=r[1];loop();if(Q.get('s')==='1')setTimeout(openSh,400)});

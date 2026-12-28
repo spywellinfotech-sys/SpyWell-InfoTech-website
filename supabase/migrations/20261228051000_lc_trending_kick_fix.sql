@@ -10,3 +10,14 @@ begin
 exception when others then raise warning 'lc_tt_kick failed: %', sqlerrm;
 end $$;
 revoke all on function lc_tt_kick(boolean) from public, anon, authenticated;
+
+-- notification text: "... और 8 और टॉपिक"
+create or replace function lc_tt_body() returns text language plpgsql stable security definer set search_path to 'public' as $$
+declare v jsonb := lc_tt_list(); t text[]; n int;
+begin
+  select array_agg(x->>'title' order by (x->>'i')::int) into t from jsonb_array_elements(coalesce(v->'items','[]'::jsonb)) x;
+  n := coalesce(array_length(t,1),0);
+  if n = 0 then return null; end if;
+  return 'आज चर्चा में: '||t[1]||case when n > 1 then ', '||t[2] else '' end||case when n > 2 then ' और '||(n-2)||' और टॉपिक' else '' end||'। पढ़ें और अपना पोस्ट शेयर करें।';
+end $$;
+revoke all on function lc_tt_body() from public, anon, authenticated;

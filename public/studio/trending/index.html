@@ -127,7 +127,7 @@ function paintN(){var on=!ME||ME.notify!==false;$('tg').checked=on;
 $('tg').onchange=function(){var on=this.checked;if(!UID){this.checked=true;location.href='/studio/?go=trending';return}
   ME=ME||{};ME.notify=on;paintN();TT.hit(on?'on':'off');
   sb.rpc('lc_tt_set',{p_notify:on}).then(function(r){if(r&&r.error){toast('सेव नहीं हुआ, फिर से कोशिश करें');ME.notify=!on;paintN();return}if(r&&r.data)ME=r.data;paintN();toast(on?'रोज़ सुबह की सूचना चालू':'ट्रेंडिंग टॉपिक की सूचना बंद')},function(){toast('इंटरनेट देखें और फिर से कोशिश करें');ME.notify=!on;paintN()})};
-paintN();
+paintN();if(!sb){$('nlogin').hidden=false;$('tgw').hidden=true}
 try{var vk='lc_tt_v_'+new Date(Date.now()+(new Date().getTimezoneOffset()+330)*6e4).toISOString().slice(0,10);if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');TT.hit('view')}}catch(e){}
 if(Q.get('n')==='1'){TT.hit('open');try{history.replaceState(null,'',location.pathname)}catch(e){}}
 if(sb)sb.auth.getSession().then(function(s){var u=s&&s.data&&s.data.session&&s.data.session.user;if(!u){$('nlogin').hidden=false;$('tgw').hidden=true;paintN();return}

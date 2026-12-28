@@ -76,7 +76,7 @@ begin
   select array_agg(x->>'title' order by (x->>'i')::int) into t from jsonb_array_elements(coalesce(v->'items','[]'::jsonb)) x;
   n := coalesce(array_length(t,1),0);
   if n = 0 then return null; end if;
-  return 'आज चर्चा में: '||t[1]||case when n > 1 then ', '||t[2] else '' end||case when n > 2 then ' और '||(n-2)||' और' else '' end||'। पढ़ें और अपना पोस्ट शेयर करें।';
+  return 'आज चर्चा में: '||t[1]||case when n > 1 then ', '||t[2] else '' end||case when n > 2 then ' और '||(n-2)||' और टॉपिक' else '' end||'। पढ़ें और अपना पोस्ट शेयर करें।';
 end $$;
 revoke all on function lc_tt_body() from public, anon, authenticated;
 
