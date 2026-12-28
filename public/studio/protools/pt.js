@@ -223,6 +223,26 @@
     } catch (e) { m.style.color = '#b00020'; m.textContent = String(e.message) === 'notlive' ? 'पहले कार्ड लाइव करें' : 'अभी नहीं हो पाया, थोड़ी देर बाद फिर कोशिश करें'; }
     b.disabled = false;
   }
+
+  /* ---------- 5) home-screen QR widget (LiveCard app 28 Dec 2026+: ViNative.setWidget / pinWidget) ---------- */
+  function wdOk() { try { return !!(NV && NV.setWidget); } catch (e) { return false; } }
+  function wdPic() {
+    var S = 600, c = document.createElement('canvas'); c.width = S; c.height = S; var x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
+    var q = qrCanvas(S); x.imageSmoothingEnabled = false; x.drawImage(q, 0, 0, S, S); x.imageSmoothingEnabled = true;
+    if (IMG.brand) { var b = 96, bx = (S - b) / 2; x.fillStyle = '#fff'; rr(x, bx - 10, bx - 10, b + 20, b + 20, 18); x.fill(); containImg(x, IMG.brand, bx, bx, b, b); }
+    return c.toDataURL('image/png').split(',')[1];
+  }
+  function wdRefresh() { try { if (wdOk() && C && C.link && NV.widgetCount && NV.widgetCount() > 0) NV.setWidget(wdPic(), C.name, C.link); } catch (e) { } }
+  function wdGo() {
+    var m = $('wd-m'); m.style.color = '';
+    if (!C.link) { m.style.color = '#b00020'; m.textContent = 'पहले कार्ड लाइव करें'; return; }
+    hit('widget');
+    var ok = false; try { ok = NV.setWidget(wdPic(), C.name, C.link); } catch (e) { }
+    if (!ok) { m.style.color = '#b00020'; m.textContent = 'अभी नहीं हो पाया, ऐप अपडेट करके फिर कोशिश करें'; return; }
+    var pin = false; try { pin = NV.pinWidget && NV.pinWidget(); } catch (e) { }
+    m.textContent = pin ? 'फ़ोन पूछेगा, "जोड़ें / Add" दबाएँ' : 'होम स्क्रीन पर खाली जगह दबाकर रखें → विजेट → LiveCard QR';
+  }
   /* ---------- UI ---------- */
   function draw() { drawSig(); if (TAB === 'bg') drawBg(); if (TAB === 'wp') drawWp(); }
   function chips(id, key, fn) { var w = $(id); w.addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; ST[key] = +b.getAttribute('data-s'); [].forEach.call(w.children, function (c) { c.classList.toggle('on', c === b); }); fn(); hit(key + ST[key]); }); }
@@ -241,6 +261,7 @@
     $('wp-save').onclick = function () { drawWp(); saveCanvas($('wp-cv'), 'LiveCard-QR-wallpaper-' + (C.slug || 'card') + '.png', 'wp-m'); hit('wp_save'); };
     $('pick').onchange = function () { pick(+this.value); };
     $('gw-b').onclick = gwGo;
+    $('wd-b').onclick = wdGo;
   }
 
   async function start() {
@@ -266,9 +287,11 @@
     if (CARDS.length > 1) { var p = $('pick'); p.hidden = false; p.innerHTML = CARDS.map(function (c, i) { return '<option value="' + i + '">' + esc(c.name + (c.biz ? ' · ' + c.biz : '') + (c.slug ? ' (' + c.slug + ')' : ' (ड्राफ़्ट)')) + '</option>'; }).join(''); }
     $('app').hidden = false;
     gwInit(sb);
+    $('wd').classList.toggle('on', wdOk());
     var t = new URLSearchParams(location.search).get('t');
     await pick(0);
     if (t === 'bg' || t === 'wp') setTab(t);
+    wdRefresh();
     window.__ptReady = true;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
