@@ -7,7 +7,7 @@
   if (window.__lcAdmFab) return; window.__lcAdmFab = 1;
   var SB = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d', SK = 'spywell-studio-auth';
   // 24 Dec 2026 (John: "Admin ke Sab Function organise kar do Groups me"): the menu is the shared grouped list in lc-admmenu.js
-  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=8'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
+  function needMenu(cb) { if (window.LCAdmMenu) return cb(); var sc = document.createElement('script'); sc.src = '/studio/lc-admmenu.js?v=9'; sc.onload = cb; sc.onerror = cb; document.head.appendChild(sc); }
   needMenu(function () { });
   // 24 Dec 2026 (John: "Ye Functions ki placement header palet pe bana do"): on admin pages with a top bar, admin buttons sit in the bar, not over the page
   function hdrSlot() {

@@ -48,6 +48,7 @@ if(DEMO){var DM={studio_is_admin:true,lc_pp_admin_overview:{settings:{pp_enabled
  lc_pp_admin_withdrawals:[{id:7,pname:'Ravi Kumar',mobile:'98XXXXXX10',amt:442,m:'upi',to:{name:'Ravi Kumar',upi:'ravi@ybl'},st:'requested',at:'2026-12-26T05:00:00Z',bal:{approved:942,withdrawn:500,net:442}}],
  lc_pp_admin_rewards:[{id:3,order:'LCO-7QK2MD',p:'LiveCard PVC Smart Card',sale:899,base:899,reward:134,st:'pending',flags:[],hold:'2027-01-04T08:00:00Z',at:'2026-12-25T08:00:00Z',calc:[{label:'PVC Card',kind:'pct',value:15}],pname:'Ravi Kumar',pcode:'RAVI8K2M',cname:'Amit Singh'},
   {id:2,order:'LCO-9PL3QE',p:'LiveCard NFC Smart Card',sale:1199,base:1199,reward:179,st:'pending',flags:['same_mobile'],hold:'2027-01-03T08:00:00Z',at:'2026-12-24T08:00:00Z',calc:[{label:'NFC Card',kind:'pct',value:15}],pname:'Meena Sharma',pcode:'MEEN4T7Q',cname:'Meena S'}],
+ lc_pp_admin_redeems:{totals:{used:678,used_n:2,held:179,held_n:1,returned:134,returned_n:1,users:2},balance:{available:820,pending:629},list:[{id:4,uname:'Ravi Kumar',mobile:'98XXXXXX10',amt:179,st:'held',order:'LCO-8HD2QX',total:1199,cash:1020,items:'LiveCard NFC Smart Card',at:'2026-12-28T07:00:00Z'},{id:3,uname:'Meena Sharma',mobile:'97XXXXXX22',amt:899,st:'used',order:'LCO-5KW9TA',total:899,cash:0,pay:'credit',items:'LiveCard PVC Smart Card',at:'2026-12-27T07:00:00Z',used_at:'2026-12-27T07:00:00Z'},{id:2,uname:'Ravi Kumar',mobile:'98XXXXXX10',amt:134,st:'returned',order:'LCO-3MN8RP',total:899,cash:899,items:'LiveCard PVC Smart Card',at:'2026-12-26T07:00:00Z',returned_at:'2026-12-26T09:00:00Z',note:'order not paid'}]},
  lc_pp_admin_partners:[],lc_pp_admin_suspicious:{flagged:[],busy_partners:[],shared_device:[],high_reverse:[]},lc_pp_admin_audit:[]};
  sb={auth:{getSession:async function(){return {data:{session:{}}}}},rpc:async function(n){return {data:DM[n]===undefined?null:JSON.parse(JSON.stringify(DM[n])),error:null}}}}
 function h(t,a,ch){var e=document.createElement(t);a=a||{};for(var k in a){if(a[k]==null)continue;if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(ch||[]).forEach(function(c){if(c!=null&&c!==false)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
@@ -58,17 +59,33 @@ var FL={same_mobile:'पार्टनर और ग्राहक का म�
 function csv(name,rows){if(!rows.length){alert('कोई डेटा नहीं');return}var ks=Object.keys(rows[0]);var t='\ufeff'+ks.join(',')+'\n'+rows.map(function(r){return ks.map(function(k){var v=r[k];if(v&&typeof v==='object')v=JSON.stringify(v);v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\n');
  if(window.ViNative&&ViNative.saveFile){try{var uri=ViNative.saveFile(btoa(unescape(encodeURIComponent(t))),name,'text/csv');if(uri&&ViNative.shareFile)ViNative.shareFile(uri,'text/csv');alert('फ़ाइल सेव हो गई: '+name)}catch(e){alert('सेव नहीं हुई')}return}
  var a=h('a',{href:URL.createObjectURL(new Blob([t],{type:'text/csv'})),download:name});document.body.appendChild(a);a.click();a.remove()}
-async function rpc(n,p){if(DEMO&&!/^lc_pp_admin_(overview|withdrawals|rewards|partners|suspicious|audit)$/.test(n)){alert('डेमो में बदलाव नहीं होता');return null}var r=await sb.rpc(n,p||{});if(r.error){alert('नहीं हुआ: '+(r.error.message||''));return null}return r.data}
+async function rpc(n,p){if(DEMO&&!/^lc_pp_admin_(overview|withdrawals|rewards|redeems|partners|suspicious|audit)$/.test(n)){alert('डेमो में बदलाव नहीं होता');return null}var r=await sb.rpc(n,p||{});if(r.error){alert('नहीं हुआ: '+(r.error.message||''));return null}return r.data}
 
 var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/');return}
 var a=await sb.rpc('studio_is_admin');if(a.data!==true){app.innerHTML='<div class="c e">सिर्फ़ एडमिन के लिए।</div>';return}
 var OV=null,TAB=(location.hash||'#overview').slice(1);
-var TABS=[['overview','Overview'],['rewards','Rewards'],['withdrawals','Withdrawals'],['partners','Partners'],['rules','Reward Rates'],['campaigns','Campaigns'],['attr','Attribution'],['suspicious','Suspicious'],['reports','Reports'],['audit','Audit Log']];
+var TABS=[['overview','Overview'],['rewards','Rewards'],['redeems','इनाम का इस्तेमाल'],['withdrawals','Withdrawals'],['partners','Partners'],['rules','Reward Rates'],['campaigns','Campaigns'],['attr','Attribution'],['suspicious','Suspicious'],['reports','Reports'],['audit','Audit Log']];
 async function loadOv(){OV=await rpc('lc_pp_admin_overview')}
 function drawTabs(){tabsEl.textContent='';TABS.forEach(function(t){var b=h('button',{class:'tab'+(TAB===t[0]?' on':''),text:t[1],onclick:function(){TAB=t[0];try{history.replaceState(null,'','#'+TAB)}catch(e){}draw()}});
  var n=t[0]==='withdrawals'?OV&&OV.totals.wd_open:t[0]==='suspicious'?OV&&OV.totals.review:0;if(n)b.appendChild(h('span',{class:'n',text:String(n)}));tabsEl.appendChild(b)})}
-async function draw(){drawTabs();app.textContent='';var f={overview:vOv,rewards:vRewards,withdrawals:vWd,partners:vPartners,rules:vRules,campaigns:vCamp,attr:vAttr,suspicious:vSus,reports:vRep,audit:vAudit}[TAB]||vOv;await f()}
+async function draw(){drawTabs();app.textContent='';var f={overview:vOv,rewards:vRewards,redeems:vRedeem,withdrawals:vWd,partners:vPartners,rules:vRules,campaigns:vCamp,attr:vAttr,suspicious:vSus,reports:vRep,audit:vAudit}[TAB]||vOv;await f()}
 
+// 28 Dec 2026 Refer & Earn: rewards are a balance used at the store checkout (John: "Refer and earn me reward honge vo purchase pe redeem honge"). Who used how much on which order.
+var RS={used:['ख़रीद में लगा','approved'],held:['ऑर्डर अधूरा, रुका','pending'],returned:['वापस बैलेंस में','reversed']},RN={'order not paid':'ऑर्डर का भुगतान नहीं हुआ','order cancelled/refunded':'ऑर्डर रद्द / रिफ़ंड','buyer turned it off':'ग्राहक ने इनाम हटाया','new order took the balance':'नए ऑर्डर में लगा'};
+async function vRedeem(){var d=await rpc('lc_pp_admin_redeems')||{},t=d.totals||{},bl=d.balance||{},L=d.list||[];
+ var c=h('div',{class:'c'},[h('h3',{text:'इनाम का इस्तेमाल (स्टोर चेकआउट पर)'}),h('div',{class:'k',text:'यूज़र का पक्का इनाम नकद नहीं निकलता, LiveCard कार्ड ख़रीदते समय कटता है। इनाम से कटी रक़म Razorpay में नहीं आती।'}),
+  h('div',{class:'nums',style:'margin-top:10px'},[
+   h('div',{class:'num'},[h('b',{text:rs(t.used)}),h('span',{text:'ख़रीद में लगा · '+(t.used_n||0)+' ऑर्डर · '+(t.users||0)+' यूज़र'})]),
+   h('div',{class:'num'},[h('b',{text:rs(t.held)}),h('span',{text:'अधूरे ऑर्डर पर रुका · '+(t.held_n||0)})]),
+   h('div',{class:'num'},[h('b',{text:rs(t.returned)}),h('span',{text:'वापस बैलेंस में · '+(t.returned_n||0)})]),
+   h('div',{class:'num'},[h('b',{text:rs(bl.available)}),h('span',{text:'सब यूज़र का बचा पक्का बैलेंस'})]),
+   h('div',{class:'num'},[h('b',{text:rs(bl.pending)}),h('span',{text:'पक्का होना बाकी'})])])]);app.appendChild(c);
+ var box=h('div',{class:'tw'});c.appendChild(h('div',{class:'row',style:'margin:10px 0 6px'},[h('button',{class:'b',text:'⬇ CSV',onclick:function(){csv('livecard-reward-use.csv',L.map(function(x){return {id:x.id,date:x.at,user:x.uname,mobile:x.mobile,order:x.order,items:x.items,order_total:x.total,reward_used:x.amt,paid_online:x.cash,status:x.st,used_at:x.used_at,returned_at:x.returned_at,note:x.note}}))}})]));c.appendChild(box);
+ if(!L.length){box.appendChild(h('div',{class:'k',text:'अभी किसी ने इनाम ख़रीद में इस्तेमाल नहीं किया।'}));return}
+ var tb=h('tbody');box.appendChild(h('table',{},[h('thead',{},[h('tr',{},['तारीख़','यूज़र','ऑर्डर','इनाम से','ऑनलाइन','हालत'].map(function(x){return h('th',{text:x})}))]),tb]));
+ L.forEach(function(x){var st=RS[x.st]||[x.st,'pending'];tb.appendChild(h('tr',{},[h('td',{class:'k',text:dt(x.at)}),h('td',{},[h('b',{text:x.uname||'—'}),x.mobile?h('div',{class:'k',text:x.mobile}):null]),
+  h('td',{},[h('b',{text:x.order||'—'}),h('div',{class:'k',text:(x.items||'')+(x.total?' · कुल '+rs(x.total):'')})]),h('td',{},[h('b',{text:rs(x.amt)})]),h('td',{text:x.pay==='credit'?'—':rs(x.cash)}),
+  h('td',{},[h('span',{class:'pill p-'+st[1],text:st[0]}),x.note&&x.st==='returned'?h('div',{class:'k',text:RN[x.note]||x.note}):null])]))})}
 function setVal(k){return OV&&OV.settings&&OV.settings[k]}
 async function vOv(){var T=OV.totals;
  var on=setVal('pp_enabled')==='1';var sw=h('input',{type:'checkbox'});sw.checked=on;
@@ -97,7 +114,7 @@ async function vRewards(){var q=h('input',{placeholder:'ऑर्डर को�
     h('td',{},[h('span',{class:'pill p-'+x.st,text:ST[x.st]}),(x.flags||[]).length?h('div',{},(x.flags||[]).map(function(f){return h('span',{class:'pill p-flag',style:'margin-top:3px',text:FL[f]||f})})):null,x.st==='pending'?h('div',{class:'k',text:'पक्का: '+dt(x.hold)}):null,x.why?h('div',{class:'k',text:x.why}):null]),h('td',{},[acts])]))})}
  st.value=TAB==='rewards'&&OV.totals.review?'':'';go()}
 
-async function vWd(){var c=h('div',{class:'c'},[h('h3',{text:'Withdrawal Requests'}),h('div',{class:'k',text:'पैसे आप ख़ुद UPI/बैंक से भेजें, फिर यहाँ भुगतान नंबर (UTR) दर्ज करें। सिस्टम ख़ुद पैसे नहीं भेजता।'})]),box=h('div',{class:'tw'});c.appendChild(box);app.appendChild(c);
+async function vWd(){var c=h('div',{class:'c'},[h('h3',{text:'Withdrawal Requests'}),h('div',{class:'note',text:'28 दिसंबर 2026 से यूज़र नकद निकासी नहीं माँग सकते; इनाम स्टोर पर ख़रीद में कटता है ("इनाम का इस्तेमाल" टैब)। यहाँ सिर्फ़ पुराने अनुरोध दिखेंगे।'}),h('div',{class:'k',text:'पैसे आप ख़ुद UPI/बैंक से भेजें, फिर यहाँ भुगतान नंबर (UTR) दर्ज करें। सिस्टम ख़ुद पैसे नहीं भेजता।'})]),box=h('div',{class:'tw'});c.appendChild(box);app.appendChild(c);
  var L=await rpc('lc_pp_admin_withdrawals',{p_status:''})||[];
  c.insertBefore(h('div',{class:'row',style:'margin:6px 0'},[h('button',{class:'b',text:'⬇ CSV',onclick:function(){csv('livecard-partner-withdrawals.csv',L.map(function(w){return {id:w.id,date:w.at,partner:w.pname,mobile:w.mobile,amount:w.amt,method:w.m,name:w.to&&w.to.name,upi:w.to&&w.to.upi,account:w.to&&w.to.acct,ifsc:w.to&&w.to.ifsc,status:w.st,paid_at:w.paid,pay_ref:w.ref,note:w.note}}))}})]),box);
  if(!L.length){box.appendChild(h('div',{class:'k',text:'अभी कोई निकासी अनुरोध नहीं।'}));return}

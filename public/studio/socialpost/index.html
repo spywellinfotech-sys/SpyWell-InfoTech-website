@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LiveCard रील पोस्ट · एडमिन</title><meta name="robots" content="noindex">
+<link rel="icon" href="/studio/vicard-icon.png">
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+:root{--red:#d4141c;--wine:#8b1a2b;--ink:#1d1d26;--mut:#6b6b78;--line:#ececf2;--bg:#f6f6fa;--fb:#1877f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Hind,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 4px 18px rgba(139,26,43,.25)}
+.top a{display:flex;color:#fff;text-decoration:none}.top h1{margin:0;font-size:18px;font-weight:700;flex:1;line-height:1.25}.top small{display:block;opacity:.85;font-size:12px;font-weight:500}
+main{max-width:560px;margin:0 auto;padding:12px 12px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 2px 10px rgba(20,20,40,.04);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;background:radial-gradient(130% 120% at 100% 0%,#2b5fd9 0%,#1d1f5e 45%,#120b2e 100%);color:#fff;border:0;padding:20px 18px}
+.hero h2{margin:12px 0 6px;font-size:21px;line-height:1.25}.hero p{margin:0;opacity:.9;font-size:14px}
+.logos{display:flex;gap:10px;align-items:center}.lg{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}.lg svg{width:28px;height:28px}
+.lg.fb{background:#1877f2}.lg.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.lg.lc{background:#fff;padding:6px}.lg.lc img{width:100%;height:100%;object-fit:contain}
+.plus{opacity:.7;font-weight:700}
+.glow{position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);animation:pl 4s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.15)}}
+ul.ok{list-style:none;padding:0;margin:12px 0 0}ul.ok li{display:flex;gap:9px;align-items:flex-start;margin:7px 0;font-size:14px}ul.ok li i{flex:none;width:20px;height:20px;border-radius:50%;background:#e8f7ee;color:#15803d;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px 16px;font:700 16px Hind,sans-serif;cursor:pointer;transition:transform .12s,box-shadow .2s;text-decoration:none}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6}.btn svg{width:22px;height:22px;flex:none}
+.bfb{background:#1877f2;color:#fff;box-shadow:0 10px 24px rgba(24,119,242,.35);position:relative;overflow:hidden}
+.bfb::after,.b1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sh 3.2s ease-in-out infinite}@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.b1{background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 10px 24px rgba(212,20,28,.28);position:relative;overflow:hidden}
+.b2{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:9px;font-size:14.5px;padding:11px}
+.k{color:var(--mut);font-size:13px}.note{background:#fff8e6;border:1px solid #ffe2a6;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.good{background:#f1fbf4;border-color:#c7ecd3}.bad{background:#fff1f1;border-color:#f7c9cb}
+.acc{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.acc:first-of-type{border-top:0}
+.acc .lg{width:40px;height:40px;border-radius:12px;box-shadow:none}.acc .lg svg{width:22px;height:22px}.acc b{display:block;font-size:15px}.acc small{display:block;color:var(--mut);font-size:12.5px}.acc>div{flex:1;min-width:0}
+.tg{position:relative;width:48px;height:28px;flex:none}.tg input{opacity:0;width:0;height:0;position:absolute}.tg span{position:absolute;inset:0;border-radius:99px;background:#d9d9e3;transition:.2s;cursor:pointer}.tg span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg input:checked+span{background:linear-gradient(135deg,#16a34a,#0f7a37)}.tg input:checked+span::after{transform:translateX(20px)}
+.main-sw{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#fff5f5,#fff);border:1.5px solid #f6d2d4}.main-sw b{display:block;font-size:16px}.main-sw>div{flex:1}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}.hr{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 2px;text-align:center;font:700 13px Hind,sans-serif;color:var(--ink);cursor:pointer}.hr small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.hr.on{border-color:var(--red);background:#fff1f1;color:var(--red)}
+h3{margin:0 0 8px;font-size:15.5px}
+.posts{margin:6px 0 0;padding:0;list-style:none}.posts li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}.posts li:first-child{border-top:0}.posts .st{margin-left:auto;font-weight:700;font-size:12.5px;padding:2px 9px;border-radius:99px}
+.st.ok{background:#e8f7ee;color:#15803d}.st.fail{background:#fff1f1;color:#b91c1c}.st.pending{background:#fff8e6;color:#a16207}
+.prog{height:9px;border-radius:99px;background:#f1f1f6;overflow:hidden;margin:12px 0 6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1877f2,#d6249f);border-radius:99px;transition:width .25s}
+.lnk{border:0;background:none;color:var(--red);font:700 13.5px Hind,sans-serif;cursor:pointer;padding:6px 0}
+.pg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px;margin-top:8px;font:inherit;cursor:pointer}.pg.on{border-color:#1877f2;background:#f0f6ff}
+.consent{font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.5}
+.sk{height:120px;border-radius:20px;background:linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%);background-size:200% 100%;animation:skl 1.2s infinite}@keyframes skl{to{background-position:-200% 0}}
+.seg{display:flex;background:#f1f1f6;border-radius:14px;padding:4px}.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:11px;font:700 13.5px Hind,sans-serif;color:var(--mut);cursor:pointer}.seg button.on{background:#fff;color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.lib{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.li{border:2px solid var(--line);background:#fff;border-radius:14px;padding:5px;cursor:pointer;font:700 12px Hind,sans-serif;color:var(--ink);text-align:center}.li img{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;margin-bottom:4px}.li.on{border-color:var(--red);box-shadow:0 6px 16px rgba(212,20,28,.2)}
+textarea.t,input.t{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:500 14.5px/1.5 Hind,sans-serif;color:var(--ink);background:#fff}textarea.t:focus,input.t:focus{outline:none;border-color:var(--red)}label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 3px}
+[hidden]{display:none!important}
+</style>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<div class="top"><a href="/admin/" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>LiveCard रील पोस्ट करें<small>हमारे Facebook, Instagram और YouTube पर, कैप्शन के साथ</small></h1></div>
+<main id="app"><div class="sk"></div></main>
+<script>
+(function(){
+var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-social',app=document.getElementById('app'),Q=new URLSearchParams(location.search),sb=null,I=null,LIB=[],S={src:'lib',item:null,url:'',file:null,tg:{fb:true,ig:true,yt:true},when:'now',cap:'',title:'',ci:0};
+var FBI='<svg viewBox="0 0 24 24"><path fill="#fff" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>';
+var IGI='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg>';
+var YTI='<svg viewBox="0 0 24 24"><path fill="#fff" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8z"/><path fill="#ff0000" d="M10 15.2V8.8l5.2 3.2z"/></svg>';
+var NM={fb:'Facebook',ig:'Instagram',yt:'YouTube'},IC={fb:FBI,ig:IGI,yt:YTI},BG={fb:'#1877f2',ig:'radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%)',yt:'#ff0000'};
+function h(t,a,c){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(c||[]).forEach(function(x){if(x)e.appendChild(typeof x==='string'?document.createTextNode(x):x)});return e}
+function toast(m){var d=document.getElementById('tst');if(!d){d=h('div',{id:'tst',style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#1d1d26;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px Hind,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s'});document.body.appendChild(d)}d.textContent=m;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},4200)}
+function inApp(){return !!(window.ViNative&&ViNative.openAuth)}
+async function call(o){var s=await sb.auth.getSession(),t=s.data.session&&s.data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(o)});return r.json().catch(function(){return {ok:false,error:'net'}})}
+async function load(){var r=await sb.rpc('lc_social_brand_info');I=r.data||{};draw()}
+function lg(k,sz){return '<span class="lg" style="background:'+BG[k]+';width:'+sz+'px;height:'+sz+'px;border-radius:'+Math.round(sz/3.3)+'px;box-shadow:none;display:inline-flex;flex:none">'+IC[k].replace('<svg','<svg width="'+Math.round(sz*.56)+'" height="'+Math.round(sz*.56)+'"')+'</span>'}
+function con(k){return k==='fb'?!!I.fb:k==='ig'?!!I.ig:!!I.yt}
+function draw(){app.textContent='';
+ if(Q.get('r')){var ok=Q.get('r')==='ok';app.appendChild(h('div',{class:'card note '+(ok?'good':'bad'),text:ok?(Q.get('k')==='yt'?'✓ YouTube चैनल जुड़ गया।':'✓ LiveCard का Facebook पेज जुड़ गया।'):Q.get('r')==='nopage'?'इस Facebook अकाउंट में कोई पेज नहीं मिला।':'नहीं जुड़ पाया: '+(Q.get('e')||'दोबारा कोशिश करें')}));
+  if(!inApp())app.lastChild.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'अब LiveCard एडमिन ऐप में वापस जाएँ, वहाँ अपने आप दिख जाएगा।'}))}
+ if(I.ok===false){app.appendChild(h('div',{class:'card',text:'सिर्फ़ एडमिन के लिए।'}));return}
+ // accounts
+ var a=h('div',{class:'card'},[h('h3',{text:'हमारे अकाउंट'})]);
+ ['fb','ig','yt'].forEach(function(k){var nm=k==='fb'?I.fb:k==='ig'?(I.ig?'@'+I.ig:''):I.yt,ready=k==='yt'?I.yt_ready:I.meta_ready,act=null;
+  if(!ready)act=h('a',{class:'lnk',href:'/studio/setup/#social',text:'सेटअप बाकी'});
+  else if(k==='ig'&&!nm)act=h('span',{class:'k',text:I.fb?'पेज से जुड़ा नहीं':'Facebook से आएगा'});
+  else{act=h('button',{class:'lnk',type:'button',text:nm?'बदलें':'जोड़ें'});act.onclick=function(){if(k==='fb'&&nm){bpages();return}start(k==='yt'?'yt':'meta')}}
+  a.appendChild(h('div',{class:'acc'},[h('span',{html:lg(k,40)}),h('div',{},[h('b',{text:nm||(k==='ig'?'Instagram नहीं जुड़ा':k==='yt'?'YouTube नहीं जुड़ा':'Facebook पेज नहीं जुड़ा')}),h('small',{text:k==='fb'?'Facebook पेज · रील':k==='ig'?'Instagram बिज़नेस · रील':'YouTube Shorts'})]),act]))});
+ app.appendChild(a);
+ // step 1: video
+ var v=h('div',{class:'card'},[h('h3',{text:'1. वीडियो चुनें'})]),seg=h('div',{class:'seg'});
+ [['lib','LiveCard रील्स'],['dp','आज का पोस्ट'],['file','फ़ोन से']].forEach(function(x){var b=h('button',{type:'button',class:S.src===x[0]?'on':'',text:x[1]});b.onclick=function(){S.src=x[0];S.url='';S.item=null;S.file=null;draw()};seg.appendChild(b)});v.appendChild(seg);
+ var box=h('div',{style:'margin-top:10px'});v.appendChild(box);
+ if(S.src==='lib'){var g=h('div',{class:'lib'});LIB.forEach(function(it){var b=h('button',{type:'button',class:'li'+(S.item===it?' on':'')},[h('img',{src:it.p,alt:''}),h('span',{text:it.t})]);b.onclick=function(){S.item=it;S.url='https://livecard.in'+it.v;S.ci=0;S.cap=it.c[0]+'\n\n👉 livecard.in\n\n'+it.h;S.title=it.yt;draw()};g.appendChild(b)});box.appendChild(g)}
+ if(S.src==='dp'){var db=h('button',{class:'btn b2',type:'button',text:S.url?'✓ आज का पोस्ट बन गया · दोबारा बनाएँ':'आज का पोस्ट LiveCard नाम से बनाएँ'});db.onclick=function(){mkDp(db)};box.appendChild(db);box.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'उस दिन का त्योहार या सुविचार वाला वीडियो, LiveCard ब्रांड के साथ, इसी फ़ोन पर बनता है।'}))}
+ if(S.src==='file'){var fi=h('input',{type:'file',accept:'video/mp4'});fi.onchange=function(){var f=fi.files[0];if(!f)return;if(f.size>30*1048576){toast('वीडियो 30 MB से छोटा हो');return}upFile(f)};box.appendChild(h('label',{class:'btn b2'},[S.url?'✓ वीडियो लग गया · दूसरा चुनें':'फ़ोन से MP4 वीडियो चुनें',fi]));fi.style.display='none';box.appendChild(h('div',{class:'k',style:'margin-top:6px',text:'खड़ा (9:16) वीडियो, 3 से 60 सेकंड, MP4. यही Reels और Shorts में चलता है।'}))}
+ if(S.url)v.appendChild(h('video',{src:S.url,controls:'',playsinline:'',muted:'',style:'display:block;width:100%;max-width:260px;margin:12px auto 0;border-radius:14px;background:#111'}));
+ app.appendChild(v);
+ // step 2: caption
+ var c=h('div',{class:'card'},[h('h3',{text:'2. कैप्शन'})]);var ta=h('textarea',{rows:'7',class:'t',placeholder:'कैप्शन लिखें, हैशटैग के साथ'});ta.value=S.cap;ta.oninput=function(){S.cap=ta.value;cnt.textContent=ta.value.length+' / 2200'};
+ var cnt=h('div',{class:'k',style:'text-align:right',text:S.cap.length+' / 2200'});
+ var ab=h('button',{class:'lnk',type:'button',text:'दूसरा कैप्शन बनाएँ'});ab.onclick=function(){autoCap();draw()};
+ c.appendChild(ta);c.appendChild(h('div',{style:'display:flex;justify-content:space-between;align-items:center'},[ab,cnt]));
+ var ti=h('input',{class:'t',placeholder:'YouTube का टाइटल (100 अक्षर तक)',maxlength:'100'});ti.value=S.title;ti.oninput=function(){S.title=ti.value};c.appendChild(h('label',{class:'f',text:'YouTube टाइटल'}));c.appendChild(ti);
+ app.appendChild(c);
+ // step 3: where + when
+ var w=h('div',{class:'card'},[h('h3',{text:'3. कहाँ और कब'})]);
+ ['fb','ig','yt'].forEach(function(k){var i=h('input',{type:'checkbox'});i.checked=S.tg[k]&&con(k);if(!con(k))i.disabled=true;i.onchange=function(){S.tg[k]=i.checked};
+  w.appendChild(h('div',{class:'acc'},[h('span',{html:lg(k,34)}),h('div',{},[h('b',{text:NM[k]}),h('small',{text:con(k)?(k==='yt'?'Shorts':'Reel'):'जुड़ा नहीं'})]),h('label',{class:'tg'},[i,h('span')])]))});
+ var ws=h('div',{class:'seg',style:'margin-top:12px'});[['now','अभी'],['later','समय चुनें']].forEach(function(x){var b=h('button',{type:'button',class:S.when===x[0]?'on':'',text:x[1]});b.onclick=function(){S.when=x[0];draw()};ws.appendChild(b)});w.appendChild(ws);
+ if(S.when==='later'){var dt=h('input',{type:'datetime-local',class:'t',style:'margin-top:8px'});var d0=new Date(Date.now()+3600e3);dt.value=S.at||new Date(d0.getTime()-d0.getTimezoneOffset()*60e3).toISOString().slice(0,16);S.at=dt.value;dt.onchange=function(){S.at=dt.value};w.appendChild(dt);w.appendChild(h('div',{class:'k',style:'margin-top:4px',text:'आपके फ़ोन के समय से। तय समय पर 5 मिनट के अंदर पोस्ट होगा।'}))}
+ var go=h('button',{class:'btn b1',type:'button',style:'margin-top:14px',text:S.when==='now'?'अभी पोस्ट करें':'समय पर पोस्ट करें'});go.onclick=function(){post(go)};w.appendChild(go);
+ app.appendChild(w);
+ // history
+ var P=I.posts||[];if(P.length){var hc=h('div',{class:'card'},[h('h3',{text:'पिछले पोस्ट'})]);P.forEach(function(p){var st={wait:'समय पर जाएगा',run:'चल रहा है',done:'✓ पोस्ट हुआ',part:'कुछ जगह हुआ',fail:'नहीं हुआ',cancel:'रद्द'}[p.state],cls={done:'ok',fail:'fail',part:'pending',wait:'pending',run:'pending',cancel:''}[p.state];
+  var row=h('div',{class:'acc',style:'align-items:flex-start'},[h('div',{},[h('b',{style:'font-size:14px',text:(p.title||p.caption||'').slice(0,60)}),h('small',{text:new Date(p.run_at).toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+p.targets.map(function(t){var r=(p.res||{})[t];return NM[t]+(r?(r.s==='ok'?' ✓':r.s==='fail'?' ✗':' …'):'')}).join(', ')})]),h('span',{class:'st '+cls,style:'font-weight:700;font-size:12.5px;padding:2px 9px;border-radius:99px;white-space:nowrap',text:st})]);
+  var errs=p.targets.map(function(t){var r=(p.res||{})[t];return r&&r.s==='fail'?NM[t]+': '+r.err:''}).filter(Boolean);if(errs.length)row.firstChild.appendChild(h('small',{style:'color:#b91c1c',text:errs.join(' · ')}));
+  if(p.state==='wait'){var x=h('button',{class:'lnk',type:'button',text:'रद्द करें'});x.onclick=async function(){var r=await sb.rpc('lc_social_brand_cancel',{p_id:p.id});toast(r.data&&r.data.ok?'रद्द कर दिया':'नहीं हुआ');load()};row.firstChild.appendChild(x)}
+  hc.appendChild(row)});app.appendChild(hc)}
+}
+function autoCap(){var it=S.item;if(it){S.ci=(S.ci+1)%it.c.length;S.cap=it.c[S.ci]+'\n\n👉 livecard.in\n\n'+it.h;return}
+ var T=['अपना डिजिटल विज़िटिंग कार्ड 2 मिनट में बनाइए: कॉल, WhatsApp, लोकेशन और मिनी वेबसाइट, सब एक लिंक में। अभी फ़्री।','हर दिन का खास पोस्ट, आपके नाम और नंबर के साथ, LiveCard ऐप में तैयार मिलता है। आज ही ऐप लें और अपना डिजिटल कार्ड बनाइए।','QR वाला PVC कार्ड ₹899 और NFC स्मार्ट कार्ड ₹1199, होम डिलीवरी फ़्री। साथ में डिजिटल कार्ड अभी फ़्री।'];
+ S.ci=(S.ci+1)%T.length;S.cap=(S.dpCap?S.dpCap+'\n\n':'')+T[S.ci]+'\n\n👉 livecard.in\n\n#LiveCard #DigitalVisitingCard #VisitingCard #SmallBusiness';if(!S.title)S.title='LiveCard | डिजिटल विज़िटिंग कार्ड #Shorts'}
+async function start(kind){var r=await call({a:'bstart',kind:kind});if(!r.ok||!r.url){toast(r.error==='notready'?'पहले "आपसे चाहिए" पेज पर सेटअप करें':'नहीं हो पाया');return}if(inApp()){try{ViNative.openAuth(r.url);return}catch(e){}}location.href=r.url}
+async function bpages(){var r=await call({a:'bpages'});if(!r.ok){start('meta');return}
+ var bg=h('div',{style:'position:fixed;inset:0;z-index:70;background:rgba(10,10,20,.55);display:flex;align-items:flex-end;justify-content:center'}),bx=h('div',{style:'background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto'},[h('h3',{text:'LiveCard का कौन सा पेज?'})]);
+ r.pages.forEach(function(p){var b=h('button',{class:'pg'+(p.id===r.cur?' on':''),type:'button'},[h('span',{html:lg('fb',34)}),h('span',{style:'flex:1'},[h('b',{style:'display:block',text:p.name}),h('small',{class:'k',text:p.ig?'Instagram: @'+p.ig:'Instagram नहीं जुड़ा'})])]);b.onclick=async function(){var x=await call({a:'bpick',page_id:p.id});bg.remove();toast(x.ok?'✓ पेज बदल गया':'नहीं हुआ');load()};bx.appendChild(b)});
+ var o=h('button',{class:'btn b2',type:'button',text:'दूसरे Facebook अकाउंट से जोड़ें'});o.onclick=function(){bg.remove();start('meta')};bx.appendChild(o);
+ var c=h('button',{class:'btn b2',type:'button',text:'बंद करें'});c.onclick=function(){bg.remove()};bx.appendChild(c);bg.onclick=function(e){if(e.target===bg)bg.remove()};bg.appendChild(bx);document.body.appendChild(bg)}
+async function upBlob(blob){var u=await call({a:'bup'});if(!u.ok)throw new Error(u.error||'up');var x=await sb.storage.from('lc-social').uploadToSignedUrl(u.path,u.token,blob,{contentType:'video/mp4'});if(x.error)throw x.error;return u.url}
+async function upFile(f){toast('वीडियो अपलोड हो रहा है…');try{S.url=await upBlob(f);S.item=null;if(!S.cap)autoCap();toast('✓ वीडियो लग गया');draw()}catch(e){toast('अपलोड नहीं हुआ, दोबारा कोशिश करें')}}
+function frame(){return new Promise(function(res,rej){var f=document.getElementById('rf');if(f&&f.contentWindow&&f.contentWindow.lcRender)return res(f.contentWindow);f=h('iframe',{id:'rf',src:'/studio/dp/render.html',style:'position:absolute;width:10px;height:10px;left:-50px;top:0;border:0'});document.body.appendChild(f);var t0=Date.now();(function w(){try{if(f.contentWindow.lcRender&&f.contentDocument.getElementById('st').textContent==='ready')return res(f.contentWindow)}catch(e){}if(Date.now()-t0>60000)return rej(new Error('renderer'));setTimeout(w,300)})()})}
+async function mkDp(b){b.disabled=true;b.textContent='वीडियो बन रहा है… पेज खुला रखें';try{var w=await frame(),r=await w.lcRender({who:{}});if(!r.ok)throw new Error(r.error);var bin=atob(r.b64),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ S.url=await upBlob(new Blob([u8],{type:'video/mp4'}));S.dpCap=String(r.caption||'').split('\n\n').slice(0,2).join('\n\n');S.cap=String(r.caption||'');if(!/#LiveCard/.test(S.cap))S.cap+='\n\n#LiveCard';S.title=(S.cap.split('\n')[0]||'आज का पोस्ट').slice(0,85)+' | LiveCard #Shorts';toast('✓ आज का पोस्ट तैयार');draw()}catch(e){console.warn(e);b.disabled=false;b.textContent='दोबारा बनाएँ';toast('इस फ़ोन में वीडियो नहीं बन पाया')}}
+async function post(b){var T=['fb','ig','yt'].filter(function(k){return S.tg[k]&&con(k)});if(!S.url){toast('पहले वीडियो चुनें');return}if(!S.cap.trim()){toast('कैप्शन लिखें');return}if(!T.length){toast('कम से कम एक जगह चुनें');return}
+ var at=S.when==='later'?new Date(S.at):null;if(at&&(isNaN(+at)||+at<Date.now()-60e3)){toast('आगे का समय चुनें');return}
+ if(!confirm((at?at.toLocaleString('hi-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' को ':'अभी ')+T.map(function(k){return NM[k]}).join(', ')+' पर यह रील सबके लिए पोस्ट होगी। आगे बढ़ें?'))return;
+ b.disabled=true;b.textContent='पोस्ट हो रहा है…';var r=await call({a:'bpost',media_url:S.url,caption:S.cap,title:S.title,targets:T,run_at:at?at.toISOString():null});b.disabled=false;b.textContent='अभी पोस्ट करें';
+ if(!r.ok){toast('नहीं हो पाया: '+(r.error||''));return}var p=r.post||{};toast(p.state==='wait'?'✓ तय समय पर पोस्ट होगा':p.state==='done'?'✓ पोस्ट हो गया':p.state==='run'?'पोस्ट हो रहा है, Instagram 1-2 मिनट लेता है':'कुछ जगह नहीं हुआ, नीचे देखें');
+ S.url='';S.item=null;S.cap='';S.title='';await load();if(p.state==='run')poll(p.id)}
+async function poll(id){for(var i=0;i<12;i++){await new Promise(function(s){setTimeout(s,10000)});var r=await call({a:'bfin',id:id});var st=r.post&&r.post.state;if(st&&st!=='run'){toast(st==='done'?'✓ सब जगह पोस्ट हो गया':'कुछ जगह नहीं हुआ, नीचे देखें');load();return}}load()}
+(async function(){try{sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}});window.__sb=sb}catch(e){}
+ var s=null;try{s=(await sb.auth.getSession()).data.session}catch(e){}if(!s){app.innerHTML='';app.appendChild(h('div',{class:'card'},[h('h3',{text:'पहले एडमिन लॉगिन करें'}),h('a',{class:'btn b1',href:'/admin/',text:'लॉगिन'})]));return}
+ try{LIB=await (await fetch('/studio/sp/lib/list.json?v=1')).json()}catch(e){LIB=[]}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});await load()})();
+})();
+</script>
+<script src="/studio/app-update.js?v=11" defer></script>
+</body></html>

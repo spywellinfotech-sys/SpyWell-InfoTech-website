@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Facebook / Instagram पर अपने आप पोस्ट · LiveCard</title><meta name="robots" content="noindex">
+<link rel="icon" href="/studio/vicard-icon.png">
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+:root{--red:#d4141c;--wine:#8b1a2b;--ink:#1d1d26;--mut:#6b6b78;--line:#ececf2;--bg:#f6f6fa;--fb:#1877f2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Hind,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 4px 18px rgba(139,26,43,.25)}
+.top a{display:flex;color:#fff;text-decoration:none}.top h1{margin:0;font-size:18px;font-weight:700;flex:1;line-height:1.25}.top small{display:block;opacity:.85;font-size:12px;font-weight:500}
+main{max-width:560px;margin:0 auto;padding:12px 12px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 2px 10px rgba(20,20,40,.04);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;background:radial-gradient(130% 120% at 100% 0%,#2b5fd9 0%,#1d1f5e 45%,#120b2e 100%);color:#fff;border:0;padding:20px 18px}
+.hero h2{margin:12px 0 6px;font-size:21px;line-height:1.25}.hero p{margin:0;opacity:.9;font-size:14px}
+.logos{display:flex;gap:10px;align-items:center}.lg{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.25)}.lg svg{width:28px;height:28px}
+.lg.fb{background:#1877f2}.lg.ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}.lg.lc{background:#fff;padding:6px}.lg.lc img{width:100%;height:100%;object-fit:contain}
+.plus{opacity:.7;font-weight:700}
+.glow{position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);animation:pl 4s ease-in-out infinite}@keyframes pl{50%{transform:scale(1.15)}}
+ul.ok{list-style:none;padding:0;margin:12px 0 0}ul.ok li{display:flex;gap:9px;align-items:flex-start;margin:7px 0;font-size:14px}ul.ok li i{flex:none;width:20px;height:20px;border-radius:50%;background:#e8f7ee;color:#15803d;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px 16px;font:700 16px Hind,sans-serif;cursor:pointer;transition:transform .12s,box-shadow .2s;text-decoration:none}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.6}.btn svg{width:22px;height:22px;flex:none}
+.bfb{background:#1877f2;color:#fff;box-shadow:0 10px 24px rgba(24,119,242,.35);position:relative;overflow:hidden}
+.bfb::after,.b1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sh 3.2s ease-in-out infinite}@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.b1{background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;box-shadow:0 10px 24px rgba(212,20,28,.28);position:relative;overflow:hidden}
+.b2{background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:9px;font-size:14.5px;padding:11px}
+.k{color:var(--mut);font-size:13px}.note{background:#fff8e6;border:1px solid #ffe2a6;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.good{background:#f1fbf4;border-color:#c7ecd3}.bad{background:#fff1f1;border-color:#f7c9cb}
+.acc{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.acc:first-of-type{border-top:0}
+.acc .lg{width:40px;height:40px;border-radius:12px;box-shadow:none}.acc .lg svg{width:22px;height:22px}.acc b{display:block;font-size:15px}.acc small{display:block;color:var(--mut);font-size:12.5px}.acc>div{flex:1;min-width:0}
+.tg{position:relative;width:48px;height:28px;flex:none}.tg input{opacity:0;width:0;height:0;position:absolute}.tg span{position:absolute;inset:0;border-radius:99px;background:#d9d9e3;transition:.2s;cursor:pointer}.tg span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg input:checked+span{background:linear-gradient(135deg,#16a34a,#0f7a37)}.tg input:checked+span::after{transform:translateX(20px)}
+.main-sw{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#fff5f5,#fff);border:1.5px solid #f6d2d4}.main-sw b{display:block;font-size:16px}.main-sw>div{flex:1}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}.hr{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 2px;text-align:center;font:700 13px Hind,sans-serif;color:var(--ink);cursor:pointer}.hr small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.hr.on{border-color:var(--red);background:#fff1f1;color:var(--red)}
+h3{margin:0 0 8px;font-size:15.5px}
+.posts{margin:6px 0 0;padding:0;list-style:none}.posts li{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed var(--line);font-size:13.5px}.posts li:first-child{border-top:0}.posts .st{margin-left:auto;font-weight:700;font-size:12.5px;padding:2px 9px;border-radius:99px}
+.st.ok{background:#e8f7ee;color:#15803d}.st.fail{background:#fff1f1;color:#b91c1c}.st.pending{background:#fff8e6;color:#a16207}
+.prog{height:9px;border-radius:99px;background:#f1f1f6;overflow:hidden;margin:12px 0 6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1877f2,#d6249f);border-radius:99px;transition:width .25s}
+.lnk{border:0;background:none;color:var(--red);font:700 13.5px Hind,sans-serif;cursor:pointer;padding:6px 0}
+.pg{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px;margin-top:8px;font:inherit;cursor:pointer}.pg.on{border-color:#1877f2;background:#f0f6ff}
+.consent{font-size:12.5px;color:var(--mut);margin-top:12px;line-height:1.5}
+.sk{height:120px;border-radius:20px;background:linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%);background-size:200% 100%;animation:skl 1.2s infinite}@keyframes skl{to{background-position:-200% 0}}
+[hidden]{display:none!important}
+</style>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<div class="top"><a href="/studio/today/" id="b-back" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>सोशल मीडिया पर अपने आप<small>आपका रोज़ का पोस्ट, आपके Facebook पेज और Instagram पर</small></h1></div>
+<main id="app"><div class="sk"></div></main>
+<script>
+(function(){
+var FN='https://rxhanrtoaplwphmwpgqg.supabase.co/functions/v1/lc-social',app=document.getElementById('app'),Q=new URLSearchParams(location.search),sb=null,U=null,M=null;
+var FBI='<svg viewBox="0 0 24 24"><path fill="#fff" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>';
+var IGI='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg>';
+var HRS=[[8,'सुबह 8','बजे'],[10,'सुबह 10','बजे'],[13,'दोपहर 1','बजे'],[18,'शाम 6','बजे']];
+function h(t,a,c){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='text')e.textContent=a[k];else if(k==='html')e.innerHTML=a[k];else if(k.slice(0,2)==='on')e[k]=a[k];else e.setAttribute(k,a[k])}(c||[]).forEach(function(x){if(x)e.appendChild(typeof x==='string'?document.createTextNode(x):x)});return e}
+function toast(m){var d=document.getElementById('tst');if(!d){d=h('div',{id:'tst',style:'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#1d1d26;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px Hind,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s'});document.body.appendChild(d)}d.textContent=m;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},4200)}
+function inApp(){return !!(window.ViNative&&ViNative.openAuth)}
+async function call(o){var s=await sb.auth.getSession(),t=s.data.session&&s.data.session.access_token;var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(o)});return r.json().catch(function(){return {ok:false,error:'net'}})}
+async function load(){var r=await sb.rpc('lc_social_me');M=r.data||{visible:false};draw()}
+function ret(){if(Q.get('r')){var el=null,r=Q.get('r');
+ if(r==='ok')el=h('div',{class:'card note good',html:'<b>✓ Facebook जुड़ गया।</b> नीचे से रोज़ अपने आप पोस्ट चालू करें।'});
+ else if(r==='nopage')el=h('div',{class:'card note bad',html:'<b>आपके Facebook में कोई पेज नहीं मिला।</b> अपने आप पोस्ट सिर्फ़ Facebook <b>पेज</b> पर होता है, निजी प्रोफ़ाइल पर नहीं। Facebook ऐप में मेनू → पेज → नया पेज बनाएँ, फिर यहाँ दोबारा जोड़ें।'});
+ else el=h('div',{class:'card note bad',text:Q.get('e')==='cancel'?'Facebook जोड़ना बीच में रुक गया। दोबारा कोशिश करें।':'Facebook नहीं जुड़ पाया। दोबारा कोशिश करें।'});
+ if(!inApp()&&/Android/i.test(navigator.userAgent)){var u='intent://livecard.in/studio/social/?r='+encodeURIComponent(r)+'#Intent;scheme=https;package=com.spywell.vicard;S.browser_fallback_url='+encodeURIComponent('https://livecard.in/studio/social/')+';end';el.appendChild(h('a',{class:'btn b1',href:u,style:'margin-top:10px',text:'LiveCard ऐप में वापस जाएँ'}))}
+ return el}return null}
+function draw(){app.textContent='';var r0=ret();if(r0)app.appendChild(r0);
+ if(!U){app.appendChild(h('div',{class:'card'},[h('h3',{text:'पहले LiveCard में लॉगिन करें'}),h('a',{class:'btn b1',href:'/studio/?go=social',text:'लॉगिन करें'})]));return}
+ if(!M.visible){app.appendChild(h('div',{class:'card'},[h('h3',{text:'यह सुविधा जल्द आ रही है'}),h('div',{class:'k',text:'रोज़ का पोस्ट आपके Facebook पेज और Instagram पर अपने आप जाएगा। चालू होते ही आपको सूचना मिलेगी।'}),h('a',{class:'btn b2',href:'/studio/today/',text:'आज का पोस्ट देखें'})]));return}
+ if(!M.connected){hero();return}
+ connected()}
+function hero(){var c=h('div',{class:'card hero'},[h('div',{class:'glow'}),h('div',{class:'logos',html:'<span class="lg lc"><img src="/studio/livecard-logo.webp" alt="LiveCard"></span><span class="plus">+</span><span class="lg fb">'+FBI+'</span><span class="lg ig">'+IGI+'</span>'}),h('h2',{text:'रोज़ का पोस्ट, अपने आप आपके पेज पर'}),h('p',{text:'एक बार Facebook जोड़ें। हर दिन का त्योहार या सुविचार वाला वीडियो, आपके नाम और नंबर के साथ, आपके चुने समय पर पोस्ट होगा।'})]);app.appendChild(c);
+ var d=h('div',{class:'card'},[h('ul',{class:'ok',html:'<li><i>✓</i><span>Facebook <b>पेज</b> पर रील, और उससे जुड़े Instagram बिज़नेस या क्रिएटर अकाउंट पर रील</span></li><li><i>✓</i><span>आप समय चुनें: सुबह 8, सुबह 10, दोपहर 1 या शाम 6 बजे</span></li><li><i>✓</i><span>कभी भी एक बटन से बंद करें या अकाउंट हटाएँ</span></li><li><i>✓</i><span>हम आपकी Facebook से और कुछ नहीं करते: सिर्फ़ यही पोस्ट</span></li>'})]);
+ var b=h('button',{class:'btn bfb',type:'button',html:FBI+'<span>Facebook से जोड़ें</span>'});
+ b.onclick=async function(){if(M.ready===false){toast('यह सुविधा अभी तैयार हो रही है, थोड़ी देर बाद कोशिश करें');return}b.disabled=true;var r=await call({a:'start'});b.disabled=false;if(!r.ok||!r.url){toast(r.error==='notready'?'यह सुविधा अभी तैयार हो रही है, थोड़ी देर बाद कोशिश करें':'अभी नहीं हो पाया, दोबारा कोशिश करें');return}
+  if(inApp()){try{ViNative.openAuth(r.url);toast('Facebook में लॉगिन करके पेज चुनें, फिर LiveCard में वापस आएँ');return}catch(e){}}location.href=r.url};
+ d.appendChild(b);
+ d.appendChild(h('div',{class:'consent',html:'जोड़ने पर आप LiveCard को अनुमति देते हैं कि वह आपके चुने Facebook पेज और उससे जुड़े Instagram पर आपका रोज़ का LiveCard पोस्ट (वीडियो और कैप्शन) डाले, सिर्फ़ तब जब यहाँ "रोज़ अपने आप पोस्ट करें" चालू हो। निजी प्रोफ़ाइल, मैसेज या दोस्तों की सूची हम नहीं पढ़ते। <a href="/privacy/">प्राइवेसी</a> · <a href="/data-deletion/">डेटा हटाना</a>'}));
+ if(M.ready===false)d.appendChild(h('div',{class:'note',text:'यह सुविधा अभी तैयार हो रही है। तैयार होते ही यह बटन चलने लगेगा।'}));
+ app.appendChild(d)}
+function connected(){
+ if(M.status==='expired')app.appendChild(h('div',{class:'card note bad'},[h('b',{text:'Facebook का लॉगिन ख़त्म हो गया'}),h('div',{text:'रोज़ का पोस्ट रुका है। दोबारा जोड़ें, आपकी सेटिंग वही रहेगी।'}),rejoin('Facebook फिर से जोड़ें')]));
+ if(M.status==='nopage'||!M.page_name)app.appendChild(h('div',{class:'card note bad',html:'<b>कोई Facebook पेज नहीं चुना गया।</b> अपने आप पोस्ट Facebook <b>पेज</b> पर होता है। पेज बनाकर "पेज बदलें" दबाएँ।'}));
+ var a=h('div',{class:'card'},[h('h3',{text:'जुड़े हुए अकाउंट'})]);
+ var fb=h('div',{class:'acc'},[h('span',{class:'lg fb',html:FBI}),h('div',{},[h('b',{text:M.page_name||'पेज नहीं चुना'}),h('small',{text:'Facebook पेज'+(M.fb_name?' · '+M.fb_name:'')})]),sw('on_fb',M.on_fb,!M.page_name)]);
+ var ig=h('div',{class:'acc'},[h('span',{class:'lg ig',html:IGI}),h('div',{},[h('b',{text:M.ig_user?'@'+M.ig_user:'Instagram नहीं जुड़ा'}),h('small',{text:M.ig_user?'Instagram रील':'Instagram को प्रोफ़ेशनल अकाउंट बनाकर इस पेज से जोड़ें'})]),sw('on_ig',M.on_ig,!M.ig_user)]);
+ a.appendChild(fb);a.appendChild(ig);
+ var row=h('div',{style:'display:flex;gap:14px;flex-wrap:wrap'});var cp=h('button',{class:'lnk',type:'button',text:'पेज बदलें'});cp.onclick=pages;row.appendChild(cp);
+ if(!M.ig_user){var hi=h('button',{class:'lnk',type:'button',text:'Instagram कैसे जोड़ें?'});hi.onclick=function(){alert('Instagram ऐप → प्रोफ़ाइल → मेनू → अकाउंट टाइप और टूल → प्रोफ़ेशनल अकाउंट पर स्विच करें। फिर Facebook पेज की सेटिंग में "जुड़े हुए अकाउंट" से Instagram जोड़ें। उसके बाद यहाँ "Facebook फिर से जोड़ें" दबाएँ।')};row.appendChild(hi);row.appendChild(rejoin(null))}
+ a.appendChild(row);app.appendChild(a);
+ var s=h('div',{class:'card'});var on=h('input',{type:'checkbox'});on.checked=!!M.enabled;
+ s.appendChild(h('div',{class:'main-sw'},[h('div',{},[h('b',{text:'रोज़ अपने आप पोस्ट करें'}),h('div',{class:'k',text:M.enabled?'चालू · रोज़ '+hrName(M.hour)+' के आसपास':'अभी बंद है'})]),h('label',{class:'tg'},[on,h('span')])]));
+ on.onchange=function(){set({enabled:on.checked},on.checked?'✓ चालू, अब रोज़ '+hrName(M.hour)+' के आसपास पोस्ट होगा':'बंद कर दिया')};
+ s.appendChild(h('div',{class:'k',style:'margin-top:12px',text:'किस समय पोस्ट हो?'}));
+ var hs=h('div',{class:'hours'});HRS.forEach(function(x){var b=h('button',{type:'button',class:'hr'+(M.hour===x[0]?' on':''),html:x[1]+'<small>'+x[2]+'</small>'});b.onclick=function(){set({hour:x[0]},'✓ अब '+x[1]+' बजे के आसपास')};hs.appendChild(b)});s.appendChild(hs);
+ s.appendChild(h('div',{class:'k',style:'margin-top:10px',text:'पोस्ट वही होगा जो "आज का पोस्ट" में बनता है: उस दिन का त्योहार या सुविचार, आपका नाम, नंबर और कार्ड का लिंक, कैप्शन के साथ।'}));
+ app.appendChild(s);
+ var n=h('div',{class:'card'},[h('h3',{text:'अभी पोस्ट करके देखें'}),h('div',{class:'k',text:'आज का पोस्ट इसी फ़ोन पर वीडियो बनेगा और आपके जुड़े अकाउंट पर अभी चला जाएगा।'})]);
+ var pb=h('button',{class:'btn b1',type:'button',style:'margin-top:10px',text:'आज का पोस्ट अभी पोस्ट करें'}),pr=h('div',{hidden:''},[h('div',{class:'prog',html:'<i></i>'}),h('div',{class:'k',text:'वीडियो बन रहा है… यह पेज खुला रखें'})]);
+ pb.onclick=function(){postNow(pb,pr)};n.appendChild(pb);n.appendChild(pr);app.appendChild(n);
+ var L=(M.posts||[]);if(L.length){var c=h('div',{class:'card'},[h('h3',{text:'पिछले पोस्ट'})]),ul=h('ul',{class:'posts'});L.forEach(function(p){var st={ok:'✓ पोस्ट हुआ',fail:'नहीं हुआ',pending:'चल रहा है'}[p.status];var li=h('li',{},[h('span',{html:p.target==='fb'?'<span class="lg fb" style="width:24px;height:24px;border-radius:7px;display:inline-flex">'+FBI.replace('<svg','<svg width="14" height="14"')+'</span>':'<span class="lg ig" style="width:24px;height:24px;border-radius:7px;display:inline-flex">'+IGI.replace('<svg','<svg width="14" height="14"')+'</span>'}),h('span',{text:fmtD(p.d)+(p.via==='phone'?' · फ़ोन से':'')}),h('span',{class:'st '+p.status,text:st})]);if(p.status==='fail'&&p.err)li.title=p.err;ul.appendChild(li);if(p.status==='fail'&&p.err)ul.appendChild(h('li',{class:'k',style:'border-top:0;padding-top:0',text:p.err}))});c.appendChild(ul);app.appendChild(c)}
+ var off=h('button',{class:'btn b2',type:'button',text:'Facebook / Instagram हटाएँ'});off.onclick=async function(){if(!confirm('Facebook और Instagram यहाँ से हटा दें? अपने आप पोस्ट बंद हो जाएगा।'))return;off.disabled=true;var r=await call({a:'off'});off.disabled=false;toast(r.ok?'हटा दिया, अब कुछ पोस्ट नहीं होगा':'नहीं हो पाया');await load()};
+ app.appendChild(h('div',{class:'card'},[off,h('div',{class:'consent',html:'हटाने पर आपके Facebook की अनुमति भी वापस ले ली जाती है। <a href="/data-deletion/">डेटा हटाने की जानकारी</a>'})]))}
+function rejoin(t){var b=h('button',{class:t?'btn bfb':'lnk',type:'button',style:t?'margin-top:10px':'',html:t?FBI+'<span>'+t+'</span>':'Facebook फिर से जोड़ें'});b.onclick=async function(){b.disabled=true;var r=await call({a:'start'});b.disabled=false;if(!r.ok||!r.url){toast('अभी नहीं हो पाया');return}if(inApp()){try{ViNative.openAuth(r.url);return}catch(e){}}location.href=r.url};return b}
+function sw(k,v,dis){var i=h('input',{type:'checkbox'});i.checked=!!v&&!dis;if(dis)i.disabled=true;i.onchange=function(){var o={};o[k]=i.checked;set(o,i.checked?'✓ चालू':'बंद')};return h('label',{class:'tg'},[i,h('span')])}
+function hrName(x){var f=HRS.filter(function(y){return y[0]===x})[0];return f?f[1]+' बजे':'सुबह 10 बजे'}
+function fmtD(d){try{var p=String(d).split('-');return Number(p[2])+' '+['जनवरी','फ़रवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'][Number(p[1])-1]}catch(e){return d}}
+async function set(o,msg){var r=await sb.rpc('lc_social_set',{p:o});if(r.data&&r.data.ok){toast(msg);await load()}else{toast('नहीं हो पाया');await load()}}
+async function pages(){var r=await call({a:'pages'});if(!r.ok){toast(r.error==='expired'?'Facebook फिर से जोड़ें':'पेज नहीं मिले');if(r.error==='expired')load();return}
+ var bg=h('div',{style:'position:fixed;inset:0;z-index:70;background:rgba(10,10,20,.55);display:flex;align-items:flex-end;justify-content:center'}),bx=h('div',{style:'background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto'},[h('h3',{text:'कौन सा पेज?'})]);
+ if(!r.pages.length)bx.appendChild(h('div',{class:'note bad',text:'आपके Facebook में कोई पेज नहीं है। पहले पेज बनाएँ।'}));
+ r.pages.forEach(function(p){var b=h('button',{class:'pg'+(p.id===r.cur?' on':''),type:'button'},[h('span',{class:'lg fb',style:'width:34px;height:34px;border-radius:10px;flex:none',html:FBI}),h('span',{style:'flex:1'},[h('b',{style:'display:block',text:p.name}),h('small',{class:'k',text:p.ig?'Instagram: @'+p.ig:'Instagram नहीं जुड़ा'})])]);b.onclick=async function(){var x=await call({a:'pick',page_id:p.id});bg.remove();toast(x.ok?'✓ पेज बदल गया':'नहीं हो पाया');load()};bx.appendChild(b)});
+ var c=h('button',{class:'btn b2',type:'button',text:'बंद करें'});c.onclick=function(){bg.remove()};bx.appendChild(c);bg.onclick=function(e){if(e.target===bg)bg.remove()};bg.appendChild(bx);document.body.appendChild(bg)}
+// make today's post on this phone (same renderer as /studio/today/), upload, post
+function frame(){return new Promise(function(res,rej){var f=document.getElementById('rf');if(f&&f.contentWindow&&f.contentWindow.lcRender)return res(f.contentWindow);f=h('iframe',{id:'rf',src:'/studio/dp/render.html',style:'position:absolute;width:10px;height:10px;left:-50px;top:0;border:0',tabindex:'-1','aria-hidden':'true'});document.body.appendChild(f);var t0=Date.now();(function w(){try{if(f.contentWindow.lcRender&&f.contentDocument.getElementById('st').textContent==='ready')return res(f.contentWindow)}catch(e){}if(Date.now()-t0>60000)return rej(new Error('renderer'));setTimeout(w,300)})()})}
+async function who(){var f={},dd=null;try{var d=await sb.from('studio_designs').select('slug,status,content_json').eq('user_id',U.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(5);var L=d.data||[];dd=L.filter(function(x){return x.status==='published'})[0]||L[0]||null;f=(dd&&dd.content_json&&dd.content_json.fields)||{}}catch(e){}
+ var pf={};try{var p=await sb.from('studio_profiles').select('full_name,phone').eq('id',U.id).maybeSingle();pf=p.data||{}}catch(e){}
+ var slug=dd&&dd.status==='published'&&dd.slug?String(dd.slug).replace(/^lc(?=\d{6,7}$)/i,'LC'):'',im=(dd&&dd.content_json&&dd.content_json.images)||{},pu=(im.photo&&im.photo.url)||(im.logo&&im.logo.url)||'';
+ return {name:String(f.name||pf.full_name||'').trim().slice(0,40),biz:String(f.business||f.company||'').trim().slice(0,50),mob:String(f.mobile||pf.phone||'').replace(/\D/g,'').slice(-10),link:slug?'livecard.in/v/'+slug:'',photo:/^https:\/\//.test(pu)?pu:''}}
+async function postNow(b,pr){if(!M.page_name){toast('पहले Facebook पेज चुनें');return}b.disabled=true;pr.hidden=false;var bar=pr.querySelector('i'),tx=pr.querySelector('.k'),pct=0,tm=setInterval(function(){pct=Math.min(90,pct+2);bar.style.width=pct+'%'},450);
+ function end(m,ok){clearInterval(tm);bar.style.width=ok?'100%':'0';tx.textContent=m;b.disabled=false}
+ try{var w=await frame(),job={who:await who()};var r=await w.lcRender(job);if(!r.ok){end('इस फ़ोन में वीडियो नहीं बन पाया। कोई बात नहीं, चुने समय पर यह अपने आप पोस्ट होगा।');return}
+  tx.textContent='वीडियो बन गया, भेज रहे हैं…';var bin=atob(r.b64),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);var blob=new Blob([u8],{type:'video/mp4'});
+  var up=await call({a:'up'});if(!up.ok)throw new Error('up');var x=await sb.storage.from('lc-social').uploadToSignedUrl(up.path,up.token,blob,{contentType:'video/mp4'});if(x.error)throw x.error;
+  var p=await call({a:'post',path:up.path,caption:r.caption,force:Q.get('force')==='1'});if(!p.ok)throw new Error(p.error||'post');var R=p.res||{};
+  var msg=[];if(R.fb)msg.push('Facebook: '+({ok:'✓ पोस्ट हो गया',already:'आज का पोस्ट पहले ही जा चुका',fail:'नहीं हुआ',pending:'चल रहा है'}[R.fb]||R.fb));if(R.ig)msg.push('Instagram: '+({pending:'तैयार हो रहा है (1-2 मिनट)',already:'आज का पोस्ट पहले ही जा चुका',fail:'नहीं हुआ'}[R.ig]||R.ig));
+  end(msg.join(' · ')||'कोई अकाउंट चालू नहीं है',true);await load();
+  if(R.ig==='pending'){for(var k=0;k<12;k++){await new Promise(function(s){setTimeout(s,10000)});var f=await call({a:'fin'});var v=Object.values(f.res||{});if(v.indexOf('wait')<0){toast(v.indexOf('ok')>=0?'✓ Instagram पर भी पोस्ट हो गया':'Instagram पर नहीं हो पाया, नीचे वजह देखें');await load();break}}}
+ }catch(e){console.warn(e);end('अभी नहीं हो पाया, थोड़ी देर बाद दोबारा कोशिश करें।')}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&U)load()});
+(async function(){try{sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}});window.__sb=sb}catch(e){}
+ try{var s=await sb.auth.getSession();U=s.data.session&&s.data.session.user}catch(e){}
+ if(!U){M={visible:false};draw();return}await load()})();
+})();
+</script>
+<script src="/studio/app-update.js?v=11" defer></script>
+</body></html>

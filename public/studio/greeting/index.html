@@ -151,9 +151,16 @@ async function gsend(b,mime,name,text,saveOnly){var NV=window.ViNative;
       try{if(NV.shareFileText){NV.shareFileText(u,mime,text||'');$('g-ok').textContent='सूची में WhatsApp या जो ऐप चाहिए उसे चुनें।';return}if(NV.shareFile){NV.shareFile(u,mime);return}}catch(e){}}}
   if(!saveOnly){try{var f=new File([b],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){await navigator.share({files:[f],text:text||''});return}}catch(e){if(e&&e.name==='AbortError')return}}
   var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();$('g-ok').textContent='✓ डाउनलोड हो गया। गैलरी या Downloads में देखिए, फिर WhatsApp में भेजिए।'}
-function gtext(){return hh()+' '+(isOf()?$('g-ofr').value.trim():ee())+'\nअपना डिजिटल कार्ड बनाएँ: https://livecard.in'}
-$('b-vid').onclick=function(){gfile('mp4',function(b,m,n){gsend(b,m,n,gtext())})};
-$('b-gif').onclick=function(){gfile('gif',function(b,m,n){gsend(b,m,n,gtext())})};
+function lcCopy(x){try{var t=document.createElement('textarea');t.value=x;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,x.length);document.execCommand('copy');t.remove()}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(x).catch(function(){})}catch(e){}}
+/* Dec 28 2026 (John): every shared post carries the caption with the user's LiveCard link */
+function gsign(){var nm=$('g-name').value.trim(),bz=$('g-biz').value.trim(),mb=$('g-mob').value.replace(/\D/g,'').slice(-10),lk=String(S.link||'').replace(/^https?:\/\//,''),L=[];
+  if(nm||bz)L.push('- '+[nm,bz].filter(Boolean).join(', '));if(mb)L.push('मोबाइल: '+mb);
+  if(lk&&!/^(www\.)?livecard\.in\/?$/i.test(lk))L.push('मेरा डिजिटल कार्ड: https://'+lk);L.push('अपना डिजिटल कार्ड बनाएँ: https://livecard.in');return L.join('\n')}
+function gtext(){var t=hh(),m=isOf()?[$('g-ofr').value.trim(),$('g-val').value.trim()].filter(Boolean).join(' · '):($('g-msg').value.trim()||ee());return t+(m?'\n\n'+m:'')+'\n\n'+gsign()+'\n\n#LiveCard'}
+function gcap(){var c=gtext();lcCopy(c);return c}
+$('b-vid').onclick=function(){gfile('mp4',function(b,m,n){gsend(b,m,n,gcap());gtoast()})};
+$('b-gif').onclick=function(){gfile('gif',function(b,m,n){gsend(b,m,n,gcap());gtoast()})};
+function gtoast(){var d=$('g-ok');setTimeout(function(){if(d.textContent.indexOf('कैप्शन')<0)d.textContent=(d.textContent?d.textContent+' ':'')+'कैप्शन और आपके कार्ड का लिंक कॉपी हो गया है, WhatsApp में पेस्ट करें।'},300)}
 $('b-save').onclick=function(){gfile('mp4',function(b,m,n){gsend(b,m,n,'',true)})};
 
 function glinkData(){var d={o:OC[S.o].id,t:S.t,m:$('g-msg').value.trim(),to:$('g-to').value.trim(),n:$('g-name').value.trim(),b:$('g-biz').value.trim(),mb:$('g-mob').value.replace(/\D/g,'').slice(-10)};if(isO()){d.h=hh();d.e=ee()}if(isOf()){d.ofr=$('g-ofr').value.trim();d.val=$('g-val').value.trim()}if(S.pu&&S.pu.length<300)d.p=S.pu;return d}
@@ -162,14 +169,14 @@ function glink(){var d=glinkData();
 $('b-link').onclick=async function(){var btn=this,t=hh()+' '+(isOf()?$('g-ofr').value.trim():ee()),u='';btn.disabled=true;$('g-err').textContent='';
   try{var d=glinkData(),r=await window.GSB.rpc('studio_greet_save',{p:d});if(!r.error&&r.data)u=location.origin+'/g/?k='+r.data}catch(e){}
   if(!u)u=glink();btn.disabled=false;
-  var cap=t+'\n✨ '+(isOf()?'पूरा ऑफ़र देखिए:':'चलता हुआ कार्ड देखिए:')+'\n'+u;
+  var cap=t+'\n✨ '+(isOf()?'पूरा ऑफ़र देखिए:':'चलता हुआ कार्ड देखिए:')+'\n'+u+'\n\n'+gsign();lcCopy(cap);
   if(navigator.share){navigator.share({title:t,text:cap}).catch(function(){});return}
   window.open('https://wa.me/?text='+encodeURIComponent(cap),'_blank')};
 $('b-fb').onclick=async function(){var btn=this,u='';btn.disabled=true;$('g-err').textContent='';
   /* open the window first (inside the tap) so popup blockers allow it, then point it at Facebook */
   var w=null;try{w=window.open('about:blank','_blank')}catch(e){}
   try{var d=glinkData(),r=await window.GSB.rpc('studio_greet_save',{p:d});if(!r.error&&r.data)u=location.origin+'/g/?k='+r.data}catch(e){}
-  if(!u)u=glink();btn.disabled=false;
+  if(!u)u=glink();btn.disabled=false;lcCopy(gtext());
   var fb='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(u);
   if(w&&!w.closed)w.location.href=fb;else location.href=fb;
   $('g-ok').textContent='✓ Facebook खुल रहा है — वहाँ "Post" दबाइए। वीडियो वाली पोस्ट के लिए "⬇ वीडियो सेव करें" से वीडियो लेकर Facebook पर डालें।'};

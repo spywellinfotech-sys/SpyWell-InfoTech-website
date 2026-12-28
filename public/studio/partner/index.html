@@ -86,11 +86,12 @@ details summary{cursor:pointer;font-weight:800;color:#7a0a10;font-size:14px;list
 <script>
 (async function(){
 var PK='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
-var sb=window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',PK,{auth:{storageKey:'spywell-studio-auth'}});
 var app=document.getElementById('app');
 var DEMO=/[?&]demo=1/.test(location.search);
+if(!window.supabase&&!DEMO){app.innerHTML='';app.appendChild(document.createTextNode('यह पेज नहीं खुला। इंटरनेट जाँचकर दोबारा खोलें।'));return}
+var sb=window.supabase?window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',PK,{auth:{storageKey:'spywell-studio-auth'}}):null;
 if(DEMO){var DM={lc_pp_me:{enabled:true,active:true,code:'RAVI8K2M',name:'Ravi K.',link:'https://livecard.in/join/?r=RAVI8K2M',customers:12,buyers:4,bal:{pending:359,approved:942,reversed:104,total:1301,sales:6,withdrawn:0,in_process:0,redeemed:500,redeem_held:0,available:442,net:442},redeem_only:true,prices:{pvc:899,nfc:1199},hold_days:10,min_withdraw:250,
-  rules:[{label:'Digital Card Upgrade',kind:'pct',value:20},{label:'PVC Card',kind:'pct',value:15},{label:'NFC Card',kind:'pct',value:15},{label:'Digital Invitation',kind:'pct',value:10}],campaigns:[],payout:{method:'upi',name:'Ravi Kumar',upi:'ravi@ybl'},referred_by:null,can_apply:false,open_wd:null},
+  rules:[{cat:'digital_upgrade',label:'Digital Card Upgrade',kind:'pct',value:20},{cat:'pvc',label:'PVC Card',kind:'pct',value:15},{cat:'nfc',label:'NFC Card',kind:'pct',value:15},{cat:'invitation',label:'Digital Invitation',kind:'pct',value:10}],campaigns:[],payout:{method:'upi',name:'Ravi Kumar',upi:'ravi@ybl'},referred_by:null,can_apply:false,open_wd:null},
  lc_pp_my_customers:[{n:'Amit S.',at:'2026-12-20T10:00:00Z',valid:true,buys:2,earned:388,items:[{p:'LiveCard NFC Smart Card',s:'approved'},{p:'LiveCard PVC Smart Card',s:'pending'}]},{n:'Pooja V.',at:'2026-12-18T10:00:00Z',valid:true,buys:1,earned:179,items:[{p:'LiveCard NFC Smart Card',s:'approved'}]},{n:'Sunil',at:'2026-12-23T10:00:00Z',valid:true,buys:0,earned:0,items:[]}],
  lc_pp_my_earnings:[{id:3,ref:'LCO-7QK2MD',p:'LiveCard PVC Smart Card',sale:899,reward:134,st:'pending',at:'2026-12-25T08:00:00Z',hold:'2027-01-04T08:00:00Z',calc:[{name:'LiveCard PVC Smart Card',amount:899,base:899,kind:'pct',value:15,reward:134}],c:'Amit S.'},
   {id:2,ref:'LCO-4V95HM',p:'LiveCard NFC Smart Card',sale:1199,reward:179,st:'approved',at:'2026-12-21T08:00:00Z',calc:[{name:'LiveCard NFC Smart Card',amount:1199,base:1199,kind:'pct',value:15,reward:179}],c:'Pooja V.'},
@@ -120,7 +121,7 @@ function rs(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
 function dt(t){if(!t)return '';var d=new Date(t);return d.toLocaleDateString('hi-IN',{day:'numeric',month:'short',year:'numeric'})}
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');setTimeout(function(){e.classList.remove('on')},2000)}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'कॉपी हो गया')}catch(e){prompt('कॉपी करें',t)}}
-var ST={pending:'पक्का होना बाकी',approved:'पक्का',paid:'भुगतान हो गया',reversed:'वापस हुआ',requested:'अनुरोध भेजा',rejected:'नहीं हुआ'};
+var ST={pending:'पक्का होना बाकी',approved:'पक्का',paid:'पक्का',reversed:'वापस हुआ',requested:'अनुरोध भेजा',rejected:'नहीं हुआ'};
 var RST={used:['ख़रीद में इस्तेमाल','p-paid'],held:['ऑर्डर अधूरा, रुका है','p-pending'],returned:['वापस बैलेंस में','p-reversed']};
 
 var s=await sb.auth.getSession();if(!s.data||!s.data.session){location.replace('/studio/?go=partner');return}
@@ -141,7 +142,7 @@ function hero(){var b=ME.bal||{};var hx=h('div',{class:'hero'});hx.appendChild(h
  row.appendChild(h('a',{class:'hbtn w',href:'https://wa.me/?text='+encodeURIComponent(shareText()),target:'_blank',rel:'noopener',html:WA.replace('<svg','<svg style="width:19px;height:19px;color:#1fa855"')+'<span>दोस्तों को भेजें</span>'}));
  row.appendChild(h('a',{class:'hbtn t',href:'/store/',html:ic('cart','#fff')+'<span>'+(b.available>0?'इनाम से कार्ड लें':'कार्ड देखें')+'</span>'}));
  hx.appendChild(row);return hx}
-function countUp(e,n){if(!(n>0)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var t0=null;function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/700,1);e.textContent=rs(Math.round(n*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+var CU=0;function countUp(e,n){if(CU++||!(n>0)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var t0=null;function f(t){if(!t0)t0=t;var k=Math.min((t-t0)/700,1);e.textContent=rs(Math.round(n*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
 function tabs(){var t=h('div',{class:'tabs',role:'tablist'});TABS.forEach(function(x){t.appendChild(h('button',{class:'tab'+(TAB===x[0]?' on':''),type:'button',html:ic(x[2])+'<span>'+x[1]+'</span>',onclick:function(){go(x[0])}}))});return t}
 function stat(n,label,icon,col,bg){return h('div',{class:'st'},[h('div',{class:'ic',style:'background:'+bg+';color:'+col,html:ic(icon)}),h('b',{text:n}),h('span',{text:label})])}
 function go(t){if(t==='withdraw')t='earnings';TAB=t;try{history.replaceState(null,'','#'+t)}catch(e){}draw();window.scrollTo({top:0,behavior:'smooth'})}
