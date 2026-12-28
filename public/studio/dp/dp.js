@@ -81,11 +81,11 @@
   };
   var MORN = [ // a different look for each weekday
     { bg: ['#ffcf73', '#ff9a4d', '#ff6a5a'], ink: '#3a1500', acc: '#b4131b', light: 1 },
-    { bg: ['#0f3057', '#1f6f8b', '#99d8d0'], acc: '#ffe08a' },
+    { bg: ['#0a2a6e', '#1c63c4', '#38b6e0'], acc: '#ffe08a' },
     { bg: ['#fff3e0', '#ffe0b2', '#ffcc80'], ink: '#4a2500', acc: '#d4141c', light: 1 },
-    { bg: ['#1b4332', '#2d6a4f', '#74c69d'], acc: '#ffe66d' },
+    { bg: ['#064a32', '#0f8a55', '#3fcf86'], acc: '#ffe66d' },
     { bg: ['#fdf2f8', '#fbcfe8', '#f9a8d4'], ink: '#4a0d2e', acc: '#be185d', light: 1 },
-    { bg: ['#3b1f6e', '#6d3fb0', '#f08a5d'], acc: '#ffe08a' },
+    { bg: ['#3a1478', '#7a3fd0', '#ff8a5c'], acc: '#ffe08a' },
     { bg: ['#e0f2fe', '#bae6fd', '#fde68a'], ink: '#0c2d48', acc: '#d4141c', light: 1 }];
   DP.theme = function (e) {
     var b = T[e.th] || T.morning, o = {};
@@ -418,7 +418,7 @@
     var sh = Math.sin(t * 0.35) * 0.2, g = c.createLinearGradient(W * (0.2 + sh), 0, W * (0.8 - sh), H);
     g.addColorStop(0, th.bg[0]); g.addColorStop(0.55, th.bg[1]); g.addColorStop(1, th.bg[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
     var ey = tall ? H * 0.295 : H * 0.265, ER = (tall ? 270 : 165) * s; if (e.kick) { ER *= tall ? 0.86 : 0.74; ey -= (tall ? 24 : 26) * s; }
-    var vg = c.createRadialGradient(W / 2, ey, 0, W / 2, ey, W * 0.75); vg.addColorStop(0, hexA(th.light ? '#ffffff' : acc, th.light ? 0.6 : 0.18)); vg.addColorStop(1, hexA(th.light ? '#ffffff' : '#000000', th.light ? 0 : 0.25)); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    var vg = c.createRadialGradient(W / 2, ey, 0, W / 2, ey, W * 0.75); vg.addColorStop(0, hexA(th.light ? '#ffffff' : acc, th.light ? 0.6 : 0.18)); vg.addColorStop(1, hexA(th.light ? '#ffffff' : '#000000', th.light ? 0 : 0.14)); c.fillStyle = vg; c.fillRect(0, 0, W, H);
     if (th.ring) { c.save(); c.translate(W / 2, ey); c.rotate(t * 0.08); c.strokeStyle = hexA(acc, 0.16); c.lineWidth = 2 * s; for (var r = 1; r <= 3; r++) { c.beginPath(); c.arc(0, 0, ER * (1.15 + r * 0.32), 0, 6.28); c.stroke(); } for (var q = 0; q < 36; q++) { c.rotate(0.1745); c.beginPath(); c.arc(0, -ER * 2.11, 4 * s, 0, 6.28); c.fillStyle = hexA(acc, 0.22); c.fill(); } c.restore(); }
     particles(c, W, H, t, th, s, 0.5 + 0.5 * k(t, 0, 0.8));
     // thin inner frame
@@ -542,8 +542,11 @@
   DP.mp4 = async function (spec, W, H, prog, withMusic) {
     if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) return null;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
-    var fps = 30, br = Math.round(W * H * 2.9), vcs = ['avc1.42001f', 'avc1.4d001f', 'avc1.640028', 'avc1.420028', 'avc1.4d0028'], vc = null;
-    for (var i = 0; i < vcs.length; i++) { try { var q = await VideoEncoder.isConfigSupported({ codec: vcs[i], width: W, height: H, bitrate: br, framerate: fps }); if (q && q.supported) { vc = vcs[i]; break; } } catch (e) { } }
+    /* Dec 28 2026 (John: "वीडियो की क्वालिटी डल आ रही है, 720p"): High/Main profile first, ~6 Mbps, quality mode.
+       7 s comes to about 4-5 MB, well inside WhatsApp's status limit. */
+    var fps = 30, br = Math.min(8e6, Math.round(W * H * 6.5)), vcs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.420028', 'avc1.4d001f', 'avc1.42001f'], vc = null, xo = null;
+    var X1 = { bitrateMode: 'variable', latencyMode: 'quality' };
+    outer: for (var xi = 0; xi < 2; xi++) for (var i = 0; i < vcs.length; i++) { try { var cf = { codec: vcs[i], width: W, height: H, bitrate: br, framerate: fps }; if (xi === 0) for (var k in X1) cf[k] = X1[k]; var q = await VideoEncoder.isConfigSupported(cf); if (q && q.supported) { vc = vcs[i]; xo = xi === 0 ? X1 : null; break outer; } } catch (e) { } }
     if (!vc) return null;
     var SR = 48000, ab = null, acodec = null, DUR = DP.DUR;
     if (withMusic && window.AudioEncoder && window.OfflineAudioContext) {
@@ -554,7 +557,8 @@
     if (acodec) opt.audio = { codec: acodec[1], numberOfChannels: 2, sampleRate: SR };
     var mux = new Mp4Muxer.Muxer(opt), err = null;
     var ve = new VideoEncoder({ output: function (ch, meta) { mux.addVideoChunk(ch, meta); }, error: function (e) { err = e; } });
-    ve.configure({ codec: vc, width: W, height: H, bitrate: br, framerate: fps, avc: { format: 'avc' } });
+    var vcfg = { codec: vc, width: W, height: H, bitrate: br, framerate: fps, avc: { format: 'avc' } }; if (xo) for (var k2 in xo) vcfg[k2] = xo[k2];
+    ve.configure(vcfg);
     var N = Math.round(DUR * fps);
     for (var f = 0; f < N; f++) {
       if (err) throw err; DP.draw(c, W, H, f / fps, spec);
@@ -582,7 +586,7 @@
     DP.draw(c, W, H, 0, spec);
     var st = cv.captureStream(30), ac = null;
     if (withMusic) try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); var d = ac.createMediaStreamDestination(); music(ac, d, DP.DUR, DP.theme(spec.e).calm, ac.currentTime + 0.05); d.stream.getAudioTracks().forEach(function (tk) { st.addTrack(tk); }); } catch (e) { }
-    var rec; try { rec = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: Math.round(W * H * 2.9) } : {}); } catch (e) { rec = new MediaRecorder(st); }
+    var rec; try { rec = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: Math.min(8e6, Math.round(W * H * 6.5)) } : {}); } catch (e) { rec = new MediaRecorder(st); }
     var ch = []; rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) ch.push(ev.data); };
     var done = new Promise(function (r) { rec.onstop = r; }); rec.start(500);
     var t0 = performance.now(), DUR = DP.DUR;
