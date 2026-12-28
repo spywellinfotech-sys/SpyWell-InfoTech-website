@@ -228,16 +228,16 @@ function toast(m){var d=document.getElementById('dp-toast');if(!d){d=document.cr
 var HIT={};function hit(k){if(S.tt||TTQ){if(k!=='view'&&!HIT['tt'+k]){HIT['tt'+k]=1;TT.hit(k)}return}if(!window.__sb||HIT[k+S.d])return;HIT[k+S.d]=1;try{window.__sb.rpc('lc_dp_hit',{p_kind:k,p_day:S.d}).then(function(){},function(){})}catch(e){}}
 $('b-login').onclick=function(){var g=TTQ?'trending':'today';try{sessionStorage.setItem('lc_go',g)}catch(e){}location.href='/studio/?go='+g};
 /* start */
-/* 28 Dec 2026 (जनप्रतिनिधि पैक): ?nt=<card> = a supporter makes the day's post with the representative's photo and name, and their own name as "निवेदक" */
+/* 28 Dec 2026 (नेता जी पैक): ?nt=<card> = a supporter makes the day's post with the representative's photo and name, and their own name as "निवेदक" */
 var NTQ=/^[A-Za-z0-9-]{3,40}$/.test(Q.get('nt')||'')?Q.get('nt'):'';
 async function ntLoad(sb){if(!NTQ||!sb)return false;try{
  var tries=[NTQ];if(/^lc\d{6,7}(-\d+)?$/i.test(NTQ))tries=[NTQ.toLowerCase(),NTQ.toUpperCase()];var row=null;
  for(var i=0;i<tries.length&&!row;i++){var q=await sb.from('studio_designs').select('slug,content_json').eq('slug',tries[i]).eq('status','published').eq('product_type','visiting').maybeSingle();row=q&&q.data}
- var cj=row&&row.content_json||{},st=cj.style||{},f=cj.fields||{};if(!row||st.kind!=='neta'){toast('यह जनप्रतिनिधि कार्ड नहीं मिला। आज का पोस्ट दिखा रहे हैं।');return false}
+ var cj=row&&row.content_json||{},st=cj.style||{},f=cj.fields||{};if(!row||st.kind!=='neta'){toast('यह नेता जी का कार्ड नहीं मिला। आज का पोस्ट दिखा रहे हैं।');return false}
  var sl=String(row.slug).replace(/^lc(?=\d{6,7}(-\d+)?$)/i,'LC');
  S.nt={slug:sl,name:String(f.name||'').trim().slice(0,40),biz:[f.designation,f.business].filter(function(x){return String(x||'').trim()}).join(' · ').slice(0,60),link:'livecard.in/v/'+sl};
  document.documentElement.classList.add('nt');$('h1t').firstChild.nodeValue='शुभकामना पोस्ट';$('b-back').href='/v/'+sl;$('login').hidden=true;$('whoc').hidden=true;$('admrow').hidden=true;$('ntc').hidden=false;
- $('nt-h').textContent=(S.nt.name||'जनप्रतिनिधि')+' के साथ अपना शुभकामना पोस्ट';$('nt-n').textContent=S.nt.name;$('nt-b').textContent=S.nt.biz;
+ $('nt-h').textContent=(S.nt.name||'नेता जी')+' के साथ अपना शुभकामना पोस्ट';$('nt-n').textContent=S.nt.name;$('nt-b').textContent=S.nt.biz;
  try{var sv=JSON.parse(localStorage.getItem('lc_nt_by')||'null');if(sv){S.by=sv.by||'';S.byp=sv.pl||''}}catch(e){}$('nt-by').value=S.by||'';$('nt-pl').value=S.byp||'';
  ['nt-by','nt-pl'].forEach(function(id){$(id).oninput=function(){S.by=$('nt-by').value.trim();S.byp=$('nt-pl').value.trim();try{localStorage.setItem('lc_nt_by',JSON.stringify({by:S.by,pl:S.byp}))}catch(e){}cap();clearRes()}});
  var im=cj.images||{},pu=(im.photo&&im.photo.url)||(im.logo&&im.logo.url)||'';if(/^https:\/\//.test(pu)){$('nt-ph').style.backgroundImage='url("'+pu.replace(/"/g,'')+'")';var pi=await DP.img(pu,true);if(pi)S.photo=pi}

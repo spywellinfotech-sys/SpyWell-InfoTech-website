@@ -20,7 +20,7 @@ try{if(!sessionStorage.getItem('lc_src'))sessionStorage.setItem('lc_src',window.
 <div class="foot" id="foot" hidden><img src="/dyname/logo.webp" alt="LiveCard" width="18" height="18" style="vertical-align:middle;margin-right:4px">LiveCard.in से बनाया गया<a class="mk" href="/studio/" id="mkb">अपना कार्ड बनाएँ</a><a href="/dyname/privacy/">Privacy</a> · <a href="/dyname/disclaimer/">Disclaimer</a></div>
 <link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://rxhanrtoaplwphmwpgqg.supabase.co">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
-<script src="/studio/qr.js"></script><script src="/studio/render.js?v=20261228neta"></script>
+<script src="/studio/qr.js"></script><script src="/studio/render.js?v=20261228neta2"></script>
 <script>
 (function(){
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
@@ -103,7 +103,7 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
     vb.innerHTML='<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#0a7a5a;font-size:12px;font-weight:900;margin-right:6px">✔</span>'+(hiV?'वेरिफ़ाइड · LiveCard प्रीमियम':'Verified · LiveCard Premium');
     vb.style.cssText='display:flex;align-items:center;justify-content:center;width:max-content;max-width:92%;margin:10px auto 0;padding:6px 14px;border-radius:99px;background:linear-gradient(135deg,#065f46,#0a7a5a);color:#fff;font:800 13.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(10,122,90,.3)';
     if(box&&box.parentNode)box.parentNode.insertBefore(vb,box)},function(){})}catch(e){}}
-  /* 28 Dec 2026 (जनप्रतिनिधि पैक): representative's card -> supporters make a greeting post with this person's photo and name */
+  /* 28 Dec 2026 (नेता जी पैक): representative's card -> supporters make a greeting post with this person's photo and name */
   if(t==='visiting'&&!cs&&sty.kind==='neta'&&q.get('pv')!=='1'){try{var ntp=document.createElement('a');ntp.id='lc-ntpost';ntp.href='/studio/today/?nt='+encodeURIComponent(s);ntp.target='_top';
     ntp.innerHTML='<span style="display:inline-flex;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 13l3 3 5-7"/></svg></span><span style="display:flex;flex-direction:column;line-height:1.2;text-align:left"><b></b><small style="font-weight:600;opacity:.88;font-size:12px"></small></span>';
     ntp.children[1].children[0].textContent='शुभकामना पोस्ट बनाएँ';ntp.children[1].children[1].textContent=((cj.fields&&cj.fields.name)||'')+' की फ़ोटो के साथ, आपके नाम से';

@@ -1,4 +1,4 @@
-/* LiveCard – जनप्रतिनिधि टूल (28 Dec 2026).
+/* LiveCard – नेता जी टूल (28 Dec 2026).
    John: "जनप्रतिनिधि पैक बनाओ"; reference post: a representative's video with a name strip at the bottom (own logo, name, post, area).
    Everything is made on the user's own phone (canvas → JPG/PNG, MediaRecorder / WebCodecs → video). Nothing is uploaded.
    Party-neutral: no party symbol or colour is preset; the user adds their own logo if they want. */
@@ -158,7 +158,7 @@
   function fit(c, t, mw, big, small, font, wt) { var f = big; c.font = wt + ' ' + f + 'px ' + font; while (f > small && c.measureText(t).width > mw) { f -= 2; c.font = wt + ' ' + f + 'px ' + font; } while (t.length > 3 && c.measureText(t).width > mw) t = t.slice(0, -2); return f; }
   /* o = {name, post, area, photo, url, logo} */
   JS.poster = function (c, W, H, o) {
-    var s = W / 1080, sq = H / W < 1.2, band = H * (sq ? 0.36 : 0.3);
+    var s = W / 1080, sq = H / W < 1.2, band = H * (sq ? 0.36 : 0.24);
     c.fillStyle = '#f7f8fc'; c.fillRect(0, 0, W, H);
     var g = c.createLinearGradient(0, 0, W, band); g.addColorStop(0, '#0b1f4d'); g.addColorStop(0.6, '#1e3a8a'); g.addColorStop(1, '#0f766e');
     c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, band); c.quadraticCurveTo(W / 2, band + 90 * s, 0, band); c.closePath(); c.fill();
@@ -167,26 +167,26 @@
     var y = (sq ? 88 : 120) * s; c.fillStyle = '#ffd166'; var f1 = fit(c, 'त्योहार की शुभकामना, आपके नाम से', W * 0.86, (sq ? 64 : 72) * s, 36 * s, HF, '400'); c.fillText('त्योहार की शुभकामना, आपके नाम से', W / 2, y);
     c.fillStyle = 'rgba(255,255,255,.9)'; var sub = 'QR स्कैन करें, ' + (o.name || '') + ' के साथ अपना पोस्ट बनाएँ'; fit(c, sub, W * 0.86, (sq ? 32 : 36) * s, 20 * s, BF, '500'); c.fillText(sub, W / 2, y + (sq ? 52 : 62) * s);
     /* photo */
-    var R = (sq ? 92 : 120) * s, pcy = band + (sq ? 6 : 14) * s, pcx = W / 2;
+    var R = (sq ? 92 : 112) * s, pcy = band + (sq ? 6 : 14) * s, pcx = W / 2;
     c.save(); c.shadowColor = 'rgba(0,0,0,.3)'; c.shadowBlur = 30 * s; c.fillStyle = '#e0a91b'; c.beginPath(); c.arc(pcx, pcy, R + 10 * s, 0, 6.283); c.fill(); c.restore();
     c.save(); c.beginPath(); c.arc(pcx, pcy, R, 0, 6.283); c.clip(); c.fillStyle = '#e8ecf7'; c.fillRect(pcx - R, pcy - R, R * 2, R * 2);
     if (o.photo) { var k = Math.max(R * 2 / o.photo.width, R * 2 / o.photo.height); c.drawImage(o.photo, pcx - o.photo.width * k / 2, pcy - o.photo.height * k / 2, o.photo.width * k, o.photo.height * k); }
     else { c.fillStyle = '#1e3a8a'; c.font = '700 ' + Math.round(R) + 'px ' + BF; c.textBaseline = 'middle'; c.fillText(String(o.name || 'L').trim().charAt(0), pcx, pcy + R * 0.08); c.textBaseline = 'alphabetic'; }
     c.restore();
-    y = pcy + R + (sq ? 70 : 96) * s; c.fillStyle = '#141a2e'; fit(c, o.name || '', W * 0.86, (sq ? 56 : 70) * s, 30 * s, BF, '700'); c.fillText(o.name || '', W / 2, y);
+    y = pcy + R + (sq ? 70 : 90) * s; c.fillStyle = '#141a2e'; fit(c, o.name || '', W * 0.86, (sq ? 56 : 70) * s, 30 * s, BF, '700'); c.fillText(o.name || '', W / 2, y);
     var pa = [o.post, o.area].filter(Boolean).join(' · '); if (pa) { y += (sq ? 46 : 58) * s; c.fillStyle = '#5d6479'; fit(c, pa, W * 0.86, (sq ? 30 : 36) * s, 20 * s, BF, '500'); c.fillText(pa, W / 2, y); }
     /* QR */
-    var qs = sq ? Math.min(330 * s, H - y - 150 * s) : 520 * s, qx = (W - qs) / 2, qy = y + (sq ? 36 : 60) * s;
+    var qy = y + (sq ? 36 : 56) * s, qs = sq ? Math.min(330 * s, H - y - 150 * s) : Math.max(300 * s, Math.min(480 * s, H - qy - 380 * s)), qx = (W - qs) / 2;
     c.save(); c.shadowColor = 'rgba(20,26,46,.18)'; c.shadowBlur = 40 * s; c.shadowOffsetY = 12 * s; c.fillStyle = '#fff'; rr(c, qx - 26 * s, qy - 26 * s, qs + 52 * s, qs + 52 * s, 34 * s); c.fill(); c.restore();
     c.strokeStyle = '#1e3a8a'; c.lineWidth = 4 * s; rr(c, qx - 26 * s, qy - 26 * s, qs + 52 * s, qs + 52 * s, 34 * s); c.stroke();
     if (window.StudioQR) { var qc = document.createElement('canvas'); StudioQR.draw(qc, unescape(encodeURIComponent(o.url)), 900, 'H'); c.imageSmoothingEnabled = false; c.drawImage(qc, qx, qy, qs, qs); c.imageSmoothingEnabled = true;
       var lr = qs * 0.1; c.fillStyle = '#fff'; c.beginPath(); c.arc(W / 2, qy + qs / 2, lr * 1.18, 0, 6.283); c.fill(); if (o.logo) c.drawImage(o.logo, W / 2 - lr, qy + qs / 2 - lr, lr * 2, lr * 2); }
-    y = qy + qs + (sq ? 70 : 100) * s;
+    y = qy + qs + (sq ? 70 : 96) * s;
     if (!sq) {
       /* three steps */
       var st = ['QR स्कैन करें', 'अपना नाम लिखें', 'वीडियो शेयर करें'], cw = W * 0.28;
       st.forEach(function (t, i) { var cx = W / 2 + (i - 1) * cw * 1.08; c.fillStyle = '#1e3a8a'; c.beginPath(); c.arc(cx, y, 34 * s, 0, 6.283); c.fill(); c.fillStyle = '#fff'; c.font = '700 ' + Math.round(34 * s) + 'px ' + BF; c.fillText(String(i + 1), cx, y + 12 * s); c.fillStyle = '#141a2e'; fit(c, t, cw, 34 * s, 22 * s, BF, '700'); c.fillText(t, cx, y + 86 * s); });
-      y += 170 * s;
+      y += 160 * s;
     }
     var u = String(o.url).replace(/^https?:\/\//, ''); c.fillStyle = '#1e3a8a'; fit(c, u, W * 0.9, (sq ? 26 : 30) * s, 16 * s, BF, '700'); c.fillText(u, W / 2, Math.min(y, H - (sq ? 60 : 90) * s));
     c.fillStyle = '#9aa0b3'; c.font = '500 ' + Math.round((sq ? 22 : 26) * s) + 'px ' + BF; c.fillText('LiveCard से बना · livecard.in', W / 2, H - (sq ? 24 : 40) * s);

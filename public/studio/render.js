@@ -1363,7 +1363,7 @@
       var ntSlug = opts.slug || (function () { try { var m = location.pathname.match(/\/(?:web|v)\/([A-Za-z0-9-]+)/); if (m) return m[1]; return new URLSearchParams(location.search).get('s') || ''; } catch (e) { return ''; } })();
       var spi = sec(P2('समर्थकों के लिए', 'For supporters')), spb = el('div', 'ws-nt-sup');
       spb.appendChild(el('p', 'ws-about', P2('त्योहार और खास दिनों पर ' + (f.name || '') + ' की फ़ोटो वाला शुभकामना पोस्ट अपने नाम से बनाइए और शेयर कीजिए। पोस्ट आपके फ़ोन पर ही बनता है।', 'Make a greeting post with ' + (f.name || '') + "'s photo and your own name for festivals and special days, and share it.")));
-      var spl = link('sr-call ws-nt-btn', P2('शुभकामना पोस्ट बनाएँ', 'Make a greeting post'), ntSlug && !opts.demo ? '/studio/today/?nt=' + encodeURIComponent(ntSlug) : '/janpratinidhi/');
+      var spl = link('sr-call ws-nt-btn', P2('शुभकामना पोस्ट बनाएँ', 'Make a greeting post'), ntSlug && !opts.demo ? '/studio/today/?nt=' + encodeURIComponent(ntSlug) : '/netaji/');
       spl.removeAttribute('target'); actA(spl, 'nt-post'); spb.appendChild(spl); spi.appendChild(spb);
     }
     var ci = sec(NT ? P2('जनसंपर्क कार्यालय', 'Public office') : T('संपर्क करें')), cg = el('div', 'ws-grid');

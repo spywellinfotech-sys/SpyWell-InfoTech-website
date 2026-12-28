@@ -56,7 +56,7 @@
     neta: [['विधायक', 'MLA'], ['सांसद', 'MP'], ['मंत्री', 'Minister'], ['महापौर', 'Mayor'], ['पार्षद', 'Councillor'], ['नगर पालिका अध्यक्ष', 'Chairman, Nagar Palika'], ['नगर पंचायत अध्यक्ष', 'Chairman, Nagar Panchayat'], ['ज़िला पंचायत अध्यक्ष', 'District Panchayat Chairman'], ['ज़िला पंचायत सदस्य', 'District Panchayat Member'], ['ब्लॉक प्रमुख', 'Block Pramukh'], ['क्षेत्र पंचायत सदस्य (BDC)', 'BDC Member'], ['ग्राम प्रधान', 'Gram Pradhan'], ['उप प्रधान', 'Up Pradhan'], ['सरपंच', 'Sarpanch'], ['पंच', 'Panch'], ['ज़िला अध्यक्ष', 'District President'], ['प्रदेश पदाधिकारी', 'State Office Bearer'], ['प्रत्याशी', 'Candidate'], ['पूर्व विधायक', 'Former MLA'], ['पूर्व प्रधान', 'Former Pradhan'], ['युवा नेता', 'Youth Leader'], ['समाजसेवी', 'Social Worker']]
   };
   function desigPick(inp, kind, onPick) {
-    var groups = kind === 'neta' ? [['जनप्रतिनिधि', 'neta'], ['बिज़नेस', 'biz'], ['नौकरी / प्रोफ़ेशनल', 'pro']] : (kind === 'portfolio' || kind === 'student') ? [['नौकरी / प्रोफ़ेशनल', 'pro'], ['बिज़नेस', 'biz'], ['जनप्रतिनिधि', 'neta']] : [['बिज़नेस', 'biz'], ['नौकरी / प्रोफ़ेशनल', 'pro'], ['जनप्रतिनिधि', 'neta']];
+    var groups = kind === 'neta' ? [['नेता जी', 'neta'], ['बिज़नेस', 'biz'], ['नौकरी / प्रोफ़ेशनल', 'pro']] : (kind === 'portfolio' || kind === 'student') ? [['नौकरी / प्रोफ़ेशनल', 'pro'], ['बिज़नेस', 'biz'], ['नेता जी', 'neta']] : [['बिज़नेस', 'biz'], ['नौकरी / प्रोफ़ेशनल', 'pro'], ['नेता जी', 'neta']];
     var bd = el('div', 'position:fixed;inset:0;z-index:99995;background:rgba(10,10,20,.5);display:flex;align-items:flex-end;justify-content:center');
     var sh = el('div', 'width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box');
     var hd = el('div', 'display:flex;align-items:center;gap:8px;margin-bottom:10px'); hd.appendChild(el('div', 'flex:1;font-weight:800;font-size:17px;color:#7a0a10', T('पद चुनें')));
@@ -255,7 +255,7 @@
     var dirty = false, inputs = {}, firstPick = null, tiles = {}, meterUpd = function () { }, meterTop = null;
     /* business card → Mini website, professional card → Portfolio (stored as style.kind: '' | 'portfolio' | 'student') */
     var kind0 = (C.style.kind === 'portfolio' || C.style.kind === 'student' || C.style.kind === 'neta') ? C.style.kind : '', curKind = kind0, KL = [], kindPaint = function () { };
-    /* new card from the जनप्रतिनिधि page (livecard.in/janpratinidhi/) or o.kind: start as a representative card */
+    /* new card from the नेता जी page (livecard.in/netaji/) or o.kind: start as a representative card */
     if (type === 'visiting' && !kind0 && (o.kind === 'neta' || (o.isNew && (function () { try { var x = JSON.parse(localStorage.getItem('lc_newkind') || 'null'); if (x && x.k === 'neta' && Date.now() - x.at < 6 * 36e5) { localStorage.removeItem('lc_newkind'); return true; } } catch (e) { } return false; })()))) { curKind = 'neta'; }
     function kl(node, biz, pro, prop, neta) { KL.push([node, biz, pro, prop || 'textContent', neta === undefined ? biz : neta]); }
     if (type === 'visiting') {
@@ -355,7 +355,7 @@
     var hoursSel = null, galCard = null, lists = {}, det = null;
     if (type === 'visiting') {
       var kc = card('🧭 यह कार्ड किसके लिए है?'), krow = el('div', 'display:flex;gap:8px'), kbs = {};
-      [['', '🏪', 'बिज़नेस', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा'], ['neta', '🏛️', 'जनप्रतिनिधि', 'जनसेवा पेज मिलेगा']].forEach(function (x) {
+      [['', '🏪', 'बिज़नेस', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा'], ['neta', '🏛️', 'नेता जी', 'जनसेवा पेज मिलेगा']].forEach(function (x) {
         var b = btn('flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px;border-radius:14px;text-align:center', '');
         b.appendChild(el('span', 'font-size:24px;line-height:1', x[1])); b.appendChild(el('span', 'font-weight:800;font-size:14px;line-height:1.2', x[2])); b.appendChild(el('span', 'font-size:11.5px;font-weight:700;opacity:.85;line-height:1.25', x[3]));
         b.onclick = function () { var nk = x[0] === 'pro' ? ((kind0 === 'portfolio' || kind0 === 'student') ? kind0 : 'portfolio') : x[0]; if (nk === curKind) return; curKind = nk; dirty = true; kindPaint(); try { meterUpd(); } catch (e) { } };
