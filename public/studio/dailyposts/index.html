@@ -40,6 +40,21 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 <main>
  <div class="card" id="deny" hidden>यह पेज सिर्फ़ एडमिन के लिए है। <a href="/studio/">लॉगिन करें</a></div>
  <div id="app" hidden>
+  <div class="card" id="rf">
+   <h2>आज का राशिफल · सुबह 7 बजे</h2>
+   <div class="k">हर ऐप यूज़र को सुबह 7 बजे उसकी राशि की सूचना जाती है (राशि न चुनी हो तो "अपनी राशि चुनें")। जिसने सूचना बंद की, उसे नहीं जाती। राशिफल यूज़र के फ़ोन पर ही बनता है। <a href="/studio/rashifal/">पेज देखें ›</a></div>
+   <div class="seg" id="rmode">
+    <button data-m="off">बंद<small>किसी को नहीं</small></button>
+    <button data-m="test">टेस्ट<small>सिर्फ़ एडमिन को</small></button>
+    <button data-m="all">सभी को<small>हर सुबह 7 बजे</small></button>
+   </div>
+   <div class="msg" id="rmsg"></div>
+   <div class="k" id="rnums" style="margin-top:8px"></div>
+   <div class="k" id="rby" style="margin-top:4px"></div>
+   <button class="btn alt" id="rb-test">अभी मुझे राशिफल की टेस्ट सूचना भेजें</button>
+   <div class="msg" id="rtmsg"></div>
+   <table style="margin-top:10px"><thead><tr><th>दिन</th><th style="text-align:right">सूचना भेजी</th><th style="text-align:right">पढ़ा</th><th style="text-align:right">सूचना से खोला</th><th style="text-align:right">बंद किया</th></tr></thead><tbody id="rst"></tbody></table>
+  </div>
   <div class="card">
    <h2>हर सुबह 8 बजे का नोटिफ़िकेशन</h2>
    <div class="k">ऐप वाले यूज़र को रोज़ सुबह उस दिन का पोस्ट बनाने का नोटिफ़िकेशन जाता है। टैप करते ही उनका नाम-नंबर वाला पोस्ट उनके फ़ोन पर बनता है। <span id="devs"></span></div>
@@ -76,8 +91,23 @@ $('b-test').onclick=async function(){var b=this;b.disabled=true;var r=await sb.r
  if(r.data===0){m.className='msg er';m.textContent='आपके फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू नहीं हैं। ऐप खोलकर नोटिफ़िकेशन की अनुमति दें।';return}
  if(r.data===-1){m.className='msg er';m.textContent='10 मिनट में 3 टेस्ट हो गए। थोड़ी देर बाद भेजें।';return}
  m.className='msg ok';m.textContent='भेज दिया। ऐप में 15 मिनट के अंदर नोटिफ़िकेशन आ जाएगा।'};
+var RN=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुंभ','मीन'];
+var RML={off:'राशिफल की सूचना बंद है।',test:'टेस्ट: सुबह 7 बजे सिर्फ़ एडमिन को जाएगी।',all:'हर सुबह 7 बजे सभी ऐप यूज़र को (जिन्होंने बंद नहीं की) राशिफल की सूचना जाएगी।'};
+async function rload(){var r=await sb.rpc('lc_rf_admin');if(r.error)return;var d=r.data||{};
+ document.querySelectorAll('#rmode button').forEach(function(x){x.classList.toggle('on',x.dataset.m===d.mode)});$('rmsg').textContent=RML[d.mode]||'';
+ $('rnums').textContent=(d.picked||0)+' यूज़र ने अपनी राशि चुनी है · '+(d.off||0)+' ने सूचना बंद की है';
+ var b=d.by||{};$('rby').textContent=RN.map(function(n,i){return b[i+1]?n+' '+b[i+1]:''}).filter(Boolean).join(' · ');
+ var by={};(d.stats||[]).forEach(function(s){(by[s.d]=by[s.d]||{})[s.kind]=s.n});var lg={};(d.log||[]).forEach(function(l){lg[l.d]=l});
+ var tb=$('rst');tb.textContent='';var t=DP.parse(DP.today());for(var i=0;i<14;i++){var dd=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i),k=DP.ymd(dd),s=by[k]||{},l=lg[k],tr=document.createElement('tr');
+  [dd.getDate()+' '+DP.MON[dd.getMonth()].slice(0,3),l?(l.mode==='test'?'टेस्ट ':'')+l.rows:'-',s.view||0,s.open||0,s.off||0].forEach(function(v,j){var td=document.createElement('td');td.textContent=v;if(j>0)td.className='n';tr.appendChild(td)});tb.appendChild(tr)}}
+document.querySelectorAll('#rmode button').forEach(function(x){x.onclick=async function(){if(x.dataset.m==='all'&&!confirm('सभी ऐप यूज़र को रोज़ सुबह 7 बजे राशिफल की सूचना जाएगी। चालू करें?'))return;var r=await sb.rpc('lc_rf_admin_set',{p_mode:x.dataset.m});if(r.error){$('rmsg').textContent='बदल नहीं पाया: '+r.error.message;return}rload()}});
+$('rb-test').onclick=async function(){var b=this;b.disabled=true;var r=await sb.rpc('lc_rf_admin_test');b.disabled=false;var m=$('rtmsg');
+ if(r.error){m.className='msg er';m.textContent='नहीं भेज पाया: '+r.error.message;return}
+ if(r.data===0){m.className='msg er';m.textContent='आपके फ़ोन में LiveCard ऐप के नोटिफ़िकेशन चालू नहीं हैं।';return}
+ if(r.data===-1){m.className='msg er';m.textContent='10 मिनट में 3 टेस्ट हो गए। थोड़ी देर बाद भेजें।';return}
+ m.className='msg ok';m.textContent='भेज दिया। ऐप में 15 मिनट के अंदर सूचना आ जाएगी।';rload()};
 cal();
-sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}load()});
+sb.auth.getSession().then(function(s){if(!s.data||!s.data.session){$('deny').hidden=false;return}load();rload()});
 })();
 </script>
 </body></html>

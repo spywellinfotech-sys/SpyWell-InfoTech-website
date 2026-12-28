@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>आज का राशिफल · LiveCard</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a1038">
+<link rel="icon" href="/studio/vicard-icon.png">
+<link rel="preload" href="/studio/dp/f/hind-devanagari-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Rozha;src:url(/studio/dp/f/rozha-one-devanagari-400-normal.woff2) format("woff2");font-weight:400}
+:root{--gold:#e8c06a;--gold2:#b8862b;--ink:#1d1d26;--mut:#6b6b78;--line:#ececf2;--bg:#f5f3fa;--night:#1a1038;--wine:#8b1a2b;--red:#d4141c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Hind,system-ui,sans-serif}
+.sky{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 80% 0%,#5b1e6e 0%,#2a1457 40%,#120a2c 100%);padding:0 0 56px}
+.sky::before,.sky::after{content:"";position:absolute;inset:-20px;pointer-events:none;background-repeat:repeat;opacity:.9}
+.sky::before{background-image:radial-gradient(1.4px 1.4px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 80px,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 200px 20px,#ffe9b0 50%,transparent 51%),radial-gradient(1px 1px at 260px 120px,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 80px 150px,#fff 50%,transparent 51%);background-size:300px 180px;animation:tw 4.5s ease-in-out infinite alternate}
+.sky::after{background-image:radial-gradient(1px 1px at 50px 60px,#fff 50%,transparent 51%),radial-gradient(1.3px 1.3px at 170px 140px,#ffe9b0 50%,transparent 51%),radial-gradient(1px 1px at 240px 50px,#fff 50%,transparent 51%);background-size:280px 200px;animation:tw 6s ease-in-out 1.5s infinite alternate-reverse}
+@keyframes tw{from{opacity:.25}to{opacity:.95}}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.top a{display:flex;color:#fff;text-decoration:none;width:36px;height:36px;border-radius:12px;align-items:center;justify-content:center;background:rgba(255,255,255,.1)}
+.top h1{margin:0;font-size:19px;font-weight:700;flex:1;line-height:1.2}.top small{display:block;opacity:.78;font-size:12.5px;font-weight:500}
+.hero{position:relative;z-index:2;text-align:center;padding:6px 16px 0}
+.ring{position:relative;width:118px;height:118px;margin:4px auto 10px}
+.ring .o{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(232,192,106,.55);animation:rot 40s linear infinite}
+.ring .o2{position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a2370,#1d1040);box-shadow:0 0 0 2px rgba(232,192,106,.85),0 0 34px rgba(232,192,106,.35),inset 0 0 22px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.ring .o2 svg{filter:drop-shadow(0 0 6px rgba(232,192,106,.45))}
+@keyframes rot{to{transform:rotate(360deg)}}
+.hero h2{margin:0;font:400 34px/1.15 Rozha,Hind,serif;letter-spacing:.3px;color:#fff}
+.hero .lord{font-size:13px;opacity:.8;margin-top:2px}
+.stars{display:inline-flex;gap:3px;margin-top:8px}.stars svg{width:17px;height:17px}
+main{position:relative;z-index:3;max-width:640px;margin:-40px auto 0;padding:0 12px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin:0 0 12px;box-shadow:0 6px 24px rgba(26,16,56,.08);animation:up .45s ease both}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.18s}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.seg{display:flex;background:#f1eff7;border-radius:14px;padding:4px;margin:0 0 12px}.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:11px;font:700 14px Hind,sans-serif;color:var(--mut);cursor:pointer}.seg button.on{background:#fff;color:var(--night);box-shadow:0 2px 8px rgba(26,16,56,.1)}
+.main{font-size:16.5px;line-height:1.65;color:#25223a;margin:0 0 4px}
+.sec{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sec .ic{flex:none;width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff}
+.sec b{display:block;font-size:14px;color:var(--night)}.sec p{margin:1px 0 0;font-size:14.5px;color:#3a3750;line-height:1.5}
+.i1{background:linear-gradient(135deg,#2f6fde,#1a3f9c)}.i2{background:linear-gradient(135deg,#e2a614,#b8762b)}.i3{background:linear-gradient(135deg,#ec4899,#b0186a)}.i4{background:linear-gradient(135deg,#16a37a,#0b6b52)}
+.lucky{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lk{border-radius:16px;padding:11px 8px;text-align:center;background:linear-gradient(160deg,#fbf6ea,#fff);border:1px solid #f0e3c2}
+.lk small{display:block;font-size:11.5px;color:#8a6a2b;font-weight:700}.lk b{display:block;font-size:15px;color:#2a2340;margin-top:3px;line-height:1.3}
+.sw{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-3px;margin-right:5px;box-shadow:0 0 0 1.5px rgba(0,0,0,.12)}
+.num{font:400 24px/1 Rozha,serif!important;color:var(--gold2)!important}
+.upay{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#1d1040,#3b1a5e);color:#fff;border:0}
+.upay .ic{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(232,192,106,.16);color:var(--gold)}
+.upay b{display:block;color:var(--gold);font-size:13px}.upay p{margin:1px 0 0;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+@media(min-width:520px){.grid{grid-template-columns:repeat(4,1fr)}}
+.rs{border:1.5px solid var(--line);background:#fff;border-radius:18px;padding:12px 6px 10px;text-align:center;cursor:pointer;font-family:Hind,sans-serif;color:var(--ink);transition:transform .15s,box-shadow .2s,border-color .2s}
+.rs:active{transform:scale(.97)}
+.rs .g{width:48px;height:48px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#3a2370,#1d1040);color:var(--gold);box-shadow:0 0 0 1.5px rgba(232,192,106,.7)}
+.rs b{display:block;font-size:15px}.rs small{display:block;font-size:10.5px;color:var(--mut);line-height:1.3;margin-top:2px}
+.rs.on{border-color:var(--gold2);box-shadow:0 8px 20px rgba(184,134,43,.22)}
+.rs.cur{background:#fbf6ea}
+h3{margin:0 0 10px;font-size:16px;color:var(--night)}.k{color:var(--mut);font-size:13px}
+.row{display:flex;align-items:center;gap:12px}
+.tg{position:relative;width:50px;height:28px;flex:none}.tg input{opacity:0;width:0;height:0}.tg span{position:absolute;inset:0;border-radius:99px;background:#d9d9e3;transition:.2s;cursor:pointer}.tg span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg input:checked+span{background:linear-gradient(135deg,#7c3aed,#3b1a5e)}.tg input:checked+span::after{transform:translateX(22px)}
+.bell{flex:none;width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#f1eaff;color:#5b21b6}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:15px;padding:13px 16px;font:700 15px Hind,sans-serif;cursor:pointer;text-decoration:none}
+.b1{background:linear-gradient(135deg,#3b1a5e,#1a1038);color:#fff;box-shadow:0 10px 22px rgba(26,16,56,.25)}
+.b2{background:#fff;color:#3b1a5e;border:1.5px solid #ddd3f0;margin-top:9px}
+.lnk{border:0;background:none;color:#5b21b6;font:700 14px Hind,sans-serif;cursor:pointer;padding:6px 0}
+.dis{font-size:12px;color:var(--mut);text-align:center;margin:14px 8px 0;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#1a1038;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.adm{border:1.5px solid #ffe2a6;background:#fffdf6}
+[hidden]{display:none!important}
+</style>
+<script src="/studio/lc-play.js?v=2"></script>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/rf/rf.js?v=1"></script>
+</head><body>
+<div class="sky">
+ <div class="top"><a href="/studio/" aria-label="वापस"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>आज का राशिफल<small id="dt"></small></h1></div>
+ <div class="hero" id="hero"></div>
+</div>
+<main>
+ <div class="card" id="read" hidden>
+  <div class="seg" id="seg"><button data-o="0" class="on">आज</button><button data-o="1">कल</button></div>
+  <p class="main" id="mtxt"></p>
+  <div id="secs"></div>
+ </div>
+ <div class="card" id="luck" hidden><div class="lucky" id="lucky"></div></div>
+ <div class="card upay" id="upay" hidden><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3 4 5.3 4 7.5a4 4 0 0 1-8 0C8 8.3 9.5 6 12 3z"/><path d="M5 20h14M8 20c0-2.2 1.8-4 4-4s4 1.8 4 4"/></svg></span><div><b>आज का उपाय</b><p id="utxt"></p></div></div>
+ <div class="card" id="ntf">
+  <div class="row"><span class="bell"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></span>
+   <div style="flex:1;min-width:0"><b style="display:block;font-size:15px">रोज़ सुबह राशिफल की सूचना</b><small class="k" id="nsub">सुबह 7 बजे आपकी राशि का हाल</small></div>
+   <label class="tg" id="tgw"><input type="checkbox" id="tg" aria-label="राशिफल की सूचना"><span></span></label></div>
+  <a class="btn b2" id="nlogin" href="/studio/?go=rashifal" hidden>सूचना के लिए लॉगिन करें</a>
+ </div>
+ <div class="card" id="pick">
+  <h3 id="ph">अपनी राशि चुनें</h3>
+  <p class="k" id="pk" style="margin:-4px 0 12px">नाम के पहले अक्षर से भी अपनी राशि पहचान सकते हैं।</p>
+  <div class="grid" id="grid"></div>
+ </div>
+ <div class="card adm" id="adm" hidden><div class="row"><div style="flex:1"><b>एडमिन</b><br><small class="k">सूचना चालू/बंद और आँकड़े</small></div><a class="lnk" href="/studio/dailyposts/#rf">खोलें ›</a></div></div>
+ <p class="dis">यह राशिफल मनोरंजन और सामान्य सुझाव के लिए है। सेहत, पैसे या किसी बड़े फ़ैसले के लिए किसी जानकार की सलाह लें।</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var sb=null;try{sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}})}catch(e){}
+var Q=new URLSearchParams(location.search),MINE=RF.mine(),SHOW=MINE?MINE-1:-1,OFF=0,UID=null,ME=null;
+var qi=RF.idx(Q.get('r'));if(qi>=0)SHOW=qi;
+function toast(t){var x=$('toast');x.textContent=t;x.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){x.classList.remove('on')},2200)}
+function hit(k){try{sb&&sb.rpc('lc_rf_hit',{p_kind:k}).then(function(){},function(){})}catch(e){}}
+function dayOf(o){var d=new Date();d.setDate(d.getDate()+o);return d}
+function fmt(d){try{return d.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return RF.ymd(d)}}
+var STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="F"/></svg>';
+var IC={work:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>',
+ money:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9 8.5h6M9 11h6M13.5 8.5c0 3.6-4.5 3-4.5 3l4.5 4.5"/></svg>',
+ love:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',
+ health:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>'};
+var OFFSET=0;
+function stars(n){var s='';for(var i=0;i<5;i++)s+=STAR.replace('F',i<n?'#e8c06a':'rgba(255,255,255,.22)');return s}
+function render(){
+  var i=SHOW;$('dt').textContent=fmt(dayOf(OFFSET));
+  var has=i>=0;['read','luck','upay'].forEach(function(id){$(id).hidden=!has});
+  if(!has){$('hero').innerHTML='<div class="ring"><div class="o"></div><div class="o2"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></div></div><h2>आपकी राशि?</h2><div class="lord">नीचे अपनी राशि चुनें, फिर रोज़ यहीं अपना राशिफल पढ़ें</div>';
+    $('ph').textContent='अपनी राशि चुनें';$('pk').hidden=false;grid();return}
+  var x=RF.day(RF.ymd(dayOf(OFFSET)),i),r=x.rashi;
+  if(OFFSET===1)['main','work','money','love','health','upay'].forEach(function(k){x[k]=x[k].replace(/आज/g,'कल')});
+  $('hero').innerHTML='<div class="ring"><div class="o"></div><div class="o2">'+RF.glyph(i,54,'currentColor',1.6)+'</div></div><h2>'+r[1]+'</h2><div class="lord">स्वामी ग्रह: '+r[3]+(MINE===i+1?' · आपकी राशि':'')+'</div><div class="stars" aria-label="'+x.stars+' में से 5">'+stars(x.stars)+'</div>';
+  $('mtxt').textContent=x.main;
+  $('secs').innerHTML=[['work','i1','काम-कारोबार',x.work],['money','i2','धन',x.money],['love','i3','परिवार और रिश्ते',x.love],['health','i4','सेहत और मन',x.health]].map(function(s){return '<div class="sec"><span class="ic '+s[1]+'">'+IC[s[0]]+'</span><div><b>'+s[2]+'</b><p>'+s[3]+'</p></div></div>'}).join('');
+  $('lucky').innerHTML='<div class="lk"><small>शुभ रंग</small><b><i class="sw" style="background:'+x.colorHex+'"></i>'+x.color+'</b></div><div class="lk"><small>शुभ अंक</small><b class="num">'+x.num+'</b></div><div class="lk"><small>शुभ समय</small><b>'+x.time+'</b></div>';
+  $('utxt').textContent=x.upay;
+  $('ph').textContent=MINE===i+1?'दूसरी राशियाँ देखें':'राशियाँ';$('pk').hidden=true;grid();
+}
+function grid(){var h='';for(var i=0;i<12;i++){var r=RF.R[i];h+='<button class="rs'+(MINE===i+1?' on':'')+(SHOW===i?' cur':'')+'" data-i="'+i+'"><div class="g">'+RF.glyph(i,26,'currentColor',1.8)+'</div><b>'+r[1]+'</b><small>'+r[4]+'</small></button>'}
+  if(SHOW>=0&&MINE!==SHOW+1)h='<div style="grid-column:1/-1"><button class="btn b1" id="setme">'+RF.R[SHOW][1]+' को अपनी राशि बनाएँ</button></div>'+h;
+  if(MINE)h+='<div style="grid-column:1/-1;text-align:center"><button class="lnk" id="mine">अपनी राशि ('+RF.R[MINE-1][1]+') पर वापस जाएँ</button></div>';
+  $('grid').innerHTML=h;
+  [].forEach.call($('grid').querySelectorAll('.rs'),function(b){b.onclick=function(){var i=+b.getAttribute('data-i');if(!MINE){choose(i+1);return}SHOW=i;OFFSET=0;segp();render();window.scrollTo({top:0,behavior:'smooth'})}});
+  var sm=$('setme');if(sm)sm.onclick=function(){choose(SHOW+1)};var mn=$('mine');if(mn)mn.onclick=function(){SHOW=MINE-1;render();window.scrollTo({top:0,behavior:'smooth'})};
+}
+function choose(v){MINE=v;SHOW=v-1;OFFSET=0;RF.setMine(v);segp();render();window.scrollTo({top:0,behavior:'smooth'});toast(RF.R[v-1][1]+' राशि सेव हो गई');hit('pick');
+  if(UID)sb.rpc('lc_rf_set',{p_rashi:v,p_notify:null}).then(function(r){if(r&&r.data)ME=r.data},function(){})}
+function segp(){[].forEach.call($('seg').children,function(b){b.classList.toggle('on',+b.getAttribute('data-o')===OFFSET)})}
+[].forEach.call($('seg').children,function(b){b.onclick=function(){OFFSET=+b.getAttribute('data-o');segp();render()}});
+function paintN(){var on=!ME||ME.notify!==false;$('tg').checked=on;
+  $('nsub').textContent=!UID?'सुबह 7 बजे आपकी राशि का हाल':on?(ME&&ME.device===false?'चालू है। सूचना LiveCard ऐप में आती है।':'चालू है · सुबह 7 बजे आपकी राशि का हाल'):'बंद है। जब चाहें फिर चालू करें।'}
+$('tg').onchange=function(){var on=this.checked;if(!UID){this.checked=true;location.href='/studio/?go=rashifal';return}
+  ME=ME||{};ME.notify=on;paintN();hit(on?'on':'off');
+  sb.rpc('lc_rf_set',{p_rashi:null,p_notify:on}).then(function(r){if(r&&r.error){toast('सेव नहीं हुआ, फिर से कोशिश करें');ME.notify=!on;paintN();return}if(r&&r.data)ME=r.data;paintN();toast(on?'रोज़ सुबह की सूचना चालू':'राशिफल की सूचना बंद')},function(){toast('इंटरनेट देखें और फिर से कोशिश करें');ME.notify=!on;paintN()})};
+render();paintN();
+try{var vk='lc_rf_v_'+RF.ymd();if(!localStorage.getItem(vk)){localStorage.setItem(vk,'1');hit('view')}}catch(e){}
+if(Q.get('n')==='1'){hit('open');try{history.replaceState(null,'',location.pathname)}catch(e){}}
+if(sb)sb.auth.getSession().then(function(s){var u=s&&s.data&&s.data.session&&s.data.session.user;if(!u){$('nlogin').hidden=false;$('tgw').hidden=true;paintN();return}
+  UID=u.id;sb.rpc('lc_rf_me').then(function(r){ME=r&&r.data||{notify:true};
+    if(ME.rashi&&ME.rashi!==MINE){MINE=ME.rashi;RF.setMine(MINE);if(qi<0)SHOW=MINE-1;render()}
+    else if(!ME.rashi&&MINE){sb.rpc('lc_rf_set',{p_rashi:MINE,p_notify:null}).then(function(r2){if(r2&&r2.data)ME=r2.data;paintN()},function(){})}
+    paintN()},function(){paintN()});
+  sb.rpc('studio_is_admin').then(function(r){if(r&&r.data===true)$('adm').hidden=false},function(){});
+});
+})();
+</script>
+</body></html>
