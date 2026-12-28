@@ -70,7 +70,7 @@
   // notification bell with per-type on/off (lc-admbell.js)
   function bell() {
     if (window.__lcBell || document.getElementById('lc-admbell-js')) return;
-    var b = document.createElement('script'); b.id = 'lc-admbell-js'; b.src = '/studio/lc-admbell.js?v=2'; b.defer = true;
+    var b = document.createElement('script'); b.id = 'lc-admbell-js'; b.src = '/studio/lc-admbell.js?v=3'; b.defer = true;
     (document.head || document.documentElement).appendChild(b);
   }
   function pushReg(t) {

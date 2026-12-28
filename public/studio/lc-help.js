@@ -67,5 +67,7 @@ hi:["1. नीचे लाल \"+ नया\" बटन दबाएँ।\n2. 
     draw();if(pre)ask(pre)}
   async function fab(){if(document.getElementById('lc-help-fab'))return;try{var rr=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/studio_help_on',{method:'POST',headers:{'content-type':'application/json',apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d'},body:'{}'});if(rr.ok&&(await rr.json())===false)return}catch(e){}if(document.getElementById('lc-help-fab'))return;var b=document.createElement('button');b.type='button';b.id='lc-help-fab';b.setAttribute('aria-label','Help');b.textContent='🤖 Help';
     b.style.cssText='position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:59;width:auto;height:46px;min-height:0;margin:0;padding:0 16px;border:0;border-radius:23px;background:linear-gradient(135deg,#6d28d9,#a855f7);color:#fff;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(109,40,217,.45);cursor:pointer';
-    b.onclick=function(){open()};document.body.appendChild(b)}
+    b.onclick=function(){open()};document.body.appendChild(b);
+    /* 28 Dec 2026 (John's screenshot: Help covered the last line of the page): room below the content so the end of the page can scroll above the button */
+    try{var pb=parseFloat(getComputedStyle(document.body).paddingBottom)||0;if(pb<150)document.body.style.paddingBottom='calc(150px + env(safe-area-inset-bottom))'}catch(e){}}
   return {open:open,fab:fab}})();})();

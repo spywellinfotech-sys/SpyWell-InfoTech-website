@@ -44,7 +44,10 @@
   var badge = el('span', 'position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#d4141c;color:#fff;font:700 12px/20px system-ui,sans-serif;display:none');
   btn.appendChild(badge);
   btn.onclick = function () { show(); };
-  function setBadge(n) { badge.style.display = n > 0 ? 'block' : 'none'; badge.textContent = n > 99 ? '99+' : String(n); }
+  var MERGE = null, aN = 0;
+  function uN() { var u = document.getElementById('hbell-n'); if (!MERGE || !u || u.hidden) return 0; return parseInt(u.textContent, 10) || 0; }
+  function paintB() { var n = aN + uN(); badge.style.display = n > 0 ? 'block' : 'none'; badge.textContent = n > 99 ? '99+' : String(n); }
+  function setBadge(n) { aN = +n || 0; paintB(); }
 
   // ---- sheet ----
   var sheet = el('div', 'position:fixed;inset:0;z-index:2147483600;background:#f6f7fb;color:#1f2430;display:none;flex-direction:column;font:15px/1.45 Hind,Poppins,system-ui,sans-serif');
@@ -67,6 +70,16 @@
     if (!data) { body.appendChild(el('div', 'text-align:center;color:#6b7280;padding:30px', 'लोड हो रहा है…')); return; }
     if (tab === 'set') return renderSet();
     var items = data.items || [];
+    if (MERGE && window.lcNotif && lcNotif.open) { // the page's own notices (cards, follow-ups, enquiries) one tap away
+      var n = uN(), my = el('button', 'display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px;min-height:0;border:1.5px solid #e5d0ce;border-radius:12px;background:#fff;color:#1f2430;text-align:left;font:inherit;cursor:pointer');
+      my.type = 'button';
+      my.innerHTML = '<span style="flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4141c,#7a0a10);color:#fff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>' +
+        '<span style="flex:1;min-width:0"><b style="display:block;font-size:15px">मेरी सूचनाएँ</b><small style="display:block;color:#6b7280;font-size:12.5px">कार्ड व्यू, फ़ॉलो-अप, पूछताछ, ऑर्डर</small></span>' +
+        (n ? '<span style="flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:#d4141c;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center">' + (n > 99 ? '99+' : n) + '</span>' : '') + '<span style="flex:none;color:#b8a9a9;font-size:20px">›</span>';
+      my.onclick = function () { hide(); setTimeout(function () { try { lcNotif.open(); } catch (e) { } }, 350); };
+      body.appendChild(my);
+      body.appendChild(el('div', 'font:800 12.5px system-ui,sans-serif;color:#6b7280;margin:2px 2px 8px', 'एडमिन नोटिफ़िकेशन'));
+    }
     if (!items.length) { body.appendChild(el('div', 'text-align:center;color:#6b7280;padding:30px', 'अभी कोई नोटिफिकेशन नहीं है')); return; }
     items.forEach(function (it) {
       var unread = it.id > (data.seenBefore || 0);
@@ -135,6 +148,21 @@
   function start() {
     if (!document.body) return setTimeout(start, 200);
     // header bar if the page has one (badge stays on the bell)
+    /* 28 Dec 2026 John (screenshot of the Admin app home: two bells in the top bar): on the LiveCard home the page's own bell
+       (#hbell, card / follow-up / enquiry notices) and this admin bell are now ONE bell. It opens the admin list, whose first row
+       opens "मेरी सूचनाएँ"; its badge is both counts added together. */
+    var ub = document.getElementById('hbell');
+    if (ub) {
+      MERGE = ub; ub.removeAttribute('onclick'); ub.onclick = function (e) { e.preventDefault(); show(); };
+      ub.title = 'सूचनाएँ'; ub.setAttribute('aria-label', 'सूचनाएँ'); try { head.children[1].textContent = 'सूचनाएँ'; } catch (e) { }
+      var un = document.getElementById('hbell-n'); if (un) un.style.setProperty('display', 'none', 'important');
+      badge.style.cssText = 'position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#facc15;color:#111;font:800 11px/18px system-ui,sans-serif;text-align:center;display:none;pointer-events:none';
+      ub.appendChild(badge); btn = ub; btn.__hdr = 1;
+      if (un) try { new MutationObserver(paintB).observe(un, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) { }
+      document.body.appendChild(sheet); load(1).catch(function () { });
+      setInterval(function () { if (!open && !document.hidden) load(1).catch(function () { }); }, 60000);
+      return;
+    }
     var hb = hdrBtn('lc-adm-bell-h', '🔔', 'एडमिन नोटिफ़िकेशन', 1);
     if (hb) { hb.onclick = function () { show(); }; badge.style.cssText = ''; hb.removeChild(hb.__badge); hb.appendChild(badge); badge.style.display = 'none'; btn = hb; btn.__hdr = 1; }
     else document.body.appendChild(btn);

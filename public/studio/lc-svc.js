@@ -7,6 +7,10 @@
      -> lc_svc_enquire -> admin push + mail to admin@livecard.in. Nothing is sent to the customer.
    - A service asked in the last 30 days shows "✓ पूछताछ भेजी". Same service again within a day makes no second enquiry.
    - ?lcsvc=1 shows demo data (no login, nothing saved). Safe to load twice. */
+/* 28 Dec 2026 John (admin home screenshot, "Inko compact kar ke Menu me laga do sab ke liye"): the big section is no longer on the
+   home page for anyone. One compact row "हमारी सेवाएँ" sits in the Menu tab (#v-prof); it opens a compact list, and each service
+   opens the same enquiry sheet as before (enquiries reach admin the same way). Pages without the Menu tab (/studio/app/,
+   /studio/apphome/) show the same compact row in place of the big section. */
 (function () {
   if (window.LCSvc) return; window.LCSvc = {};
   var path = location.pathname;
@@ -72,6 +76,13 @@
       '.lcsv-bt{display:flex;align-items:center;justify-content:center;gap:9px;width:calc(100% - 36px);margin:14px 18px 0;padding:14px;border:0;border-radius:15px;color:#fff;font:800 16px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 20px -10px var(--sh)}' +
       '.lcsv-bt[disabled]{opacity:.7;cursor:default}.lcsv-bt .sp{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:lcsvSpin .8s linear infinite}' +
       '.lcsv-pv{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:12px;color:#6b7280;margin:9px 18px 0}.lcsv-er{color:#b00020;font-weight:700;font-size:13.5px;text-align:center;margin:8px 18px 0}' +
+      '.lcsv-row{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:10px 12px;min-height:56px;border:1.5px solid #f1dcd9;border-radius:12px;background:linear-gradient(180deg,#fff,#fff8f6);color:#1f2430;text-align:left;cursor:pointer;font:inherit;box-shadow:0 4px 12px -10px rgba(122,10,16,.5);-webkit-tap-highlight-color:transparent}' +
+      '.lcsv-row:active{transform:scale(.985)}.lcsv-row .ic{flex:none;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#d4141c,#7a0a10);box-shadow:0 6px 12px -7px #d4141c}' +
+      '.lcsv-row .tx{flex:1;min-width:0}.lcsv-row b{display:block;font-size:15px;line-height:1.25}.lcsv-row small{display:block;font-size:12.5px;color:#6b6b78;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '.lcsv-row .ar{flex:none;color:#b8a9a9;font-size:20px;line-height:1}.lcsv-row .nw{flex:none;font:800 11px/1 system-ui,sans-serif;color:#b3121b;background:#fdecec;border-radius:999px;padding:5px 8px}' +
+      '.lcsv-li{padding:8px 12px 0}.lcsv-it{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 8px;padding:10px;border:1px solid #eee3e1;border-radius:14px;background:#fff;color:#1f2430;text-align:left;cursor:pointer;font:inherit;animation:lcsvIn .35s ease both}' +
+      '.lcsv-it:active{transform:scale(.985)}.lcsv-it .ic{flex:none;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}.lcsv-it .tx{flex:1;min-width:0}' +
+      '.lcsv-it .nm{display:block;font-weight:800;font-size:14.5px;line-height:1.25}.lcsv-it .sb{display:block;font-size:12.5px;color:#6b7280;line-height:1.3}.lcsv-it .go{flex:none;font:800 12.5px system-ui,sans-serif;color:var(--c);background:var(--bg);border-radius:999px;padding:6px 10px}.lcsv-it .go.ok{color:#15803d;background:#e7f8ee}' +
       '.lcsv-ok{padding:28px 20px 6px;text-align:center}.lcsv-ok .ck{width:82px;height:82px;margin:0 auto 14px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#15803d);display:flex;align-items:center;justify-content:center;animation:lcsvPop .5s ease both;box-shadow:0 14px 26px -12px rgba(21,128,61,.7)}' +
       '.lcsv-ok .ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:lcsvDraw .45s .3s ease forwards}.lcsv-ok b{display:block;font-size:20px}.lcsv-ok p{margin:8px 0 0;font-size:14.5px;color:#4b5563;line-height:1.5}';
     document.head.appendChild(s);
@@ -101,12 +112,56 @@
     var g = document.querySelector('.app .w .g'); if (g && g.parentNode) return g;
     return null;
   }
+  var RID = 'lc-svc-row';
+  function row() {
+    var b = document.createElement('button'); b.type = 'button'; b.id = RID; b.className = 'lcsv-row';
+    var names = D.services.map(function (x) { return x.title; }).slice(0, 4).join(' · ');
+    b.innerHTML = '<span class="ic">' + icon('spark', 20, '#fff') + '</span><span class="tx"><b>हमारी सेवाएँ</b><small>' + esc(names) + '</small></span><span class="nw">' + D.services.length + ' सेवाएँ</span><span class="ar">›</span>';
+    b.onclick = function () { list(); };
+    return b;
+  }
   function draw() {
     var old = document.getElementById(ID); if (old) old.remove();
+    var oldR = document.getElementById(RID); if (oldR) oldR.remove();
     if (!D || !D.services || !D.services.length) return;
+    css();
+    var mp = document.getElementById('v-prof');
+    if (mp) { // Menu tab: one compact row after the shop buttons
+      var af = document.getElementById('pf-shop') || document.getElementById('pf-qr') || document.getElementById('pf-btns');
+      var r = row(); if (af && af.parentNode === mp) mp.insertBefore(r, af.nextSibling); else mp.insertBefore(r, mp.firstChild); return;
+    }
     var at = anchor(); if (!at) return;
-    css(); var sec = section(); if (at.className === 'g') sec.style.marginTop = '14px';
-    at.parentNode.insertBefore(sec, at.nextSibling);
+    var r2 = row(); r2.style.margin = '12px 0'; at.parentNode.insertBefore(r2, at.nextSibling);
+  }
+  // compact list of all services (bottom sheet); a tap opens that service's enquiry sheet
+  function list() {
+    if (document.querySelector('.lcsv-ov')) return;
+    css();
+    var ov = document.createElement('div'); ov.className = 'lcsv-ov';
+    ov.innerHTML = '<div class="lcsv-sh" role="dialog" aria-modal="true" aria-label="हमारी सेवाएँ" style="--sh:#d4141c">' +
+      '<div class="hd" style="background:linear-gradient(135deg,#d4141c,#7a0a10);padding:18px 18px 14px"><button class="x" type="button" aria-label="बंद करें">×</button><b>हमारी सेवाएँ</b><small>SpyWell InfoTech · आपके बिज़नेस के लिए और भी बहुत कुछ, एक टैप में पूछें</small></div>' +
+      '<div class="lcsv-li"></div><div class="lcsv-pv" style="margin-top:4px">' + LOCK + '<span>पूछताछ सिर्फ़ LiveCard टीम को जाती है, आपकी जानकारी कहीं और नहीं जाती।</span></div></div>';
+    var sh = ov.firstChild, li = sh.querySelector('.lcsv-li');
+    D.services.forEach(function (sv, i) {
+      var t = TONE[sv.tone] || TONE.red, done = !!sentAt(sv.id), b = document.createElement('button'); b.type = 'button'; b.className = 'lcsv-it';
+      b.style.cssText = '--c:' + t[1] + ';--bg:' + t[2] + ';animation-delay:' + (0.04 * i) + 's';
+      b.innerHTML = '<span class="ic" style="background:linear-gradient(135deg,' + t[0] + ',' + t[1] + ')">' + icon(sv.icon, 21, '#fff') + '</span><span class="tx"><span class="nm">' + esc(sv.title) + '</span>' +
+        (sv.sub ? '<span class="sb">' + esc(sv.sub) + '</span>' : '') + '</span><span class="go' + (done ? ' ok' : '') + '">' + (done ? '✓ भेजी' : 'पूछें ›') + '</span>';
+      b.onclick = function () { close(); setTimeout(function () { sheet(sv); }, 420); };
+      li.appendChild(b);
+    });
+    var pushed = false; try { history.pushState({ lcsv: 1 }, ''); pushed = true; } catch (e) { }
+    window.__lcBackHooks = window.__lcBackHooks || []; var hook = function () { return ov.isConnected; }; window.__lcBackHooks.push(hook);
+    function onPop() { if (!ov.isConnected) return; pushed = false; close(); }
+    window.addEventListener('popstate', onPop);
+    function close() {
+      if (!ov.isConnected) return; ov.remove(); document.documentElement.style.overflow = ''; window.removeEventListener('popstate', onPop);
+      var i = window.__lcBackHooks.indexOf(hook); if (i >= 0) window.__lcBackHooks.splice(i, 1);
+      if (pushed) { pushed = false; try { if (history.state && history.state.lcsv) { window.__lcBackIgnore = true; history.back(); setTimeout(function () { window.__lcBackIgnore = false; }, 400); } } catch (e) { } }
+    }
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    sh.querySelector('.x').onclick = close;
+    document.body.appendChild(ov); document.documentElement.style.overflow = 'hidden';
   }
 
   function sheet(sv) {
@@ -177,7 +232,8 @@
     }
     await load(); if (!D) return;
     draw();
-    var tm = 0; new MutationObserver(function () { if (tm || document.getElementById(ID)) return; tm = setTimeout(function () { tm = 0; if (!document.getElementById(ID)) draw(); }, 250); }).observe(document.body, { childList: true, subtree: true });
+    var tm = 0; new MutationObserver(function () { if (tm || document.getElementById(RID)) return; tm = setTimeout(function () { tm = 0; if (!document.getElementById(RID)) draw(); }, 250); }).observe(document.body, { childList: true, subtree: true });
   });
+  window.LCSvc.list = function () { if (D) list(); };
   window.LCSvc.open = function (id) { if (!D) return; var sv = (D.services || []).filter(function (x) { return x.id === id; })[0]; if (sv) sheet(sv); };
 })();
