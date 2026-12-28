@@ -6,7 +6,7 @@
  *
  * Rules:
  *  - Only on livecard.in, never inside the LiveCard Android app (WebView), never for bots,
- *    never on admin devices (localStorage lc_notrack=1), never on customers' card / shop / pay pages
+ *    never on admin devices (localStorage lc_notrack=1), never on customers' card / business / pay pages
  *    or admin / printer pages (those belong to card owners or staff, not to our ads).
  *  - No advanced matching: names, phone numbers, emails, card text, user ids are never sent.
  *

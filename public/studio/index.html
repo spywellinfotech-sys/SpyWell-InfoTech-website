@@ -378,7 +378,7 @@ setTimeout(g,2500);var h=document.getElementById('ic-h');if(h)h.addEventListener
 <div class="k" id="ct-scanm" style="margin-top:6px"></div>
 <details id="ct-det" style="margin-top:10px"><summary style="display:none">➕ नया कॉन्टैक्ट जोड़ें</summary>
 <button type="button" id="ct-pk" style="display:block;width:100%;margin:0 0 6px;min-height:0;padding:9px 10px;border:1.5px dashed #d4141c;background:#fff;color:#d4141c;font-weight:700;border-radius:10px;font-size:14px">📇 फ़ोन के कॉन्टैक्ट से चुनें</button><div class="k" id="ct-pkm"></div><label>नाम</label><input id="ct-n" maxlength="80">
-<label>दुकान / कंपनी (खाली छोड़ सकते हैं)</label><input id="ct-b" maxlength="80">
+<label>बिज़नेस / कंपनी (खाली छोड़ सकते हैं)</label><input id="ct-b" maxlength="80">
 <label>मोबाइल नंबर (10 अंक)</label><input id="ct-m" type="tel" inputmode="numeric" maxlength="10">
 <label>व्यवसाय का प्रकार</label><select id="ct-i"></select><input id="ct-io" type="text" maxlength="30" placeholder="अपना व्यवसाय लिखें" hidden style="margin-top:6px">
 <div class="err" id="ct-e"></div>
@@ -1266,7 +1266,7 @@ function lcHaveCard(manual,kind){var INV=kind==='invitation';if(!(window.lcScanC
   var b=mk('div','');b.style.cssText='background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));box-sizing:border-box';o.appendChild(b);
   var h=mk('b','',INV?'क्या आपके पास छपा हुआ इनविटेशन कार्ड है?':'क्या आपके पास पहले से विज़िटिंग कार्ड है?');h.style.cssText='display:block;font-size:18px;margin-bottom:4px';b.appendChild(h);b.appendChild(mk('div','k',INV?'कार्ड (या उसकी फ़ोटो/PDF की तस्वीर) हो तो AI नाम, तारीख, समय, स्थल सब भर देगा।':'काग़ज़ वाला कार्ड हो तो उसकी फ़ोटो से AI सारी जानकारी भर देगा।'));
   function opt(t,sub,bg,fg,fn){var e=mk('button','');e.type='button';e.style.cssText='display:block;width:100%;text-align:left;margin:12px 0 0;padding:14px;border-radius:14px;border:1.5px solid '+bg+';background:'+bg+';color:'+fg;var tt=mk('b','',t);tt.style.cssText='display:block;font-size:16px';e.appendChild(tt);var ss=mk('span','',sub);ss.style.cssText='display:block;font-size:13px;opacity:.85;margin-top:2px';e.appendChild(ss);e.onclick=function(){o.remove();fn()};b.appendChild(e)}
-  opt('📷 हाँ, कार्ड है — फ़ोटो से भरें',INV?'AI नाम, तारीख, समय, स्थल अपने आप भर देगा':'AI नाम, मोबाइल, दुकान, पता अपने आप भर देगा','#d4141c','#fff',function(){lcScanCard(kind)});
+  opt('📷 हाँ, कार्ड है — फ़ोटो से भरें',INV?'AI नाम, तारीख, समय, स्थल अपने आप भर देगा':'AI नाम, मोबाइल, बिज़नेस, पता अपने आप भर देगा','#d4141c','#fff',function(){lcScanCard(kind)});
   opt('✍️ नहीं, ख़ुद भरूँगा','आसान फ़ॉर्म में भरें','#fff4f3','#7a0a10',manual);
   document.body.appendChild(o)}
 function T2(h){try{return window.I18N&&I18N.tr?(I18N.tr(h,I18N.lang)||h):h}catch(e){return h}}
@@ -1511,7 +1511,7 @@ window.lcLeadAdd=function(){var o=mk('div','');o.style.cssText='position:fixed;i
   var c=mk('div','');c.style.cssText='max-width:560px;margin:12px auto;background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.06)';o.appendChild(c);
   c.appendChild(mk('div','k','लीड सीधे लीड बॉक्स में जुड़ेगी। ग्राहक को कोई मैसेज नहीं जाएगा।'));
   function f(lab,type,ph){var l=mk('label','',lab);l.style.cssText='display:block;font-size:13.5px;font-weight:700;margin:12px 0 4px';var i=document.createElement(type==='ta'?'textarea':'input');if(type!=='ta')i.type=type;i.placeholder=ph||'';i.style.cssText='display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1.5px solid #f3c88a;border-radius:12px;font-size:16px';c.appendChild(l);c.appendChild(i);return i}
-  var nm=f('⭐ नाम','text',''),mb=f('⭐ मोबाइल नंबर','tel','98765 43210'),bz=f('कारोबार / दुकान का नाम','text',''),ci=f('शहर','text','');mb.maxLength=10;
+  var nm=f('⭐ नाम','text',''),mb=f('⭐ मोबाइल नंबर','tel','98765 43210'),bz=f('बिज़नेस का नाम','text',''),ci=f('शहर','text','');mb.maxLength=10;
   var IT='digital',ir=mk('div','');ir.style.cssText='display:flex;gap:6px;margin:12px 0 0';[['digital','डिजिटल'],['pvc','PVC ₹899'],['nfc','NFC ₹1199']].forEach(function(p){var b=mk('button','',p[1]);b.type='button';b._k=p[0];b.style.cssText='flex:1;margin:0;min-height:0;padding:10px 4px;border-radius:12px;font-weight:800;font-size:13.5px';b.onclick=function(){IT=p[0];pt()};ir.appendChild(b)});c.appendChild(ir);
   function pt(){Array.prototype.forEach.call(ir.children,function(b){var on=b._k===IT;b.style.background=on?'#b45309':'#fff';b.style.color=on?'#fff':'#7c2d12';b.style.border='1.5px solid '+(on?'#b45309':'#f3c88a')})}pt();
   var nt=f('नोट','ta','');nt.rows=2;var er=mk('div','');er.style.cssText='color:#b00020;font-weight:700;font-size:13.5px;margin-top:10px';c.appendChild(er);
@@ -1531,7 +1531,7 @@ window.lcReqList=async function(){var o=mk('div','');o.style.cssText='position:f
       c.appendChild(mk('div','k',['+91 '+x.mobile,x.business,x.city,x.email,x.source?({instagram:'📸 Instagram',facebook:'📘 Facebook',youtube:'▶️ YouTube',google:'🔎 Google',messenger:'💬 Messenger','card-banwaiye':'🪪 कार्ड बनवाइए पेज',direct:'🔗 सीधा लिंक'}[x.source]||'🔗 '+x.source):'',x.utm&&x.utm.post?'पोस्ट: '+String(x.utm.post).slice(0,40):''].filter(Boolean).join(' · ')));
       if(x.note)c.appendChild(mk('div','k','📝 '+x.note));c.appendChild(mk('div','k',new Date(x.created_at).toLocaleString((window.spLoc?spLoc():'en-IN'),{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})));
       var row=mk('div','');row.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:8px';function bt(t,bg,fg,f){var b=mk('button','',t);b.type='button';b.style.cssText='width:auto;margin:0;min-height:0;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:800;border:0;background:'+bg+';color:'+fg;b.onclick=f;row.appendChild(b)}
-      bt('💬 WhatsApp','#16a34a','#fff',function(){window.open('https://wa.me/91'+x.mobile+'?text='+encodeURIComponent('नमस्ते '+x.name+' जी 🙏 LiveCard से बोल रहे हैं। आपका डिजिटल कार्ड बनाने के लिए अपनी फ़ोटो'+(x.kind==='invitation'?' और कार्यक्रम की जानकारी':', दुकान का लोगो और पता')+' यहाँ भेज दीजिए।'),'_blank')});
+      bt('💬 WhatsApp','#16a34a','#fff',function(){window.open('https://wa.me/91'+x.mobile+'?text='+encodeURIComponent('नमस्ते '+x.name+' जी 🙏 LiveCard से बोल रहे हैं। आपका डिजिटल कार्ड बनाने के लिए अपनी फ़ोटो'+(x.kind==='invitation'?' और कार्यक्रम की जानकारी':', बिज़नेस का लोगो और पता')+' यहाँ भेज दीजिए।'),'_blank')});
       bt('📞 कॉल','#1d4ed8','#fff',function(){location.href='tel:+91'+x.mobile});
       if(x.status==='new'){bt('🪪 कार्ड बनाएँ','#d4141c','#fff',function(){o.remove();lcCardFor({email:x.email||'',mobile:x.mobile,name:x.name})});
         bt('✅ हो गया','#fff','#14532d',async function(){await sb.rpc('studio_admin_card_request_set',{p_id:x.id,p_status:'done'});draw()});
@@ -1576,8 +1576,8 @@ function addSheet(){var o=document.createElement('div');o.style.cssText='positio
     var nt=mk('span','');var nb=mk('b','','➕ नई लीड जोड़ें');nb.style.cssText='display:block;font-size:16.5px';nt.appendChild(nb);var ns=mk('small','','नया ग्राहक सीधे CRM में');ns.style.cssText='display:block;font-size:13px;opacity:.9;margin-top:2px';nt.appendChild(ns);nl.appendChild(nt);
     nl.onclick=function(){close();location.href='/studio/crm/#new'};bx.appendChild(nl)}
   var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
-  /* Dec 28 2026 (John): offer/greeting post and shop video moved into आज का पोस्ट ("Yaha se hata do") */
-  var L=[['⭐','Google रिव्यू QR','दुकान पर लगाएँ','#1a73e8',function(){location.href='/studio/review-qr/'}],
+  /* Dec 28 2026 (John): offer/greeting post and business video moved into आज का पोस्ट ("Yaha se hata do") */
+  var L=[['⭐','Google रिव्यू QR','काउंटर पर लगाएँ','#1a73e8',function(){location.href='/studio/review-qr/'}],
    ['💼','नौकरी (Jobs)','नौकरी दें या खोजें','#0f766e',function(){location.href='/studio/jobs/'}],
    ['💳','मेरा पेमेंट QR','UPI से पैसे लें','#16a34a',function(){location.href='/studio/pay/'}]];
   /* Dec 18 2026 (John): Jobs not live yet: only admins and users an admin switched on (lc_jobs_ok) */
@@ -2138,7 +2138,7 @@ false&&(async function(){var g=await sb.from('studio_designs').select('gt:conten
   if(x.status==='published'&&x.slug)sb.rpc('studio_dir_mine',{p_design:x.id}).then(function(r){var m=r&&r.data;if(!m||!m.open||m.listed)return;
     dw.style.cssText='margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff7f6';
     dw.appendChild(mk('b','','📒 बिज़नेस डायरेक्टरी'));
-    var lab=mk('label','');lab.style.cssText='display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:14px';var cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:auto;margin:3px 0 0;flex:none';cb.checked=!!m.listed;lab.appendChild(cb);lab.appendChild(mk('span','','मैं सहमति देता/देती हूँ कि मेरा नाम, दुकान, शहर, मोबाइल नंबर और कार्ड/मिनी वेबसाइट का लिंक बिज़नेस डायरेक्टरी में लॉगिन किए हुए यूज़र को दिखे और वे इसे सेव कर सकें। मैं इसे कभी भी हटा सकता/सकती हूँ।'));dw.appendChild(lab);
+    var lab=mk('label','');lab.style.cssText='display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:14px';var cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:auto;margin:3px 0 0;flex:none';cb.checked=!!m.listed;lab.appendChild(cb);lab.appendChild(mk('span','','मैं सहमति देता/देती हूँ कि मेरा नाम, बिज़नेस, शहर, मोबाइल नंबर और कार्ड/मिनी वेबसाइट का लिंक बिज़नेस डायरेक्टरी में लॉगिन किए हुए यूज़र को दिखे और वे इसे सेव कर सकें। मैं इसे कभी भी हटा सकता/सकती हूँ।'));dw.appendChild(lab);
     var ci=document.createElement('input');ci.type='text';ci.maxLength=40;ci.placeholder='आपका शहर / कस्बा';ci.value=m.city||'';ci.style.marginTop='6px';
     if(m.card_city){ci.readOnly=true;ci.style.background='#fff1f0';dw.appendChild(ci);dw.appendChild(mk('div','k','आप सिर्फ़ अपने शहर/कस्बे ('+m.card_city+') की डायरेक्टरी में जुड़ेंगे। शहर बदलना हो तो कार्ड में "शहर" बदलें।'))}
     else{dw.appendChild(ci);dw.appendChild(mk('div','k','आप सिर्फ़ अपने शहर/कस्बे की डायरेक्टरी में जुड़ेंगे। सही शहर लिखें।'))}
@@ -2448,7 +2448,7 @@ async function addrTile(){
       if(F.address||F.city||F.maplink){var ch=false,nc=JSON.parse(JSON.stringify(cj));
         if(!(nc.office&&nc.office.addr)&&F.address){nc.office={co:F.business||'',addr:F.address,city:F.city||'',state:F.state||'',pin:F.pin||''};ch=true}
         if(!(Array.isArray(nc.places)&&nc.places.length)){var full=[F.address,F.city,F.state,F.pin].filter(Boolean).join(', ');
-          nc.places=[{label:'दुकान',name:F.business||F.name||'',addr:full,mob:String(F.mobile||'').replace(/\D/g,'').slice(-10),map:F.maplink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(full))}];ch=true}
+          nc.places=[{label:'बिज़नेस',name:F.business||F.name||'',addr:full,mob:String(F.mobile||'').replace(/\D/g,'').slice(-10),map:F.maplink||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(full))}];ch=true}
         nc.auto_info_done=true;
         var u=await sb.from('studio_profiles').update({card_json:nc}).eq('id',ME.id);if(!u.error){cj=nc;ADH.cj=nc}}}}catch(e){}
   drawAddr(false);drawAddr(false,'office');addrSync();locTile()}
@@ -2738,12 +2738,12 @@ async function billTile(){
 }
 function locTile(){
   var box=$('c-loc');if(!box)return;box.textContent='';
-  if(!pkgOK()){pkgLock(box,'📍','मेरी सेव की हुई लोकेशन','दुकान, ऑफ़िस, साइट की लोकेशन');return}
+  if(!pkgOK()){pkgLock(box,'📍','मेरी सेव की हुई लोकेशन','बिज़नेस, ऑफ़िस, साइट की लोकेशन');return}
   var P=(ADH&&ADH.cj&&Array.isArray(ADH.cj.places))?ADH.cj.places:[];
-  var IC={'घर':'🏠','दुकान':'🏪','ऑफ़िस':'🏢','फ़ैक्टरी':'🏭','साइट':'🚧','गोदाम':'📦'};
+  var IC={'घर':'🏠','दुकान':'🏪','बिज़नेस':'🏪','ऑफ़िस':'🏢','फ़ैक्टरी':'🏭','साइट':'🚧','गोदाम':'📦'};
   function txt(p,promo){var t=(IC[p.label]||'📍')+' '+p.label+(p.name?' · '+p.name:'')+'\n';if(p.addr)t+='पता: '+p.addr+'\n';if(p.mob)t+='मोबाइल: +91 '+p.mob+'\n';if(p.map)t+='📍 लोकेशन (दबाते ही रास्ता खुलेगा): '+p.map+'\n';return t+'\n📲 अपना डिजिटल कार्ड और लोकेशन कार्ड मुफ़्त बनाएँ: '+promo}
   var PROMO='https://livecard.in/studio/';sb.rpc('studio_ref_me').then(function(r){if(r&&r.data&&r.data.enabled&&r.data.code)PROMO='https://livecard.in/join/?r='+r.data.code},function(){});
-  if(!P.length){var e=mk('div','','अभी कोई जगह सेव नहीं है। दुकान, ऑफ़िस, फ़ैक्टरी, साइट की लोकेशन सेव करें और कहीं से भी भेजें।');e.style.cssText='color:#fff;font-size:14px;margin-top:10px;opacity:.95';box.appendChild(e)}
+  if(!P.length){var e=mk('div','','अभी कोई जगह सेव नहीं है। बिज़नेस, ऑफ़िस, फ़ैक्टरी, साइट की लोकेशन सेव करें और कहीं से भी भेजें।');e.style.cssText='color:#fff;font-size:14px;margin-top:10px;opacity:.95';box.appendChild(e)}
   P.forEach(function(p){var r=mk('div','');r.style.cssText='display:flex;align-items:center;gap:8px;padding:10px 12px;margin-top:8px;background:#fff;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.18);color:#14203d';
     var n=mk('div','');n.style.cssText='flex:1;min-width:0';var b=mk('b','',(IC[p.label]||'📍')+' '+p.label+(p.name?' · '+p.name:''));b.style.cssText='display:block;font-size:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';n.appendChild(b);
     if(p.addr){var ad=mk('span','k',p.addr);ad.style.cssText='display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0';n.appendChild(ad)}r.appendChild(n);
@@ -2754,7 +2754,7 @@ function locTile(){
   var ad2=mk('a','','➕ नई जगह जोड़ें / बदलें');ad2.href='/studio/places/';ad2.style.cssText='display:block;text-align:center;margin-top:12px;background:#ffc21a;color:#3a2a00;border-radius:12px;padding:11px 6px;text-decoration:none;font-weight:800;font-size:15px;box-shadow:0 3px 0 #c98d00';box.appendChild(ad2);
   foldBox(box,'📍 मेरी सेव की हुई लोकेशन',P.length?P.length+' जगह':'जोड़ें');var h0=box.firstChild;h0.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;padding:4px 0;border:0;background:transparent;font-weight:800;color:#fff;font-size:18px';
   h0.children[1].style.cssText='font-size:12px;font-weight:700;color:#0a5c4a;background:#fff;border-radius:99px;padding:3px 10px';h0.children[2].style.cssText='font-size:13px;color:#fff';
-  var sub=mk('div','','📌 दुकान · ऑफ़िस · साइट की लोकेशन सेव करें और एक दबाव में भेजें');sub.style.cssText='font-size:13px;color:#fff;opacity:.92;margin-top:2px';box.insertBefore(sub,h0.nextSibling);
+  var sub=mk('div','','📌 बिज़नेस · ऑफ़िस · साइट की लोकेशन सेव करें और एक दबाव में भेजें');sub.style.cssText='font-size:13px;color:#fff;opacity:.92;margin-top:2px';box.insertBefore(sub,h0.nextSibling);
   box.style.cssText+=';background:linear-gradient(135deg,#0a5c4a,#14b87a);border:0;color:#fff;box-shadow:0 8px 20px rgba(20,184,122,.35);position:relative;overflow:hidden';
   var wm=mk('div','','📍');wm.style.cssText='position:absolute;right:-6px;bottom:-14px;font-size:84px;opacity:.12;pointer-events:none';box.appendChild(wm)}
 function pkgOK(){var en=false,ok=false,lf=false;Object.keys(SUBI).forEach(function(id){var i=SUBI[id];if(i&&i.enabled)en=true;if(i&&i.launch_free)lf=true});if(!en||lf)return true;
@@ -2835,7 +2835,7 @@ async function pfComplete(user,prof){
   var sh=mk('div');sh.style.cssText='background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto;box-sizing:border-box';ov.appendChild(sh);
   var h=mk('b','','👋 स्वागत है! अपनी प्रोफ़ाइल पूरी करें');h.style.cssText='font-size:17px;display:block';sh.appendChild(h);
   sh.appendChild(mk('div','k','ये जानकारी आपके डिजिटल कार्ड में अपने आप भर जाएगी। बाद में भी बदल सकते हैं।'));
-  var F=[['name','आपका नाम *',pd.full_name||(user.user_metadata||{}).full_name||(user.user_metadata||{}).name||''],['mobile','मोबाइल नंबर *',pd.phone||''],['business','व्यवसाय / दुकान का नाम',cj.business||''],['designation','पद (जैसे मालिक, मैनेजर)',cj.designation||''],['city','शहर',cj.city||'']],I={};
+  var F=[['name','आपका नाम *',pd.full_name||(user.user_metadata||{}).full_name||(user.user_metadata||{}).name||''],['mobile','मोबाइल नंबर *',pd.phone||''],['business','बिज़नेस का नाम',cj.business||''],['designation','पद (जैसे मालिक, मैनेजर)',cj.designation||''],['city','शहर',cj.city||'']],I={};
   F.forEach(function(f){sh.appendChild(mk('label','',f[1]));var i=mk('input');i.value=f[2];if(f[0]==='mobile'){i.setAttribute('inputmode','numeric');i.maxLength=10}else i.maxLength=80;I[f[0]]=i;sh.appendChild(i)});
   var er=mk('div','err');sh.appendChild(er);
   var sv=mk('button','','✅ सेव करें');sv.type='button';sv.style.cssText='margin-top:10px;background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border:0';sh.appendChild(sv);
@@ -2846,7 +2846,7 @@ async function pfComplete(user,prof){
     try{PFP={full_name:nm,phone:mb};$('d-name').textContent=nm;$('hl-n').textContent=', '+nm.split(/\s+/)[0]+'!'}catch(e){}ov.remove();try{pfLoad()}catch(e){}};
   document.body.appendChild(ov)}
 
-var PF=[['name','नाम','text',60],['business','व्यवसाय / दुकान का नाम','text',80],['designation','पद','text',60],['dealsin','Deals in (जैसे TV, फ्रिज, मोबाइल)','text',160],['mobile','मोबाइल नंबर','tel',10],['whatsapp','WhatsApp नंबर','tel',10],['email','ईमेल','email',100],['address','पता','area',200],['city','शहर','text',40],['state','राज्य','text',40],['pin','पिन कोड','tel',6],['website','वेबसाइट','url',150]];
+var PF=[['name','नाम','text',60],['business','बिज़नेस का नाम','text',80],['designation','पद','text',60],['dealsin','Deals in (जैसे TV, फ्रिज, मोबाइल)','text',160],['mobile','मोबाइल नंबर','tel',10],['whatsapp','WhatsApp नंबर','tel',10],['email','ईमेल','email',100],['address','पता','area',200],['city','शहर','text',40],['state','राज्य','text',40],['pin','पिन कोड','tel',6],['website','वेबसाइट','url',150]];
 function pfPrimary(){var vis=LIST.filter(function(x){return x.product_type==='visiting'});return vis.filter(function(v){return v.status==='published'})[0]||vis[0]||null}
 async function pfLoad(){
   var x=pfPrimary(),f={},cj=null;PFD=null;

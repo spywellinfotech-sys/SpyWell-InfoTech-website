@@ -175,7 +175,7 @@ function vLink(sec){var c=h('div',{class:'c'});sec.appendChild(c);
  bt.appendChild(h('a',{class:'b wa',href:'https://wa.me/?text='+encodeURIComponent(shareText()),target:'_blank',rel:'noopener',html:WA.replace('<svg','<svg style="width:19px;height:19px"')+'<span>WhatsApp</span>'}));
  if(navigator.share)bt.appendChild(h('button',{class:'b full',type:'button',html:ic('send')+'<span>और जगह शेयर करें</span>',onclick:function(){navigator.share({title:'LiveCard',text:shareText()}).catch(function(){})}}));
  c.appendChild(bt);
- var q=h('div',{class:'c'});sec.appendChild(q);q.appendChild(h('h3',{html:ic('qr')+'<span>QR Code</span>'}));q.appendChild(h('div',{class:'k',text:'दुकान, काउंटर या पोस्टर पर लगाएँ। स्कैन करते ही आपका लिंक खुलेगा।'}));
+ var q=h('div',{class:'c'});sec.appendChild(q);q.appendChild(h('h3',{html:ic('qr')+'<span>QR Code</span>'}));q.appendChild(h('div',{class:'k',text:'बिज़नेस, काउंटर या पोस्टर पर लगाएँ। स्कैन करते ही आपका लिंक खुलेगा।'}));
  var cv=document.createElement('canvas'),url='';try{window.StudioQR.draw(cv,ME.link,900,'H');url=cv.toDataURL('image/png')}catch(e){}
  q.appendChild(h('div',{class:'qr'},[h('img',{src:url,alt:'QR '+ME.code})]));
  q.appendChild(h('div',{class:'btns'},[h('button',{class:'b p full',type:'button',html:ic('down')+'<span>Download QR Code</span>',onclick:function(){var fn='LiveCard-Partner-QR-'+ME.code+'.png';

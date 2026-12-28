@@ -108,7 +108,7 @@ async function applyPage(off){
   app.textContent='';
   var q=await sb.rpc('lc_rs_my_request');var R=q&&q.data;
   var c=h('div',{class:'c hero'});c.appendChild(h('div',{class:'nm',text:'🤝 LiveCard रीसेलर बनें'}));
-  c.appendChild(h('div',{style:'margin-top:6px;font-size:14px',text:'अपने इलाके में दुकानदारों और बिज़नेस वालों के डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बनाइए और हर कार्ड पर कमीशन कमाइए।'}));app.appendChild(c);if(!off)app.appendChild(vid());
+  c.appendChild(h('div',{style:'margin-top:6px;font-size:14px',text:'अपने इलाके में बिज़नेस वालों के डिजिटल कार्ड और PVC/NFC स्मार्ट कार्ड बनाइए और हर कार्ड पर कमीशन कमाइए।'}));app.appendChild(c);if(!off)app.appendChild(vid());
   var b=h('div',{class:'c'});
   [['🪪','ग्राहकों के कार्ड बनाएँ','आपके पैनल से, उनके नाम और नंबर से'],['🔗','अपना कोड और लिंक','जो भी आपके लिंक से जुड़ेगा, आपका ग्राहक बनेगा'],['💳','PVC ₹899 · NFC ₹1199','फ़्री होम डिलीवरी। हर कार्ड का कमीशन आपके पैनल में दिखेगा'],['💸','भुगतान','कमीशन LiveCard की तरफ़ से आपको दिया जाएगा']].forEach(function(x){
     b.appendChild(h('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},[h('span',{text:x[0],style:'font-size:24px'}),h('div',{},[h('b',{text:x[1],style:'display:block'}),h('span',{class:'k',text:x[2]})])]))});
@@ -120,7 +120,7 @@ async function applyPage(off){
   var f=h('div',{class:'c'});f.appendChild(h('h2',{text:R&&R.status==='new'?'✏️ जानकारी बदलें':'📝 रीसेलर फ़ॉर्म'}));
   function inp(lbl,id,ph,mode,mx,val){f.appendChild(h('label',{text:lbl}));var i=h('input',{id:id,placeholder:ph,inputmode:mode,maxlength:mx});i.value=val||'';f.appendChild(i);return i}
   var meta=USER.user_metadata||{};
-  var nm=inp('⭐ आपका नाम','ra-n','',null,80,(R&&R.name)||meta.full_name||''),mb=inp('⭐ मोबाइल नंबर','ra-m','98765 43210','numeric',10,(R&&R.mobile)||''),ct=inp('⭐ शहर','ra-c','जैसे: Saharanpur',null,40,(R&&R.city)||''),sh=inp('दुकान / बिज़नेस का नाम','ra-s','जैसे: Sharma Printers',null,80,(R&&R.shop)||'');
+  var nm=inp('⭐ आपका नाम','ra-n','',null,80,(R&&R.name)||meta.full_name||''),mb=inp('⭐ मोबाइल नंबर','ra-m','98765 43210','numeric',10,(R&&R.mobile)||''),ct=inp('⭐ शहर','ra-c','जैसे: Saharanpur',null,40,(R&&R.city)||''),sh=inp('बिज़नेस का नाम','ra-s','जैसे: Sharma Printers',null,80,(R&&R.shop)||'');
   var er=h('div',{class:'e'});f.appendChild(er);
   var go=h('button',{class:'btn',type:'button',text:R&&R.status==='new'?'💾 जानकारी अपडेट करें':'🚀 रीसेलर बनने का अनुरोध भेजें'});f.appendChild(go);
   go.onclick=async function(){er.textContent='';var m=mb.value.replace(/\D/g,'').slice(-10);
@@ -151,7 +151,7 @@ function draw(){
   cm.appendChild(h('div',{style:'margin-top:4px',text:'कमीशन तब जुड़ता है जब ग्राहक का भुगतान मिल जाता है।'+(ME.pending?' भुगतान बाकी वाले ऑर्डर का कमीशन: '+rs(ME.pending)+'।':'')+' कमीशन का भुगतान LiveCard आपको सीधे करेगा, यहाँ उसका पूरा हिसाब दिखेगा। आपके बनाए इन्विटेशन कार्ड का शुल्क मिलने पर उसका '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'% कमीशन, चाहे भुगतान आप करें या ग्राहक। ग्रीटिंग, पता कार्ड और कार QR पर कमीशन नहीं है, पर ये आपके नाम से गिने जाते हैं।'}));app.appendChild(cm);
   /* John 26 Dec 2026: "Reseller Panel me Kit order karne ka system bhi bana do, Vo Bulk me kits mangwa sakega", "MoQ10" */
   var kt=h('div',{class:'c',style:'background:linear-gradient(135deg,#fff,#fff5f5);border:1.5px solid #f5c2c4'});
-  kt.appendChild(h('h2',{text:'🧰 LiveCard किट: थोक में मँगवाएँ, दुकान पर बेचें'}));
+  kt.appendChild(h('h2',{text:'🧰 LiveCard किट: थोक में मँगवाएँ, काउंटर पर बेचें'}));
   kt.appendChild(h('div',{class:'k',text:'हर किट में तैयार कार्ड + QR स्टिकर। ग्राहक QR स्कैन करके खुद कार्ड चालू करता है, एक्टिवेशन पर आपका मार्जिन जुड़ता है। कम से कम 10 किट, भुगतान ऑनलाइन, किट कूरियर से।'}));
   kt.appendChild(h('a',{class:'btn red',href:'/studio/retail/#order',text:'📦 किट मँगवाएँ (थोक ऑर्डर)'}));
   kt.appendChild(h('a',{class:'btn alt',style:'background:#fff',href:'/studio/retail/',text:'🔍 मेरा किट स्टॉक · किट बेचें'}));
@@ -237,9 +237,9 @@ function sheet(title,sub){var o=h('div',{class:'ov',onclick:function(e){if(e.tar
 function pickType(){var S=sheet('➕ कार्ड का प्रकार चुनें','ग्राहक के लिए कौन सा कार्ड बनाना है?');var g=h('div',{class:'tyg'});S.b.appendChild(g);
   [['🪪','विज़िटिंग कार्ड','मिनी वेबसाइट के साथ। PVC / NFC पर कमीशन',function(){newCard()}],
    ['💌','इन्विटेशन कार्ड','शादी, जन्मदिन, पूजा… शुल्क का '+(ME.comm_inv_pct==null?10:ME.comm_inv_pct)+'% कमीशन',function(){newInv()}],
-   ['🎉','ग्रीटिंग / ऑफ़र','शुभकामना या दुकान के ऑफ़र की फ़ोटो',function(){toolForm('greeting')}],
+   ['🎉','ग्रीटिंग / ऑफ़र','शुभकामना या बिज़नेस के ऑफ़र की फ़ोटो',function(){toolForm('greeting')}],
    ['🏠','घर का पता कार्ड','पता फ़ोटो कार्ड की तरह',function(){toolForm('address')}],
-   ['🏢','ऑफ़िस का पता कार्ड','दुकान / ऑफ़िस का पता फ़ोटो में',function(){toolForm('office')}],
+   ['🏢','ऑफ़िस का पता कार्ड','बिज़नेस / ऑफ़िस का पता फ़ोटो में',function(){toolForm('office')}],
    ['🚗','कार कॉल QR','ग्राहक को लिंक भेजें, वह खुद बनाएगा',function(){toolForm('carqr')}]].forEach(function(x){
     g.appendChild(h('button',{class:'ty',type:'button',onclick:function(){S.o.remove();x[3]()}},[h('i',{text:x[0]}),h('b',{text:x[1]}),h('span',{text:x[2]})]))});
   S.b.appendChild(h('button',{class:'btn alt',type:'button',text:'बंद करें',onclick:function(){S.o.remove()}}))}

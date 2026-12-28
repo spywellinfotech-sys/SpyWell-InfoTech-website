@@ -125,13 +125,13 @@ var S4=[['new','नया','#64748b','#f1f5f9'],['talk','बात चल रह
 var QUICK=[['2 घंटे बाद',function(){return new Date(Date.now()+2*36e5)}],['कल सुबह',function(){var e=new Date(Date.now()+864e5);e.setHours(10,0,0,0);return e}],['3 दिन बाद',function(){var e=new Date(Date.now()+3*864e5);e.setHours(10,0,0,0);return e}],['1 हफ़्ते बाद',function(){var e=new Date(Date.now()+7*864e5);e.setHours(10,0,0,0);return e}]];
 var S4D=S4.map(function(s){return s[1]}),SMD={'new':SM['new'][1],converted:SM.converted[1],lost:SM.lost[1]},RES0=RESULTS.slice();
 var CATK=['gen','loan','property','insurance','service','edu'];
-var CATS={gen:{l:'🏪 दुकान / आम बिज़नेस',h:'कोई भी दुकान, सेवा या छोटा बिज़नेस',s:S4D,f:[]},
+var CATS={gen:{l:'🏪 आम बिज़नेस',h:'कोई भी बिज़नेस, सेवा या छोटा बिज़नेस',s:S4D,f:[]},
  loan:{l:'💰 लोन वसूली / कलेक्शन',h:'Loan ID, बकाया राशि, EMI, पेमेंट याद वाले मैसेज',s:['नया केस','बात चल रही','पेमेंट मिला ✅','पेमेंट नहीं दिया'],np:'जैसे: 15 तारीख़ को पेमेंट का वादा',
   f:[['Loan ID',/loan.?(id|no|num|a\/?c)|agreement|account.?(no|num)|lan\b|खाता/i],['बकाया राशि',/pending|बकाया|outstanding|overdue|arrear|balance|due.?amount|total.?due/i,1],['EMI',/\bemi\b|installment|किस्त/i,1],['बैंक / कंपनी',/bank|nbfc|lender|financer|बैंक/i],['पेमेंट की तारीख़',/due.?date|ptp|promise|payment.?date|तारीख/i,0,'जैसे: 15 जनवरी']],
   r:['पेमेंट का वादा किया','पेमेंट मिला','आधा पेमेंट मिला','बाद में कॉल','फ़ोन नहीं उठा','स्विच ऑफ़','ग़लत नंबर','पेमेंट से मना किया'],
   w:[['🧾 पेमेंट याद','नमस्ते {n} जी 🙏 आपके लोन {Loan ID} की बकाया राशि {बकाया राशि} है। कृपया जल्द भुगतान कर दें। धन्यवाद।'],['📅 वादे की याद','नमस्ते {n} जी, आपने {पेमेंट की तारीख़} को भुगतान का वादा किया था। कृपया समय पर भुगतान करें। धन्यवाद 🙏'],['✅ पेमेंट मिला','{n} जी, आपका भुगतान मिल गया है। धन्यवाद 🙏']]},
  property:{l:'🏠 प्रॉपर्टी डीलर',h:'ज़रूरत, प्रॉपर्टी का प्रकार, बजट, इलाका, साइट विज़िट',s:['नई पूछताछ','साइट दिखाई / बात चल रही','डील पक्की ✅','डील नहीं बनी'],np:'जैसे: 2BHK चाहिए, पार्किंग ज़रूरी',
-  f:[['ज़रूरत',/requirement|need|purpose|buy|rent|ज़रूरत/i,0,'ख़रीदना / बेचना / किराया'],['प्रॉपर्टी का प्रकार',/property.?type|^type|प्रकार|bhk/i,0,'जैसे: प्लॉट, 2BHK, दुकान'],['बजट',/budget|बजट|price|rate/i,1],['इलाका',/area|location|locality|sector|colony|इलाका/i]],
+  f:[['ज़रूरत',/requirement|need|purpose|buy|rent|ज़रूरत/i,0,'ख़रीदना / बेचना / किराया'],['प्रॉपर्टी का प्रकार',/property.?type|^type|प्रकार|bhk/i,0,'जैसे: प्लॉट, 2BHK, कमर्शियल'],['बजट',/budget|बजट|price|rate/i,1],['इलाका',/area|location|locality|sector|colony|इलाका/i]],
   r:['साइट देखने आएँगे','साइट दिखाई','रेट पर बात चल रही','डील पक्की','बाद में कॉल','फ़ोन नहीं उठा','बजट कम है','रुचि नहीं'],
   w:[['🏠 प्रॉपर्टी की जानकारी','नमस्ते {n} जी 🙏 आपकी ज़रूरत ({प्रॉपर्टी का प्रकार}, {इलाका}, बजट {बजट}) के हिसाब से अच्छी प्रॉपर्टी उपलब्ध है। साइट देखने कब आ सकते हैं?'],['📍 साइट विज़िट','नमस्ते {n} जी, साइट विज़िट का समय पक्का कर लें? अपना सुविधाजनक समय बताइए।']]},
  insurance:{l:'🛡️ बीमा (इंश्योरेंस)',h:'पॉलिसी का प्रकार, पॉलिसी नंबर, प्रीमियम, रिन्यूअल तारीख़',s:['नया','बात चल रही','पॉलिसी बनी ✅','नहीं बनी'],np:'जैसे: परिवार के लिए हेल्थ पॉलिसी',
@@ -206,7 +206,7 @@ function mapHead(H,R){var low=H.map(function(h){return String(h||'').trim().toLo
   var iM=-1;for(var i=0;i<low.length;i++){if(/mobile|phone|मोबाइल|फ़ोन|contact|cell|whatsapp|number|no\.?$/.test(low[i])&&mobRate(i)>=0.5){iM=i;break}}
   if(iM<0){var best=0;for(var j=0;j<low.length;j++){var r=mobRate(j);if(r>best&&r>=0.6){best=r;iM=j}}}
   var iF=find(['first name']),iL=find(['last name']),iN=find(['name','नाम','borrower','customer'],NAMEX);if(iN===iF||iN===iL)iN=-1;
-  var m={mobile:iM,name:iN,first:iF,last:iL,business:find(['business','company','shop','organization','firm','दुकान']),city:find(['city','शहर','town','village','गाँव']),email:find(['email','e-mail']),note:find(['note','remark','टिप्पणी']),coll:find(['group','collection','label'])};
+  var m={mobile:iM,name:iN,first:iF,last:iL,business:find(['business','company','shop','organization','firm','दुकान','बिज़नेस']),city:find(['city','शहर','town','village','गाँव']),email:find(['email','e-mail']),note:find(['note','remark','टिप्पणी']),coll:find(['group','collection','label'])};
   var used={};Object.keys(m).forEach(function(k){if(m[k]>=0)used[m[k]]=1});m.used=used;return m}
 function rowFromCsv(m,H,r){var g=function(i){return i>=0?String(r[i]==null?'':r[i]).trim():''};var mb=g(m.mobile).replace(/\D/g,'').slice(-10);
   var nm=g(m.name)||[g(m.first),g(m.last)].filter(Boolean).join(' ');var x=[];
@@ -362,7 +362,7 @@ async function netImport(){var S=sheet('📇 सेव किए कार्ड
 function editLead(c,pre){var S=sheet(c?'✏️ जानकारी बदलें':'＋ नई लीड');var F={};
   function fld(box,k,lab,type){var w=el('div');w.appendChild(el('label','',T(lab)));var i=el('input');i.type=type;if(type==='tel'){i.inputMode='numeric';i.maxLength=14}i.value=c?(c[k]==null?'':c[k]):((pre&&pre[k])||'');F[k]=i;w.appendChild(i);box.appendChild(w);return i}
   var main=el('div');S.b.appendChild(main);fld(main,'name','नाम *','text');fld(main,'mobile','मोबाइल नंबर *','tel');var dup=el('div');main.appendChild(dup);
-  fld(main,'business','दुकान / कंपनी (ज़रूरी नहीं)','text');
+  fld(main,'business','बिज़नेस / कंपनी (ज़रूरी नहीं)','text');
   var CV=c?catVals(c):CD().f.map(function(d){return {d:d,k:d[0],v:'',i:-1}}),CF=[],CUSED={};
   CV.forEach(function(z){if(z.i>=0)CUSED[z.i]=1;var w=el('div');w.appendChild(el('label','',T(z.d[0])));var i=el('input');i.maxLength=300;if(z.d[2])i.inputMode='decimal';i.value=z.v||'';if(z.d[3])i.placeholder=T(z.d[3]);i.dataset.cf=z.d[0];w.appendChild(i);main.appendChild(w);CF.push([z.k,i])});
   main.appendChild(el('label','',T('नोट (ज़रूरी नहीं)')));var nt=el('textarea');nt.rows=2;nt.maxLength=1000;nt.placeholder=T(CD().np||'जैसे: 50 कार्ड चाहिए, रेट पूछा');nt.value=c?(c.note||''):'';main.appendChild(nt);
@@ -408,7 +408,7 @@ async function openLead(id){var c=C.find(function(x){return x.id===id});if(!c)re
   var qc=el('div','chips');QUICK.forEach(function(z){var x=el('button','chip',T(z[0]));x.type='button';x.onclick=function(){x.disabled=true;saveNext(c,nf,z[1](),re)};qc.appendChild(x)});var cu=el('button','chip',T('📅 तारीख़ चुनें'));cu.type='button';cu.onclick=function(){schedFU(c,nf||null,function(){render();re()})};qc.appendChild(cu);b.appendChild(qc);
   var xx=XT(c);if(xx.length){b.appendChild(el('div','hd2',T('📋 फ़ाइल की जानकारी')));var tb=el('table','xtab');xx.forEach(function(p){var tr=el('tr');tr.appendChild(el('td','',p[0]));tr.appendChild(el('td','',p[1]));tb.appendChild(tr)});b.appendChild(tb);var eb=el('button','btn sec sm',T('✏️ जानकारी बदलें'));eb.type='button';eb.onclick=function(){S.close();editLead(c)};b.appendChild(eb)}
   // notes + history
-  b.appendChild(el('div','hd2',T('📝 नोट')));var nr=el('div','row');nr.style.flexWrap='nowrap';var ni=el('input');ni.placeholder=T('नोट लिखें (जैसे: कल दुकान पर मिले)');ni.maxLength=500;var nb2=el('button','btn sm',T('जोड़ें'));nb2.type='button';nb2.style.flex='0 0 auto';
+  b.appendChild(el('div','hd2',T('📝 नोट')));var nr=el('div','row');nr.style.flexWrap='nowrap';var ni=el('input');ni.placeholder=T('नोट लिखें (जैसे: कल ऑफ़िस पर मिले)');ni.maxLength=500;var nb2=el('button','btn sm',T('जोड़ें'));nb2.type='button';nb2.style.flex='0 0 auto';
   nb2.onclick=async function(){var v=ni.value.trim();if(!v)return;nb2.disabled=true;var q=await sb.rpc('crm_log',{p_contact:c.id,p_kind:'note',p_detail:v});nb2.disabled=false;if(q.error){toast(T('सेव नहीं हुआ')+': '+errTxt(q.error));return}toast('✓ सेव हो गया');re()};nr.appendChild(ni);nr.appendChild(nb2);b.appendChild(nr);
   if(c.note){var cn=el('div','card');cn.style.cssText='margin:8px 0 0;white-space:pre-wrap';cn.textContent=c.note;b.appendChild(cn)}
   var tl=el('div','tl');tl.appendChild(el('div','k',T('लोड हो रहा है…')));b.appendChild(tl);

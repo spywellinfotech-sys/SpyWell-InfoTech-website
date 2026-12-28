@@ -39,7 +39,7 @@
     var a = await K.rpc('lc_kit_act_info', { p_code: A });
     if (!a || a.error) { msg('alert', 'एक्टिवेशन नहीं मिला', K.err(a)); return; }
     if (a.status === 'ACTIVE') { done(a.link && a.link.indexOf('/v/') === 0 ? a.link : ''); return; }
-    if (a.status !== 'PENDING') { msg('clock', a.status === 'EXPIRED' ? 'भुगतान का समय निकल गया' : 'यह एक्टिवेशन बंद है', 'दुकानदार से फिर से एक्टिवेशन शुरू करवाएँ।'); return; }
+    if (a.status !== 'PENDING') { msg('clock', a.status === 'EXPIRED' ? 'भुगतान का समय निकल गया' : 'यह एक्टिवेशन बंद है', 'विक्रेता से फिर से एक्टिवेशन शुरू करवाएँ।'); return; }
     var items = (a.items || []).map(function (i) { return '<div class="item"><div class="ic">' + K.kindIc(i.kind) + '</div><div class="nm"><b>' + K.kindName(i.kind) + '</b><small>' + esc(i.code) + '</small></div></div>'; }).join('');
     app.innerHTML = hero('भुगतान करें, कार्ड चालू करें', esc(a.type) + ' · ' + esc(a.kit), ic('shield') + 'भुगतान सीधे LiveCard को, Razorpay से सुरक्षित') +
       '<div class="card"><h2>' + ic('card') + 'चालू होने वाले कार्ड</h2>' + items +

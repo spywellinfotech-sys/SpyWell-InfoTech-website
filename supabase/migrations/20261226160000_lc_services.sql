@@ -42,7 +42,7 @@ create index if not exists lc_svc_enq_user on public.lc_svc_enq(user_id, created
 insert into public.lc_services(sort, title, sub, icon, tone)
 select * from (values
   (10, 'बिज़नेस वेबसाइट बनवाएँ', 'अपना डोमेन, मोबाइल पर सुंदर, Google पर दिखे', 'globe', 'red'),
-  (20, 'बिलिंग और दुकान सॉफ़्टवेयर', 'बिल, स्टॉक, उधार और हिसाब एक जगह', 'receipt', 'blue'),
+  (20, 'बिलिंग और बिज़नेस सॉफ़्टवेयर', 'बिल, स्टॉक, उधार और हिसाब एक जगह', 'receipt', 'blue'),
   (30, 'अपना मोबाइल ऐप बनवाएँ', 'आपके बिज़नेस के नाम से Android ऐप', 'phone', 'violet'),
   (40, 'डिजिटल शादी / फ़ंक्शन कार्ड', 'फ़ोटो, वीडियो और लोकेशन वाला निमंत्रण', 'invite', 'rose'),
   (90, 'कुछ और बनवाना है?', 'बताइए, हम सही हल बताएँगे', 'spark', 'amber')

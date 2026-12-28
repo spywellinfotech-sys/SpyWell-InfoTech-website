@@ -29,11 +29,11 @@ input:focus,textarea:focus{outline:none;border-color:#ED1C24}
  <div class="ty"><button type="button" class="on" data-k="visiting">🪪 विज़िटिंग कार्ड</button><button type="button" data-k="invitation">💌 इनविटेशन कार्ड</button></div>
  <label><i>⭐</i> आपका नाम</label><input id="n" maxlength="80" autocomplete="name">
  <label><i>⭐</i> मोबाइल नंबर (WhatsApp वाला)</label><input id="m" type="tel" inputmode="numeric" maxlength="20" placeholder="98765 43210" autocomplete="tel">
- <label id="bl">दुकान / कंपनी का नाम</label><input id="b" maxlength="100">
+ <label id="bl">बिज़नेस / कंपनी का नाम</label><input id="b" maxlength="100">
  <label>शहर</label><input id="ci" maxlength="60">
  <label>Gmail (चाहें तो)</label><input id="e" type="email" maxlength="120" placeholder="name@gmail.com" autocomplete="email">
  <div class="k">Gmail देने पर कार्ड सीधे आपके खाते में आएगा — इसी Gmail से Google लॉगिन करके आप ख़ुद बदल सकेंगे।</div>
- <label>कुछ और बताना हो</label><textarea id="no" maxlength="400" placeholder="जैसे: क्या बेचते हैं, दुकान का समय, शादी की तारीख…"></textarea>
+ <label>कुछ और बताना हो</label><textarea id="no" maxlength="400" placeholder="जैसे: क्या बेचते हैं, बिज़नेस का समय, शादी की तारीख…"></textarea>
  <div class="err" id="er"></div>
  <button type="button" class="go" id="go">✅ कार्ड बनवाइए</button>
 </div>
@@ -46,7 +46,7 @@ input:focus,textarea:focus{outline:none;border-color:#ED1C24}
 </div>
 <script>
 (function(){var KIND='visiting',$=function(i){return document.getElementById(i)};
-document.querySelectorAll('.ty button').forEach(function(b){b.onclick=function(){KIND=b.dataset.k;document.querySelectorAll('.ty button').forEach(function(x){x.classList.toggle('on',x===b)});$('bl').textContent=KIND==='invitation'?'किसका कार्यक्रम (जैसे: राहुल ♥ प्रिया की शादी)':'दुकान / कंपनी का नाम'}});
+document.querySelectorAll('.ty button').forEach(function(b){b.onclick=function(){KIND=b.dataset.k;document.querySelectorAll('.ty button').forEach(function(x){x.classList.toggle('on',x===b)});$('bl').textContent=KIND==='invitation'?'किसका कार्यक्रम (जैसे: राहुल ♥ प्रिया की शादी)':'बिज़नेस / कंपनी का नाम'}});
 function n10(v){var d=String(v||'').replace(/\D/g,'');if(d.length>10&&/^(91|0)/.test(d))d=d.slice(-10);return d}
 $('m').addEventListener('input',function(){var v=n10(this.value);if(v!==this.value.replace(/\s/g,''))this.value=v.slice(0,10)});
 $('go').onclick=async function(){var er=$('er');er.textContent='';var nm=$('n').value.trim(),mb=n10($('m').value);

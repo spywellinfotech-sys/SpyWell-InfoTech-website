@@ -76,7 +76,7 @@
       '<div class="chips">' + [moq, 25, 50, 100, 200].filter(function (v, i, a) { return v >= moq && a.indexOf(v) === i; }).map(function (v) { return '<button type="button" data-q="' + v + '">' + v + '</button>'; }).join('') + '</div>' +
       '<details style="margin-top:12px"' + (sh.addr ? '' : ' open') + '><summary style="font-weight:800;cursor:pointer">डिलीवरी का पता' + (sh.addr ? ': ' + esc(sh.city || '') + ' ' + esc(sh.pin || '') : '') + '</summary>' +
       '<div class="g2"><label class="f">नाम<input class="t" id="sn" maxlength="80" value="' + esc(sh.name || '') + '"></label><label class="f">मोबाइल<input class="t" id="sm" inputmode="numeric" maxlength="10" value="' + esc(sh.mobile || '') + '"></label></div>' +
-      '<label class="f">पूरा पता <small>दुकान, गली, मोहल्ला</small><textarea class="t" id="sa" rows="2" maxlength="300">' + esc(sh.addr || '') + '</textarea></label>' +
+      '<label class="f">पूरा पता <small>बिज़नेस, गली, मोहल्ला</small><textarea class="t" id="sa" rows="2" maxlength="300">' + esc(sh.addr || '') + '</textarea></label>' +
       '<div class="g2"><label class="f">शहर<input class="t" id="sc" maxlength="60" value="' + esc(sh.city || '') + '"></label><label class="f">पिन कोड<input class="t" id="sp" inputmode="numeric" maxlength="6" value="' + esc(sh.pin || '') + '"></label></div>' +
       '<label class="f">राज्य<input class="t" id="ss" maxlength="60" value="' + esc(sh.state || '') + '"></label></details>' +
       '<div class="sum"><div><span id="sl"></span><b id="st2"></b></div><div class="tot"><span>कुल</span><span id="tt"></span></div></div>' +

@@ -120,7 +120,7 @@
       '<div class="hd" style="background:linear-gradient(135deg,' + t[0] + ',' + t[1] + ')"><button class="x" type="button" aria-label="बंद करें">×</button><div class="ic">' + icon(sv.icon, 32, '#fff') + '</div><b>' + esc(sv.title) + '</b>' + (sv.sub ? '<small>' + esc(sv.sub) + '</small>' : '') + '</div>' +
       '<div class="bd"><div class="lb">आपकी यह जानकारी साथ जाएगी</div><div class="lcsv-me">' +
       (rows.length ? rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') : '<div><b>आपके LiveCard खाते की जानकारी</b></div>') + '</div>' +
-      '<textarea maxlength="500" placeholder="कुछ बताना चाहें? जैसे: दुकान का काम, बजट, कब तक चाहिए (ज़रूरी नहीं)"></textarea></div>' +
+      '<textarea maxlength="500" placeholder="कुछ बताना चाहें? जैसे: बिज़नेस का काम, बजट, कब तक चाहिए (ज़रूरी नहीं)"></textarea></div>' +
       '<div class="lcsv-er" hidden></div>' +
       '<button class="lcsv-bt" type="button" style="background:linear-gradient(135deg,' + t[0] + ',' + t[1] + ')"><span>' + (was ? 'फिर से पूछताछ भेजें' : 'पूछताछ भेजें') + '</span></button>' +
       '<div class="lcsv-pv">' + LOCK + '<span>हमारी टीम आपको कॉल या WhatsApp करेगी</span></div></div>';
@@ -161,7 +161,7 @@
     if (DEMO) {
       D = { ok: true, me: { name: 'रमेश कुमार', business: 'कुमार इलेक्ट्रॉनिक्स', mobile: '9876543210', city: 'सहारनपुर', lc_id: 'LC0001234' }, sent: { '2': '2026-12-26' }, services: [
         { id: 1, title: 'बिज़नेस वेबसाइट बनवाएँ', sub: 'अपना डोमेन, मोबाइल पर सुंदर, Google पर दिखे', icon: 'globe', tone: 'red' },
-        { id: 2, title: 'बिलिंग और दुकान सॉफ़्टवेयर', sub: 'बिल, स्टॉक, उधार और हिसाब एक जगह', icon: 'receipt', tone: 'blue' },
+        { id: 2, title: 'बिलिंग और बिज़नेस सॉफ़्टवेयर', sub: 'बिल, स्टॉक, उधार और हिसाब एक जगह', icon: 'receipt', tone: 'blue' },
         { id: 3, title: 'अपना मोबाइल ऐप बनवाएँ', sub: 'आपके बिज़नेस के नाम से Android ऐप', icon: 'phone', tone: 'violet' },
         { id: 4, title: 'डिजिटल शादी / फ़ंक्शन कार्ड', sub: 'फ़ोटो, वीडियो और लोकेशन वाला निमंत्रण', icon: 'invite', tone: 'rose' },
         { id: 5, title: 'कुछ और बनवाना है?', sub: 'बताइए, हम सही हल बताएँगे', icon: 'spark', tone: 'amber' }] };

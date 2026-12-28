@@ -23,14 +23,14 @@ details>summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;di
 <script src="/studio/lc-play.js?v=2"></script><script>window.I18N_PICKER=false</script><script src="/studio/i18n-data.js?v=20261128a"></script><script src="/studio/i18n-extra.js?v=20261220alt"></script><script src="/studio/i18n.js?v=20261129a"></script><script src="/studio/appback.js?v=2"></script></head><body>
 <div class="top"><b><img src="/studio/vicard-icon.webp" alt="" width="30" height="30" style="border-radius:8px;vertical-align:middle;margin-right:8px">📍 My saved locations</b><a href="/studio/">← होम</a></div>
 <div class="wrap"><h1>अपनी हर जगह की लोकेशन सेव रखें</h1>
-<div class="k">दुकान, ऑफ़िस, फ़ैक्टरी, साइट, घर: एक बार सेव करें, फिर कहीं से भी एक टैप में WhatsApp पर भेजें। जितनी चाहें उतनी जगह जोड़ें।</div>
+<div class="k">बिज़नेस, ऑफ़िस, फ़ैक्टरी, साइट, घर: एक बार सेव करें, फिर कहीं से भी एक टैप में WhatsApp पर भेजें। जितनी चाहें उतनी जगह जोड़ें।</div>
 <div id="list"></div>
 <button type="button" id="f-open">➕ नई जगह जोड़ें</button>
 <div class="card" id="form" hidden>
 <b id="f-title">➕ नई जगह जोड़ें</b>
 <label>यह कौन-सी जगह है?</label><div class="chips" id="f-chips"></div>
 <input id="f-label" maxlength="40" placeholder="अपना नाम लिखें, जैसे: नई साइट, गोदाम 2" style="margin-top:8px" hidden>
-<label>जगह / दुकान का नाम (खाली छोड़ सकते हैं)</label><input id="f-name" maxlength="60" placeholder="जैसे: शर्मा इलेक्ट्रॉनिक्स">
+<label>जगह / बिज़नेस का नाम (खाली छोड़ सकते हैं)</label><input id="f-name" maxlength="60" placeholder="जैसे: शर्मा इलेक्ट्रॉनिक्स">
 <label>पता (खाली छोड़ सकते हैं)</label><textarea id="f-addr" rows="2" maxlength="200" placeholder="गली, मोहल्ला, शहर"></textarea>
 <label>मोबाइल नंबर (खाली छोड़ सकते हैं)</label><input id="f-mob" inputmode="numeric" maxlength="12" placeholder="9876543210">
 <label>गूगल मैप लोकेशन</label><input id="f-map" inputmode="url" maxlength="300" placeholder="मैप लिंक चिपकाएँ या नीचे बटन दबाएँ">
@@ -44,8 +44,8 @@ details>summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;di
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},P=[],sb=null,u=null,pcj={},PROMO='https://livecard.in/studio/',EDIT=null,LAB='दुकान';
-var LABS=[['🏠','घर'],['🏪','दुकान'],['🏢','ऑफ़िस'],['🏭','फ़ैक्टरी'],['🚧','साइट'],['📦','गोदाम'],['✏️','अन्य']];
+var $=function(i){return document.getElementById(i)},P=[],sb=null,u=null,pcj={},PROMO='https://livecard.in/studio/',EDIT=null,LAB='बिज़नेस';
+var LABS=[['🏠','घर'],['🏪','बिज़नेस'],['🏢','ऑफ़िस'],['🏭','फ़ैक्टरी'],['🚧','साइट'],['📦','गोदाम'],['✏️','अन्य']];
 function ic(l){for(var i=0;i<LABS.length-1;i++)if(LABS[i][1]===l)return LABS[i][0];return '📍'}
 function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function mapUrl(m){m=String(m||'').trim();if(!m)return '';if(!/^https?:/i.test(m))m='https://'+m;try{var q=new URL(m);return q.hostname.indexOf('.')>0?q.href:''}catch(e){return ''}}
@@ -59,7 +59,7 @@ $('f-label').oninput=function(){LAB=this.value.trim()};
 function store(){try{localStorage.setItem('vc_places',JSON.stringify(P))}catch(e){}
   if(!sb||!u)return Promise.resolve('local');var cj=Object.assign({},pcj,{places:P});pcj=cj;
   return sb.from('studio_profiles').update({card_json:cj}).eq('id',u.id).then(function(r){return r&&r.error?'err':'ok'},function(){return 'err'})}
-function reset(){EDIT=null;LAB='दुकान';['label','name','addr','mob','map'].forEach(function(k){$('f-'+k).value=''});$('f-title').textContent='➕ नई जगह जोड़ें';$('f-err').textContent='';chips();$('form').hidden=true;$('f-open').hidden=false}
+function reset(){EDIT=null;LAB='बिज़नेस';['label','name','addr','mob','map'].forEach(function(k){$('f-'+k).value=''});$('f-title').textContent='➕ नई जगह जोड़ें';$('f-err').textContent='';chips();$('form').hidden=true;$('f-open').hidden=false}
 $('f-open').onclick=function(){$('form').hidden=false;$('f-open').hidden=true;$('form').scrollIntoView({behavior:'smooth'})};
 function draw(){var L=$('list');L.textContent='';
   if(!P.length){L.appendChild(mk('div','k','अभी कोई जगह सेव नहीं है। नीचे से पहली जगह जोड़ें।')).style.marginTop='12px';return}

@@ -52,7 +52,7 @@
     ],
     visiting: [
       ['name', 'आपका नाम', 'text', 60],
-      ['business', 'व्यवसाय / दुकान का नाम', 'text', 80],
+      ['business', 'बिज़नेस का नाम', 'text', 80],
       ['industry', 'व्यवसाय का प्रकार (Industry)', 'select', 30],
       ['industry_other', 'अपना व्यवसाय लिखें', 'text', 40],
       ['designation', 'पद', 'text', 60],
@@ -112,7 +112,7 @@
       sample: { heading: '🍼 नामकरण संस्कार', bride: 'नन्हा आरव', bride_parents: 'सुपुत्र श्री अमित एवं श्रीमती नेहा', message: 'हमारे नन्हे मेहमान के नामकरण पर आशीर्वाद देने पधारें।' } },
     puja: { name: 'पूजा / कथा', presets: ['कलश यात्रा', 'कथा', 'आरती', 'भंडारा'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'कार्यक्रम का नाम (जैसे श्री सत्यनारायण कथा)', bride_parents: 'आयोजक परिवार', date: 'कार्यक्रम की तारीख', venue: 'स्थल का नाम', message: 'बुलावा संदेश' },
       sample: { heading: '॥ जय श्री राम ॥', bride: 'श्री सत्यनारायण कथा', bride_parents: 'आयोजक: श्री रमेश शर्मा परिवार', message: 'कथा श्रवण और प्रसाद ग्रहण करने पधारें।' } },
-    opening: { name: 'उद्घाटन', presets: ['रिबन कटिंग', 'पूजा', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'दुकान / संस्था का नाम', bride_parents: 'विवरण (जैसे "शुभ उद्घाटन")', date: 'उद्घाटन की तारीख', venue: 'दुकान का नाम / स्थल', address: 'पता', message: 'बुलावा संदेश' },
+    opening: { name: 'उद्घाटन', presets: ['रिबन कटिंग', 'पूजा', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'बिज़नेस / संस्था का नाम', bride_parents: 'विवरण (जैसे "शुभ उद्घाटन")', date: 'उद्घाटन की तारीख', venue: 'बिज़नेस का नाम / स्थल', address: 'पता', message: 'बुलावा संदेश' },
       sample: { heading: '॥ शुभ उद्घाटन ॥', bride: 'शर्मा इलेक्ट्रॉनिक्स', bride_parents: 'हमारे नए शोरूम का उद्घाटन', message: 'आप सभी सादर आमंत्रित हैं।' } },
     terahvi: { name: 'तेरहवीं / रस्म पगड़ी / शोक सभा', presets: ['पाठ / भजन', 'रस्म पगड़ी', 'भोज'], hide: ['groom', 'groom_parents'], labels: { heading: 'सबसे ऊपर की पंक्ति', bride: 'स्वर्गीय का नाम', bride_parents: 'परिचय (जैसे "आयु 78 वर्ष")', date: 'कार्यक्रम की तारीख', time: 'समय', venue: 'स्थल का नाम', address: 'स्थल का पता', message: 'श्रद्धांजलि संदेश' },
       sample: { heading: '॥ श्रद्धांजलि सभा ॥', bride: 'स्वर्गीय श्री रामप्रकाश शर्मा', bride_parents: 'जन्म 1949 · देहावसान 2026', message: 'ईश्वर उनकी आत्मा को शांति दें। तेरहवीं एवं रस्म पगड़ी में पधारकर श्रद्धा-सुमन अर्पित करें।' } },
@@ -304,7 +304,7 @@
   }
 
   /* Tolerant normaliser: whatever is stored, the renderer only sees this safe shape. */
-  var SVI = [[/repair|रिपेयर|मरम्मत|service|सर्विस|fix/i, '🛠️'], [/deliver|डिलीवरी|transport|ट्रांसपोर्ट|shipping|supply|सप्लाई/i, '🚚'], [/wholesale|थोक|bulk|trade|ट्रेड/i, '📦'], [/sale|बिक्री|buy|shop|दुकान|retail/i, '🛒'], [/design|डिज़ाइन|print|प्रिंट/i, '🎨'], [/consult|सलाह|advice|training|class|कोचिंग|शिक्षा/i, '🎓'], [/install|फिटिंग|इंस्टॉल|construction|निर्माण/i, '🏗️'], [/food|खाना|catering|कैटरिंग|restaurant|होटल/i, '🍽️'], [/medic|दवा|health|हेल्थ|clinic/i, '💊'], [/car|गाड़ी|taxi|टैक्सी|vehicle/i, '🚗'], [/home|घर|property|प्रॉपर्टी|land|ज़मीन/i, '🏠'], [/online|web|app|software|digital|डिजिटल/i, '💻'], [/charcoal|कोयला|wood|लकड़ी|coal/i, '🔥']], SVD = ['⭐', '✅', '💼', '📌', '🎯', '🌟'];
+  var SVI = [[/repair|रिपेयर|मरम्मत|service|सर्विस|fix/i, '🛠️'], [/deliver|डिलीवरी|transport|ट्रांसपोर्ट|shipping|supply|सप्लाई/i, '🚚'], [/wholesale|थोक|bulk|trade|ट्रेड/i, '📦'], [/sale|बिक्री|buy|shop|दुकान|बिज़नेस|retail/i, '🛒'], [/design|डिज़ाइन|print|प्रिंट/i, '🎨'], [/consult|सलाह|advice|training|class|कोचिंग|शिक्षा/i, '🎓'], [/install|फिटिंग|इंस्टॉल|construction|निर्माण/i, '🏗️'], [/food|खाना|catering|कैटरिंग|restaurant|होटल/i, '🍽️'], [/medic|दवा|health|हेल्थ|clinic/i, '💊'], [/car|गाड़ी|taxi|टैक्सी|vehicle/i, '🚗'], [/home|घर|property|प्रॉपर्टी|land|ज़मीन/i, '🏠'], [/online|web|app|software|digital|डिजिटल/i, '💻'], [/charcoal|कोयला|wood|लकड़ी|coal/i, '🔥']], SVD = ['⭐', '✅', '💼', '📌', '🎯', '🌟'];
   function svIcon(name, i) { for (var k = 0; k < SVI.length; k++) if (SVI[k][0].test(name)) return SVI[k][1]; return SVD[i % SVD.length]; }
   function waveEl() { var d = document.createElement('div'); d.className = 'ws-wave'; d.innerHTML = '<svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20c60 30 120 30 200 10s140-20 200 5v5H0z" fill="var(--bg)"/></svg>'; return d; }
   function svParts(x) { x = String(x || ''); var i = x.indexOf('|'); return i < 0 ? [x.trim(), ''] : [x.slice(0, i).trim(), x.slice(i + 1).trim()]; }

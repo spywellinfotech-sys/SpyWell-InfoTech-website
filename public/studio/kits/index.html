@@ -36,11 +36,11 @@
   var P = function () { return document.getElementById('pane'); };
   function home() {
     var s = D.stats;
-    P().innerHTML = '<div class="tiles" style="margin-top:12px">' + [['kits', 'कुल किट बने'], ['in_stock', 'गोदाम में'], ['at_retail', 'दुकानों पर'], ['sold', 'बिके किट'], ['online_sold', 'ऑनलाइन बिके'], ['offline_sold', 'दुकान पर बिके'],
-      ['cards_active', 'चालू कार्ड'], ['customers', 'नए ग्राहक (चालू)'], ['self', 'ग्राहक ने खुद चालू किए'], ['assisted', 'दुकान पर चालू'], ['pending', 'भुगतान बाकी'], ['failed', 'रुके / जाँच'], ['revenue', 'एक्टिवेशन कमाई'], ['margin_due', 'मार्जिन देना बाकी']]
+    P().innerHTML = '<div class="tiles" style="margin-top:12px">' + [['kits', 'कुल किट बने'], ['in_stock', 'गोदाम में'], ['at_retail', 'रिटेलर पर'], ['sold', 'बिके किट'], ['online_sold', 'ऑनलाइन बिके'], ['offline_sold', 'रिटेलर पर बिके'],
+      ['cards_active', 'चालू कार्ड'], ['customers', 'नए ग्राहक (चालू)'], ['self', 'ग्राहक ने खुद चालू किए'], ['assisted', 'रिटेलर पर चालू'], ['pending', 'भुगतान बाकी'], ['failed', 'रुके / जाँच'], ['revenue', 'एक्टिवेशन कमाई'], ['margin_due', 'मार्जिन देना बाकी']]
       .map(function (x) { var v = s[x[0]]; return '<div class="tile"><b>' + (x[0] === 'revenue' || x[0] === 'margin_due' ? inr(v) : v) + '</b><small>' + x[1] + '</small></div>'; }).join('') + '</div>' +
       '<div class="card"><h2>' + ic('shield') + 'कैसे काम करता है</h2><ol class="steps"><li>"बैच बनाएँ" से किट और हर कार्ड/स्टिकर के स्थायी QR बनते हैं; प्रिंट शीट प्रिंटर को दें।</li><li>"स्टॉक बाँटें" से किट रिटेलर (रीसेलर) को दें, या ऑनलाइन बिक्री दर्ज करें।</li>' +
-      '<li>ग्राहक QR स्कैन करता है या दुकानदार भुगतान लिंक बनाता है; भुगतान सर्वर पर पक्का होते ही कार्ड चालू।</li><li>वेबसाइट के PVC/NFC ऑर्डर (जब नाम वाली छपाई बंद हो): "ऑनलाइन ऑर्डर पर किट" में स्टॉक का किट जोड़कर भेजें।</li><li>टेस्ट किट हमेशा चलते हैं; असली किट तभी चलेंगे जब "ग्राहक के लिए चालू" ऑन हो।</li></ol></div>';
+      '<li>ग्राहक QR स्कैन करता है या बिज़नेस वाले भुगतान लिंक बनाता है; भुगतान सर्वर पर पक्का होते ही कार्ड चालू।</li><li>वेबसाइट के PVC/NFC ऑर्डर (जब नाम वाली छपाई बंद हो): "ऑनलाइन ऑर्डर पर किट" में स्टॉक का किट जोड़कर भेजें।</li><li>टेस्ट किट हमेशा चलते हैं; असली किट तभी चलेंगे जब "ग्राहक के लिए चालू" ऑन हो।</li></ol></div>';
     if (D.bulk_wait > 0) {
       var bw = document.createElement('div'); bw.className = 'card'; bw.style.borderColor = '#f5c2c4';
       bw.innerHTML = '<h2>' + ic('alert') + D.bulk_wait + ' रीसेलर किट ऑर्डर पर किट देना बाकी</h2><p class="mut">भुगतान हो चुका है। स्टॉक से किट दें, फिर कूरियर भरें।</p><button class="btn" id="gob">' + ic('box') + 'ऑर्डर देखें</button>';
@@ -213,7 +213,7 @@
   function acts() {
     var a = D.acts;
     P().innerHTML = '<div class="card"><h2>' + ic('rupee') + 'एक्टिवेशन</h2>' + (a.length ? '<div class="scroll"><table class="tb"><tr><th>कोड</th><th>ग्राहक</th><th>रकम</th><th>स्थिति</th><th></th></tr>' + a.map(function (x) {
-      return '<tr><td>' + esc(x.code) + (x.test ? ' <span class="pill o">टेस्ट</span>' : '') + '<br><small class="mut">' + esc(x.kit) + ' · ' + (x.src === 'SELF' ? 'खुद' : 'दुकान: ' + esc(x.retailer || '')) + '</small></td><td>' + esc(x.name) + '<br><small class="mut">' + esc(x.mobile) + '</small></td><td>' + inr(x.total) + '</td><td>' + esc(x.status) + (x.err ? '<br><small class="mut">' + esc(x.err) + '</small>' : '') + '</td>' +
+      return '<tr><td>' + esc(x.code) + (x.test ? ' <span class="pill o">टेस्ट</span>' : '') + '<br><small class="mut">' + esc(x.kit) + ' · ' + (x.src === 'SELF' ? 'खुद' : 'बिज़नेस: ' + esc(x.retailer || '')) + '</small></td><td>' + esc(x.name) + '<br><small class="mut">' + esc(x.mobile) + '</small></td><td>' + inr(x.total) + '</td><td>' + esc(x.status) + (x.err ? '<br><small class="mut">' + esc(x.err) + '</small>' : '') + '</td>' +
         '<td>' + (['ACTIVE', 'PAID', 'CONFLICT'].indexOf(x.status) >= 0 ? '<button class="btn sm ghost" data-rf="' + esc(x.code) + '">रिफ़ंड दर्ज</button>' : '') + '</td></tr>'; }).join('') + '</table></div>' : '<p class="mut">अभी कोई एक्टिवेशन नहीं।</p>') +
       '<p class="mut">रिफ़ंड: पहले Razorpay में पैसा लौटाएँ, फिर यहाँ दर्ज करें। कार्ड फिर से बंद हो जाएगा और मार्जिन कट जाएगा।</p></div>';
     P().querySelectorAll('[data-rf]').forEach(function (b) { b.onclick = async function () { var n = prompt('Razorpay में रिफ़ंड कर दिया? नोट लिखें (जैसे रिफ़ंड ID)'); if (!n) return; var r = await K.rpc('lc_kit_admin_refund', { p_code: b.getAttribute('data-rf'), p_note: n }); K.toast(r && r.ok ? 'रिफ़ंड दर्ज' : K.err(r)); load(); }; });

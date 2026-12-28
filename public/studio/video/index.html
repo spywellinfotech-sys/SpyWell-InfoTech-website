@@ -30,7 +30,7 @@ input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10
 </style>
 </head>
 <script src="/studio/dp/tabs.js?v=1" defer></script><body>
-<div class="top"><a href="/studio/" aria-label="back">‹</a><h1>दुकान का वीडियो</h1></div>
+<div class="top"><a href="/studio/" aria-label="back">‹</a><h1>बिज़नेस वीडियो</h1></div>
 <main>
  <div class="card pv"><canvas id="cv" width="1080" height="1920"></canvas><div class="k" style="margin-top:6px">प्रीव्यू · 18 सेकंड · WhatsApp स्टेटस साइज़</div>
   <button class="go" id="go" type="button">🎬 वीडियो बनाएँ — फ़्री</button>
@@ -40,7 +40,7 @@ input,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10
  <div class="card">
   <b style="font-size:16px">1. थीम चुनें</b><div class="chips" id="themes" style="margin-top:8px"></div>
   <b style="display:block;font-size:16px;margin-top:16px">2. जानकारी</b><div class="k" id="pref">आपके LiveCard से अपने-आप भरी गई है — बदल सकते हैं</div>
-  <label>दुकान / बिज़नेस का नाम</label><input id="f_name" maxlength="40">
+  <label>बिज़नेस का नाम</label><input id="f_name" maxlength="40">
   <label>एक लाइन (टैगलाइन)</label><input id="f_tag" maxlength="60">
   <label>पता / शहर</label><input id="f_addr" maxlength="60">
   <label>3 चीज़ें जो आप बेचते / करते हैं</label><div class="row3"><input id="f_i1" maxlength="26"><input id="f_i2" maxlength="26"><input id="f_i3" maxlength="26"></div>
@@ -65,7 +65,7 @@ var TH={
  holi:{n:'🎨 होली',e:'🎨',h:'होली स्पेशल',g:['#130726','#2e1065','#1e3a8a'],c:['#9333ea','#06b6d4','#ec4899'],ac:'#fef08a',ac2:'#22c55e',deco:'colors'},
  sale:{n:'🛍️ मेगा सेल',e:'🛍️',h:'मेगा सेल',g:['#03140c','#064e3b','#065f46'],c:['#047857','#16a34a','#facc15'],ac:'#fef08a',ac2:'#f97316',deco:'tags'},
  business:{n:'✨ प्रीमियम',e:'✨',h:'स्पेशल ऑफ़र',g:['#0b0b0f','#1c1917','#292524'],c:['#78350f','#b45309','#fbbf24'],ac:'#fcd34d',ac2:'#d97706',deco:'gold'}};
-var T='newyear',F={name:'आपकी दुकान',tag:'भरोसे का नाम',addr:'',i1:'',i2:'',i3:'',oh:'',ob:'20%',os:'छूट',ov:'सिर्फ़ इस हफ़्ते',ph:''},LINK='https://livecard.in',PHOTO=null,LOGO=null,QR=null;
+var T='newyear',F={name:'आपका बिज़नेस',tag:'भरोसे का नाम',addr:'',i1:'',i2:'',i3:'',oh:'',ob:'20%',os:'छूट',ov:'सिर्फ़ इस हफ़्ते',ph:''},LINK='https://livecard.in',PHOTO=null,LOGO=null,QR=null;
 function $(i){return document.getElementById(i)}
 function img(src){return new Promise(function(r){if(!src)return r(null);var i=new Image();i.crossOrigin='anonymous';i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=src})}
 img('/studio/lc-push-icon.png').then(function(i){LOGO=i});

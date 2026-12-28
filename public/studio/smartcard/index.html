@@ -107,7 +107,7 @@ function orderForm(){var p=P[SEL.slug]||{price:0,name:''};var c=h('div',{class:'
   [['name',T('Name','नाम')],['designation',T('Designation','पद')],['business',T('Business name','बिज़नेस का नाम')],['phone',T('Mobile','मोबाइल')],['email',T('Email (optional)','ईमेल (ज़रूरी नहीं)')]].forEach(function(z){var i=h('input',{maxlength:'60',placeholder:z[1]});i.value=SEL.card[z[0]]||'';i.oninput=function(){SEL.card[z[0]]=i.value;pvb.textContent='';preview(pvb)};c.appendChild(i);i.style.marginTop='6px'});
   var c2=h('div',{class:'c'});app.appendChild(c2);c2.appendChild(h('label',{style:'margin-top:0',text:T('4. Delivery address','4. डिलीवरी का पता')}));
   var nm=h('input',{placeholder:T('Receiver name','लेने वाले का नाम')});nm.value=SEL.card.name||'';var ph=h('input',{type:'tel',maxlength:'13',placeholder:T('Mobile for delivery','डिलीवरी के लिए मोबाइल')});ph.value=SEL.card.phone||'';
-  var ad=h('textarea',{placeholder:T('House / shop no., street, area, city, state','मकान/दुकान नं., गली, इलाका, शहर, राज्य')});var pin=h('input',{type:'tel',maxlength:'6',placeholder:T('PIN code','पिन कोड')});
+  var ad=h('textarea',{placeholder:T('House / business no., street, area, city, state','मकान/ऑफ़िस नं., गली, इलाका, शहर, राज्य')});var pin=h('input',{type:'tel',maxlength:'6',placeholder:T('PIN code','पिन कोड')});
   [nm,ph,ad,pin].forEach(function(e){e.style.marginTop='6px';c2.appendChild(e)});
   c2.appendChild(h('label',{text:T('Quantity','संख्या')}));var qt=h('select',{});[1,2,3,5,10].forEach(function(n){qt.appendChild(h('option',{value:n,text:n+' '+T('card(s)','कार्ड')}))});qt.value=SEL.qty;c2.appendChild(qt);
   c2.appendChild(h('label',{text:T('Delivery','डिलीवरी')}));var sp=h('div',{class:'ship'});c2.appendChild(sp);var SH=CAT.ship||{};

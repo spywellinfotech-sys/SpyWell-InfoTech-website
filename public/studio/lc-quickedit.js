@@ -96,7 +96,7 @@
     ['base', 10, '👤 नाम और मोबाइल', 'base'],
     ['photo', 10, '🤳 आपकी फ़ोटो', 'img'],
     ['logo', 7, '🏷️ लोगो', 'img'],
-    ['business', 8, '🏪 दुकान / कंपनी का नाम', 'f'],
+    ['business', 8, '🏪 बिज़नेस / कंपनी का नाम', 'f'],
     ['designation', 3, '💼 पद', 'f'],
     ['email', 5, '📧 ईमेल', 'f'],
     ['address', 5, '📍 पता', 'f'],
@@ -117,7 +117,7 @@
     ['gallery', 4, '🖼️ वेबसाइट की फ़ोटो', 'gal']
   ];
   var SOCIAL = { facebook: 1, instagram: 1, youtube: 1, linkedin: 1 };
-  /* professional card (style.kind portfolio/student): same weights, portfolio items in place of shop items */
+  /* professional card (style.kind portfolio/student): same weights, portfolio items in place of business items */
   var PRO_DONE = {
     business: ['skills', 8, '🧠 स्किल्स', 'f'],
     dealsin: ['experience', 5, '💼 अनुभव', 'f'],
@@ -309,7 +309,7 @@
     var hoursSel = null, galCard = null, lists = {}, det = null;
     if (type === 'visiting') {
       var kc = card('🧭 यह कार्ड किसके लिए है?'), krow = el('div', 'display:flex;gap:10px'), kbs = {};
-      [['', '🏪', 'बिज़नेस / दुकान', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा']].forEach(function (x) {
+      [['', '🏪', 'बिज़नेस', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा']].forEach(function (x) {
         var b = btn('flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px;border-radius:14px;text-align:center', '');
         b.appendChild(el('span', 'font-size:24px;line-height:1', x[1])); b.appendChild(el('span', 'font-weight:800;font-size:14.5px', x[2])); b.appendChild(el('span', 'font-size:12px;font-weight:700;opacity:.85', x[3]));
         b.onclick = function () { var nk = x[0] ? (kind0 || 'portfolio') : ''; if (nk === curKind) return; curKind = nk; dirty = true; kindPaint(); try { meterUpd(); } catch (e) { } };
@@ -525,7 +525,7 @@
       ta.oninput = function () { dirty = true; }; c.appendChild(ta); lists[key] = [ta, max];
     }
     if (type === 'visiting') {
-      listBox('services', '🛠️ सेवाएँ / प्रोडक्ट', 'हर लाइन में एक, जैसे: CCTV लगाना | ₹999 से', (R().MAX_SERVICES || 12), ['🚀 मेरे प्रोजेक्ट / काम', 'हर लाइन में एक, जैसे: ABC शॉप की वेबसाइट बनाई']);
+      listBox('services', '🛠️ सेवाएँ / प्रोडक्ट', 'हर लाइन में एक, जैसे: CCTV लगाना | ₹999 से', (R().MAX_SERVICES || 12), ['🚀 मेरे प्रोजेक्ट / काम', 'हर लाइन में एक, जैसे: ABC स्टोर की वेबसाइट बनाई']);
       listBox('highlights', '✨ ख़ास बातें', 'हर लाइन में एक, जैसे: होम डिलीवरी', (R().MAX_HIGH || 8), ['✨ मेरी खूबियाँ', 'हर लाइन में एक, जैसे: समय पर काम पूरा']);
     }
     if (type === 'invitation') {

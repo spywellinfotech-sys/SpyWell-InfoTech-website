@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>नौकरी (Jobs) – नौकरी दें या खोजें | LiveCard</title>
-<meta name="description" content="LiveCard Jobs: दुकानें और बिज़नेस फ़्री में नौकरी पोस्ट करें, नौकरी ढूँढने वाले एक टैप में आवेदन करें। Free local job posts and applications.">
+<meta name="description" content="LiveCard Jobs: बिज़नेस फ़्री में नौकरी पोस्ट करें, नौकरी ढूँढने वाले एक टैप में आवेदन करें। Free local job posts and applications.">
 <meta name="robots" content="noindex"><link rel="canonical" href="https://livecard.in/studio/jobs/">
 <meta property="og:title" content="LiveCard Jobs – नौकरी दें या खोजें"><meta property="og:description" content="फ़्री में नौकरी पोस्ट करें और आवेदन करें।"><meta property="og:image" content="https://livecard.in/og.jpg">
 <link rel="icon" href="/dyname/logo.png">
@@ -32,7 +32,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);borde
 <div class="wrap">
 
 <section id="t-find">
- <div class="card hero"><b>फ़्री लोकल नौकरियाँ</b><div class="k">दुकानें और बिज़नेस यहाँ नौकरी डालते हैं। आपकी प्रोफ़ाइल और कार्ड के साथ एक टैप में आवेदन करें।</div></div>
+ <div class="card hero"><b>फ़्री लोकल नौकरियाँ</b><div class="k">बिज़नेस यहाँ नौकरी डालते हैं। आपकी प्रोफ़ाइल और कार्ड के साथ एक टैप में आवेदन करें।</div></div>
  <div class="row"><input id="f-q" placeholder="काम / पद (जैसे सेल्समैन, अकाउंटेंट)"><input id="f-c" placeholder="शहर"></div>
  <select id="f-t" style="margin-top:8px"><option value="">सभी तरह की नौकरी</option><option value="full">फ़ुल-टाइम</option><option value="part">पार्ट-टाइम</option><option value="intern">इंटर्नशिप</option><option value="contract">कॉन्ट्रैक्ट</option><option value="work_from_home">घर से काम</option></select>
  <div id="f-list"></div>
@@ -157,12 +157,12 @@ async function jobForm(j){await myCards();j=j||{};var biz=CARDS.find(function(d)
   var opts=CARDS.map(function(d){var f=(d.content_json&&d.content_json.fields)||{};return '<option value="'+d.id+'">'+esc(f.business||f.name||d.title||'कार्ड')+'</option>'}).join('');
   var s=sheet('<h2>'+(j.id?'नौकरी बदलें':'📢 नई नौकरी पोस्ट करें')+'</h2>'+
    '<label>पद / काम</label><input id="j-t" maxlength="80" placeholder="जैसे काउंटर सेल्समैन" value="'+esc(j.title||'')+'">'+
-   '<div class="row"><div><label>कंपनी / दुकान</label><input id="j-co" maxlength="80" value="'+esc(j.company||bf.business||bf.name||'')+'"></div><div><label>शहर</label><input id="j-ci" maxlength="60" value="'+esc(j.city||bf.city||'')+'"></div></div>'+
+   '<div class="row"><div><label>कंपनी / बिज़नेस</label><input id="j-co" maxlength="80" value="'+esc(j.company||bf.business||bf.name||'')+'"></div><div><label>शहर</label><input id="j-ci" maxlength="60" value="'+esc(j.city||bf.city||'')+'"></div></div>'+
    '<div class="row"><div><label>नौकरी का प्रकार</label><select id="j-ty">'+Object.keys(JT).map(function(k){return '<option value="'+k+'"'+(j.job_type===k?' selected':'')+'>'+JT[k]+'</option>'}).join('')+'</select></div><div><label>अनुभव</label><input id="j-ex" maxlength="40" placeholder="फ़्रेशर / 1-2 साल" value="'+esc(j.experience||'')+'"></div></div>'+
    '<div class="row"><div><label>सैलरी कम से कम (₹/माह)</label><input id="j-s1" inputmode="numeric" value="'+(j.salary_min||'')+'"></div><div><label>ज़्यादा से ज़्यादा</label><input id="j-s2" inputmode="numeric" value="'+(j.salary_max||'')+'"></div></div>'+
    '<label>ज़रूरी स्किल</label><input id="j-sk" maxlength="200" value="'+esc(j.skills||'')+'">'+
    '<label>काम का विवरण</label><textarea id="j-de" maxlength="2000" placeholder="काम का समय, ज़िम्मेदारियाँ, सुविधाएँ…">'+esc(j.description||'')+'</textarea>'+
-   (CARDS.length?'<label>आपका बिज़नेस कार्ड (उम्मीदवार देख सकेंगे)</label><select id="j-ca"><option value="">— कोई नहीं —</option>'+opts+'</select>':'')+
+   (CARDS.length?'<label>आपके बिज़नेस कार्ड (उम्मीदवार देख सकेंगे)</label><select id="j-ca"><option value="">— कोई नहीं —</option>'+opts+'</select>':'')+
    '<button class="btn w" id="j-go">'+(j.id?'💾 सेव करें':'📢 पोस्ट करें (फ़्री)')+'</button><div class="err" id="j-er"></div><button class="btn r w" id="j-x">रद्द करें</button>');
   var ca=s.querySelector('#j-ca');if(ca)ca.value=j.design_id||(biz?biz.id:'');s.querySelector('#j-x').onclick=function(){s.remove()};
   s.querySelector('#j-go').onclick=async function(){var g=function(i){return s.querySelector(i).value.trim()},n=function(i){var v=parseInt(g(i).replace(/\D/g,''));return isNaN(v)?null:v},er=s.querySelector('#j-er');er.textContent='';
@@ -191,7 +191,7 @@ async function offer(t){if(!MYJOBS.length){var r0=await sb.from('lc_jobs').selec
   await myCards();var bz=(CARDS.find(function(d){return d.status==='published'})||{});var bzn=((bz.content_json&&bz.content_json.fields)||{}).business||'';
   var s=sheet('<h2>💼 ऑफ़र: '+esc(t.name)+'</h2><div class="k">'+esc(t.role)+', '+esc(t.city)+'</div>'+(MYJOBS.length?'<label>किस नौकरी के लिए</label><select id="o-j"><option value="">— सामान्य ऑफ़र —</option>'+MYJOBS.filter(function(j){return j.status==='open'}).map(function(j){return '<option value="'+j.id+'">'+esc(j.title)+'</option>'}).join('')+'</select>':'')+
     '<label>संदेश</label><textarea id="o-m" maxlength="800">नमस्ते '+esc(t.name)+' जी, '+(bzn?esc(bzn)+' में ':'हमारे यहाँ ')+esc(t.role)+' के काम के लिए आपकी ज़रूरत है। रुचि हो तो बताइए, हमारा कार्ड देखकर संपर्क करें।</textarea>'+
-    '<div class="k">उम्मीदवार को आपका बिज़नेस कार्ड दिखेगा ताकि वह आपसे संपर्क कर सके।</div><button class="btn w" id="o-go">📨 ऑफ़र भेजें</button><div class="err" id="o-er"></div><button class="btn r w" id="o-x">रद्द करें</button>');
+    '<div class="k">उम्मीदवार को आपके बिज़नेस कार्ड दिखेगा ताकि वह आपसे संपर्क कर सके।</div><button class="btn w" id="o-go">📨 ऑफ़र भेजें</button><div class="err" id="o-er"></div><button class="btn r w" id="o-x">रद्द करें</button>');
   s.querySelector('#o-x').onclick=function(){s.remove()};
   s.querySelector('#o-go').onclick=async function(){var m=s.querySelector('#o-m').value.trim(),oj=s.querySelector('#o-j');if(m.length<5){s.querySelector('#o-er').textContent='संदेश लिखें';return}this.disabled=true;
     var r=await sb.from('lc_job_offers').insert({to_user:t.user_id,job_id:oj&&oj.value?oj.value:null,message:m});this.disabled=false;if(r.error){s.querySelector('#o-er').textContent=err(r.error);return}

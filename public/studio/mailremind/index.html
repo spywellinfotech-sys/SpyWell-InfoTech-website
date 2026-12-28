@@ -37,7 +37,7 @@ input{width:100%;padding:10px;border:1px solid #d6d9e0;border-radius:10px;font:i
 (function(){
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
 var app=document.getElementById('app');
-var L={base:'नाम/मोबाइल',photo:'फ़ोटो',logo:'लोगो',business:'दुकान का नाम',skills:'स्किल्स',about:'बारे में',maplink:'लोकेशन',services:'सेवाएँ',email:'ईमेल',address:'पता',dealsin:'Deals in',experience:'अनुभव',gallery:'गैलरी',city:'शहर',designation:'पद',hours:'समय',education:'पढ़ाई',facebook:'Facebook',instagram:'Instagram',state:'राज्य',pin:'पिन',youtube:'YouTube',linkedin:'LinkedIn',gbiz:'Google रिव्यू',website:'वेबसाइट'};
+var L={base:'नाम/मोबाइल',photo:'फ़ोटो',logo:'लोगो',business:'बिज़नेस का नाम',skills:'स्किल्स',about:'बारे में',maplink:'लोकेशन',services:'सेवाएँ',email:'ईमेल',address:'पता',dealsin:'Deals in',experience:'अनुभव',gallery:'गैलरी',city:'शहर',designation:'पद',hours:'समय',education:'पढ़ाई',facebook:'Facebook',instagram:'Instagram',state:'राज्य',pin:'पिन',youtube:'YouTube',linkedin:'LinkedIn',gbiz:'Google रिव्यू',website:'वेबसाइट'};
 function h(t,p,k){var e=document.createElement(t);for(var a in p||{}){if(a==='class')e.className=p[a];else if(a==='text')e.textContent=p[a];else if(a.slice(0,2)==='on')e[a]=p[a];else if(p[a]!=null)e.setAttribute(a,p[a])}(k||[]).forEach(function(c){if(c)e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
 function dt(x){return x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'}):''}
 function say(t,bad){app.textContent='';app.appendChild(h('div',{class:'c'+(bad?' msg bad':''),text:t}))}

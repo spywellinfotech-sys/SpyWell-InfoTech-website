@@ -41,7 +41,7 @@ input:focus{outline:none;border-color:#ED1C24}
  <form id="fm" novalidate autocomplete="on">
  <label for="n"><i>⭐</i> आपका नाम <small>· Your name</small></label><input id="n" name="name" maxlength="80" autocomplete="name" required>
  <label for="m"><i>⭐</i> मोबाइल नंबर (WhatsApp) <small>· Mobile</small></label><input id="m" name="tel" type="tel" inputmode="numeric" maxlength="14" placeholder="98765 43210" autocomplete="tel" required>
- <label for="b"><i>⭐</i> कारोबार / दुकान का नाम <small>· Business</small></label><input id="b" name="organization" maxlength="100" placeholder="जैसे: शर्मा मोबाइल शॉप" autocomplete="organization">
+ <label for="b"><i>⭐</i> बिज़नेस का नाम <small>· Business</small></label><input id="b" name="organization" maxlength="100" placeholder="जैसे: शर्मा मोबाइल स्टोर" autocomplete="organization">
  <label for="ci">शहर <small>· City (optional)</small></label><input id="ci" name="city" maxlength="60" autocomplete="address-level2">
  <div class="hp" aria-hidden="true"><label for="wb">Website</label><input id="wb" name="website" tabindex="-1" autocomplete="off"></div>
  <div class="err" id="er" role="alert"></div>
@@ -81,7 +81,7 @@ $('fm').addEventListener('submit',async function(ev){ev.preventDefault();var er=
  var nm=$('n').value.trim(),mb=n10($('m').value),bz=$('b').value.trim(),ci=$('ci').value.trim();
  if(!nm){er.textContent='अपना नाम लिखें। · Enter your name.';$('n').focus();return}
  if(!/^[6-9][0-9]{9}$/.test(mb)){er.textContent='सही 10 अंक का मोबाइल नंबर डालें। · Enter a valid 10-digit mobile.';$('m').focus();return}
- if(!bz){er.textContent='कारोबार या दुकान का नाम लिखें। · Enter your business.';$('b').focus();return}
+ if(!bz){er.textContent='बिज़नेस का नाम लिखें। · Enter your business.';$('b').focus();return}
  var g=$('go');g.disabled=true;g.textContent='⏳ भेज रहे हैं…';
  var hp=$('wb').value;if(Date.now()-T0<2500&&!hp)hp='fast';
  try{var r=await fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/studio_card_request',{method:'POST',headers:{apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d','Content-Type':'application/json'},
