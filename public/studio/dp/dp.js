@@ -507,7 +507,7 @@
     /* 28 Dec 2026 (जनप्रतिनिधि पैक): supporter's post: representative in the box, the supporter's name on a ribbon above it */
     if (w.by && !spec.brand) { var bt = String(w.by).slice(0, 60), bf = (tall ? 30 : 26) * s; c.font = '700 ' + bf + 'px ' + BF; var bw = Math.min(fw - 60 * s, c.measureText(bt).width + 56 * s), bh = bf * 1.75, bx = fx + 30 * s, by = fy - bh * 0.62;
       c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 16 * s; c.fillStyle = th.acc; rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.shadowColor = 'transparent';
-      var bq = fit(c, bt, bw - 48 * s, 1, bf, 18 * s, BF, '700'); c.font = '700 ' + bq.f + 'px ' + BF; c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText(bq.L[0], bx + 24 * s, by + bh / 2 + bq.f * 0.36); }
+      var bq = fit(c, bt, bw - 48 * s, 1, bf, 18 * s, BF, '700'); c.font = '700 ' + bq.f + 'px ' + BF; var ah = String(th.acc || '#c4161c').replace('#', ''), al = ah.length === 6 ? (0.2126 * parseInt(ah.slice(0, 2), 16) + 0.7152 * parseInt(ah.slice(2, 4), 16) + 0.0722 * parseInt(ah.slice(4, 6), 16)) / 255 : 0; c.fillStyle = al > 0.6 ? '#1d1d26' : '#ffffff'; c.textAlign = 'left'; c.fillText(bq.L[0], bx + 24 * s, by + bh / 2 + bq.f * 0.36); }
     c.restore();
     if (tall) { c.save(); c.globalAlpha = cl(p); c.textAlign = 'center'; c.font = '500 ' + 26 * s + 'px ' + BF; c.fillStyle = th.light ? hexA(th.ink, 0.7) : 'rgba(255,255,255,.75)'; c.fillText('LiveCard से बनाएँ अपना डिजिटल कार्ड · livecard.in', W / 2, H - 58 * s); c.restore(); }
   }

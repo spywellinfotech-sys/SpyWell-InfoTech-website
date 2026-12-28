@@ -650,7 +650,7 @@
       ['services', 'highlights'].forEach(function (k) { if (!lists[k]) return; var a = lists[k][0].value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, lists[k][1]); if (a.length) C[k] = a; else delete C[k]; });
       if (lists.events) { var ev = lists.events.filter(function (e) { return (e.title || '').trim() || e.date; }).map(function (e) { return { title: (e.title || '').trim(), date: e.date || '', time: e.time || '', place: (e.place || '').trim() }; }); if (ev.length) C.events = ev; else delete C.events; }
       if (type === 'visiting' && C.fields.mobile && !C.fields.whatsapp) C.fields.whatsapp = C.fields.mobile;
-      if (type === 'visiting') { if (curKind) C.style.kind = curKind; else delete C.style.kind; if (curKind === 'neta' && !C.fields.industry) C.fields.industry = 'govt'; }
+      if (type === 'visiting') { if (curKind) C.style.kind = curKind; else delete C.style.kind; if (curKind === 'neta' && !C.fields.industry) C.fields.industry = 'govt'; if (curKind === 'neta' && kind0 !== 'neta' && C.style.site === undefined) C.style.site = true; }
       /* one font, automatic size: clear old manual choices */
       ['font', 'nameFont', 'size', 'weight'].forEach(function (k) { delete C.style[k]; });
       sv.disabled = true; sv.textContent = T('⏳ सेव हो रहा है…');
