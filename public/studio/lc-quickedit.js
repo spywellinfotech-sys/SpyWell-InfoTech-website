@@ -29,6 +29,7 @@
     if (REQ[type] && REQ[type][k]) return 1;
     if (type !== 'visiting' || window.__lcAdm === true || !REQ_MORE[k]) return 0;
     if ((kind === 'portfolio' || kind === 'student') && (k === 'business' || k === 'dealsin')) return 0;
+    if (kind === 'neta' && k === 'dealsin') return 0;
     return 1;
   }
   var MAINPH = { visiting: ['photo', 'logo'], invitation: ['couple'] };
@@ -47,6 +48,40 @@
     ['pink', 'गुलाबी', { bg: '#fff5f8', fg: '#3b1426', ac: '#db2777' }],
     ['navy', 'गहरा नीला', { bg: '#0f1b33', fg: '#eef2ff', ac: '#f5b301' }]
   ];
+  /* 28 Dec 2026 (John: "Card banate samay पद ki list honi chaahiye", "Proprietor, manager engineer etc", "Student researchers"):
+     a searchable list for the पद (designation) box; picking fills the box, "अन्य (खुद लिखें)" keeps free typing. Existing text is never changed. */
+  var DESIG = {
+    biz: [['Proprietor', 'प्रोपराइटर'], ['Owner', 'मालिक'], ['Founder', 'संस्थापक'], ['Co-Founder', 'सह-संस्थापक'], ['Director', 'डायरेक्टर'], ['Managing Director', 'प्रबंध निदेशक'], ['CEO', 'सीईओ'], ['Partner', 'पार्टनर'], ['Manager', 'मैनेजर'], ['General Manager', 'जनरल मैनेजर'], ['Branch Manager', 'ब्रांच मैनेजर'], ['Sales Manager', 'सेल्स मैनेजर'], ['Marketing Manager', 'मार्केटिंग मैनेजर'], ['Sales Executive', 'सेल्स एक्ज़ीक्यूटिव'], ['Marketing Executive', 'मार्केटिंग एक्ज़ीक्यूटिव'], ['Business Development Executive', 'बिज़नेस डेवलपमेंट'], ['Dealer', 'डीलर'], ['Distributor', 'डिस्ट्रीब्यूटर'], ['Wholesaler', 'होलसेलर'], ['Retailer', 'रिटेलर'], ['Trader', 'व्यापारी'], ['Contractor', 'ठेकेदार'], ['Agent', 'एजेंट'], ['Insurance Advisor', 'बीमा सलाहकार'], ['Property Advisor', 'प्रॉपर्टी सलाहकार'], ['Farmer', 'किसान']],
+    pro: [['Engineer', 'इंजीनियर'], ['Software Engineer', 'सॉफ़्टवेयर इंजीनियर'], ['Civil Engineer', 'सिविल इंजीनियर'], ['Architect', 'आर्किटेक्ट'], ['Interior Designer', 'इंटीरियर डिज़ाइनर'], ['Graphic Designer', 'ग्राफ़िक डिज़ाइनर'], ['Developer', 'डेवलपर'], ['Doctor', 'डॉक्टर'], ['Dentist', 'दाँतों के डॉक्टर'], ['Pharmacist', 'फ़ार्मासिस्ट'], ['Nurse', 'नर्स'], ['Advocate', 'वकील'], ['Chartered Accountant', 'सीए'], ['Accountant', 'अकाउंटेंट'], ['Consultant', 'सलाहकार'], ['Freelancer', 'फ़्रीलांसर'], ['Teacher', 'शिक्षक'], ['Professor', 'प्रोफ़ेसर'], ['Principal', 'प्रधानाचार्य'], ['Tutor', 'ट्यूटर'], ['Student', 'विद्यार्थी'], ['Researcher', 'शोधकर्ता'], ['Photographer', 'फ़ोटोग्राफ़र'], ['Technician', 'टेक्नीशियन'], ['Electrician', 'इलेक्ट्रीशियन'], ['Plumber', 'प्लंबर'], ['Mechanic', 'मैकेनिक'], ['Chef', 'शेफ़'], ['Driver', 'ड्राइवर'], ['Social Worker', 'समाजसेवी']],
+    neta: [['विधायक', 'MLA'], ['सांसद', 'MP'], ['मंत्री', 'Minister'], ['महापौर', 'Mayor'], ['पार्षद', 'Councillor'], ['नगर पालिका अध्यक्ष', 'Chairman, Nagar Palika'], ['नगर पंचायत अध्यक्ष', 'Chairman, Nagar Panchayat'], ['ज़िला पंचायत अध्यक्ष', 'District Panchayat Chairman'], ['ज़िला पंचायत सदस्य', 'District Panchayat Member'], ['ब्लॉक प्रमुख', 'Block Pramukh'], ['क्षेत्र पंचायत सदस्य (BDC)', 'BDC Member'], ['ग्राम प्रधान', 'Gram Pradhan'], ['उप प्रधान', 'Up Pradhan'], ['सरपंच', 'Sarpanch'], ['पंच', 'Panch'], ['ज़िला अध्यक्ष', 'District President'], ['प्रदेश पदाधिकारी', 'State Office Bearer'], ['प्रत्याशी', 'Candidate'], ['पूर्व विधायक', 'Former MLA'], ['पूर्व प्रधान', 'Former Pradhan'], ['युवा नेता', 'Youth Leader'], ['समाजसेवी', 'Social Worker']]
+  };
+  function desigPick(inp, kind, onPick) {
+    var groups = kind === 'neta' ? [['जनप्रतिनिधि', 'neta'], ['बिज़नेस', 'biz'], ['नौकरी / प्रोफ़ेशनल', 'pro']] : (kind === 'portfolio' || kind === 'student') ? [['नौकरी / प्रोफ़ेशनल', 'pro'], ['बिज़नेस', 'biz'], ['जनप्रतिनिधि', 'neta']] : [['बिज़नेस', 'biz'], ['नौकरी / प्रोफ़ेशनल', 'pro'], ['जनप्रतिनिधि', 'neta']];
+    var bd = el('div', 'position:fixed;inset:0;z-index:99995;background:rgba(10,10,20,.5);display:flex;align-items:flex-end;justify-content:center');
+    var sh = el('div', 'width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-sizing:border-box');
+    var hd = el('div', 'display:flex;align-items:center;gap:8px;margin-bottom:10px'); hd.appendChild(el('div', 'flex:1;font-weight:800;font-size:17px;color:#7a0a10', T('पद चुनें')));
+    var x = btn('flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#f3eeee;color:#444;font-size:17px', '✕'); hd.appendChild(x); sh.appendChild(hd);
+    var q = el('input', inpCss0() + ';margin-bottom:8px'); q.type = 'search'; q.placeholder = T('खोजें, जैसे Manager, इंजीनियर, प्रधान'); sh.appendChild(q);
+    var other = btn('display:flex;align-items:center;gap:8px;width:100%;padding:12px;margin:0 0 8px;border:1.5px dashed #d4141c;border-radius:12px;background:#fff8f8;color:#b30e15;font-weight:800;font-size:14.5px;text-align:left', T('✍️ अन्य (खुद लिखें)')); sh.appendChild(other);
+    var lst = el('div', 'flex:1;overflow:auto;-webkit-overflow-scrolling:touch'); sh.appendChild(lst); bd.appendChild(sh);
+    function close() { bd.remove(); }
+    function draw() {
+      var t = q.value.trim().toLowerCase(); lst.textContent = ''; var n = 0;
+      groups.forEach(function (g) {
+        var L = DESIG[g[1]].filter(function (o) { return !t || o[0].toLowerCase().indexOf(t) >= 0 || o[1].toLowerCase().indexOf(t) >= 0; }); if (!L.length) return;
+        lst.appendChild(el('div', 'font-size:12.5px;font-weight:800;color:#8a6d6d;margin:8px 2px 6px;letter-spacing:.3px', T(g[0])));
+        var w = el('div', 'display:flex;flex-wrap:wrap;gap:7px'); lst.appendChild(w);
+        L.forEach(function (o) { n++; var b = btn('display:flex;flex-direction:column;align-items:flex-start;padding:8px 12px;border:1.5px solid #ecdcdc;border-radius:12px;background:#fff;text-align:left', '');
+          b.appendChild(el('span', 'font-weight:800;font-size:14px;color:#2b1a1a', o[0])); b.appendChild(el('span', 'font-size:11.5px;font-weight:600;color:#8a7777', o[1]));
+          b.onclick = function () { inp.value = o[0]; close(); onPick(); }; w.appendChild(b); });
+      });
+      if (!n) lst.appendChild(el('div', 'padding:14px 4px;color:#777;font-size:14px', T('सूची में नहीं मिला। "अन्य (खुद लिखें)" दबाकर अपना पद लिखें।')));
+    }
+    q.oninput = draw; x.onclick = close; bd.onclick = function (e) { if (e.target === bd) close(); };
+    other.onclick = function () { close(); setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) { } }, 60); };
+    draw(); document.body.appendChild(bd); try { if (window.I18N && I18N.apply) I18N.apply(sh); } catch (e) { }
+  }
+  function inpCss0() { return 'display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 12px;border:1.5px solid #d9d4d4;border-radius:12px;font:16px inherit;background:#fff'; }
   /* ---------- opening hours helpers ---------- */
   var HDAYS = [['', 'दिन न लिखें, सिर्फ़ समय'], ['ms', 'सोम–शनि (रविवार बंद)'], ['mu', 'रोज़ खुला (सोम–रवि)'], ['mf', 'सोम–शुक्र'], ['cu', 'अलग-अलग दिन चुनें'], ['h24', '24 घंटे खुला']];
   var WD = [['Mon', 'सोम', 'mon'], ['Tue', 'मंगल', 'tue'], ['Wed', 'बुध', 'wed'], ['Thu', 'गुरु', 'thu'], ['Fri', 'शुक्र', 'fri'], ['Sat', 'शनि', 'sat'], ['Sun', 'रवि', 'sun']];
@@ -126,10 +161,19 @@
     services: ['services', 6, '🚀 प्रोजेक्ट / काम', 'list'],
     gallery: ['gallery', 4, '🖼️ काम की फ़ोटो', 'gal']
   };
+  /* 28 Dec 2026 (John: "जनप्रतिनिधि पैक बनाओ"): representative card (style.kind 'neta') */
+  var NETA_DONE = {
+    business: ['business', 8, '🏛️ क्षेत्र / निर्वाचन क्षेत्र', 'f'],
+    dealsin: ['achievements', 5, '✅ किए गए काम', 'f'],
+    about: ['about', 7, '📝 परिचय', 'f'],
+    hours: ['hours', 3, '🕘 जनता से मिलने का समय', 'f'],
+    services: ['services', 6, '🛠️ जनता के लिए सेवाएँ', 'list'],
+    gallery: ['gallery', 4, '🖼️ काम की फ़ोटो', 'gal']
+  };
   function isPro(C) { var k = C && C.style && C.style.kind; return k === 'portfolio' || k === 'student'; }
   /* C = content_json of a visiting card → {pct, miss:[item…]} ; invitation → null */
   function score(C) {
-    C = C || {}; var F = C.fields || {}, I = C.images || {}, got = 0, miss = [], LST = isPro(C) ? DONE.map(function (d) { return PRO_DONE[d[0]] || d; }) : DONE;
+    C = C || {}; var F = C.fields || {}, I = C.images || {}, got = 0, miss = [], LST = isPro(C) ? DONE.map(function (d) { return PRO_DONE[d[0]] || d; }) : (C.style && C.style.kind === 'neta') ? DONE.map(function (d) { return NETA_DONE[d[0]] || d; }) : DONE;
     function has(v) { v = String(v == null ? '' : v).trim(); return !!v && !/^none$/i.test(v); }
     function img(k) { return !!(I[k] && I[k].url); }
     LST.forEach(function (d) {
@@ -210,8 +254,10 @@
     wrap.appendChild(el('div', 'font-size:13px;color:#6b5b5b;margin:2px 4px 10px', '⭐ वाले खाने ज़रूरी हैं, बाकी चाहें तो खाली छोड़ दें।'));
     var dirty = false, inputs = {}, firstPick = null, tiles = {}, meterUpd = function () { }, meterTop = null;
     /* business card → Mini website, professional card → Portfolio (stored as style.kind: '' | 'portfolio' | 'student') */
-    var kind0 = (C.style.kind === 'portfolio' || C.style.kind === 'student') ? C.style.kind : '', curKind = kind0, KL = [], kindPaint = function () { };
-    function kl(node, biz, pro, prop) { KL.push([node, biz, pro, prop || 'textContent']); }
+    var kind0 = (C.style.kind === 'portfolio' || C.style.kind === 'student' || C.style.kind === 'neta') ? C.style.kind : '', curKind = kind0, KL = [], kindPaint = function () { };
+    /* new card from the जनप्रतिनिधि page (livecard.in/janpratinidhi/) or o.kind: start as a representative card */
+    if (type === 'visiting' && !kind0 && (o.kind === 'neta' || (o.isNew && (function () { try { var x = JSON.parse(localStorage.getItem('lc_newkind') || 'null'); if (x && x.k === 'neta' && Date.now() - x.at < 6 * 36e5) { localStorage.removeItem('lc_newkind'); return true; } } catch (e) { } return false; })()))) { curKind = 'neta'; }
+    function kl(node, biz, pro, prop, neta) { KL.push([node, biz, pro, prop || 'textContent', neta === undefined ? biz : neta]); }
     if (type === 'visiting') {
       /* header: % pill + thin bar */
       var hpill = el('button', 'flex:none;margin:0;min-height:0;width:auto;border:0;border-radius:99px;padding:6px 11px;background:#fff;color:#b30e15;font-weight:800;font-size:14px', '');
@@ -308,20 +354,23 @@
     }
     var hoursSel = null, galCard = null, lists = {}, det = null;
     if (type === 'visiting') {
-      var kc = card('🧭 यह कार्ड किसके लिए है?'), krow = el('div', 'display:flex;gap:10px'), kbs = {};
-      [['', '🏪', 'बिज़नेस', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा']].forEach(function (x) {
-        var b = btn('flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px;border-radius:14px;text-align:center', '');
-        b.appendChild(el('span', 'font-size:24px;line-height:1', x[1])); b.appendChild(el('span', 'font-weight:800;font-size:14.5px', x[2])); b.appendChild(el('span', 'font-size:12px;font-weight:700;opacity:.85', x[3]));
-        b.onclick = function () { var nk = x[0] ? (kind0 || 'portfolio') : ''; if (nk === curKind) return; curKind = nk; dirty = true; kindPaint(); try { meterUpd(); } catch (e) { } };
+      var kc = card('🧭 यह कार्ड किसके लिए है?'), krow = el('div', 'display:flex;gap:8px'), kbs = {};
+      [['', '🏪', 'बिज़नेस', 'मिनी वेबसाइट मिलेगी'], ['pro', '💼', 'प्रोफ़ेशनल / नौकरी', 'पोर्टफ़ोलियो मिलेगा'], ['neta', '🏛️', 'जनप्रतिनिधि', 'जनसेवा पेज मिलेगा']].forEach(function (x) {
+        var b = btn('flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px;border-radius:14px;text-align:center', '');
+        b.appendChild(el('span', 'font-size:24px;line-height:1', x[1])); b.appendChild(el('span', 'font-weight:800;font-size:14px;line-height:1.2', x[2])); b.appendChild(el('span', 'font-size:11.5px;font-weight:700;opacity:.85;line-height:1.25', x[3]));
+        b.onclick = function () { var nk = x[0] === 'pro' ? ((kind0 === 'portfolio' || kind0 === 'student') ? kind0 : 'portfolio') : x[0]; if (nk === curKind) return; curKind = nk; dirty = true; kindPaint(); try { meterUpd(); } catch (e) { } };
         kbs[x[0]] = b; krow.appendChild(b);
       });
       kc.appendChild(krow);
       var kn = el('div', 'font-size:13px;color:#555;margin-top:8px;line-height:1.4'); kc.appendChild(kn);
-      kl(kn, 'आपके कार्ड के साथ मिनी वेबसाइट बनेगी: सेवाएँ, प्रोडक्ट, फ़ोटो और ग्राहकों की राय।', 'आपके कार्ड के साथ पोर्टफ़ोलियो बनेगा: स्किल्स, अनुभव, पढ़ाई, प्रोजेक्ट और काम की फ़ोटो।');
+      kl(kn, 'आपके कार्ड के साथ मिनी वेबसाइट बनेगी: सेवाएँ, प्रोडक्ट, फ़ोटो और ग्राहकों की राय।', 'आपके कार्ड के साथ पोर्टफ़ोलियो बनेगा: स्किल्स, अनुभव, पढ़ाई, प्रोजेक्ट और काम की फ़ोटो।', null, 'आपके कार्ड के साथ जनसेवा पेज बनेगा: परिचय, किए गए काम, फ़ोटो, जनता की शिकायत / सुझाव, और समर्थकों के लिए आपकी फ़ोटो वाले शुभकामना पोस्ट।');
+      var knn = el('div', 'display:none;font-size:12.5px;color:#6b5000;background:#fff8e1;border:1px solid #f3dd9b;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.45'); kc.appendChild(knn);
+      knn.textContent = 'कार्ड पर किसी पार्टी का निशान या रंग हम नहीं लगाते। चाहें तो अपना लोगो खुद लगाएँ। चुनाव के समय आचार संहिता लागू रहती है, उस दौरान प्रचार वाले पोस्ट का हिसाब आपकी टीम को खुद रखना होगा।';
+      kl(knn, false, false, 'show', true);
       kindPaint = function () {
-        var pro = !!curKind;
-        [['', !pro], ['pro', pro]].forEach(function (z) { var b = kbs[z[0]], on = z[1]; b.style.border = '2px solid ' + (on ? '#d4141c' : '#e8d3d4'); b.style.background = on ? '#fff1f1' : '#fff'; b.style.color = on ? '#7a0a10' : '#555'; b.style.boxShadow = on ? '0 0 0 2px #fbd5d6' : 'none'; });
-        KL.forEach(function (q) { var v = pro ? q[2] : q[1]; if (q[3] === 'show') q[0].style.display = v ? '' : 'none'; else q[0].textContent = T(v); });
+        var K = curKind === 'neta' ? 'neta' : curKind ? 'pro' : '', pro = K === 'pro';
+        [['', K === ''], ['pro', K === 'pro'], ['neta', K === 'neta']].forEach(function (z) { var b = kbs[z[0]], on = z[1]; b.style.border = '2px solid ' + (on ? '#d4141c' : '#e8d3d4'); b.style.background = on ? '#fff1f1' : '#fff'; b.style.color = on ? '#7a0a10' : '#555'; b.style.boxShadow = on ? '0 0 0 2px #fbd5d6' : 'none'; });
+        KL.forEach(function (q) { var v = K === 'neta' ? q[4] : pro ? q[2] : q[1]; if (q[3] === 'show') q[0].style.display = v ? '' : 'none'; else q[0].textContent = T(v); });
       };
     }
     var pc = card('📷 फ़ोटो'), pmsg = el('div', 'font-size:13px;color:#b00020;margin-top:6px');
@@ -332,7 +381,7 @@
     function hoursField(k, c) {
       var f = FL[k], cur = String(C.fields[k] || '').trim(), HID = /^none$/i.test(cur);
       var P0 = HID ? { d: '', o: '', c: '', ok: true, days: [true, true, true, true, true, true, false] } : parseHours(cur || 'Daily 9am-6pm');
-      var lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px'); lab.appendChild(el('span', '', String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, '')));
+      var lab = el('label', 'display:block;font-size:13.5px;font-weight:700;color:#333;margin:10px 0 4px'); var hl0 = String(f[1]).replace(/\s*\((मिनी वेबसाइट|पोर्टफोलियो)\)\s*$/, ''), hls = el('span', '', hl0); lab.appendChild(hls); kl(hls, hl0, hl0, null, 'जनता से मिलने का समय');
       var hid = el('input'); hid.type = 'hidden'; hid.setAttribute('data-k', k); hid.value = cur;
       var sel = el('select', inpCss(false) + ';appearance:auto'); hoursSel = sel;
       HDAYS.forEach(function (d) { var op = el('option', '', T(d[1])); op.value = d[0]; sel.appendChild(op); });
@@ -399,6 +448,12 @@
       if (f[2] === 'land') inp.placeholder = T('चाहें तो, जैसे 0132-2712345');
       inp.oninput = function () { dirty = true; inp.style.borderColor = req ? '#e8a3a6' : '#d9d4d4'; };
       inputs[k] = inp; c.appendChild(lab); c.appendChild(inp);
+      if (type === 'visiting' && k === 'designation') {
+        var dpb = btn('display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:7px 12px;border:1.5px solid #e8a3a6;border-radius:99px;background:#fff8f8;color:#b30e15;font-weight:800;font-size:13px', T('📋 सूची से पद चुनें'));
+        dpb.onclick = function () { desigPick(inp, typeof curKind !== 'undefined' ? curKind : '', function () { dirty = true; inp.style.borderColor = req ? '#e8a3a6' : '#d9d4d4'; try { meterUpd(); } catch (e) { } }); };
+        if (!String(inp.value || '').trim()) inp.placeholder = T('सूची से चुनें या खुद लिखें');
+        c.appendChild(dpb);
+      }
     }
     (SECT[type] || []).forEach(function (s) {
       var keys = s[1].filter(function (k) { return FL[k]; }); if (!keys.length) return;
@@ -412,13 +467,15 @@
         var pql = el('a', 'display:block;margin-top:10px;text-align:center;padding:11px;border-radius:12px;border:1.5px solid #0f7a37;color:#0f7a37;font-weight:800;text-decoration:none', T('📤 अपना पेमेंट QR देखें / शेयर करें'));
         pql.href = '/studio/pay/'; c.appendChild(pql);
       }
-      if (type === 'visiting' && keys.indexOf('about') >= 0) kl(c.firstChild, s[0], '💼 मेरे बारे में');
+      if (type === 'visiting' && keys.indexOf('about') >= 0) kl(c.firstChild, s[0], '💼 मेरे बारे में', null, '🏛️ जनसेवा के बारे में');
     });
     if (type === 'visiting') {
       var lb = function (k) { var i = inputs[k], l = i && i.previousSibling; return l && l.lastChild; };
-      if (lb('business')) kl(lb('business'), String(FL.business[1]), 'कंपनी / संस्था का नाम (जहाँ काम करते हैं)');
-      if (lb('about')) kl(lb('about'), String(FL.about[1]), 'मेरे बारे में');
-      if (lb('address')) kl(lb('address'), String(FL.address[1]), 'पता');
+      if (lb('business')) kl(lb('business'), String(FL.business[1]), 'कंपनी / संस्था का नाम (जहाँ काम करते हैं)', null, 'क्षेत्र / निर्वाचन क्षेत्र (जैसे वार्ड 12, सहारनपुर)');
+      if (lb('about')) kl(lb('about'), String(FL.about[1]), 'मेरे बारे में', null, 'परिचय (अपने बारे में, जनसेवा का सफ़र)');
+      if (lb('address')) kl(lb('address'), String(FL.address[1]), 'पता', null, 'कार्यालय का पता');
+      if (lb('designation')) kl(lb('designation'), String(FL.designation[1]), String(FL.designation[1]), null, 'पद (जैसे विधायक, पार्षद, ग्राम प्रधान, समाजसेवी)');
+      if (lb('dealsin')) kl(lb('dealsin'), String(FL.dealsin[1]), String(FL.dealsin[1]), null, 'मुख्य काम / मुद्दे (छोटा, जैसे सड़क, पानी, शिक्षा)');
     }
     /* ---------- colour ---------- */
     /* 26 Dec 2026 (John: "Theme color me Picker laga do", "Usme Do jagah ke color change karne ka option ho, Card color, and Background color"):
@@ -512,21 +569,21 @@
     var mw = el('div', 'padding:0 14px 14px'); det.appendChild(mw); wrap.appendChild(det);
     if (type === 'visiting') {
       sm.textContent = ''; var smt = el('span', '', ''); sm.appendChild(smt);
-      kl(smt, '➕ मिनी वेबसाइट की जानकारी (चाहें तो)', '➕ पोर्टफ़ोलियो की जानकारी (चाहें तो)');
+      kl(smt, '➕ मिनी वेबसाइट की जानकारी (चाहें तो)', '➕ पोर्टफ़ोलियो की जानकारी (चाहें तो)', null, '➕ जनसेवा पेज की जानकारी: किए गए काम, फ़ोटो (चाहें तो)');
       var mwn = el('div', 'font-size:13px;color:#555;margin:0 2px 10px;line-height:1.4', ''); mw.appendChild(mwn);
-      kl(mwn, 'यहाँ भरी सारी जानकारी और फ़ोटो आपकी मिनी वेबसाइट पर दिखती है।', 'यहाँ भरी सारी जानकारी और फ़ोटो आपके पोर्टफ़ोलियो पेज पर दिखती है।');
+      kl(mwn, 'यहाँ भरी सारी जानकारी और फ़ोटो आपकी मिनी वेबसाइट पर दिखती है।', 'यहाँ भरी सारी जानकारी और फ़ोटो आपके पोर्टफ़ोलियो पेज पर दिखती है।', null, 'यहाँ भरी सारी जानकारी और फ़ोटो आपके जनसेवा पेज पर दिखती है।');
     }
-    function listBox(key, title, hint, max, pro) {
+    function listBox(key, title, hint, max, pro, neta) {
       var c = card(title, mw); c.style.boxShadow = 'none'; c.style.border = '1px solid #eee';
       var h = el('div', 'font-size:12.5px;color:#777;margin-bottom:6px', hint); c.appendChild(h);
-      if (pro) { kl(c.firstChild, title, pro[0]); kl(h, hint, pro[1]); }
+      if (pro) { kl(c.firstChild, title, pro[0], null, neta ? neta[0] : title); kl(h, hint, pro[1], null, neta ? neta[1] : hint); }
       var ta = el('textarea'); ta.rows = 4; ta.style.cssText = inpCss(false);
       var arr = Array.isArray(C[key]) ? C[key] : []; ta.value = arr.join('\n');
       ta.oninput = function () { dirty = true; }; c.appendChild(ta); lists[key] = [ta, max];
     }
     if (type === 'visiting') {
-      listBox('services', '🛠️ सेवाएँ / प्रोडक्ट', 'हर लाइन में एक, जैसे: CCTV लगाना | ₹999 से', (R().MAX_SERVICES || 12), ['🚀 मेरे प्रोजेक्ट / काम', 'हर लाइन में एक, जैसे: ABC स्टोर की वेबसाइट बनाई']);
-      listBox('highlights', '✨ ख़ास बातें', 'हर लाइन में एक, जैसे: होम डिलीवरी', (R().MAX_HIGH || 8), ['✨ मेरी खूबियाँ', 'हर लाइन में एक, जैसे: समय पर काम पूरा']);
+      listBox('services', '🛠️ सेवाएँ / प्रोडक्ट', 'हर लाइन में एक, जैसे: CCTV लगाना | ₹999 से', (R().MAX_SERVICES || 12), ['🚀 मेरे प्रोजेक्ट / काम', 'हर लाइन में एक, जैसे: ABC स्टोर की वेबसाइट बनाई'], ['🛠️ जनता के लिए सेवाएँ', 'हर लाइन में एक, जैसे: पेंशन और राशन कार्ड में मदद']);
+      listBox('highlights', '✨ ख़ास बातें', 'हर लाइन में एक, जैसे: होम डिलीवरी', (R().MAX_HIGH || 8), ['✨ मेरी खूबियाँ', 'हर लाइन में एक, जैसे: समय पर काम पूरा'], ['✨ हमारी प्राथमिकताएँ', 'हर लाइन में एक, जैसे: हर गाँव में पक्की सड़क']);
     }
     if (type === 'invitation') {
       var ec = card('🎊 कार्यक्रम (हल्दी, मेहंदी, शादी…)', mw); ec.style.boxShadow = 'none'; ec.style.border = '1px solid #eee';
@@ -555,11 +612,12 @@
     var ONLY_BIZ = { since: 1, products: 1 }, ONLY_PRO = { skills: 1, experience: 1, education: 1, resume: 1, github: 1, achievements: 1, certifications: 1 };
     if (restF.length) { var rc = card('📝 बाकी जानकारी', mw); rc.style.boxShadow = 'none'; rc.style.border = '1px solid #eee'; restF.forEach(function (k) {
       if (type !== 'visiting' || !(ONLY_BIZ[k] || ONLY_PRO[k])) { field(k, rc); return; }
-      var bx = el('div', ''); rc.appendChild(bx); field(k, bx); kl(bx, !!ONLY_BIZ[k], !!ONLY_PRO[k], 'show');
+      var bx = el('div', ''); rc.appendChild(bx); field(k, bx); kl(bx, !!ONLY_BIZ[k], !!ONLY_PRO[k], 'show', k === 'since' || k === 'achievements');
+      var nl = { achievements: 'किए गए काम: हर लाइन में एक (जैसे गाँव में पक्की सड़क बनवाई)', since: 'जनसेवा में कब से (वर्ष, जैसे 2010)' }[k], lbx = bx.querySelector('label'); if (nl && lbx && lbx.lastChild) kl(lbx.lastChild, lbx.lastChild.textContent, lbx.lastChild.textContent, null, nl);
     }); }
     var restP = Object.keys(IM).filter(function (k) { return (MAINPH[type] || []).indexOf(k) < 0 && !tiles[k]; });
     if (restP.length) {
-      var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); galCard = gc; if (type === 'visiting') kl(gc.firstChild, '🖼️ वेबसाइट की फ़ोटो', '🖼️ काम की फ़ोटो'); gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
+      var gc = card(type === 'visiting' ? '🖼️ वेबसाइट की फ़ोटो' : '🖼️ और फ़ोटो', mw); galCard = gc; if (type === 'visiting') kl(gc.firstChild, '🖼️ वेबसाइट की फ़ोटो', '🖼️ काम की फ़ोटो', null, '🖼️ किए गए काम की फ़ोटो'); gc.style.boxShadow = 'none'; gc.style.border = '1px solid #eee';
       var grow = el('div', 'display:flex;gap:10px;flex-wrap:wrap'); gc.appendChild(grow); restP.forEach(function (k) { photoTile(k, grow, true); });
     }
     kindPaint(); try { meterUpd(); } catch (e) { }
@@ -592,7 +650,7 @@
       ['services', 'highlights'].forEach(function (k) { if (!lists[k]) return; var a = lists[k][0].value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, lists[k][1]); if (a.length) C[k] = a; else delete C[k]; });
       if (lists.events) { var ev = lists.events.filter(function (e) { return (e.title || '').trim() || e.date; }).map(function (e) { return { title: (e.title || '').trim(), date: e.date || '', time: e.time || '', place: (e.place || '').trim() }; }); if (ev.length) C.events = ev; else delete C.events; }
       if (type === 'visiting' && C.fields.mobile && !C.fields.whatsapp) C.fields.whatsapp = C.fields.mobile;
-      if (type === 'visiting') { if (curKind) C.style.kind = curKind; else delete C.style.kind; }
+      if (type === 'visiting') { if (curKind) C.style.kind = curKind; else delete C.style.kind; if (curKind === 'neta' && !C.fields.industry) C.fields.industry = 'govt'; }
       /* one font, automatic size: clear old manual choices */
       ['font', 'nameFont', 'size', 'weight'].forEach(function (k) { delete C.style[k]; });
       sv.disabled = true; sv.textContent = T('⏳ सेव हो रहा है…');

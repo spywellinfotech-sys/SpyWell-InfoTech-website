@@ -230,6 +230,9 @@
   function act(e, k) { e.setAttribute('data-act', k); return e; }
   var actA = act;
   function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  /* 28 Dec 2026 (John: "जनप्रतिनिधि पैक बनाओ"): style.kind 'neta' = card of a public representative (person first, party-neutral). */
+  var LASTK = '';
+  function dealP() { return LASTK === 'neta' ? (CARDL === 'hi' ? 'मुख्य काम: ' : 'Focus: ') : (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: '); }
   var CARDL = 'hi', CLANGS = ['en', 'pa', 'mr', 'gu', 'ur', 'bn', 'ta', 'te', 'kn', 'ml', 'or'], LOC = { hi: 'hi-IN', en: 'en-IN', pa: 'pa-IN', mr: 'mr-IN', gu: 'gu-IN', ur: 'ur-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN', or: 'or-IN' }, UIK = {};
   var TW = { hi: ['सुबह', 'दोपहर', 'शाम', 'रात', 'बजे'], pa: ['ਸਵੇਰ', 'ਦੁਪਹਿਰ', 'ਸ਼ਾਮ', 'ਰਾਤ', 'ਵਜੇ'], mr: ['सकाळी', 'दुपारी', 'संध्याकाळी', 'रात्री', 'वाजता'], gu: ['સવારે', 'બપોરે', 'સાંજે', 'રાત્રે', 'વાગ્યે'], ur: ['صبح', 'دوپہر', 'شام', 'رات', 'بجے'] };
   /* ---------- opening hours helpers (same as lc-quickedit.js) ---------- */
@@ -331,7 +334,8 @@
       weight: [400, 500, 600, 700].indexOf(+s.weight) >= 0 ? +s.weight : 0, align: ['left', 'center', 'right'].indexOf(s.align) >= 0 ? s.align : '',
       fg: col(s.fg, ''), bg: col(s.bg, ''), ac: col(s.ac, ''),
       anim: ['rich', 'soft', 'none'].indexOf(s.anim) >= 0 ? s.anim : '', petal: PETALS.indexOf(s.petal) >= 0 ? s.petal : '',
-      kind: (s.kind === 'portfolio' || s.kind === 'student') ? s.kind : '', lang: CLANGS.indexOf(s.lang) >= 0 ? s.lang : '', layout: LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : '', ornament: ORNAMENTS.indexOf(s.ornament) >= 0 ? s.ornament : '', flip: FLIPTH[s.flip] ? s.flip : (s.flip === 'custom' && col(s.fc, '') ? 'custom' : ''), fc: col(s.fc, '') };
+      kind: (s.kind === 'portfolio' || s.kind === 'student' || s.kind === 'neta') ? s.kind : '', lang: CLANGS.indexOf(s.lang) >= 0 ? s.lang : '', layout: LAYOUTS.indexOf(s.layout) >= 0 ? s.layout : '', ornament: ORNAMENTS.indexOf(s.ornament) >= 0 ? s.ornament : '', flip: FLIPTH[s.flip] ? s.flip : (s.flip === 'custom' && col(s.fc, '') ? 'custom' : ''), fc: col(s.fc, '') };
+    if (type === 'visiting') LASTK = out.style.kind;
     var im = c.images && typeof c.images === 'object' ? c.images : {};
     (IMAGES[type] || []).forEach(function (d) { var x = im[d[0]] && typeof im[d[0]] === 'object' ? im[d[0]] : {}; var u = img(x.url); if (u) out.images[d[0]] = { url: u, size: num(x.size, 40, 340, d[2]), pos: num(x.pos, 0, 100, 50) }; });
     return out;
@@ -664,7 +668,7 @@
       var ty = cy + r + 85; x.fillStyle = '#14203d';
       if (f.name) { x.font = '700 64px ' + FF; x.fillText(String(f.name).slice(0, 40), W / 2, ty); ty += 62; }
       if (f.designation) { x.fillStyle = '#5a6a8c'; x.font = '400 38px ' + FF; x.fillText(String(f.designation).slice(0, 50), W / 2, ty); ty += 30; }
-      if (f.dealsin) { x.fillStyle = '#5a6a8c'; x.font = '400 34px ' + FF; wrapText(x, (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin, 900, '400 34px ' + FF, 2).forEach(function (l) { ty += 44; x.font = '400 34px ' + FF; x.fillText(l, W / 2, ty); }); }
+      if (f.dealsin) { x.fillStyle = '#5a6a8c'; x.font = '400 34px ' + FF; wrapText(x, dealP() + f.dealsin, 900, '400 34px ' + FF, 2).forEach(function (l) { ty += 44; x.font = '400 34px ' + FF; x.fillText(l, W / 2, ty); }); }
       ty += 40; x.textAlign = 'left'; x.fillStyle = '#14203d';
       var rows = []; var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.miniweb) || V.url(f.website);
       if (tel) rows.push(['📞', '+91 ' + tel.slice(0, 5) + ' ' + tel.slice(5)]); if (wa && wa !== tel) rows.push(['\u0000wa', 'WhatsApp +91 ' + wa]);
@@ -809,7 +813,7 @@
     var f = d.fields, dark = lum(ac) < 0.62, onAc = dark ? '#ffffff' : '#1a1a1a', wrap = el('div', 'bz-wrap');
     var fr = el('div', 'bz bz-f'), top = el('div', 'bz-top'); top.style.color = onAc;
     if (f.name) top.appendChild(el('b', 'bz-nm', f.name)); if (f.designation) top.appendChild(el('div', 'bz-ds', f.designation));
-    if (f.dealsin) top.appendChild(el('div', 'bz-ds', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin));
+    if (f.dealsin) top.appendChild(el('div', 'bz-ds', dealP() + f.dealsin));
     fr.appendChild(top);
     var tel = V.tel(f.mobile), em = V.email(f.email), web = V.url(f.website) || V.url(f.miniweb), ad = fullAddr(f, ['city']);
     var ls = el('div', 'bz-ls');
@@ -1103,7 +1107,7 @@
     if (d.images.photo) bd.appendChild(picture('ph', d.images.photo, 'circle')); else bd.className += ' noph';
     if (f.name) bd.appendChild(el('div', 'sr-nm', f.name));
     if (f.designation) bd.appendChild(el('div', 'sr-des', f.designation)); }
-    if (f.dealsin && !pf) bd.appendChild(el('div', 'sr-deal', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin));
+    if (f.dealsin && !pf) bd.appendChild(el('div', 'sr-deal', dealP() + f.dealsin));
     if (f.about) bd.appendChild(el('div', 'sr-msg', f.about));
     var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.website), mini = V.url(f.miniweb), act = el('div', 'sr-act'); if (mini) web = '';
     if (tel) act.appendChild(actA(link('sr-call', T('📞 कॉल करें'), 'tel:+91' + tel), 'call'));
@@ -1272,7 +1276,7 @@
   function site(mount, tplConfig, content, opts) {
     ensureAssets(); opts = opts || {};
     var t = tplConfig && typeof tplConfig === 'object' ? tplConfig : {}, pal = t.palette || {};
-    var d = normalize('visiting', content), s = d.style, f = d.fields, PF = s.kind === 'portfolio' || s.kind === 'student', ST = s.kind === 'student'; CARDL = autoLang('visiting', d);
+    var d = normalize('visiting', content), s = d.style, f = d.fields, PF = s.kind === 'portfolio' || s.kind === 'student', ST = s.kind === 'student', NT = s.kind === 'neta'; CARDL = autoLang('visiting', d);
     var bg = s.bg || col(pal.bg, '#ffffff'), fg = s.fg || col(pal.fg, '#222222'), ac = s.ac || col(pal.ac, '#8b1a2b');
     var root = el('div', 'sr sr-site'), st = root.style; root.setAttribute('dir', CARDL === 'ur' ? 'rtl' : 'ltr'); root.setAttribute('lang', CARDL);
     st.setProperty('--bg', bg); st.setProperty('--fg', fg); st.setProperty('--ac', ac);
@@ -1280,14 +1284,14 @@
     st.setProperty('--soft', rgba(fg, 0.1)); st.fontSize = '16px';
     var tel = V.tel(f.mobile), wa = V.tel(f.whatsapp), em = V.email(f.email), web = V.url(f.website);
     var mapUrl = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', '))) : '';
-    var nav = el('div', 'ws-nav'); nav.appendChild(el('b', '', (PF ? f.name : f.business || f.name) || 'LiveCard'));
+    var nav = el('div', 'ws-nav'); nav.appendChild(el('b', '', (PF || NT ? f.name || f.business : f.business || f.name) || 'LiveCard'));
     if (tel) nav.appendChild(actA(link('ws-navbtn', T('📞 कॉल'), 'tel:+91' + tel), 'call'));
     root.appendChild(nav);
     var hero = el('div', 'ws-hero'), hin = el('div', 'ws-in');
     if (d.images.logo) { var lg = picture('sr-lg', d.images.logo, 'logo'); lg.style.maxHeight = d.images.logo.size + 'px'; lg.style.width = 'auto'; hin.appendChild(lg); }
-    if (PF && d.images.photo) { var pfp = picture('ph', d.images.photo, 'circle'); hin.appendChild(pfp); }
-    if (f.business || f.name) hin.appendChild(el('h1', 'sr-nm', (PF ? f.name : f.business || f.name)));
-    var tgl = f.tagline || (PF ? [f.designation, f.business].filter(Boolean).join(' · ') : ''); if (tgl) hin.appendChild(el('p', 'ws-tag', tgl));
+    if ((PF || NT) && d.images.photo) { var pfp = picture('ph', d.images.photo, 'circle'); hin.appendChild(pfp); }
+    if (f.business || f.name) hin.appendChild(el('h1', 'sr-nm', (PF || NT ? f.name || f.business : f.business || f.name)));
+    var tgl = f.tagline || (PF || NT ? [f.designation, f.business].filter(Boolean).join(' · ') : ''); if (tgl) hin.appendChild(el('p', 'ws-tag', tgl));
     var act = el('div', 'sr-act ws-act');
     if (tel) act.appendChild(actA(link('sr-call', T('📞 कॉल करें'), 'tel:+91' + tel), 'call'));
     if (wa) act.appendChild(actA(link('', T('💬 WhatsApp'), 'https://wa.me/91' + wa), 'whatsapp'));
@@ -1327,21 +1331,25 @@
     function sec(title) { var x = el('div', 'ws-sec'), i = el('div', 'ws-in'); i.appendChild(el('h2', '', title)); i.appendChild(el('div', 'ws-bar')); x.appendChild(i); root.appendChild(x); return i; }
     var yr = /^\d{4}$/.test(f.since || '') ? f.since : '';
     var hvW = PF ? '' : hoursOf(f, s);
-    if (!PF && (yr || hvW || d.services.length)) { var stt = el('div', 'ws-stats'); if (yr) { var a1 = el('div', 'ws-stat'); a1.appendChild(el('i', 'ws-si', '🏆')); a1.appendChild(el('b', '', String(Math.max(1, new Date().getFullYear() - (+yr)) ) + '+')); a1.appendChild(el('small', '', T('साल का अनुभव'))); stt.appendChild(a1); } if (d.services.length) { var a2 = el('div', 'ws-stat'); a2.appendChild(el('i', 'ws-si', '🧰')); a2.appendChild(el('b', '', String(d.services.length))); a2.appendChild(el('small', '', T('सेवाएँ'))); stt.appendChild(a2); } if (hvW) { var a3 = el('div', 'ws-stat'); a3.appendChild(el('i', 'ws-si', '🕘')); a3.appendChild(el('b', 'ws-hrs', T('खुलने का समय'))); a3.appendChild(el('small', '', hvW)); stt.appendChild(a3); } root.appendChild(stt); }
-    if (f.about || f.dealsin) { var abx = sec(PF ? 'मेरे बारे में' : T('हमारे बारे में')); if (f.about) abx.appendChild(el('p', 'ws-about', f.about)); if (f.dealsin) abx.appendChild(el('p', 'ws-about sr-deal', (CARDL === 'hi' ? 'डील करते हैं: ' : 'Deals in: ') + f.dealsin)); }
+    if (!PF && (yr || hvW || d.services.length)) { var stt = el('div', 'ws-stats'); if (yr) { var a1 = el('div', 'ws-stat'); a1.appendChild(el('i', 'ws-si', '🏆')); a1.appendChild(el('b', '', String(Math.max(1, new Date().getFullYear() - (+yr)) ) + '+')); a1.appendChild(el('small', '', NT ? P2('साल से जनसेवा', 'Years of public service') : T('साल का अनुभव'))); stt.appendChild(a1); } if (d.services.length) { var a2 = el('div', 'ws-stat'); a2.appendChild(el('i', 'ws-si', '🧰')); a2.appendChild(el('b', '', String(d.services.length))); a2.appendChild(el('small', '', NT ? P2('जनसेवाएँ', 'Public services') : T('सेवाएँ'))); stt.appendChild(a2); } if (hvW) { var a3 = el('div', 'ws-stat'); a3.appendChild(el('i', 'ws-si', '🕘')); a3.appendChild(el('b', 'ws-hrs', NT ? P2('जनता से मिलने का समय', 'Meeting hours') : T('खुलने का समय'))); a3.appendChild(el('small', '', hvW)); stt.appendChild(a3); } root.appendChild(stt); }
+    if (f.about || f.dealsin) { var abx = sec(PF ? 'मेरे बारे में' : NT ? P2('परिचय', 'About') : T('हमारे बारे में')); if (f.about) abx.appendChild(el('p', 'ws-about', f.about)); if (f.dealsin) abx.appendChild(el('p', 'ws-about sr-deal', dealP() + f.dealsin)); }
     if (PF) {
       var sk = String(f.skills || '').split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 30);
       if (sk.length) { var ski = sec('💡 स्किल्स'), skw = el('div', ''); skw.style.cssText = 'display:flex;flex-wrap:wrap;gap:.45em;justify-content:center'; sk.forEach(function (x) { var c = el('span', '', x); c.style.cssText = 'border:1.5px solid var(--ac);color:var(--ac);border-radius:99px;padding:.3em .8em;font-weight:700;font-size:.9em;background:var(--soft)'; skw.appendChild(c); }); ski.appendChild(skw); }
       if (f.experience) { var exi = sec(ST ? 'उपलब्धियाँ / प्रोजेक्ट' : '💼 अनुभव'); exi.appendChild(el('p', 'ws-about', f.experience)); exi.lastChild.style.whiteSpace = 'pre-line'; }
       if (f.education) { var edi = sec(ST ? 'पढ़ाई और रिज़ल्ट' : '🎓 पढ़ाई / योग्यता'); edi.appendChild(el('p', 'ws-about', f.education)); edi.lastChild.style.whiteSpace = 'pre-line'; }
     }
-    if (d.services.length) { var si = sec(PF ? '🚀 मेरे प्रोजेक्ट' : T('सेवाएँ')), g = el('div', 'ws-grid'); d.services.forEach(function (x) { var c = el('div', 'ws-card ws-sv'), p2 = svParts(x); c.appendChild(el('div', 'ws-ic', svIcon(p2[0], g.children.length))); c.appendChild(el('em', 'ws-no', String(g.children.length + 1))); c.appendChild(el('b', '', p2[0])); if (p2[1]) { c.appendChild(el('p', 'ws-sd', p2[1])); c.style.cursor = 'pointer'; c.onclick = function () { c.classList.toggle('open'); }; } g.appendChild(c); }); si.appendChild(g); }
+    if (NT) {
+      var WKL = String(f.achievements || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*✔✅\s]+/, '').trim(); }).filter(Boolean).slice(0, 20);
+      if (WKL.length) { var wki = sec(P2('किए गए काम', 'Work done')), wkg = el('div', 'ws-nt-wk'); WKL.forEach(function (x, ix) { var c = el('div', 'ws-nt-wi'); c.style.setProperty('--n', ix); c.appendChild(el('i', 'ws-nt-ck', '')); c.appendChild(el('span', '', x)); wkg.appendChild(c); }); wki.appendChild(wkg); }
+    }
+    if (d.services.length) { var si = sec(PF ? '🚀 मेरे प्रोजेक्ट' : NT ? P2('जनता के लिए सेवाएँ', 'Services for the public') : T('सेवाएँ')), g = el('div', 'ws-grid'); d.services.forEach(function (x) { var c = el('div', 'ws-card ws-sv'), p2 = svParts(x); c.appendChild(el('div', 'ws-ic', svIcon(p2[0], g.children.length))); c.appendChild(el('em', 'ws-no', String(g.children.length + 1))); c.appendChild(el('b', '', p2[0])); if (p2[1]) { c.appendChild(el('p', 'ws-sd', p2[1])); c.style.cursor = 'pointer'; c.onclick = function () { c.classList.toggle('open'); }; } g.appendChild(c); }); si.appendChild(g); }
     var PRL = String(f.products || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean).slice(0, 30);
-    if (PRL.length && !PF) { var pri = sec(T('प्रोडक्ट')), prg = el('div', 'ws-grid'); PRL.forEach(function (x) { var pp = x.split(/\s+[-–|]\s+/), nm = pp[0], pr = '', ds = []; pp.slice(1).forEach(function (z) { if (!pr && /^(₹|rs\.?|inr)?\s*[\d,]+(\.\d+)?(\s*(\/|प्रति).*)?$/i.test(z.trim())) pr = z.trim(); else ds.push(z); }); var c = el('div', 'ws-card'); c.style.cssText = 'text-align:left;display:block'; c.appendChild(el('b', '', '🛍️ ' + nm)); if (pr) { var pr2 = pr.replace(/^(₹|rs\.?|inr)\s*/i, ''); if (/^\d{4,}$/.test(pr2)) pr2 = Number(pr2).toLocaleString('en-IN'); var pe = el('div', '', '₹' + pr2); pe.style.cssText = 'color:var(--ac);font-weight:800;margin-top:.2em'; c.appendChild(pe); } if (ds.length) { var de = el('p', 'ws-sd', ds.join(' - ')); de.style.cssText = 'display:block;margin:.3em 0 0;font-size:.9em;opacity:.85'; c.appendChild(de); } if (wa) { var pa = actA(link('', T('💬 पूछें'), 'https://wa.me/91' + wa + '?text=' + encodeURIComponent(nm + ' के बारे में जानकारी चाहिए')), 'whatsapp'); pa.style.cssText = 'display:inline-block;margin-top:.5em;font-size:.85em;font-weight:700;color:var(--ac)'; c.appendChild(pa); } prg.appendChild(c); }); pri.appendChild(prg); }
-    if (d.highlights.length) { var hi = sec(PF ? 'मेरी खूबियाँ' : T('हमें क्यों चुनें')), hg = el('div', 'ws-grid ws-hl'); d.highlights.forEach(function (x) { var c = el('div', 'ws-card ws-hi'); c.appendChild(el('div', 'ws-ic ws-ic2', '✔')); c.appendChild(el('span', '', x)); hg.appendChild(c); }); hi.appendChild(hg); }
+    if (PRL.length && !PF && !NT) { var pri = sec(T('प्रोडक्ट')), prg = el('div', 'ws-grid'); PRL.forEach(function (x) { var pp = x.split(/\s+[-–|]\s+/), nm = pp[0], pr = '', ds = []; pp.slice(1).forEach(function (z) { if (!pr && /^(₹|rs\.?|inr)?\s*[\d,]+(\.\d+)?(\s*(\/|प्रति).*)?$/i.test(z.trim())) pr = z.trim(); else ds.push(z); }); var c = el('div', 'ws-card'); c.style.cssText = 'text-align:left;display:block'; c.appendChild(el('b', '', '🛍️ ' + nm)); if (pr) { var pr2 = pr.replace(/^(₹|rs\.?|inr)\s*/i, ''); if (/^\d{4,}$/.test(pr2)) pr2 = Number(pr2).toLocaleString('en-IN'); var pe = el('div', '', '₹' + pr2); pe.style.cssText = 'color:var(--ac);font-weight:800;margin-top:.2em'; c.appendChild(pe); } if (ds.length) { var de = el('p', 'ws-sd', ds.join(' - ')); de.style.cssText = 'display:block;margin:.3em 0 0;font-size:.9em;opacity:.85'; c.appendChild(de); } if (wa) { var pa = actA(link('', T('💬 पूछें'), 'https://wa.me/91' + wa + '?text=' + encodeURIComponent(nm + ' के बारे में जानकारी चाहिए')), 'whatsapp'); pa.style.cssText = 'display:inline-block;margin-top:.5em;font-size:.85em;font-weight:700;color:var(--ac)'; c.appendChild(pa); } prg.appendChild(c); }); pri.appendChild(prg); }
+    if (d.highlights.length) { var hi = sec(PF ? 'मेरी खूबियाँ' : NT ? P2('हमारी प्राथमिकताएँ', 'Our priorities') : T('हमें क्यों चुनें')), hg = el('div', 'ws-grid ws-hl'); d.highlights.forEach(function (x) { var c = el('div', 'ws-card ws-hi'); c.appendChild(el('div', 'ws-ic ws-ic2', '✔')); c.appendChild(el('span', '', x)); hg.appendChild(c); }); hi.appendChild(hg); }
     var yvs = ytBox(f, ''); if (yvs) { var yvi = sec(T('वीडियो')); yvs.style.maxWidth = /\/shorts\//.test(String(f.ytvideo)) ? '300px' : '640px'; yvi.appendChild(yvs); }
     var gk = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].filter(function (k) { return d.images[k]; });
-    if (gk.length || (PF && V.url(f.github))) { var gi = sec(PF ? '🖼️ काम की गैलरी' : T('गैलरी')), gg = el('div', 'ws-gal'); var urls = gk.map(function (k) { return d.images[k].url; });
+    if (gk.length || (PF && V.url(f.github))) { var gi = sec(PF ? '🖼️ काम की गैलरी' : NT ? P2('काम की झलक', 'Glimpses of work') : T('गैलरी')), gg = el('div', 'ws-gal'); var urls = gk.map(function (k) { return d.images[k].url; });
       gk.forEach(function (k, ix) { var im = picture('ws-gp', d.images[k], 'gallery'); im.style.width = '100%'; im.style.cursor = 'zoom-in'; im.onclick = function () { openLightbox(urls, ix); }; gg.appendChild(im); }); gi.appendChild(gg); if (PF && V.url(f.github)) { var gl2 = actA(link('sr-call', '🔗 और काम देखें', V.url(f.github)), 'website'); gl2.style.cssText = 'display:inline-block;margin-top:10px'; gi.appendChild(gl2); } }
     if (PF) {
       function lines(v) { return String(v || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean).slice(0, 20); }
@@ -1349,9 +1357,16 @@
       listSec('🏆 उपलब्धियाँ', '🏆', f.achievements);
       listSec('📜 सर्टिफ़िकेट', '🎓', f.certifications);
     }
-    var TL = String(f.testimonials || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean).slice(0, 12); if (TL.length) { var tsi = sec(PF ? '⭐ ग्राहकों की राय' : T('⭐ ग्राहकों की राय')), tsg = el('div', 'ws-grid'); TL.forEach(function (x) { var m = x.match(/^([^:：]{1,40})[:：]\s*(.+)$/), c = el('div', 'ws-card'); c.style.textAlign = 'left'; c.appendChild(el('div', '', '⭐⭐⭐⭐⭐')); c.lastChild.style.cssText = 'color:#f5a623;font-size:.85em'; c.appendChild(el('p', 'ws-sd', '“' + (m ? m[2] : x) + '”')); c.lastChild.style.cssText = 'display:block;margin:.3em 0;font-style:italic'; if (m) { c.appendChild(el('b', '', '— ' + m[1].trim())); c.lastChild.style.fontSize = '.9em'; } tsg.appendChild(c); }); tsi.appendChild(tsg); }
-    if (!PF && f.business && (f.name || d.images.photo)) { var ow = sec(T('मालिक / संपर्क व्यक्ति')), ob = el('div', 'ws-owner'); ob.style.cssText = 'text-align:center'; if (d.images.photo) ob.appendChild(picture('ph', d.images.photo, 'circle')); if (f.name) ob.appendChild(el('div', 'sr-nm', f.name)); if (f.designation) ob.appendChild(el('div', 'sr-des', f.designation)); if (opts.cardUrl) { var vcb = link('sr-call', T('📇 विज़िटिंग कार्ड देखें'), opts.cardUrl); vcb.style.cssText = 'display:inline-block;margin-top:10px'; ob.appendChild(vcb); } ow.appendChild(ob); drop(ow); }
-    var ci = sec(T('संपर्क करें')), cg = el('div', 'ws-grid');
+    var TL = String(f.testimonials || '').split(/\n+/).map(function (x) { return x.replace(/^[-•*\s]+/, '').trim(); }).filter(Boolean).slice(0, 12); if (TL.length) { var tsi = sec(PF ? '⭐ ग्राहकों की राय' : NT ? P2('जनता की राय', 'What people say') : T('⭐ ग्राहकों की राय')), tsg = el('div', 'ws-grid'); TL.forEach(function (x) { var m = x.match(/^([^:：]{1,40})[:：]\s*(.+)$/), c = el('div', 'ws-card'); c.style.textAlign = 'left'; c.appendChild(el('div', '', '⭐⭐⭐⭐⭐')); c.lastChild.style.cssText = 'color:#f5a623;font-size:.85em'; c.appendChild(el('p', 'ws-sd', '“' + (m ? m[2] : x) + '”')); c.lastChild.style.cssText = 'display:block;margin:.3em 0;font-style:italic'; if (m) { c.appendChild(el('b', '', '— ' + m[1].trim())); c.lastChild.style.fontSize = '.9em'; } tsg.appendChild(c); }); tsi.appendChild(tsg); }
+    if (!PF && !NT && f.business && (f.name || d.images.photo)) { var ow = sec(T('मालिक / संपर्क व्यक्ति')), ob = el('div', 'ws-owner'); ob.style.cssText = 'text-align:center'; if (d.images.photo) ob.appendChild(picture('ph', d.images.photo, 'circle')); if (f.name) ob.appendChild(el('div', 'sr-nm', f.name)); if (f.designation) ob.appendChild(el('div', 'sr-des', f.designation)); if (opts.cardUrl) { var vcb = link('sr-call', T('📇 विज़िटिंग कार्ड देखें'), opts.cardUrl); vcb.style.cssText = 'display:inline-block;margin-top:10px'; ob.appendChild(vcb); } ow.appendChild(ob); drop(ow); }
+    if (NT) {
+      var ntSlug = opts.slug || (function () { try { var m = location.pathname.match(/\/(?:web|v)\/([A-Za-z0-9-]+)/); if (m) return m[1]; return new URLSearchParams(location.search).get('s') || ''; } catch (e) { return ''; } })();
+      var spi = sec(P2('समर्थकों के लिए', 'For supporters')), spb = el('div', 'ws-nt-sup');
+      spb.appendChild(el('p', 'ws-about', P2('त्योहार और खास दिनों पर ' + (f.name || '') + ' की फ़ोटो वाला शुभकामना पोस्ट अपने नाम से बनाइए और शेयर कीजिए। पोस्ट आपके फ़ोन पर ही बनता है।', 'Make a greeting post with ' + (f.name || '') + "'s photo and your own name for festivals and special days, and share it.")));
+      var spl = link('sr-call ws-nt-btn', P2('शुभकामना पोस्ट बनाएँ', 'Make a greeting post'), ntSlug && !opts.demo ? '/studio/today/?nt=' + encodeURIComponent(ntSlug) : '/janpratinidhi/');
+      spl.removeAttribute('target'); actA(spl, 'nt-post'); spb.appendChild(spl); spi.appendChild(spb);
+    }
+    var ci = sec(NT ? P2('जनसंपर्क कार्यालय', 'Public office') : T('संपर्क करें')), cg = el('div', 'ws-grid');
     [['मोबाइल', tel && ('+91 ' + tel), tel && 'tel:+91' + tel, 'call']].concat(extraPh(f).map(function (x) { return [x[1], x[3], x[4], 'call', x[5]]; })).concat([['ईमेल', em, em && 'mailto:' + em, 'email'], ['वेबसाइट', web && web.replace(/^https?:\/\//, '').replace(/\/$/, ''), web, 'website']]).forEach(function (r) {
       if (!r[1]) return; var c = el('div', 'ws-card ws-ct'); c.appendChild(el('div', 'ws-ic ws-ic2', r[4] || ({call: '📞', email: '✉️', map: '📍', website: '🌐'})[r[3]] || '•')); c.appendChild(el('small', '', T(r[0]))); if (r[2]) c.appendChild(actA(link('', r[1], r[2]), r[3])); else c.appendChild(el('div', '', r[1])); cg.appendChild(c);
     });
@@ -1374,21 +1389,22 @@
       if (window.StudioQR) { var qw = el('div', ''); qw.style.cssText = 'text-align:center;margin-top:12px'; var qcv = document.createElement('canvas'); qcv.style.cssText = 'width:150px;height:150px;background:#fff;padding:8px;border-radius:12px'; try { StudioQR.draw(qcv, unescape(encodeURIComponent(purl)), 6); qw.appendChild(qcv); qw.appendChild(el('div', 'ws-sd', 'स्कैन करें और पोर्टफोलियो खोलें')); qw.lastChild.style.cssText = 'display:block;font-size:.85em;opacity:.8;margin-top:4px'; ci.appendChild(qw); } catch (e) { } }
     }
     if (!cg.children.length && !soc.children.length) drop(ci);
-    if (mapUrl) { var mi = sec(T('हमें यहाँ खोजें')); if (f.address) mi.appendChild(el('p', 'ws-about', fullAddr(f))); if (!opts.demo && f.address) { var fr = el('iframe', 'ws-map'); fr.setAttribute('loading', 'lazy'); fr.setAttribute('title', 'map'); fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade'); fr.src = 'https://maps.google.com/maps?q=' + encodeURIComponent([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', ')) + '&output=embed'; mi.appendChild(fr); } var mb = actA(link('ws-navbtn ws-mapbtn', T('🧭 रास्ता देखें'), mapUrl), 'map'); mi.appendChild(mb); }
+    if (mapUrl) { var mi = sec(NT ? P2('कार्यालय का पता', 'Office address') : T('हमें यहाँ खोजें')); if (f.address) mi.appendChild(el('p', 'ws-about', fullAddr(f))); if (!opts.demo && f.address) { var fr = el('iframe', 'ws-map'); fr.setAttribute('loading', 'lazy'); fr.setAttribute('title', 'map'); fr.setAttribute('referrerpolicy', 'no-referrer-when-downgrade'); fr.src = 'https://maps.google.com/maps?q=' + encodeURIComponent([f.address, f.city, f.state, f.pin].filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', ')) + '&output=embed'; mi.appendChild(fr); } var mb = actA(link('ws-navbtn ws-mapbtn', T('🧭 रास्ता देखें'), mapUrl), 'map'); mi.appendChild(mb); }
     if (tel || wa || mapUrl) { var cb = el('div', 'ws-cta'), cin = el('div', 'ws-in'); cin.appendChild(el('h2', '', T('आज ही संपर्क करें'))); var ca = el('div', 'sr-act ws-act'); if (tel) ca.appendChild(actA(link('sr-call', T('📞 कॉल करें'), 'tel:+91' + tel), 'call')); if (wa) ca.appendChild(actA(link('', T('💬 WhatsApp'), 'https://wa.me/91' + wa), 'whatsapp')); if (V.tel(f.sms)) ca.appendChild(actA(link('', T('✉️ मैसेज'), 'sms:+91' + V.tel(f.sms)), 'sms')); if (mapUrl) ca.appendChild(actA(link('', T('📍 लोकेशन'), mapUrl), 'map')); var pyc = payBtn(d, '', 'cursor:pointer;display:flex;align-items:center;justify-content:center;flex:1 1 9em;max-width:12em;min-height:2.8em;padding:.5em 1em;border:0;border-radius:2em;background:var(--bg);color:#0f7a37;font:inherit;font-weight:800'); if (pyc) ca.appendChild(pyc); cin.appendChild(ca); cb.appendChild(cin); root.appendChild(cb); }
     if (typeof opts.onEnquiry === 'function') {
-      var es = el('div', 'ws-sec'), ei = el('div', 'ws-in'); ei.appendChild(el('h2', '', T('पूछताछ भेजें'))); ei.appendChild(el('div', 'ws-bar'));
-      var en = el('input', 'sr-eq'), em = el('input', 'sr-eq'), ex = el('textarea', 'sr-eq'), eb = el('button', 'sr-save', T('📩 पूछताछ भेजें')), er = el('div', 'sr-eqm'), ec = el('input', 'sr-eq'), lb = el('button', 'sr-save', T('📍 मेरी लोकेशन जोड़ें')), locUrl = '';
+      var es = el('div', 'ws-sec'), ei = el('div', 'ws-in'); var EQH = NT ? P2('शिकायत / सुझाव भेजें', 'Send a complaint / suggestion') : T('पूछताछ भेजें'), EQF = NT ? P2('📩 शिकायत / सुझाव', '📩 Complaint / Suggestion') : T('📩 पूछताछ');
+      ei.appendChild(el('h2', '', EQH)); ei.appendChild(el('div', 'ws-bar'));
+      var en = el('input', 'sr-eq'), em = el('input', 'sr-eq'), ex = el('textarea', 'sr-eq'), eb = el('button', 'sr-save', NT ? P2('📩 संदेश भेजें', '📩 Send') : T('📩 पूछताछ भेजें')), er = el('div', 'sr-eqm'), ec = el('input', 'sr-eq'), lb = el('button', 'sr-save', T('📍 मेरी लोकेशन जोड़ें')), locUrl = '';
       ec.placeholder = T('आपका शहर / गाँव (ज़रूरी नहीं)'); ec.maxLength = 80; lb.type = 'button';
       lb.onclick = function () { if (!navigator.geolocation) { er.textContent = T('इस फ़ोन में लोकेशन उपलब्ध नहीं है'); return; } lb.disabled = true; navigator.geolocation.getCurrentPosition(function (p) { lb.disabled = false; locUrl = 'https://www.google.com/maps?q=' + p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6); lb.textContent = T('✓ लोकेशन जुड़ गई'); }, function () { lb.disabled = false; er.textContent = T('लोकेशन नहीं मिली'); }, { timeout: 12000 }); };
-      en.placeholder = T('आपका नाम'); en.maxLength = 60; em.placeholder = T('मोबाइल नंबर'); em.maxLength = 12; em.type = 'tel'; em.inputMode = 'numeric'; ex.placeholder = T('आप क्या जानना चाहते हैं?'); ex.maxLength = 500; ex.rows = 3; eb.type = 'button';
+      en.placeholder = T('आपका नाम'); en.maxLength = 60; em.placeholder = T('मोबाइल नंबर'); em.maxLength = 12; em.type = 'tel'; em.inputMode = 'numeric'; ex.placeholder = NT ? P2('अपनी समस्या या सुझाव लिखें', 'Write your problem or suggestion') : T('आप क्या जानना चाहते हैं?'); ex.maxLength = 500; ex.rows = 3; eb.type = 'button';
       eb.onclick = function () {
         var nm = en.value.trim(), mb = em.value.replace(/\D/g, '').slice(-10), ms = ex.value.trim();
         if (!nm || !/^[6-9][0-9]{9}$/.test(mb) || !ms) { er.textContent = T('नाम, सही मोबाइल नंबर और संदेश भरें।'); return; }
         eb.disabled = true; er.textContent = T('भेजा जा रहा है…');
         Promise.resolve(opts.onEnquiry(nm, mb, ms, ec.value.trim(), locUrl)).then(function (r) {
           eb.disabled = false;
-          if (r === 'ok') { er.textContent = T('✓ आपकी पूछताछ भेज दी गई। जवाब आने पर यहीं दिखेगा।'); en.value = em.value = ex.value = ec.value = ''; locUrl = ''; lb.textContent = T('📍 मेरी लोकेशन जोड़ें'); }
+          if (r === 'ok') { er.textContent = NT ? P2('✓ आपका संदेश पहुँच गया। जवाब आने पर यहीं दिखेगा।', '✓ Your message was sent. The reply will show here.') : T('✓ आपकी पूछताछ भेज दी गई। जवाब आने पर यहीं दिखेगा।'); en.value = em.value = ex.value = ec.value = ''; locUrl = ''; lb.textContent = T('📍 मेरी लोकेशन जोड़ें'); }
           else if (r === 'limit') er.textContent = T('बहुत ज़्यादा संदेश भेजे गए, थोड़ी देर बाद कोशिश करें।');
           else er.textContent = T('अभी नहीं भेजा जा सका। दोबारा कोशिश करें।');
         }, function () { eb.disabled = false; er.textContent = T('अभी नहीं भेजा जा सका। दोबारा कोशिश करें।'); });
@@ -1397,11 +1413,11 @@
       if (opts.demo) { root.appendChild(es); } else {
         /* frozen enquiry: a fixed button + fixed bottom sheet, always in the same place */
         var ac2 = getComputedStyle(root).getPropertyValue('--ac') || '#12307f';
-        var fab = el('button', '', T('📩 पूछताछ')); fab.type = 'button';
+        var fab = el('button', '', EQF); fab.type = 'button';
         fab.style.cssText = 'position:fixed;right:14px;bottom:170px;z-index:9000;border:0;border-radius:999px;padding:13px 20px;font:600 15px/1 system-ui,sans-serif;color:#fff;background:' + (ac2.trim() || '#12307f') + ';box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
         var sh = el('div', ''); sh.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9001;display:none;max-height:85vh;overflow:auto;background:#fff;color:#14203d;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.35);padding:16px 16px 22px';
         var hd2 = el('div', ''); hd2.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:8px';
-        var hb = el('b', '', T('पूछताछ भेजें')); hb.style.fontSize = '18px'; var cx = el('button', '', '✕'); cx.type = 'button'; cx.setAttribute('aria-label', 'close');
+        var hb = el('b', '', EQH); hb.style.fontSize = '18px'; var cx = el('button', '', '✕'); cx.type = 'button'; cx.setAttribute('aria-label', 'close');
         cx.style.cssText = 'border:0;background:#eef1f7;color:#14203d;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer';
         hd2.appendChild(hb); hd2.appendChild(cx); sh.appendChild(hd2);
         var h2 = ei.querySelector('h2'), bar = ei.querySelector('.ws-bar'); if (h2) h2.remove(); if (bar) bar.remove();
@@ -1426,7 +1442,7 @@
               rbn.onclick = function () { var v = ri.value.trim(); if (!v || typeof opts.onThreadReply !== 'function') return; rbn.disabled = true; Promise.resolve(opts.onThreadReply(en.id, v)).then(function () { rbn.disabled = false; ri.value = ''; return opts.onThread(); }).then(drawTh, function () { rbn.disabled = false; }); };
               rr.appendChild(ri); rr.appendChild(rbn); bx.appendChild(rr); thw.appendChild(bx);
             });
-            if (any && !(fab.textContent || '').match(/💬/)) fab.textContent = T('📩 पूछताछ') + ' · 💬';
+            if (any && !(fab.textContent || '').match(/💬/)) fab.textContent = EQF + ' · 💬';
           };
           try { Promise.resolve(opts.onThread()).then(drawTh, function () { }); } catch (e) { }
         }
@@ -1513,6 +1529,7 @@
     '.ws-hero .sr-act{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}' +
     '.ws-hero .sr-act a,.ws-hero .sr-act button{width:auto;margin:0;background:var(--bg);color:var(--ac)!important}' +
     '.ws-hero .sr-act a.sr-call,.ws-cta .ws-act a.sr-call{flex:1 1 100%;max-width:none;width:100%;box-sizing:border-box;font-size:1.05em;padding:.85em 1em;white-space:nowrap}' +
+    '.ws-nt-wk{max-width:620px;margin:0 auto;text-align:left;display:grid;gap:.55em}.ws-nt-wi{display:flex;gap:.75em;align-items:flex-start;padding:.75em .9em;border-radius:14px;background:var(--soft);animation:wsNtIn .5s ease both;animation-delay:calc(var(--n) * 70ms)}.ws-nt-ck{flex:none;width:1.45em;height:1.45em;border-radius:50%;background:var(--ac);position:relative;margin-top:.05em}.ws-nt-ck::after{content:"";position:absolute;left:.48em;top:.25em;width:.35em;height:.7em;border:solid #fff;border-width:0 .16em .16em 0;transform:rotate(45deg)}@keyframes wsNtIn{from{opacity:0;transform:translateY(10px)}}.ws-nt-sup{text-align:center}.ws-nt-btn{display:inline-block;margin-top:.6em;padding:.85em 1.6em!important;border-radius:999px!important}' +
     '.ws-sec{padding:1.1em 0;border-bottom:1px solid var(--soft)}.ws-sec h2{font-family:var(--nf);font-size:1.35em;margin-bottom:.7em;color:var(--ac)}' +
     '.ws-about{max-width:34em;margin:0 auto;white-space:pre-line}.ws-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.7em}' +
     '.ws-card{background:var(--soft);border-radius:12px;padding:.9em;font-weight:600}.ws-card small{display:block;opacity:.65;font-weight:400;margin-bottom:.2em}' +

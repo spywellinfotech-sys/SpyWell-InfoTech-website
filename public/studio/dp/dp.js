@@ -504,6 +504,10 @@
       if (w.mob) { phoneIco(c, x3 + mid * 0.45, y3 - mid * 0.33, mid * 0.42, th.acc); c.fillStyle = '#16161e'; var mt = String(w.mob); c.fillText(mt, x3 + mid * 1.05, y3); x3 += mid * 1.05 + c.measureText(mt).width + mid * 0.8; }
       if (w.link) { var room = fx + fw - 28 * s - x3 - mid * 1.05, lt = w.link; c.font = '500 ' + mid * 0.9 + 'px ' + BF; if (c.measureText(lt).width > room) { x3 = tx; y3 += mid * 1.25; room = tmax - mid * 1.05; } while (lt.length > 8 && c.measureText(lt).width > room) lt = lt.slice(0, -2); if (room > mid * 3) { globeIco(c, x3 + mid * 0.45, y3 - mid * 0.33, mid * 0.42, th.acc); c.fillStyle = '#c4161c'; c.fillText(lt, x3 + mid * 1.05, y3); } }
     }
+    /* 28 Dec 2026 (जनप्रतिनिधि पैक): supporter's post: representative in the box, the supporter's name on a ribbon above it */
+    if (w.by && !spec.brand) { var bt = String(w.by).slice(0, 60), bf = (tall ? 30 : 26) * s; c.font = '700 ' + bf + 'px ' + BF; var bw = Math.min(fw - 60 * s, c.measureText(bt).width + 56 * s), bh = bf * 1.75, bx = fx + 30 * s, by = fy - bh * 0.62;
+      c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 16 * s; c.fillStyle = th.acc; rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.shadowColor = 'transparent';
+      var bq = fit(c, bt, bw - 48 * s, 1, bf, 18 * s, BF, '700'); c.font = '700 ' + bq.f + 'px ' + BF; c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.fillText(bq.L[0], bx + 24 * s, by + bh / 2 + bq.f * 0.36); }
     c.restore();
     if (tall) { c.save(); c.globalAlpha = cl(p); c.textAlign = 'center'; c.font = '500 ' + 26 * s + 'px ' + BF; c.fillStyle = th.light ? hexA(th.ink, 0.7) : 'rgba(255,255,255,.75)'; c.fillText('LiveCard से बनाएँ अपना डिजिटल कार्ड · livecard.in', W / 2, H - 58 * s); c.restore(); }
   }
@@ -516,6 +520,7 @@
     if (e.src) L.push('', 'स्रोत: ' + e.src);
     if (spec.suv && !e.gm) L.push('', 'आज का सुविचार: ' + spec.suv);
     if (spec.brand || !w.name) { L.push('', 'अपना डिजिटल विज़िटिंग कार्ड बनाएँ, अभी फ़्री: https://livecard.in'); }
+    else if (w.by) { L.push('', w.by, w.name + (w.biz ? ', ' + w.biz : '')); if (w.link && /\/v\//.test(w.link)) L.push('डिजिटल कार्ड: https://' + w.link.replace(/^https?:\/\//, '')); if (w.post) L.push('आप भी अपने नाम से पोस्ट बनाएँ: ' + w.post); }
     else { L.push('', '- ' + w.name + (w.biz ? ', ' + w.biz : '')); if (w.mob) L.push('मोबाइल: ' + w.mob); if (w.link && /\/v\//.test(w.link)) L.push('मेरा डिजिटल कार्ड: https://' + w.link.replace(/^https?:\/\//, '')); L.push('अपना डिजिटल कार्ड बनाएँ: https://livecard.in'); }
     L.push('', (e.tag ? e.tag + ' ' : '') + '#LiveCard');
     return L.join('\n');

@@ -68,13 +68,14 @@ input.t:focus{outline:none;border-color:var(--red)}
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(246,246,250,0),#f6f6fa 35%);display:none}
 @media(max-width:899px){.sbar{display:block}main{padding-bottom:110px}}
 .tt #dptabs{display:none!important}
+.nt #dptabs{display:none!important}.ntw{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:linear-gradient(135deg,#f6f7fb,#fff);border:1px solid var(--line);margin-bottom:6px}.ntw .ph{width:58px;height:58px;border-radius:50%;background:#eef0f6 center/cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #d9dce8}.ntw b{display:block;font-size:16px}.ntw small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
 [hidden]{display:none!important}
 </style>
 <script src="/studio/lc-play.js?v=2"></script>
 <script src="/studio/appback.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/dp/days.js?v=1"></script>
-<script src="/studio/dp/dp.js?v=2"></script>
+<script src="/studio/dp/dp.js?v=3"></script>
 <script src="/studio/tt/tt.js?v=1"></script>
 <script src="/studio/vendor/mp4-muxer.min.js"></script><script src="/studio/vendor/gifenc.js?v=1"></script>
 <script src="/studio/dp/tabs.js?v=1" defer></script></head><body>
@@ -94,6 +95,13 @@ input.t:focus{outline:none;border-color:var(--red)}
    <h3>अपने नाम और नंबर वाला पोस्ट बनाइए</h3>
    <div class="k">लॉगिन करते ही आपके LiveCard से नाम, नंबर, फ़ोटो और कार्ड का लिंक पोस्ट पर अपने आप लग जाएगा।</div>
    <button class="btn b1" id="b-login" style="margin-top:10px">लॉगिन करें</button>
+  </div>
+  <div class="card" id="ntc" hidden>
+   <h3 id="nt-h">शुभकामना पोस्ट</h3>
+   <div class="ntw"><div class="ph" id="nt-ph"></div><div style="flex:1;min-width:0"><b id="nt-n"></b><small id="nt-b"></small></div></div>
+   <label class="f">आपका नाम (पोस्ट पर "निवेदक" में दिखेगा)</label><input class="t" id="nt-by" maxlength="40" placeholder="जैसे: रमेश कुमार">
+   <label class="f">आपका गाँव / वार्ड / पद (चाहें तो)</label><input class="t" id="nt-pl" maxlength="40" placeholder="जैसे: वार्ड 12">
+   <div class="k" style="margin-top:8px">पोस्ट आपके फ़ोन पर ही बनता है। चुनाव के समय आचार संहिता लागू रहती है, उस दौरान पोस्ट शेयर करने की ज़िम्मेदारी शेयर करने वाले की होगी।</div>
   </div>
   <div class="card" id="whoc" hidden>
    <h3>पोस्ट पर आपकी जानकारी</h3>
@@ -135,7 +143,7 @@ try{WAP=WAI.match(/ d="([^"]+)"/)[1]}catch(e){}
 function entries(){return S.tt?[S.tt]:DP.forDate(S.d)}
 function E(){var L=entries();return L[Math.min(S.i,L.length-1)]}
 function MSG(){var e=E(),m=e.m||[];return m[Math.min(S.m,m.length-1)]||''}
-function spec(forExport){var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),suv:!S.tt&&$('o-sv')&&$('o-sv').checked?DP.suv(S.d):'',who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link||'livecard.in',photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
+function spec(forExport){if(S.nt){var nb=[S.by,S.byp].filter(Boolean).join(', ');return {e:E(),msg:MSG(),suv:!S.tt&&$('o-sv')&&$('o-sv').checked?DP.suv(S.d):'',who:{name:S.nt.name,biz:S.nt.biz,mob:'',link:S.nt.link,photo:$('o-ph').checked?S.photo:null,by:nb?'निवेदक: '+nb:'',post:'https://livecard.in/studio/today/?nt='+S.nt.slug},brand:false,A:A}}var w=S.who,useB=S.brand||!S.user;return {e:E(),msg:MSG(),suv:!S.tt&&$('o-sv')&&$('o-sv').checked?DP.suv(S.d):'',who:useB?{}:{name:w.name,biz:w.biz,mob:w.mob,link:w.link||'livecard.in',photo:$('o-ph').checked?S.photo:null},brand:useB,A:A}}
 /* day strip: today + 13 */
 function strip(){var b=$('days');b.textContent='';if(S.tt){b.hidden=true;return}var d0=DP.parse(TODAY);
  var list=[];for(var i=0;i<14;i++){var d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);list.push(DP.ymd(d))}
@@ -219,6 +227,20 @@ function toast(m){var d=document.getElementById('dp-toast');if(!d){d=document.cr
 var HIT={};function hit(k){if(S.tt||TTQ){if(k!=='view'&&!HIT['tt'+k]){HIT['tt'+k]=1;TT.hit(k)}return}if(!window.__sb||HIT[k+S.d])return;HIT[k+S.d]=1;try{window.__sb.rpc('lc_dp_hit',{p_kind:k,p_day:S.d}).then(function(){},function(){})}catch(e){}}
 $('b-login').onclick=function(){var g=TTQ?'trending':'today';try{sessionStorage.setItem('lc_go',g)}catch(e){}location.href='/studio/?go='+g};
 /* start */
+/* 28 Dec 2026 (जनप्रतिनिधि पैक): ?nt=<card> = a supporter makes the day's post with the representative's photo and name, and their own name as "निवेदक" */
+var NTQ=/^[A-Za-z0-9-]{3,40}$/.test(Q.get('nt')||'')?Q.get('nt'):'';
+async function ntLoad(sb){if(!NTQ||!sb)return false;try{
+ var tries=[NTQ];if(/^lc\d{6,7}(-\d+)?$/i.test(NTQ))tries=[NTQ.toLowerCase(),NTQ.toUpperCase()];var row=null;
+ for(var i=0;i<tries.length&&!row;i++){var q=await sb.from('studio_designs').select('slug,content_json').eq('slug',tries[i]).eq('status','published').eq('product_type','visiting').maybeSingle();row=q&&q.data}
+ var cj=row&&row.content_json||{},st=cj.style||{},f=cj.fields||{};if(!row||st.kind!=='neta'){toast('यह जनप्रतिनिधि कार्ड नहीं मिला। आज का पोस्ट दिखा रहे हैं।');return false}
+ var sl=String(row.slug).replace(/^lc(?=\d{6,7}(-\d+)?$)/i,'LC');
+ S.nt={slug:sl,name:String(f.name||'').trim().slice(0,40),biz:[f.designation,f.business].filter(function(x){return String(x||'').trim()}).join(' · ').slice(0,60),link:'livecard.in/v/'+sl};
+ document.documentElement.classList.add('nt');$('h1t').firstChild.nodeValue='शुभकामना पोस्ट';$('b-back').href='/v/'+sl;$('login').hidden=true;$('whoc').hidden=true;$('admrow').hidden=true;$('ntc').hidden=false;
+ $('nt-h').textContent=(S.nt.name||'जनप्रतिनिधि')+' के साथ अपना शुभकामना पोस्ट';$('nt-n').textContent=S.nt.name;$('nt-b').textContent=S.nt.biz;
+ try{var sv=JSON.parse(localStorage.getItem('lc_nt_by')||'null');if(sv){S.by=sv.by||'';S.byp=sv.pl||''}}catch(e){}$('nt-by').value=S.by||'';$('nt-pl').value=S.byp||'';
+ ['nt-by','nt-pl'].forEach(function(id){$(id).oninput=function(){S.by=$('nt-by').value.trim();S.byp=$('nt-pl').value.trim();try{localStorage.setItem('lc_nt_by',JSON.stringify({by:S.by,pl:S.byp}))}catch(e){}cap();clearRes()}});
+ var im=cj.images||{},pu=(im.photo&&im.photo.url)||(im.logo&&im.logo.url)||'';if(/^https:\/\//.test(pu)){$('nt-ph').style.backgroundImage='url("'+pu.replace(/"/g,'')+'")';var pi=await DP.img(pu,true);if(pi)S.photo=pi}
+ cap();t0=performance.now();return true}catch(e){return false}}
 var TTQ=/^\d{4}-\d\d-\d\d\.\d{1,2}$/.test(Q.get('tt')||'')?Q.get('tt'):'';
 function ttGo(){if(!TTQ)return;document.documentElement.classList.add('tt');cv.style.opacity='0';$('h1t').firstChild.nodeValue='ट्रेंडिंग पोस्ट';$('b-back').href='/studio/trending/';$('svrow').hidden=true;$('days').hidden=true;
  TT.load().then(function(v){var p=TTQ.split('.'),it=v&&v.d===p[0]&&(v.items||[]).filter(function(x){return String(x.i)===p[1]})[0];
@@ -231,6 +253,8 @@ Promise.all([DP.fonts(),DP.assets()]).then(function(r){A=r[1];loop();if(Q.get('s
  var sb=null;try{sb=window.__sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}})}catch(e){}
  var u=null;try{var ss=sb&&await sb.auth.getSession();u=ss&&ss.data&&ss.data.session&&ss.data.session.user}catch(e){}
  hit('view');
+ var ntOn=await ntLoad(sb);
+ if(ntOn){if(u&&!S.by){try{var dn=await sb.from('studio_designs').select('content_json').eq('user_id',u.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(1);var fn=dn.data&&dn.data[0]&&dn.data[0].content_json&&dn.data[0].content_json.fields||{};if(fn.name){S.by=String(fn.name).slice(0,40);$('nt-by').value=S.by;cap()}}catch(e){}}return}
  if(!u){$('login').hidden=false;cap();return}
  S.user=u;$('whoc').hidden=false;
  try{var ad=await sb.rpc('studio_is_admin');if(ad&&ad.data===true){S.admin=true;$('admrow').hidden=false;$('adml').hidden=false}}catch(e){}

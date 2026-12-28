@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="hi"><head>
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>जनप्रतिनिधि टूल · LiveCard</title><meta name="robots" content="noindex">
+<meta property="og:title" content="जनप्रतिनिधि टूल · LiveCard"><meta property="og:description" content="नाम पट्टी, श्रद्धांजलि पोस्ट और समर्थकों के लिए शुभकामना पोस्ट का लिंक, सब आपके फ़ोन पर।"><meta property="og:image" content="https://livecard.in/studio/vicard-icon.png">
+<link rel="icon" href="/studio/vicard-icon.png">
+<style>
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-devanagari-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+@font-face{font-family:Hind;src:url(/studio/dp/f/hind-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F,U+20B9}
+:root{--nv:#0b2a6b;--nv2:#1e3a8a;--ink:#17192b;--mut:#646a80;--line:#e6e8f0;--bg:#f4f5fa;--gold:#e0a91b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Hind,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(120deg,#0b1f4d,#1e3a8a 60%,#0f766e);color:#fff;box-shadow:0 4px 18px rgba(11,31,77,.3)}
+.top a{display:flex;color:#fff;text-decoration:none}.top h1{margin:0;font-size:19px;font-weight:700;flex:1;line-height:1.2}.top small{display:block;opacity:.85;font-size:12px;font-weight:500}
+.tabs{position:sticky;top:62px;z-index:25;display:flex;gap:6px;padding:10px 12px;background:var(--bg);max-width:980px;margin:0 auto;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1;min-width:max-content;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font:700 14px Hind,sans-serif;color:var(--mut);cursor:pointer;transition:all .15s}
+.tabs button.on{background:linear-gradient(135deg,#1e3a8a,#0b2a6b);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(30,58,138,.28)}
+main{max-width:980px;margin:0 auto;padding:4px 12px 80px}
+@media(min-width:900px){.two{display:grid;grid-template-columns:420px 1fr;gap:18px;align-items:start}.two .pvw{position:sticky;top:120px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 12px;box-shadow:0 2px 10px rgba(20,20,40,.04);animation:up .35s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+h3{margin:0 0 8px;font-size:16px}.k{color:var(--mut);font-size:13px}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 3px;font-weight:700}
+input.t,textarea.t,select.t{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:500 15px Hind,sans-serif;color:var(--ink);background:#fff}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--nv2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:16px;padding:14px 16px;font:700 16px Hind,sans-serif;cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:active{transform:scale(.98)}.btn svg{width:21px;height:21px;flex:none}
+.b1{background:linear-gradient(135deg,#1e3a8a,#0b2a6b);color:#fff;box-shadow:0 10px 24px rgba(30,58,138,.28);position:relative;overflow:hidden}
+.b1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg);animation:sh 3.4s ease-in-out infinite}@keyframes sh{0%,60%{left:-60%}100%{left:130%}}
+.b2{background:#fff;color:var(--nv2);border:1.5px solid #c9d3ee;margin-top:9px}
+.wa{background:#25d366;color:#fff;margin-top:9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.row2 .btn{margin-top:0}
+.pv{display:flex;justify-content:center;background:radial-gradient(circle at 50% 30%,#fff,#eceef6);border-radius:18px;padding:12px}
+canvas.cv{display:block;border-radius:14px;box-shadow:0 14px 34px rgba(20,20,40,.22);max-width:100%;background:#222}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.sw button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font:700 11.5px Hind,sans-serif;color:#444;cursor:pointer;width:62px}
+.sw i{display:block;width:44px;height:44px;border-radius:50%;border:1px solid #ddd;position:relative;overflow:hidden}.sw i::after{content:"";position:absolute;right:0;bottom:0;width:50%;height:50%;background:var(--c2)}
+.sw button.on i{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--nv2)}
+.seg{display:flex;background:#eef0f6;border-radius:14px;padding:4px;margin:10px 0 0}.seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:11px;font:700 13.5px Hind,sans-serif;color:var(--mut);cursor:pointer}.seg button.on{background:#fff;color:var(--nv2);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pick{display:flex;align-items:center;gap:12px;border:1.5px dashed #c9d3ee;border-radius:16px;padding:12px;background:#f8faff;cursor:pointer;margin-top:8px}
+.pick .ic{flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#1e3a8a,#0f766e);display:flex;align-items:center;justify-content:center}.pick .ic svg{width:24px;height:24px}
+.pick b{display:block}.pick small{display:block;color:var(--mut);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:700 13px Hind,sans-serif;cursor:pointer;color:var(--ink)}.chips button.on{border-color:var(--nv2);color:var(--nv2);background:#eef3ff}
+.lnkbox{display:flex;gap:8px;align-items:center;background:#f3f6ff;border:1px solid #d9e2fb;border-radius:12px;padding:10px 12px;font-size:13.5px;word-break:break-all;color:#1b2f6b;font-weight:700}
+.note{background:#fff8e6;border:1px solid #ffe2a6;border-radius:12px;padding:9px 11px;font-size:13px;margin-top:10px;color:#5a4500}
+.prog{height:10px;border-radius:99px;background:#eef0f6;overflow:hidden;margin:12px 0 6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#1e3a8a);border-radius:99px;transition:width .2s}
+.res video,.res img{display:block;max-width:100%;max-height:46vh;margin:6px auto;border-radius:14px;background:#111}
+.who{display:flex;gap:12px;align-items:center}.who .ph{width:54px;height:54px;border-radius:50%;background:#e8ecf7 center/cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #c9d3ee}.who b{display:block;font-size:15.5px}.who small{display:block;color:var(--mut);font-size:12.5px}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99;max-width:92vw;background:#17192b;color:#fff;padding:11px 16px;border-radius:14px;font:700 14px Hind,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .3s}
+</style>
+<script src="/studio/appback.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/studio/dp/dp.js?v=3"></script>
+<script src="/studio/vendor/mp4-muxer.min.js"></script>
+<script src="/studio/janseva/janseva.js?v=1"></script>
+</head><body>
+<div class="top"><a href="/studio/" id="b-back" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>जनप्रतिनिधि टूल<small>सब कुछ आपके फ़ोन पर बनता है, कहीं अपलोड नहीं होता</small></h1></div>
+<div class="tabs" id="tabs"><button data-t="sup" class="on">समर्थकों का लिंक</button><button data-t="np">नाम पट्टी</button><button data-t="tr">श्रद्धांजलि पोस्ट</button></div>
+<main>
+ <div class="card" id="login" hidden>
+  <h3>अपने जनप्रतिनिधि कार्ड से जानकारी लें</h3>
+  <div class="k">लॉगिन करें तो आपका नाम, पद, क्षेत्र और फ़ोटो अपने-आप भर जाएँगे। बिना लॉगिन भी नाम पट्टी और श्रद्धांजलि पोस्ट बना सकते हैं।</div>
+  <a class="btn b1" id="b-login" href="/studio/" style="margin-top:10px">लॉगिन करें</a>
+ </div>
+ <div class="card" id="mecard" hidden>
+  <div class="who"><div class="ph" id="me-ph"></div><div style="flex:1;min-width:0"><b id="me-n"></b><small id="me-b"></small></div></div>
+  <select class="t" id="me-sel" style="margin-top:10px" hidden></select>
+ </div>
+
+ <!-- supporters -->
+ <section id="t-sup">
+  <div class="card">
+   <h3>समर्थकों के लिए शुभकामना पोस्ट</h3>
+   <div class="k">यह लिंक अपने समर्थकों और कार्यकर्ताओं के WhatsApp ग्रुप में भेजें। लिंक खोलते ही हर दिन के त्योहार या खास दिन का पोस्ट बनता है: ऊपर आपकी फ़ोटो, नाम और पद, और नीचे "निवेदक" में समर्थक का अपना नाम। पोस्ट उनके फ़ोन पर ही बनता है।</div>
+   <div id="sup-none" class="note" hidden>पहले अपना जनप्रतिनिधि कार्ड बनाकर लाइव करें। कार्ड बनाते समय "यह कार्ड किसके लिए है?" में "जनप्रतिनिधि" चुनें।<a class="btn b1" href="/studio/" style="margin-top:10px">कार्ड बनाएँ</a></div>
+   <div id="sup-box" hidden>
+    <div class="lnkbox" id="sup-l" style="margin-top:10px"></div>
+    <div class="row2"><button class="btn b2" id="sup-cp">लिंक कॉपी करें</button><a class="btn wa" id="sup-wa" target="_blank" rel="noopener">WhatsApp पर भेजें</a></div>
+    <a class="btn b2" id="sup-try">खुद बनाकर देखें</a>
+    <a class="btn b2" id="sup-web">अपना जनसेवा पेज देखें</a>
+   </div>
+   <div class="note">चुनाव के समय आचार संहिता लागू रहती है। उस दौरान प्रचार वाले पोस्ट का हिसाब आपकी टीम को खुद रखना होगा। LiveCard किसी पार्टी का निशान या रंग नहीं लगाता।</div>
+  </div>
+ </section>
+
+ <!-- name strip -->
+ <section id="t-np" hidden>
+  <div class="two">
+   <div class="pvw"><div class="card"><div class="pv"><canvas class="cv" id="np-cv"></canvas></div>
+    <div class="seg" id="np-ar"><button data-a="tall" class="on">खड़ा (9:16)</button><button data-a="wide">आड़ा (16:9)</button></div>
+    <div class="k" style="text-align:center;margin-top:6px">यह सिर्फ़ झलक है। नीचे अपनी फ़ोटो या वीडियो चुनें।</div></div></div>
+   <div>
+    <div class="card">
+     <h3>पट्टी पर क्या लिखा हो</h3>
+     <label class="f">नाम</label><input class="t" id="np-n" maxlength="50">
+     <label class="f">पद (जैसे विधायक, पार्षद, ग्राम प्रधान)</label><input class="t" id="np-p" maxlength="60">
+     <label class="f">क्षेत्र (जैसे विधानसभा बेहट, ज़िला सहारनपुर)</label><input class="t" id="np-a" maxlength="70">
+     <label class="f">ऊपर की छोटी पट्टी (चाहें तो: संगठन / संस्था / पहचान, आप खुद लिखें)</label><input class="t" id="np-o" maxlength="50">
+     <label class="f">लोगो (गोले में)</label>
+     <div class="chips" id="np-lgc"><button data-l="logo" class="on">कार्ड का लोगो</button><button data-l="photo">मेरी फ़ोटो</button><button data-l="up">दूसरा लोगो चुनें</button><button data-l="none">कोई नहीं</button></div>
+     <input type="file" id="np-lgf" accept="image/*" hidden>
+     <label class="f">रंग</label><div class="sw" id="np-sw"></div>
+     <div class="row2" id="np-cc" hidden><label class="k">पट्टी <input type="color" id="np-c1" value="#0b2a6b"></label><label class="k">किनारा <input type="color" id="np-c2" value="#f5b301"></label></div>
+    </div>
+    <div class="card">
+     <h3>अपनी फ़ोटो या वीडियो पर लगाएँ</h3>
+     <label class="pick" for="np-photo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span><b>फ़ोटो चुनें</b><small>पट्टी लगकर फ़ोटो तुरंत तैयार</small></span></label>
+     <input type="file" id="np-photo" accept="image/*" hidden>
+     <label class="pick" for="np-video"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg></span><span><b>वीडियो चुनें</b><small>3 मिनट तक का वीडियो, आवाज़ के साथ। जितना लंबा वीडियो, उतना समय लगेगा।</small></span></label>
+     <input type="file" id="np-video" accept="video/*" hidden>
+     <button class="btn b2" id="np-png">सिर्फ़ पट्टी (पारदर्शी PNG) बनाएँ</button>
+     <div class="k" style="margin-top:6px">PNG को किसी भी वीडियो ऐप (जैसे InShot, CapCut) में ऊपर लगा सकते हैं।</div>
+     <div id="np-pg" hidden><div class="prog"><i id="np-pgi"></i></div><div class="k" id="np-pgt"></div></div>
+     <div class="res" id="np-res"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- tribute -->
+ <section id="t-tr" hidden>
+  <div class="two">
+   <div class="pvw"><div class="card"><div class="pv"><canvas class="cv" id="tr-cv"></canvas></div>
+    <div class="seg" id="tr-ar"><button data-a="tall" class="on">स्टेटस (9:16)</button><button data-a="sq">पोस्ट (1:1)</button></div></div></div>
+   <div>
+    <div class="card">
+     <h3>श्रद्धांजलि / शोक संदेश</h3>
+     <label class="pick" for="tr-photo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M6 19c1.5-3 4-4 6-4s4.5 1 6 4"/></svg></span><span><b id="tr-pb">दिवंगत की फ़ोटो चुनें</b><small>साफ़, सामने वाली फ़ोटो अच्छी लगती है</small></span></label>
+     <input type="file" id="tr-photo" accept="image/*" hidden>
+     <label class="f">सबसे ऊपर</label>
+     <div class="chips" id="tr-hc"></div>
+     <label class="f">नाम</label><input class="t" id="tr-n" maxlength="60" placeholder="जैसे: स्वर्गीय श्री रामप्रकाश शर्मा">
+     <label class="f">जन्म / निधन (चाहें तो)</label><input class="t" id="tr-d" maxlength="60" placeholder="जैसे: 1949 – 2026">
+     <label class="f">संदेश (चाहें तो)</label><textarea class="t" id="tr-m" maxlength="160" rows="2"></textarea>
+     <div class="chips" id="tr-mc"></div>
+     <label class="f" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="tr-fr" checked> नीचे मेरा नाम, पद और फ़ोटो ("श्रद्धासुमन अर्पित करते हैं")</label>
+    </div>
+    <div class="card">
+     <div class="row2" style="margin-top:0"><button class="btn b1" id="tr-vid">वीडियो बनाएँ</button><button class="btn b2" id="tr-img" style="margin-top:0">फ़ोटो बनाएँ</button></div>
+     <div class="k" style="margin-top:6px;text-align:center">शांत रंग, धीमी हलचल, बिना संगीत। आख़िर में छोटा सा LiveCard नाम।</div>
+     <div id="tr-pg" hidden><div class="prog"><i id="tr-pgi"></i></div><div class="k" id="tr-pgt"></div></div>
+     <div class="res" id="tr-res"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},Q=new URLSearchParams(location.search);
+function toast(m){var d=$('jt');if(!d){d=document.createElement('div');d.id='jt';d.className='toast';document.body.appendChild(d)}d.textContent=m;d.style.opacity='1';clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0'},3800)}
+function copy(x){try{var ta=document.createElement('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(x).catch(function(){})}catch(e){}}
+/* ---------- tabs ---------- */
+var TAB=['sup','np','tr'].indexOf(Q.get('t'))>=0?Q.get('t'):'sup';
+function setTab(t){TAB=t;['sup','np','tr'].forEach(function(k){$('t-'+k).hidden=k!==t});document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t)});try{history.replaceState(null,'','?t='+t)}catch(e){}if(t==='np')npSize();if(t==='tr')trSize()}
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
+/* ---------- me (card data) ---------- */
+var ME={name:'',post:'',area:'',logo:null,photo:null,slug:''},CARDS=[];
+function paintMe(){$('me-n').textContent=ME.name||'';$('me-b').textContent=[ME.post,ME.area].filter(Boolean).join(' · ');$('me-ph').style.backgroundImage=ME.pu?'url("'+ME.pu.replace(/"/g,'')+'")':'';
+ if(ME.slug){var sl=ME.slug,u='https://livecard.in/studio/today/?nt='+sl;$('sup-box').hidden=false;$('sup-none').hidden=true;$('sup-l').textContent=u;$('sup-try').href='/studio/today/?nt='+sl;$('sup-web').href='/web/'+sl;
+  var msg=(ME.name?ME.name+' की ओर से: ':'')+'हर त्योहार और खास दिन पर अपने नाम से शुभकामना पोस्ट बनाइए और शेयर कीजिए:\n'+u;$('sup-wa').href='https://wa.me/?text='+encodeURIComponent(msg);$('sup-cp').onclick=function(){copy(u);toast('लिंक कॉपी हो गया')}}
+ else{$('sup-box').hidden=true;$('sup-none').hidden=false}
+ ['np-n','np-p','np-a'].forEach(function(id,i){var v=[ME.name,ME.post,ME.area][i];if(!$(id).value&&v)$(id).value=v});NP.name=$('np-n').value;NP.post=$('np-p').value;NP.area=$('np-a').value;npLogo();
+ if(!TR.from.name){TR.from={name:ME.name,post:[ME.post,ME.area].filter(Boolean).join(' · '),photo:ME.photo}}}
+async function useCard(x){var cj=x.content_json||{},f=cj.fields||{},im=cj.images||{};ME={name:String(f.name||'').trim(),post:String(f.designation||'').trim(),area:String(f.business||'').trim(),slug:x.status==='published'&&x.slug?String(x.slug).replace(/^lc(?=\d{6,7}(-\d+)?$)/i,'LC'):'',logo:null,photo:null,pu:''};
+ var lu=im.logo&&im.logo.url,pu=im.photo&&im.photo.url;ME.pu=pu||lu||'';
+ if(lu)ME.logo=await DP.img(lu,true);if(pu)ME.photo=await DP.img(pu,true);
+ $('np-n').value=ME.name;$('np-p').value=ME.post;$('np-a').value=ME.area;TR.from={name:ME.name,post:[ME.post,ME.area].filter(Boolean).join(' · '),photo:ME.photo};
+ if(!ME.logo&&NP.lmode==='logo'&&ME.photo)setL('photo');paintMe();trDraw()}
+/* ---------- name strip ---------- */
+var NP={org:'',name:'',post:'',area:'',logo:null,c1:'#0b2a6b',c2:'#f5b301',lmode:'logo',up:null,ar:'tall',pre:'navy'},npT0=performance.now();
+var SW=$('np-sw');JS.PRESETS.concat([['custom','अपना रंग','','']]).forEach(function(p){var b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span></span>';b.lastChild.textContent=p[1];var i=b.firstChild;
+ if(p[0]==='custom'){i.style.background='conic-gradient(#e11d48,#f59e0b,#16a34a,#0ea5e9,#6d28d9,#e11d48)';i.style.setProperty('--c2','transparent')}else{i.style.background=p[2];i.style.setProperty('--c2',p[3])}
+ b.onclick=function(){NP.pre=p[0];if(p[0]!=='custom'){NP.c1=p[2];NP.c2=p[3];$('np-c1').value=p[2];$('np-c2').value=p[3]}$('np-cc').hidden=p[0]!=='custom';paintSw();npT0=performance.now();clr('np-res')};b.dataset.p=p[0];SW.appendChild(b)});
+function paintSw(){SW.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.p===NP.pre)})}paintSw();
+$('np-c1').oninput=$('np-c2').oninput=function(){NP.c1=$('np-c1').value;NP.c2=$('np-c2').value;clr('np-res')};
+['np-n','np-p','np-a','np-o'].forEach(function(id){$(id).oninput=function(){NP.name=$('np-n').value.trim();NP.post=$('np-p').value.trim();NP.area=$('np-a').value.trim();NP.org=$('np-o').value.trim();clr('np-res')}});
+function setL(m){NP.lmode=m;document.querySelectorAll('#np-lgc button').forEach(function(b){b.classList.toggle('on',b.dataset.l===m)});npLogo()}
+function npLogo(){NP.logoFill=false;NP.logo=NP.lmode==='logo'?ME.logo:NP.lmode==='photo'?ME.photo:NP.lmode==='up'?NP.up:null;if(NP.lmode==='photo')NP.logoFill=true}
+document.querySelectorAll('#np-lgc button').forEach(function(b){b.onclick=function(){if(b.dataset.l==='up'){$('np-lgf').click();return}if(b.dataset.l==='logo'&&!ME.logo){toast('कार्ड में लोगो नहीं है। "दूसरा लोगो चुनें" दबाएँ।');return}if(b.dataset.l==='photo'&&!ME.photo){toast('कार्ड में फ़ोटो नहीं है।');return}setL(b.dataset.l);clr('np-res')}});
+$('np-lgf').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;var im=await JS.loadFileImg(f);if(!im){toast('यह फ़ोटो नहीं खुली');return}NP.up=im;setL('up');clr('np-res')};
+document.querySelectorAll('#np-ar button').forEach(function(b){b.onclick=function(){NP.ar=b.dataset.a;document.querySelectorAll('#np-ar button').forEach(function(x){x.classList.toggle('on',x===b)});npSize();npT0=performance.now()}});
+var npc=$('np-cv'),npx=npc.getContext('2d');
+function npSize(){var wide=NP.ar==='wide',vw=Math.min(window.innerWidth-56,400),w=wide?vw:Math.min(vw,260),h=wide?w*9/16:w*16/9,d=Math.min(window.devicePixelRatio||1,2);npc.style.width=w+'px';npc.style.height=h+'px';npc.width=Math.round(w*d);npc.height=Math.round(h*d)}
+function npBg(c,W,H){var g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#5d6b82');g.addColorStop(1,'#2a3243');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.16)';c.font='600 '+Math.round(W*0.05)+'px Hind,sans-serif';c.textAlign='center';c.fillText('आपकी फ़ोटो / वीडियो',W/2,H*0.42);c.textAlign='left'}
+function NPo(){return {org:NP.org,name:NP.name,post:NP.post,area:NP.area,logo:NP.logo,logoFill:NP.logoFill,c1:NP.c1,c2:NP.c2}}
+function npLoop(){if(TAB==='np'&&!document.hidden){var W=npc.width,H=npc.height,t=((performance.now()-npT0)/1000)%9;npBg(npx,W,H);JS.strip(npx,W,H,NPo(),t)}requestAnimationFrame(npLoop)}
+function prog(id,p,txt){$(id+'-pg').hidden=p==null;if(p!=null){$(id+'-pgi').style.width=Math.round(p*100)+'%';if(txt)$(id+'-pgt').textContent=txt}}
+function clr(id){var r=$(id);if(r&&!BUSY)r.textContent=''}
+var BUSY=false;
+$('np-photo').onchange=async function(){var f=this.files[0];this.value='';if(!f||BUSY)return;var im=await JS.loadFileImg(f);if(!im){toast('यह फ़ोटो नहीं खुली');return}var b=await JS.photoStrip(im,NPo());out('np-res',b,'LiveCard-name-strip-'+Date.now()+'.jpg','image/jpeg')};
+$('np-png').onclick=async function(){if(BUSY)return;var b=await JS.pngStrip(NPo(),NP.ar==='wide');out('np-res',b,'LiveCard-name-strip-'+(NP.ar==='wide'?'16x9':'9x16')+'.png','image/png')};
+$('np-video').onchange=async function(){var f=this.files[0];this.value='';if(!f||BUSY)return;BUSY=true;$('np-res').textContent='';prog('np',0,'आपके फ़ोन पर वीडियो बन रहा है… यह पेज खुला रखें, स्क्रीन बंद न करें');
+ try{var b=await JS.burnVideo(f,NPo(),function(p){prog('np',p)},180);BUSY=false;prog('np',null);var ty=(b.type||'video/mp4').split(';')[0];out('np-res',b,'LiveCard-name-strip-'+Date.now()+(ty.indexOf('webm')>=0?'.webm':'.mp4'),ty,ty.indexOf('webm')>=0?'यह वीडियो WEBM में बना है। WhatsApp न ले तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।':'')}
+ catch(e){BUSY=false;prog('np',null);var m=String(e&&e.message);toast(m==='long'?'3 मिनट से छोटा वीडियो चुनें।':m==='norec'?'इस फ़ोन में वीडियो पर पट्टी नहीं लग पाई। "सिर्फ़ पट्टी (PNG)" बनाकर वीडियो ऐप में लगाएँ।':'वीडियो नहीं बन पाया। दोबारा कोशिश करें।')}};
+/* ---------- tribute ---------- */
+var TR={photo:null,head:'विनम्र श्रद्धांजलि',name:'',dates:'',msg:'',from:{},ar:'tall'},trT0=performance.now();
+var HEADS=['विनम्र श्रद्धांजलि','भावपूर्ण श्रद्धांजलि','ॐ शांति','शत् शत् नमन'],MSGS=['ईश्वर दिवंगत आत्मा को शांति प्रदान करें।','परिवार को यह दुःख सहने की शक्ति मिले।','आप सदा हमारी यादों में रहेंगे।'];
+function chips(box,L,cur,on){var b=$(box);b.textContent='';L.forEach(function(x){var c=document.createElement('button');c.type='button';c.textContent=x;c.className=x===cur()?'on':'';c.onclick=function(){on(x);chips(box,L,cur,on);trDraw()};b.appendChild(c)})}
+chips('tr-hc',HEADS,function(){return TR.head},function(x){TR.head=x});
+chips('tr-mc',MSGS,function(){return TR.msg},function(x){TR.msg=x;$('tr-m').value=x});
+['tr-n','tr-d','tr-m'].forEach(function(id){$(id).oninput=function(){TR.name=$('tr-n').value.trim();TR.dates=$('tr-d').value.trim();TR.msg=$('tr-m').value.trim();clr('tr-res');trDraw()}});
+$('tr-fr').onchange=function(){clr('tr-res');trDraw()};
+$('tr-photo').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;var im=await JS.loadFileImg(f);if(!im){toast('यह फ़ोटो नहीं खुली');return}TR.photo=im;$('tr-pb').textContent='फ़ोटो बदलें';clr('tr-res');trT0=performance.now()};
+document.querySelectorAll('#tr-ar button').forEach(function(b){b.onclick=function(){TR.ar=b.dataset.a;document.querySelectorAll('#tr-ar button').forEach(function(x){x.classList.toggle('on',x===b)});trSize();clr('tr-res');trT0=performance.now()}});
+var trc=$('tr-cv'),trx=trc.getContext('2d');
+function trSize(){var sq=TR.ar==='sq',vw=Math.min(window.innerWidth-56,400),w=sq?Math.min(vw,340):Math.min(vw,280),h=sq?w:w*16/9,d=Math.min(window.devicePixelRatio||1,2);trc.style.width=w+'px';trc.style.height=h+'px';trc.width=Math.round(w*d);trc.height=Math.round(h*d)}
+function TRo(){return {photo:TR.photo,head:TR.head,name:TR.name,dates:TR.dates,msg:TR.msg,from:$('tr-fr').checked?TR.from:{}}}
+function trDraw(){}
+function trLoop(){if(TAB==='tr'&&!document.hidden&&!BUSY){var t=((performance.now()-trT0)/1000)%(JS.TRIB_DUR+JS.TRIB_END+1);JS.tribute(trx,trc.width,trc.height,TRo(),Math.min(t,JS.TRIB_DUR+JS.TRIB_END),false)}requestAnimationFrame(trLoop)}
+function trWH(v){var sq=TR.ar==='sq';return v?(sq?[720,720]:[720,1280]):(sq?[1080,1080]:[1080,1920])}
+$('tr-img').onclick=function(){if(BUSY)return;var wh=trWH(false),cv=document.createElement('canvas');cv.width=wh[0];cv.height=wh[1];JS.tribute(cv.getContext('2d'),wh[0],wh[1],TRo(),0,true);cv.toBlob(function(b){out('tr-res',b,'LiveCard-shraddhanjali-'+Date.now()+'.jpg','image/jpeg')},'image/jpeg',0.92)};
+$('tr-vid').onclick=async function(){if(BUSY)return;BUSY=true;$('tr-res').textContent='';prog('tr',0,'आपके फ़ोन पर वीडियो बन रहा है… यह पेज खुला रखें');var wh=trWH(true),clip=JS.tribClip(TRo()),b=null,p=function(x){prog('tr',x)};
+ try{b=await DP.mp4Clip(clip,wh[0],wh[1],p,false,true)}catch(e){b=null}
+ if(!b){try{prog('tr',0,'वीडियो बन रहा है… स्क्रीन चालू रखें (8 सेकंड)');b=await DP.recordClip(clip,wh[0],wh[1],p,false,true)}catch(e){b=null}}
+ BUSY=false;prog('tr',null);if(!b||!b.size){toast('इस फ़ोन में वीडियो नहीं बन पाया। "फ़ोटो बनाएँ" दबाएँ।');return}var ty=(b.type||'video/mp4').split(';')[0];out('tr-res',b,'LiveCard-shraddhanjali-'+Date.now()+(ty.indexOf('webm')>=0?'.webm':'.mp4'),ty,'')};
+/* ---------- result: preview + share / save ---------- */
+function out(id,blob,fn,type,warn){var r=$(id);r.textContent='';if(!blob){toast('नहीं बन पाया, दोबारा कोशिश करें');return}var url=URL.createObjectURL(blob),m;
+ if(type.indexOf('video')===0){m=document.createElement('video');m.controls=true;m.playsInline=true;m.loop=true;m.muted=true;m.autoplay=true;m.src=url}else{m=document.createElement('img');m.src=url;m.alt='';if(type==='image/png')m.style.background='repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/20px 20px'}r.appendChild(m);
+ if(warn){var n=document.createElement('div');n.className='note';n.textContent=warn;r.appendChild(n)}
+ var row=document.createElement('div');row.className='row2';var sh=document.createElement('button');sh.className='btn b1';sh.textContent='शेयर करें';var sv=document.createElement('button');sv.className='btn b2';sv.style.marginTop='0';sv.textContent='फ़ोन में सेव करें';row.appendChild(sh);row.appendChild(sv);r.appendChild(row);
+ var st=document.createElement('div');st.className='k';st.style.cssText='text-align:center;margin-top:8px';r.appendChild(st);
+ var NV=window.ViNative,URI='',saving=null;
+ function b64(){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)})}
+ function nsave(){if(saving)return saving;saving=b64().then(function(d){var u='';try{u=NV.saveFile(d,fn,type)||''}catch(e){}URI=u;return u});return saving}
+ sv.onclick=async function(){if(NV&&NV.saveFile){st.textContent='फ़ोन में सेव हो रहा है…';var u=await nsave();st.textContent=u?'फ़ोन में सेव हो गया (Downloads/LiveCard या Pictures)':'सेव नहीं हो पाया, दोबारा कोशिश करें';return}var l=document.createElement('a');l.href=url;l.download=fn;document.body.appendChild(l);l.click();l.remove();st.textContent='डाउनलोड हो गया।'};
+ sh.onclick=async function(){if(NV&&NV.saveFile&&(NV.shareFileText||NV.shareFile)){st.textContent='शेयर खुल रहा है…';var u=URI||await nsave();if(u){try{if(NV.shareFileText)NV.shareFileText(u,type,'');else NV.shareFile(u,type);st.textContent='';return}catch(e){}}}
+  try{var f=new File([blob],fn,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
+  st.textContent='इस ब्राउज़र में सीधा शेयर नहीं होता, फ़ाइल डाउनलोड हो रही है।';sv.onclick()};
+ try{r.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+/* ---------- start ---------- */
+setTab(TAB);npSize();trSize();window.addEventListener('resize',function(){npSize();trSize()});
+DP.fonts().then(function(){requestAnimationFrame(npLoop);requestAnimationFrame(trLoop)});
+(async function(){var sb=null;try{sb=window.__sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}})}catch(e){}
+ var u=null;try{var ss=sb&&await sb.auth.getSession();u=ss&&ss.data&&ss.data.session&&ss.data.session.user}catch(e){}
+ if(!u){$('login').hidden=false;$('b-login').href='/studio/?go=janseva';paintMe();return}
+ try{var d=await sb.from('studio_designs').select('id,slug,status,content_json,created_at').eq('user_id',u.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(20);
+  var L=(d.data||[]),N=L.filter(function(x){return x.content_json&&x.content_json.style&&x.content_json.style.kind==='neta'});CARDS=N.length?N:L;
+  CARDS.sort(function(a,b){return (b.status==='published')-(a.status==='published')});
+  if(!CARDS.length){paintMe();return}$('mecard').hidden=false;
+  if(CARDS.length>1){var s=$('me-sel');s.hidden=false;CARDS.forEach(function(x,i){var o=document.createElement('option');var f=(x.content_json||{}).fields||{};o.value=i;o.textContent=[f.name,f.designation,f.business].filter(Boolean).join(' · ')||'कार्ड '+(i+1);s.appendChild(o)});s.onchange=function(){useCard(CARDS[+s.value])}}
+  if(!N.length){ME.slug='';}await useCard(CARDS[0]);if(!N.length){$('sup-box').hidden=true;$('sup-none').hidden=false}}catch(e){paintMe()}
+})();
+})();
+</script>
+<script src="/studio/app-update.js?v=11" defer></script>
+</body></html>
