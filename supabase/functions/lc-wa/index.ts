@@ -243,6 +243,12 @@ async function run(c: Cfg) {
 }
 
 // ---------- admin ----------
+// two-step verification PIN for the WhatsApp number: made from the server key, so it never has to be stored anywhere
+async function pinOf(c: Cfg) {
+  const h = await hmac(String(c.fn_key || "lc"), enc.encode("lc-wa-pin") as Uint8Array<ArrayBuffer>);
+  const n = parseInt(h.slice(0, 8), 16) % 1_000_000;
+  return String(n).padStart(6, "0");
+}
 async function syncTemplates(c: Cfg) {
   if (!c.waba_id || !c.token) return { error: "no_waba" };
   const r = await graph(c, `/${c.waba_id}/message_templates?fields=name,status,language,category,rejected_reason&limit=200`);
@@ -269,13 +275,21 @@ async function admin(req: Request, c: Cfg, b: any) {
   const { data: isA } = await us.rpc("studio_is_admin");
   if (isA !== true) return json({ error: "denied" }, 403);
   const op = String(b.op || "info");
+  if (op === "pin") return json({ ok: true, pin: await pinOf(c) });
   if (op === "info") {
-    const p = await phoneInfo(c);
+    let p: any = await phoneInfo(c);
+    // a number added in the Meta dashboard must also be registered for the Cloud API (else every send fails with 133010)
+    let reg: any = null;
+    if (p && !p.error && p.platform_type && p.platform_type !== "CLOUD_API" && p.code_verification_status === "VERIFIED") {
+      const r = await graph(c, `/${c.phone_id}/register`, { method: "POST", body: JSON.stringify({ messaging_product: "whatsapp", pin: await pinOf(c) }) });
+      reg = r.ok ? true : String(r.j?.error?.error_user_msg || r.j?.error?.message || r.status).slice(0, 160);
+      p = await phoneInfo(c);
+    }
     const t = await syncTemplates(c);
     // subscribe the app to this WhatsApp account so the webhook gets delivery receipts (safe to repeat)
     let sub: any = null;
     if (c.waba_id && c.token) { const s = await graph(c, `/${c.waba_id}/subscribed_apps`, { method: "POST" }); sub = s.ok ? true : (s.j?.error?.message || s.status); }
-    return json({ ok: true, phone: p, tpl: t, sub });
+    return json({ ok: true, phone: p, tpl: t, sub, reg });
   }
   if (op === "submit") {
     if (!c.waba_id || !c.token) return json({ error: "no_waba" }, 400);
