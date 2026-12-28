@@ -76,7 +76,7 @@ input.t:focus{outline:none;border-color:var(--red)}
 <script src="/studio/dp/days.js?v=1"></script>
 <script src="/studio/dp/dp.js?v=2"></script>
 <script src="/studio/tt/tt.js?v=1"></script>
-<script src="/studio/vendor/mp4-muxer.min.js"></script>
+<script src="/studio/vendor/mp4-muxer.min.js"></script><script src="/studio/vendor/gifenc.js?v=1"></script>
 <script src="/studio/dp/tabs.js?v=1" defer></script></head><body>
 <div class="top"><a href="/studio/" id="b-back" aria-label="वापस"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1 id="h1t">आज का पोस्ट<br><small id="tsub">हर दिन का खास पोस्ट, आपके नाम के साथ</small></h1></div>
 <main>
@@ -114,14 +114,14 @@ input.t:focus{outline:none;border-color:var(--red)}
   </div>
   <div class="card">
    <button class="btn b1" id="b-share"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>शेयर करें</button>
-   <div class="k" style="text-align:center;margin-top:6px">वीडियो या फ़ोटो चुनें, फिर WhatsApp, स्टेटस, Facebook या Instagram पर भेजें</div>
+   <div class="k" style="text-align:center;margin-top:6px">वीडियो या GIF चुनें, फिर WhatsApp, स्टेटस, Facebook या Instagram पर भेजें</div>
   </div>
   <div class="card"><h3>कैप्शन</h3><div class="cap" id="cap"></div><button class="lnk" id="b-cap">कैप्शन कॉपी करें</button></div>
   <div class="card" id="adml" hidden><a class="lnk" href="/studio/dailyposts/" style="text-decoration:none">एडमिन: पूरे साल का कैलेंडर और रोज़ का नोटिफ़िकेशन</a></div>
  </div>
 </main>
 <div id="sh" hidden><div class="sh-bg" id="sh-bg"></div><div class="sh-box"><div class="sh-grab"></div><div class="sh-hd"><b id="sh-t">क्या शेयर करना है?</b><button id="sh-x" aria-label="बंद करें"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <div id="sh-pick"><button class="opt" id="b-vid"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg><span><b>वीडियो <em class="rec">HD 720p · सबसे अच्छा</em></b><small>7 सेकंड, साफ़ एनिमेशन और हल्का संगीत</small></span></button><button class="opt" id="b-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg><span><b>फ़ोटो</b><small>तुरंत बनता है, हर जगह चलता है</small></span></button></div>
+ <div id="sh-pick"><button class="opt" id="b-vid"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg><span><b>वीडियो <em class="rec">HD 720p · सबसे अच्छा</em></b><small>9 सेकंड, साफ़ एनिमेशन, संगीत और आख़िर में LiveCard</small></span></button><button class="opt" id="b-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M9.5 10.2H8.2a1.8 1.8 0 0 0 0 3.6h1.3v-1.6H8.8M12 10v4M15 14v-4h2.3M15 12h1.8"/></svg><span><b>GIF</b><small>हल्की चलती तस्वीर, जल्दी बनती है</small></span></button></div>
  <div id="pg" hidden><div class="prog"><i id="pgi"></i></div><div class="k" id="pgt">आपके फ़ोन पर वीडियो बन रहा है…</div></div>
  <div id="res" hidden></div>
 </div></div>
@@ -166,11 +166,15 @@ async function safe(fn){try{return await fn()}catch(e){if(S.photo&&/taint|insecu
 $('b-vid').onclick=async function(){if(S.busy)return;S.busy=true;var b=this;$('sh-pick').hidden=true;$('sh-t').textContent='आपका वीडियो बन रहा है';b.disabled=true;$('b-img').disabled=true;$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर वीडियो बन रहा है… यह पेज खुला रखें';
  var tall=S.f==='tall',W=720,H=tall?1280:720,mu=$('o-mu').checked,blob=null,prog=function(p){$('pgi').style.width=Math.round(p*100)+'%'};
  try{blob=await safe(function(){return DP.mp4(spec(true),W,H,prog,mu)})}catch(e){console.warn('mp4',e);blob=null}
- if(!blob){try{$('pgt').textContent='वीडियो बन रहा है… स्क्रीन चालू रखें (7 सेकंड)';blob=await safe(function(){return DP.record(spec(true),W,H,prog,mu)})}catch(e){console.warn('rec',e);blob=null}}
+ if(!blob){try{$('pgt').textContent='वीडियो बन रहा है… स्क्रीन चालू रखें (9 सेकंड)';blob=await safe(function(){return DP.record(spec(true),W,H,prog,mu)})}catch(e){console.warn('rec',e);blob=null}}
  S.busy=false;b.disabled=false;$('b-img').disabled=false;$('pg').hidden=true;
- if(!blob||!blob.size){var sb=await safe(function(){return DP.still(spec(true),1080,tall?1920:1080)});show(sb,fname('jpg'),'image/jpeg','इस फ़ोन में वीडियो नहीं बन पाया, इसलिए फ़ोटो वाला पोस्ट बना दिया है।');return}
+ if(!blob||!blob.size){$('pg').hidden=false;$('pgt').textContent='इस फ़ोन में वीडियो नहीं बन पाया, GIF बन रहा है…';var gb=null;try{gb=await mkGif(prog)}catch(e){}$('pg').hidden=true;if(gb){show(gb,fname('gif'),'image/gif','इस फ़ोन में वीडियो नहीं बन पाया, इसलिए GIF बना दिया है।');hit('gif')}else alert('यह फ़ोन वीडियो या GIF नहीं बना पाया। Chrome अपडेट करके दोबारा कोशिश करें।');return}
  var type=(blob.type||'video/mp4').split(';')[0];show(blob,fname(type.indexOf('webm')>-1?'webm':'mp4'),type,type.indexOf('webm')>-1?'यह वीडियो WEBM में बना है। WhatsApp न ले तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।':'');hit('video')};
-$('b-img').onclick=async function(){if(S.busy)return;$('sh-pick').hidden=true;var tall=S.f==='tall';try{var b=await safe(function(){return DP.still(spec(true),1080,tall?1920:1080)});show(b,fname('jpg'),'image/jpeg','');hit('photo')}catch(e){alert('फ़ोटो नहीं बन पाई। दोबारा कोशिश करें।')}};
+function mkGif(prog){var tall=S.f==='tall';return safe(function(){return DP.gif(spec(true),tall?360:420,tall?640:420,prog)})}
+$('b-img').onclick=async function(){if(S.busy)return;S.busy=true;var b=this;$('sh-pick').hidden=true;$('sh-t').textContent='आपकी GIF बन रही है';b.disabled=true;$('b-vid').disabled=true;$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर GIF बन रही है… यह पेज खुला रखें';
+ var gb=null;try{gb=await mkGif(function(p){$('pgi').style.width=Math.round(p*100)+'%'})}catch(e){console.warn('gif',e)}
+ S.busy=false;b.disabled=false;$('b-vid').disabled=false;$('pg').hidden=true;
+ if(!gb){alert('GIF नहीं बन पाई। दोबारा कोशिश करें।');pick();return}show(gb,fname('gif'),'image/gif','');hit('gif')};
 function show(blob,fn,type,warn){var r=$('res');r.hidden=false;r.textContent='';$('sh-t').textContent='कहाँ शेयर करें?';$('sh-pick').hidden=true;
  var url=URL.createObjectURL(blob),m;if(type.indexOf('video')===0){m=document.createElement('video');m.controls=true;m.playsInline=true;m.loop=true;m.muted=true;m.autoplay=true;m.src=url}else{m=document.createElement('img');m.src=url;m.alt='पोस्ट'}m.style.maxHeight='34vh';m.style.width='auto';m.style.maxWidth='100%';r.appendChild(m);
  var NV=window.ViNative,URI='',saving=null,capt=DP.caption(spec()),av=null;try{if(NV&&NV.appsAvail)av=String(NV.appsAvail()||'').split(',')}catch(e){}
@@ -187,7 +191,7 @@ function show(blob,fn,type,warn){var r=$('res');r.hidden=false;r.textContent='';
  var st=document.createElement('div');st.className='k';st.style.cssText='margin-top:10px;text-align:center';r.appendChild(st);
  if(warn){var n=document.createElement('div');n.className='note';n.textContent=warn;r.appendChild(n)}
  var cn=document.createElement('div');cn.className='note';cn.style.background='#f1fbf4';cn.style.borderColor='#c7ecd3';cn.textContent=S.user&&!S.brand&&S.who.link?'शेयर दबाते ही कैप्शन और आपके कार्ड का लिंक कॉपी हो जाता है। WhatsApp में लिखने की जगह पर दबाकर पेस्ट करें।':'शेयर दबाते ही कैप्शन कॉपी हो जाता है। ऐप में लिखने की जगह पर दबाकर पेस्ट करें।';r.appendChild(cn);
- var ag=document.createElement('button');ag.className='lnk';ag.style.cssText='display:block;margin:8px auto 0';ag.textContent='वीडियो / फ़ोटो दोबारा चुनें';ag.onclick=function(){pick()};r.appendChild(ag);
+ var ag=document.createElement('button');ag.className='lnk';ag.style.cssText='display:block;margin:8px auto 0';ag.textContent='वीडियो / GIF दोबारा चुनें';ag.onclick=function(){pick()};r.appendChild(ag);
  function b64(){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)})}
  function nsave(){if(saving)return saving;saving=b64().then(function(d){var u='';try{u=NV.saveFile(d,fn,type)||''}catch(e){}if(!u&&type==='image/jpeg'&&NV.save){try{u=NV.save(d,fn.replace(/\.jpg$/,''))||''}catch(e){}}URI=u;return u});return saving}
  async function save(){hit('save');if(NV&&(NV.saveFile||NV.save)){st.textContent='फ़ोन में सेव हो रहा है…';var u=await nsave();st.textContent=u?'फ़ोन में सेव हो गया (Downloads/LiveCard या Pictures)':'सेव नहीं हो पाया, दोबारा कोशिश करें';return}

@@ -27,7 +27,7 @@
   DP.img = img;
   DP.assets = function () {
     if (DP._ap) return DP._ap;
-    DP._ap = Promise.all([img('/studio/dp/stamp.png?v=1'), img('/studio/dp/mark.png?v=1')]).then(function (r) { return { stamp: r[0], mark: r[1] }; });
+    DP._ap = Promise.all([img('/studio/dp/stamp.png?v=1'), img('/studio/dp/mark.png?v=1'), img('/studio/dp/logo440.webp?v=1')]).then(function (r) { return { stamp: r[0], mark: r[1], logo: r[2] }; });
     return DP._ap;
   };
 
@@ -533,24 +533,92 @@
       if (!calm) for (var q = 0; q < 4; q++) note(prog[b][q % 3] + 12 + (q === 3 ? 12 : 0), now + b * bar + q * bar / 4, 1.2, 'sine', 0.05); else note(prog[b][2] + 12, now + b * bar + bar / 2, 1.6, 'sine', 0.04); }
   }
 
+  /* ---------- LiveCard splash (end card on every video / GIF) ----------
+     Dec 28 2026 (John): "Video Or GIF ... Jinme Last me Livecard ki Splash Chale". */
+  DP.SPL = 1.8;
+  DP.splash = function (c, W, H, t, A) { c.save(); try { splash(c, W, H, t, A); } finally { c.restore(); } };
+  function splash(c, W, H, t, A) {
+    var s = Math.min(W, H) / 720, cx = W / 2, cy = H * (H / W > 1.4 ? 0.42 : 0.4);
+    var g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.75);
+    g.addColorStop(0, '#e8262e'); g.addColorStop(0.5, '#b10f17'); g.addColorStop(1, '#4a0408');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    /* slow light rays */
+    c.save(); c.translate(cx, cy); c.rotate(t * 0.35); c.globalAlpha = 0.09;
+    for (var r = 0; r < 12; r++) { c.rotate(Math.PI / 6); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-60 * s, -H); c.lineTo(60 * s, -H); c.closePath(); c.fill(); }
+    c.restore(); c.globalAlpha = 1;
+    /* sparkles */
+    for (var k2 = 0; k2 < 26; k2++) { var a = (k2 * 137.5) % 360 * Math.PI / 180, d = (120 + (k2 * 53) % 260) * s + t * 30 * s, tw = 0.5 + 0.5 * Math.sin(t * 6 + k2);
+      c.globalAlpha = cl(t * 2.5) * tw * 0.8; c.fillStyle = k2 % 3 ? '#ffffff' : '#ffd36b'; c.beginPath(); c.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, (1.6 + (k2 % 3)) * s, 0, 6.28); c.fill(); }
+    c.globalAlpha = 1;
+    /* logo pop with a soft ring pulse */
+    var p = cl(t / 0.55), sc = p < 1 ? 0.55 + 0.45 * (1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2)) : 1, R = 150 * s;
+    var ring = cl((t - 0.3) / 0.9);
+    if (ring > 0 && ring < 1) { c.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - ring)) + ')'; c.lineWidth = 6 * s; c.beginPath(); c.arc(cx, cy, R * (1.05 + ring * 0.6), 0, 6.28); c.stroke(); }
+    c.save(); c.translate(cx, cy); c.scale(sc, sc); c.globalAlpha = cl(t / 0.25);
+    c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 40 * s; c.shadowOffsetY = 14 * s;
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, R, 0, 6.28); c.fill(); c.shadowColor = 'transparent';
+    if (A && A.logo) c.drawImage(A.logo, -R * 0.96, -R * 0.96, R * 1.92, R * 1.92);
+    else if (A && A.stamp) c.drawImage(A.stamp, -R * 0.96, -R * 0.96, R * 1.92, R * 1.92);
+    c.restore(); c.globalAlpha = 1;
+    /* wordmark, line and link */
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    var y1 = cy + R + 78 * s, q1 = eo(cl((t - 0.35) / 0.45));
+    c.globalAlpha = q1; c.fillStyle = '#ffffff'; c.font = '700 ' + Math.round(76 * s) + 'px ' + BF; c.fillText('LiveCard', cx, y1 + (1 - q1) * 30 * s);
+    var q2 = eo(cl((t - 0.6) / 0.45));
+    c.globalAlpha = q2 * 0.95; c.font = '500 ' + Math.round(31 * s) + 'px ' + BF; c.fillText('अपना डिजिटल विज़िटिंग कार्ड बनाएँ', cx, y1 + 66 * s + (1 - q2) * 20 * s);
+    var q3 = eo(cl((t - 0.85) / 0.45));
+    if (q3 > 0) { c.globalAlpha = q3; var pw = 300 * s, ph = 64 * s, px = cx - pw / 2, py = y1 + 112 * s;
+      c.fillStyle = '#ffffff'; rr(c, px, py, pw, ph, ph / 2); c.fill();
+      c.fillStyle = '#b10f17'; c.font = '700 ' + Math.round(32 * s) + 'px ' + BF; c.fillText('livecard.in', cx, py + ph / 2 + 2 * s);
+      /* light sweep over the pill */
+      var sw = cl((t - 1.15) / 0.5); if (sw > 0 && sw < 1) { c.save(); rr(c, px, py, pw, ph, ph / 2); c.clip(); var lx = px - 80 * s + (pw + 160 * s) * sw, lg = c.createLinearGradient(lx - 50 * s, 0, lx + 50 * s, 0); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,220,220,.8)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = lg; c.fillRect(px, py, pw, ph); c.restore(); } }
+    c.globalAlpha = 1;
+  }
+  /* one function that draws any moment of the whole clip: the post, then a short cross-fade into the splash */
+  DP.clip = function (body, bodyDur, A) {
+    var X = 0.3;
+    return { dur: bodyDur + DP.SPL, draw: function (c, W, H, t) {
+      if (t < bodyDur) { body(c, W, H, t); return; }
+      var u = t - bodyDur;
+      if (u < X) { body(c, W, H, bodyDur); c.save(); c.globalAlpha = u / X; DP.splash(c, W, H, u, A); c.restore(); return; }
+      DP.splash(c, W, H, u, A);
+    } };
+  };
+  DP.postClip = function (spec) { return DP.clip(function (c, W, H, t) { DP.draw(c, W, H, t, spec); }, DP.DUR, spec.A); };
+  /* a still picture (like a greeting card) as a gentle animated clip: slow zoom, shine and sparkles */
+  DP.imageClip = function (im, A, bg) {
+    return DP.clip(function (c, W, H, t) {
+      c.fillStyle = bg || '#1c1020'; c.fillRect(0, 0, W, H);
+      var k = Math.min(W / im.width, H / im.height), z = 1 + 0.05 * eo(cl(t / 5.5)), w = im.width * k * z, h = im.height * k * z, p = cl(t / 0.5);
+      if (w < W || h < H) { var kb = Math.max(W / im.width, H / im.height) * 1.1; c.save(); c.filter = 'blur(' + Math.round(W / 40) + 'px) brightness(.55)'; c.drawImage(im, (W - im.width * kb) / 2, (H - im.height * kb) / 2, im.width * kb, im.height * kb); c.restore(); c.filter = 'none'; }
+      c.globalAlpha = p; c.drawImage(im, (W - w) / 2, (H - h) / 2 + (1 - eo(p)) * 30, w, h); c.globalAlpha = 1;
+      var sw = (t % 3.2) / 3.2, lx = -W * 0.4 + W * 1.8 * sw, lg = c.createLinearGradient(lx - W * 0.15, 0, lx + W * 0.15, H * 0.3);
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, 'rgba(255,255,255,.16)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.save(); c.beginPath(); c.rect((W - w) / 2, (H - h) / 2, w, h); c.clip(); c.fillStyle = lg; c.fillRect(0, 0, W, H); c.restore();
+      for (var i = 0; i < 18; i++) { var x = ((i * 97) % 100) / 100 * W, y = (((i * 61) % 100) / 100 * H + t * 40 * (1 + i % 3)) % H, tw = 0.5 + 0.5 * Math.sin(t * 5 + i);
+        c.globalAlpha = tw * 0.7 * p; c.fillStyle = i % 2 ? '#ffffff' : '#ffd36b'; c.beginPath(); c.arc(x, y, (1.5 + i % 3) * W / 720, 0, 6.28); c.fill(); }
+      c.globalAlpha = 1;
+    }, 5.5, A);
+  };
+
   /* ---------- export ---------- */
   DP.still = function (spec, W, H) {
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; DP.draw(cv.getContext('2d'), W, H, DP.DUR, spec);
     return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/jpeg', 0.92); } catch (e) { rej(e); } });
   };
-  // MP4 straight on the phone (WebCodecs). Returns null when the phone can't, so the caller can try DP.record.
-  DP.mp4 = async function (spec, W, H, prog, withMusic) {
+  /* MP4 straight on the phone (WebCodecs). Returns null when the phone can't, so the caller can try DP.recordClip.
+     Dec 28 2026 (John: "वीडियो की क्वालिटी डल आ रही है, 720p"): High/Main profile first, ~6 Mbps, quality mode.
+     About 4-5 MB for the whole clip, well inside WhatsApp's status limit. */
+  DP.mp4Clip = async function (clip, W, H, prog, withMusic, calm) {
     if (!window.VideoEncoder || !window.VideoFrame || !window.Mp4Muxer) return null;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
-    /* Dec 28 2026 (John: "वीडियो की क्वालिटी डल आ रही है, 720p"): High/Main profile first, ~6 Mbps, quality mode.
-       7 s comes to about 4-5 MB, well inside WhatsApp's status limit. */
     var fps = 30, br = Math.min(8e6, Math.round(W * H * 6.5)), vcs = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.420028', 'avc1.4d001f', 'avc1.42001f'], vc = null, xo = null;
     var X1 = { bitrateMode: 'variable', latencyMode: 'quality' };
     outer: for (var xi = 0; xi < 2; xi++) for (var i = 0; i < vcs.length; i++) { try { var cf = { codec: vcs[i], width: W, height: H, bitrate: br, framerate: fps }; if (xi === 0) for (var k in X1) cf[k] = X1[k]; var q = await VideoEncoder.isConfigSupported(cf); if (q && q.supported) { vc = vcs[i]; xo = xi === 0 ? X1 : null; break outer; } } catch (e) { } }
     if (!vc) return null;
-    var SR = 48000, ab = null, acodec = null, DUR = DP.DUR;
+    var SR = 48000, ab = null, acodec = null, DUR = clip.dur;
     if (withMusic && window.AudioEncoder && window.OfflineAudioContext) {
-      try { var oc = new OfflineAudioContext(2, Math.ceil(SR * DUR), SR); music(oc, oc.destination, DUR, DP.theme(spec.e).calm); ab = await oc.startRendering(); } catch (e) { ab = null; }
+      try { var oc = new OfflineAudioContext(2, Math.ceil(SR * DUR), SR); music(oc, oc.destination, DUR, calm); ab = await oc.startRendering(); } catch (e) { ab = null; }
       /* AAC only: WhatsApp may refuse other audio in MP4; without AAC the video stays silent */ if (ab) for (var cc of [['mp4a.40.2', 'aac']]) { try { var qa = await AudioEncoder.isConfigSupported({ codec: cc[0], sampleRate: SR, numberOfChannels: 2, bitrate: 96000 }); if (qa && qa.supported) { acodec = cc; break; } } catch (e) { } }
     }
     var target = new Mp4Muxer.ArrayBufferTarget(), opt = { target: target, video: { codec: 'avc', width: W, height: H, frameRate: fps }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' };
@@ -561,7 +629,7 @@
     ve.configure(vcfg);
     var N = Math.round(DUR * fps);
     for (var f = 0; f < N; f++) {
-      if (err) throw err; DP.draw(c, W, H, f / fps, spec);
+      if (err) throw err; clip.draw(c, W, H, f / fps);
       var vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) }); ve.encode(vf, { keyFrame: f % 60 === 0 }); vf.close();
       if (f % 6 === 0) { prog && prog(f / N * 0.92); await new Promise(function (r) { setTimeout(r, 0); }); }
       while (ve.encodeQueueSize > 6) await new Promise(function (r) { setTimeout(r, 4); });
@@ -577,21 +645,43 @@
     }
     prog && prog(1); mux.finalize(); return new Blob([target.buffer], { type: 'video/mp4' });
   };
-  // Fallback: real-time recording (older phones). May give WEBM on some browsers.
-  DP.record = async function (spec, W, H, prog, withMusic) {
+  DP.mp4 = function (spec, W, H, prog, withMusic) { return DP.mp4Clip(DP.postClip(spec), W, H, prog, withMusic, DP.theme(spec.e).calm); };
+  /* Fallback: real-time recording (older phones). May give WEBM on some browsers. */
+  DP.recordClip = async function (clip, W, H, prog, withMusic, calm) {
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d');
     if (!window.MediaRecorder || !cv.captureStream) return null;
     var L = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'], mime = '';
     for (var i = 0; i < L.length; i++) { try { if (MediaRecorder.isTypeSupported(L[i])) { mime = L[i]; break; } } catch (e) { } }
-    DP.draw(c, W, H, 0, spec);
-    var st = cv.captureStream(30), ac = null;
-    if (withMusic) try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); var d = ac.createMediaStreamDestination(); music(ac, d, DP.DUR, DP.theme(spec.e).calm, ac.currentTime + 0.05); d.stream.getAudioTracks().forEach(function (tk) { st.addTrack(tk); }); } catch (e) { }
+    clip.draw(c, W, H, 0);
+    var DUR = clip.dur, st = cv.captureStream(30), ac = null;
+    if (withMusic) try { ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); var d = ac.createMediaStreamDestination(); music(ac, d, DUR, calm, ac.currentTime + 0.05); d.stream.getAudioTracks().forEach(function (tk) { st.addTrack(tk); }); } catch (e) { }
     var rec; try { rec = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: Math.min(8e6, Math.round(W * H * 6.5)) } : {}); } catch (e) { rec = new MediaRecorder(st); }
     var ch = []; rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) ch.push(ev.data); };
     var done = new Promise(function (r) { rec.onstop = r; }); rec.start(500);
-    var t0 = performance.now(), DUR = DP.DUR;
-    await new Promise(function (res) { function step() { var t = (performance.now() - t0) / 1000; if (t >= DUR) { DP.draw(c, W, H, DUR, spec); res(); return; } DP.draw(c, W, H, t, spec); prog && prog(t / DUR); requestAnimationFrame(step); } step(); });
+    var t0 = performance.now();
+    await new Promise(function (res) { function step() { var t = (performance.now() - t0) / 1000; if (t >= DUR) { clip.draw(c, W, H, DUR - 0.01); res(); return; } clip.draw(c, W, H, t); prog && prog(t / DUR); requestAnimationFrame(step); } step(); });
     await new Promise(function (r) { setTimeout(r, 250); }); rec.stop(); await done; try { ac && ac.close(); } catch (e) { }
     var type = (rec.mimeType || mime || 'video/webm').split(';')[0]; return new Blob(ch, { type: type });
   };
+  DP.record = function (spec, W, H, prog, withMusic) { return DP.recordClip(DP.postClip(spec), W, H, prog, withMusic, DP.theme(spec.e).calm); };
+  /* GIF made on the phone (gifenc, MIT). Dec 28 2026 (John: "Pics na bane Image ki jagah GIF").
+     Small size and 12 frames a second keep it light for WhatsApp; one shared palette keeps colours steady. */
+  DP.gifClip = async function (clip, W, H, prog) {
+    var G = window.gifenc; if (!G) throw new Error('gifenc');
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var c = cv.getContext('2d', { willReadFrequently: true });
+    var fps = 10, N = Math.round(clip.dur * fps), delay = Math.round(1000 / fps);
+    /* palette from a few moments across the clip, splash included */
+    var picks = [0.12, 0.35, 0.6, 0.85, 0.97], S = new Uint8ClampedArray(W * H * 4 * picks.length);
+    for (var i = 0; i < picks.length; i++) { clip.draw(c, W, H, clip.dur * picks[i]); S.set(c.getImageData(0, 0, W, H).data, i * W * H * 4); }
+    var pal = G.quantize(S, 256, { format: 'rgb565' }), enc = G.GIFEncoder();
+    for (var f = 0; f < N; f++) {
+      clip.draw(c, W, H, f / fps);
+      var d = c.getImageData(0, 0, W, H).data, ix = G.applyPalette(d, pal, 'rgb565');
+      enc.writeFrame(ix, W, H, f === 0 ? { palette: pal, delay: delay, repeat: 0 } : { delay: f === N - 1 ? 1500 : delay });
+      if (f % 3 === 0) { prog && prog(f / N); await new Promise(function (r) { setTimeout(r, 0); }); }
+    }
+    enc.finish(); prog && prog(1);
+    return new Blob([enc.bytes()], { type: 'image/gif' });
+  };
+  DP.gif = function (spec, W, H, prog) { return DP.gifClip(DP.postClip(spec), W, H, prog); };
 })();
