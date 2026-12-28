@@ -52,6 +52,10 @@ h2{margin:0 0 4px;font-size:17px}.k{color:var(--mut);font-size:13.5px;margin:0 0
 .ld{display:flex;align-items:center;justify-content:center;gap:10px;padding:30px 0;color:var(--mut)}
 .sp{width:20px;height:20px;border-radius:50%;border:2.5px solid #f0c9cb;border-top-color:var(--red);animation:rot 0.8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
 textarea.pt{width:100%;min-height:120px;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:14px/1.5 system-ui,sans-serif;resize:vertical}
+.gw{display:none;align-items:center;gap:12px;margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(135deg,#fafafa,#f1f1f4);border:1px solid var(--line)}
+.gw.on{display:flex}.gw p{margin:0;font-size:13px;color:var(--mut);flex:1;line-height:1.4}.gw p b{display:block;color:var(--ink);font-size:14.5px}
+.gwb{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;background:#1f1f1f;color:#fff;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.gwb:disabled{opacity:.6}
 [hidden]{display:none!important}
 </style>
 </head><body>
@@ -76,6 +80,7 @@ textarea.pt{width:100%;min-height:120px;border:1.5px solid var(--line);border-ra
     <button type="button" class="tab" data-t="bg"><div class="g g2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg></div><b>कॉल बैकग्राउंड</b><small>Meet, Zoom, Teams</small></button>
     <button type="button" class="tab" data-t="wp"><div class="g g3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M11 18.5h2"/></svg></div><b>QR वॉलपेपर</b><small>लॉक स्क्रीन पर</small></button>
    </div>
+   <div class="gw" id="gw"><p><b>Google Wallet में कार्ड</b>फ़ोन के Wallet में आपका कार्ड और QR, बिना ऐप खोले दिखाएँ।<span id="gw-m" style="display:block;font-weight:700"></span></p><button type="button" class="gwb" id="gw-b"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="#fff"/><path d="M2.5 9h19" stroke="#4285f4" stroke-width="2.4"/><path d="M2.5 12h19" stroke="#ea4335" stroke-width="2.4"/><path d="M2.5 15h19" stroke="#fbbc04" stroke-width="2.4"/><rect x="13" y="11" width="8.5" height="6" rx="2" fill="#34a853"/></svg>Wallet में जोड़ें</button></div>
   </div>
 
   <!-- email signature -->
@@ -113,6 +118,6 @@ textarea.pt{width:100%;min-height:120px;border:1.5px solid var(--line);border-ra
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/lc-ga.js"></script>
 <script src="/studio/qr.js"></script>
-<script src="/studio/protools/pt.js?v=1"></script>
+<script src="/studio/protools/pt.js?v=2"></script>
 <script src="/studio/app-update.js?v=11" defer></script>
 </body></html>
