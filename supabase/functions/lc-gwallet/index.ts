@@ -48,6 +48,10 @@ async function shortHash(s: string) {
 const lv = (v: string) => ({ defaultValue: { language: "hi", value: v } });
 const pubImg = (u: unknown) => { const s = String(u ?? ""); return s.startsWith(URL_SB + "/storage/v1/object/public/") && !s.includes("..") ? s : ""; };
 
+// 28 Dec 2026: the pass QR carries the card's original LiveCard code (?o=t...), so scans of it count in the owner's insights. The link button stays plain.
+async function withO(id: unknown, link: string) {
+  try { const { data: o } = await sb.rpc("lc_qr_sig", { p_design: id, p_src: "t" }); return typeof o === "string" && /^t[0-9a-f]{8}$/.test(o) ? link + "?o=" + o : link; } catch (_) { return link; }
+}
 // the pass for one card (Generic pass: works for any business, no category needed)
 async function passFor(issuer: string, d: any) {
   const f = (d.content_json && d.content_json.fields) || {}, im = (d.content_json && d.content_json.images) || {};
@@ -74,7 +78,7 @@ async function passFor(issuer: string, d: any) {
     logo: { sourceUri: { uri: pic || LOGO }, contentDescription: lv(name) },
     cardTitle: lv(biz || "LiveCard"),
     header: lv(name),
-    barcode: { type: "QR_CODE", value: link, alternateText: slug },
+    barcode: { type: "QR_CODE", value: await withO(d.id, link), alternateText: slug },
     textModulesData: tm,
     linksModuleData: { uris },
   };

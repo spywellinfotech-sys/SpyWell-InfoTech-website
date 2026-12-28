@@ -42,12 +42,29 @@ async function asset(name: string): Promise<Uint8Array> {
   throw new Error("asset " + name + " " + last);
 }
 
-type Card = { title: string; url: string; link: string; nfc: boolean };
+type Card = { title: string; url: string; link: string; nfc: boolean; qr?: string };
+// 28 Dec 2026 (John: "ORIGINAL KA code ... url me", "Trail me", "User sirf URL ka QR banwa sakta hai"): the QR on every printer file carries the
+// card's original LiveCard code at the end (?o=<letter><8 hex>, p = PVC card / stand / wall, s = mobile sticker). The printed text stays the plain link.
+const QRC: Record<string, string> = {};
+async function withO(url: string, l: string): Promise<string> {
+  const m = /^https:\/\/livecard\.in\/v\/([A-Za-z0-9-]{3,60})$/.exec(String(url || "")); if (!m) return url;
+  const key = m[1] + ":" + l; if (key in QRC) return QRC[key] || url;
+  try {
+    const s = m[1]; let q = sb.from("studio_designs").select("id").eq("product_type", "visiting").eq("status", "published");
+    q = /^lc\d{7}(-\d+)?$/i.test(s) ? q.or(`slug.eq.${s.toLowerCase()},lc_code.eq.${s.toUpperCase()}`) : q.eq("slug", s);
+    const { data: d } = await q.limit(1).maybeSingle();
+    if (!d) { QRC[key] = ""; return url; }
+    const { data: o } = await sb.rpc("lc_qr_sig", { p_design: d.id, p_src: l });
+    const r = typeof o === "string" && /^[a-z][0-9a-f]{8}$/.test(o) ? url + "?o=" + o : "";
+    QRC[key] = r; return r || url;
+  } catch (_e) { return url; }
+}
 // 3 files per order (John: "Har mail me 3 design attach"): front only, back only, and both sides in one file
 const PARTS = [{ k: "front", noBack: true, label: "front" }, { k: "back", noFront: true, label: "back" }, { k: "both", label: "front-back" }] as const;
 async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolean } = {}, lcid = "", extra: Record<string, unknown> = {}): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-bleed.jpg", "card-back-bleed.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
-  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards, lcid, ...part, ...extra });
+  const qc = await Promise.all(cards.map(async (c) => ({ ...c, qr: c.qr || await withO(c.url, "p") })));
+  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards: qc, lcid, ...part, ...extra });
 }
 // John 25 Dec 2026: "Include a small size sticker for mobile back panel" (photo of the sticker on his phone): the PVC front design
 // (logo, name, "Visiting Card नहीं, अब LiveCard", QR + LC-ID link, stamp). Then "1.5*2 Inch size thik rahega" and "2 stickers":
@@ -56,7 +73,7 @@ async function makePdf(cards: Card[], part: { noFront?: boolean; noBack?: boolea
 async function stickerPdf(c: Card, lcid: string): Promise<Uint8Array> {
   // John 25 Dec 2026 (photo of both stickers): "Mobile stickers dono Same hone chahiye", "1st jaise": both stickers = sticker 1 (plain design), no card art
   const [fontXB, fontB, logo] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png"].map(asset));
-  return await buildMobileStickerPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, title: c.title, url: c.url, lcid, n: 2 });
+  return await buildMobileStickerPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, title: c.title, url: c.url, qr: await withO(c.url, "s"), lcid, n: 2 });
 }
 async function makeSticker(cards: Card[], lcid = ""): Promise<Uint8Array> {
   return await stickerPdf(cards[0], lcid);
@@ -103,7 +120,7 @@ async function stickerFile(c: any): Promise<Uint8Array> {
 }
 async function cardFile(c: any): Promise<Uint8Array> {
   const [front, back, fontXB, fontB] = await Promise.all(["card-front-300.jpg", "card-back-300.jpg", "Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));
-  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards: [{ title: c.name, url: c.url, link: c.url, nfc: false }], lcid: c.lcid });
+  return await buildCardPdf({ PDFDocument, rgb, qrcode, hb }, { front, back, fontXB, fontB, cards: [{ title: c.name, url: c.url, link: c.url, nfc: false, qr: await withO(c.url, "p") }], lcid: c.lcid });
 }
 // John 25 Dec 2026: "PVC FRONT AND BACK / 4*6 Sticker. 1 / 3*4 sticker. 1 / 1.5*2 Sticker 2 / Address sticker 1",
 // "Jo pehle setup tha, usme 2 sticker badhanr the 1.5*2 inch ke": per card the same 6 printer files (same builders as the printer jobs).
@@ -235,7 +252,7 @@ const DL = SITE + "/p/";
 const dlLinks = (tok: string, id: unknown) => KINDS.map((k) => ({ k, label: KIND[k].label, name: fname(id, k), url: `${DL}?d=${tok}&f=${k}` }));
 async function makeQr(card: Card, lcid: string, wIn: number, hIn: number): Promise<Uint8Array> {
   const [fontXB, fontB, logo] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf", "livecard-round-logo.png"].map(asset));
-  return await buildQrPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, wIn, hIn, title: card.title, url: card.url, lcid });
+  return await buildQrPdf({ PDFDocument, rgb, qrcode, hb }, { fontXB, fontB, logo, wIn, hIn, title: card.title, url: card.url, qr: await withO(card.url, "p"), lcid });
 }
 async function makeLabel(lcid: string, order: any, job: any): Promise<Uint8Array> {
   const [fontXB, fontB] = await Promise.all(["Baloo2-ExtraBold.ttf", "Baloo2-Bold.ttf"].map(asset));

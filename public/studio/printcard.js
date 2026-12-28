@@ -17,7 +17,7 @@ async function draw(c,opt){opt=opt||{};var cv=document.createElement('canvas'),S
   if(bg)x.drawImage(bg,0,0,W,H);else{x.fillStyle='#fff';x.fillRect(0,0,W,H)}
   x.textAlign='center';x.textBaseline='middle';
   var nm=nameOf(c);fit(x,nm,440,50,'800');x.fillStyle='#7a0a10';x.fillText(nm,W/2,224);
-  var q=document.createElement('canvas');window.StudioQR.draw(q,url,1200);var qx=q.getContext('2d'),qd=qx.getImageData(0,0,q.width,q.height).data,fx=0,mid=0;
+  var q=document.createElement('canvas');window.StudioQR.draw(q,(c.qr&&/^https:\/\/livecard\.in\/v\/[^?]+\?o=[a-z][0-9a-f]{8}$/.test(c.qr))?c.qr:url,1200);/* c.qr = link + original LiveCard code (28 Dec 2026), the printed text stays the plain link */var qx=q.getContext('2d'),qd=qx.getImageData(0,0,q.width,q.height).data,fx=0,mid=0;
   for(var yy=0;yy<q.height&&!fx;yy++){for(var xx=0;xx<q.width;xx++){if(qd[(yy*q.width+xx)*4]<128){fx=xx;mid=yy;break}}}
   var qz=fx||Math.round(q.width*4/41),inner=q.width-2*qz;
   x.imageSmoothingEnabled=false;var qs=292;x.drawImage(q,qz,qz,inner,inner,(W-qs)/2,541-qs/2,qs,qs);x.imageSmoothingEnabled=true;

@@ -35,7 +35,7 @@
   async function pick(i) {
     C = CARDS[i] || CARDS[0];
     $('warn').hidden = !!C.link;
-    IMG.photo = await img(C.photo); IMG.logo = await img(C.logo);
+    IMG.photo = await img(C.photo); IMG.logo = await img(C.logo); await loadO(C);
     draw();
   }
 
@@ -108,10 +108,13 @@
     if (ring) { x.beginPath(); x.arc(cx, cy, r + 5, 0, Math.PI * 2); x.lineWidth = 8; x.strokeStyle = ring; x.stroke(); }
   }
   function containImg(x, im, X, Y, W, H) { if (!im) return; var s = Math.min(W / im.width, H / im.height), w = im.width * s, h = im.height * s; x.drawImage(im, X + (W - w) / 2, Y + (H - h) / 2, w, h); }
-  function qrCanvas(px) { var c = document.createElement('canvas'); window.StudioQR.draw(c, C.link || 'https://livecard.in', px, 'H'); return c; }
-  function qrBox(x, X, Y, S, label, dark) {
+  /* 28 Dec 2026: the QR carries the card's original LiveCard code (?o=w wallpaper, b call background, g widget) so scans count in insights; the text stays the plain link */
+  function qrUrl(l) { var o = C && C.o && C.o[l]; return C.link ? C.link + (o && /^[a-z][0-9a-f]{8}$/.test(o) ? '?o=' + o : '') : 'https://livecard.in'; }
+  async function loadO(c) { if (!c || !c.id || !c.link || c.o || !window.__sb) return; c.o = {}; try { var r = await Promise.all(['w', 'b', 'g'].map(function (l) { return window.__sb.rpc('lc_qr_code', { p_id: c.id, p_src: l }); })); ['w', 'b', 'g'].forEach(function (l, i) { var v = r[i] && r[i].data; if (typeof v === 'string') c.o[l] = v; }); } catch (e) { } }
+  function qrCanvas(px, l) { var c = document.createElement('canvas'); window.StudioQR.draw(c, qrUrl(l || 'w'), px, 'H'); return c; }
+  function qrBox(x, X, Y, S, label, dark, l) {
     x.save(); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 40; x.shadowOffsetY = 12; x.fillStyle = '#fff'; rr(x, X, Y, S, S + (label ? 70 : 0), 34); x.fill(); x.restore();
-    var q = qrCanvas(S), pad = Math.round(S * 0.06); x.imageSmoothingEnabled = false; x.drawImage(q, X + pad, Y + pad, S - 2 * pad, S - 2 * pad); x.imageSmoothingEnabled = true;
+    var q = qrCanvas(S, l), pad = Math.round(S * 0.06); x.imageSmoothingEnabled = false; x.drawImage(q, X + pad, Y + pad, S - 2 * pad, S - 2 * pad); x.imageSmoothingEnabled = true;
     if (IMG.brand) { var b = Math.round(S * 0.17), bx = X + (S - b) / 2, by = Y + (S - b) / 2; x.fillStyle = '#fff'; rr(x, bx - 8, by - 8, b + 16, b + 16, 18); x.fill(); containImg(x, IMG.brand, bx, by, b, b); }
     if (label) { x.fillStyle = dark || '#1f1f27'; x.textAlign = 'center'; x.font = '700 ' + Math.round(S * 0.085) + 'px Hind, sans-serif'; x.fillText(label, X + S / 2, Y + S + 38); }
   }
@@ -147,7 +150,7 @@
     if (C.mob) { x.fillText(fmtMob(C.mob), R, y); y += 50; }
     x.font = '500 30px Hind, sans-serif'; x.fillStyle = T.mut;
     if (C.email) { fitText(x, C.email, 640, 30, 500); x.fillText(C.email, R, y); y += 46; }
-    var S = 300; qrBox(x, R - S, H - S - 70 - 120, S, 'स्कैन करें · मेरा कार्ड', '#1f1f27');
+    var S = 300; qrBox(x, R - S, H - S - 70 - 120, S, 'स्कैन करें · मेरा कार्ड', '#1f1f27', 'b');
     x.fillStyle = T.mut; x.font = '500 26px Hind, sans-serif'; x.textAlign = 'right';
     if (C.link) x.fillText(short(C.link), R, H - 80);
     void ns;
@@ -170,7 +173,7 @@
     x.textAlign = 'center'; x.fillStyle = T.ink; fitText(x, C.name, W - 160, 70, 700); x.fillText(C.name, W / 2, top + 20);
     var sub = [C.des, C.biz].filter(Boolean).join(' · ');
     if (sub) { x.fillStyle = T.mut; fitText(x, sub, W - 160, 38, 500); x.fillText(sub, W / 2, top + 76); }
-    var S = 560, qy = top + 130; qrBox(x, (W - S) / 2, qy, S, 'स्कैन करें, मेरा कार्ड सेव करें', '#1f1f27');
+    var S = 560, qy = top + 130; qrBox(x, (W - S) / 2, qy, S, 'स्कैन करें, मेरा कार्ड सेव करें', '#1f1f27', 'w');
     x.fillStyle = T.mut; x.font = '500 32px Hind, sans-serif'; x.textAlign = 'center';
     if (C.mob) x.fillText(fmtMob(C.mob), W / 2, qy + S + 150);
     if (IMG.brand) { var b = 56; containImg(x, IMG.brand, W / 2 - 110, H - 150, b, b); x.textAlign = 'left'; x.fillStyle = T.mut; x.font = '700 32px Hind, sans-serif'; x.fillText('LiveCard', W / 2 - 40, H - 110); }
@@ -229,7 +232,7 @@
   function wdPic() {
     var S = 600, c = document.createElement('canvas'); c.width = S; c.height = S; var x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, S, S);
-    var q = qrCanvas(S); x.imageSmoothingEnabled = false; x.drawImage(q, 0, 0, S, S); x.imageSmoothingEnabled = true;
+    var q = qrCanvas(S, 'g'); x.imageSmoothingEnabled = false; x.drawImage(q, 0, 0, S, S); x.imageSmoothingEnabled = true;
     if (IMG.brand) { var b = 96, bx = (S - b) / 2; x.fillStyle = '#fff'; rr(x, bx - 10, bx - 10, b + 20, b + 20, 18); x.fill(); containImg(x, IMG.brand, bx, bx, b, b); }
     return c.toDataURL('image/png').split(',')[1];
   }

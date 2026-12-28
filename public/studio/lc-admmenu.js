@@ -35,6 +35,7 @@
       ['puzzle', 'सेवा पूछताछ · वेबसाइट, सॉफ़्टवेयर, ऐप', '/studio/services/', 'svcq'],
       ['userplus', 'नई लीड जोड़ें', '/studio/#lcadm=newlead'],
       ['briefcase', 'आवेदन · Sales Executive / Reseller', '/studio/hire/', 'hire'],
+      ['qr', 'शक वाले यूज़र · नकली QR', '/studio/qrscan/', 'qrsus'],
       ['search', 'यूज़र खोजें · पूरा डेटा एक पेज पर', 'tool:search', null, 'nopanel'],
       ['users', 'सभी ग्राहक', '#cust'],
       ['sparkle', 'आज नए यूज़र', '#newtoday'],
@@ -156,12 +157,13 @@
     P.push(rpc('lc_pp_admin_count').then(function (n) { c.partner = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_hire_apps_new').then(function (n) { c.hire = +n || 0; }).catch(function () { }));
     P.push(rpc('lc_admin_svc_new').then(function (n) { c.svcq = +n || 0; }).catch(function () { }));
+    P.push(rpc('lc_qr_suspects', { p_days: 30 }).then(function (d) { c.qrsus = ((d && d.rows) || []).filter(function (x) { return !x.blocked; }).length; }).catch(function () { }));
     P.push(rpc('lc_kit_admin_counts').then(function (d) { if (d && !d.error) { c.kbatch = +d.batch_unsent || 0; c.kwait = +d.online_wait || 0; c.kbulk = +d.bulk_wait || 0; c.old_on = !!d.old_on; } }).catch(function () { }));
     P.push(rpc('lc_admin_delete_requests').then(function (L) { if (L) c.del = L.filter(function (x) { return x.status === 'pending'; }).length; }).catch(function () { }));
     loading = Promise.all(P).then(function () { loading = null; cnt = c; try { sessionStorage.setItem(CK, JSON.stringify({ ts: Date.now(), c: c })); } catch (e) { } subs.forEach(function (f) { try { f(c); } catch (e) { } }); return c; });
     return loading;
   }
-  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner', 'svcq', 'kbatch', 'kwait', 'kbulk'].forEach(function (k) { n += +c[k] || 0; }); return n; }
+  function total(c) { if (!c) return 0; var n = 0; ['leads', 'orders', 'print', 'setup', 'del', 'hire', 'partner', 'svcq', 'kbatch', 'kwait', 'kbulk', 'qrsus'].forEach(function (k) { n += +c[k] || 0; }); return n; }
   setInterval(function () { if (subs.length && !document.hidden) counts(true); }, 60000);
 
   /* ---------- look ---------- */

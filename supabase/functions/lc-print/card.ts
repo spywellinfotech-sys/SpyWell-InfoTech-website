@@ -53,7 +53,7 @@ export async function buildCardPdf(lib: any, a: any): Promise<Uint8Array> {
     p.drawImage(front, { x: 0, y: 0, width: PW, height: PH });
     center(p, 'xb', nameOf(c.title), 224, 440, 50, hex('#7a0a10'));
     // QR: qrcode-generator, level M (same as qr.js), drawn without quiet zone into a 292-unit square centred at (319, 541)
-    const q = qrcode(0, 'M'); q.addData(String(c.url)); q.make();
+    const q = qrcode(0, 'M'); q.addData(String(c.qr || c.url)); q.make(); // c.qr = link + LiveCard original code (?o=...), text stays c.link
     const n = q.getModuleCount(), qs = 292, cell = qs / n, x0 = W / 2 - qs / 2, y0 = 541 - qs / 2;
     for (let r = 0; r < n; r++) {
       let cs = -1;
@@ -223,7 +223,7 @@ export async function buildQrPdf(lib: any, a: any): Promise<Uint8Array> {
   // QR in a soft red box with a white quiet zone
   const bx = (PW - qbox) / 2;
   p.drawRectangle({ x: bx, y: PH - y - qbox, width: qbox, height: qbox, color: soft, borderColor: red, borderWidth: 1.2 * s });
-  const pad = 7 * s, q = qrcode(0, 'M'); q.addData(String(a.url)); q.make();
+  const pad = 7 * s, q = qrcode(0, 'M'); q.addData(String(a.qr || a.url)); q.make();
   const n = q.getModuleCount(), qs = qbox - 2 * pad, cell = qs / n, qx = bx + pad, qy = y + pad;
   p.drawRectangle({ x: qx - 2 * s, y: PH - qy - qs - 2 * s, width: qs + 4 * s, height: qs + 4 * s, color: white });
   for (let r = 0; r < n; r++) {
@@ -276,7 +276,7 @@ export async function buildMobileStickerPdf(lib: any, a: any): Promise<Uint8Arra
     }
   };
   const name = nameOfCard(a.title), link = String(a.url || ''), shown = link.replace(/^https?:\/\//, '');
-  const q = qrcode(0, 'M'); q.addData(link); q.make();
+  const q = qrcode(0, 'M'); q.addData(String(a.qr || link)); q.make();
   const nm = q.getModuleCount();
   p.drawRectangle({ x: 0, y: 0, width: PW, height: PH, color: WHITE });
   for (let k = 0; k < N; k++) {

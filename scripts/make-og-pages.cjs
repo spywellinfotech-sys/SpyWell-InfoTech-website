@@ -12,7 +12,7 @@ const okImg = (u) => typeof u === 'string' && u.indexOf(B + '/storage/v1/object/
 let sharp = null; try { sharp = require('sharp'); } catch (e) { console.warn('sharp missing: small thumbnails skipped'); }
 // keeps where the visitor came from (utm/src, Facebook/Instagram app, referrer) when the preview page hands over to the viewer
 const LCSRC = fs.readFileSync(path.join(__dirname, 'lc-src.js'), 'utf8').trim();
-const redirect = (to) => '<script>' + LCSRC + '(function(){var u=' + JSON.stringify(to) + ';try{var s=window.lcSrc();if(s)u+=\'&src=\'+encodeURIComponent(s)}catch(e){}try{var r=new URLSearchParams(location.search).get(\'r\');if(r&&/^(lc)?[0-9]{3,7}$/i.test(r))u+=\'&r=\'+r.replace(/^lc/i,\'\')}catch(e){}location.replace(u)})()</script>';
+const redirect = (to) => '<script>' + LCSRC + '(function(){var u=' + JSON.stringify(to) + ';try{var s=window.lcSrc();if(s)u+=\'&src=\'+encodeURIComponent(s)}catch(e){}try{var o=new URLSearchParams(location.search).get(\'o\');if(o&&/^[a-z][0-9a-f]{8}$/i.test(o))u+=\'&o=\'+o.toLowerCase()}catch(e){}try{var r=new URLSearchParams(location.search).get(\'r\');if(r&&/^(lc)?[0-9]{3,7}$/i.test(r))u+=\'&r=\'+r.replace(/^lc/i,\'\')}catch(e){}location.replace(u)})()</script>';
 const THUMB = {}, ALIAS = {}, SHOPALIAS = {}; // slug -> small square preview url (WhatsApp shows a small side thumbnail for small images)
 function page(kind, slug, d) {
   const f = (d.content_json && d.content_json.fields) || {}, im = (d.content_json && d.content_json.images) || {};

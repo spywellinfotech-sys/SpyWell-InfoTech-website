@@ -12,8 +12,14 @@ function rr(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);
 function tier(sb,id){if(!sb||!id)return Promise.resolve({paid:false});if(CACHE[id])return CACHE[id];
   /* Dec 18 2026 (John): the card owner's own QR is only for physical PVC/NFC card buyers, admins, or users an admin turned on.
      lc_qr_own decides. paid=true -> show QR + download; paid=false -> no QR, show the order-card button. */
-  CACHE[id]=sb.rpc('lc_qr_own',{p_id:id}).then(function(r){var d=r&&r.data;if(d&&d.store)STORE=d.store;return {paid:!!(d&&d.ok),why:d&&d.why,uno:d&&d.uno}},function(){delete CACHE[id];return {paid:false}});return CACHE[id]}
+  CACHE[id]=sb.rpc('lc_qr_own',{p_id:id}).then(function(r){var d=r&&r.data;if(d&&d.store)STORE=d.store;if(d&&d.qk){if(d.qs)QK[String(d.qs).toUpperCase()]=d.qk;if(d.sl)QK[String(d.sl).toUpperCase()]=d.qk}return {paid:!!(d&&d.ok),why:d&&d.why,uno:d&&d.uno}},function(){delete CACHE[id];return {paid:false}});return CACHE[id]}
 var STORE='/store/';
+/* 28 Dec 2026 (John: "ORIGINAL KA code ... url me", "Trail me"): the paid QR that LiveCard draws carries the card's original code (?o=...)
+   at the end, so the card owner's insights count scans of real LiveCard QRs. lc_qr_own hands the code (qk) for the card (qs). The text shown
+   under a QR stays the plain link: callers pass the plain url, only the QR pattern gets the code. */
+var QK={};
+function addO(url,opt){try{if(/[?&]o=/.test(url))return url;var m=/^https:\/\/(?:www\.)?livecard\.in\/v\/([A-Za-z0-9-]+)\/?(\?.*)?$/.exec(String(url||''));if(!m)return url;
+  var k=(opt&&opt.qk)||QK[m[1].toUpperCase()];if(!k||!/^[a-z][0-9a-f]{8}$/.test(k))return url;return url+(m[2]?'&':'?')+'o='+k}catch(e){return url}}
 /* Button that opens the LiveCard online store (PVC / NFC card) */
 function orderBtn(dark){var w=document.createElement('div');w.style.cssText='max-width:380px;margin:8px auto 0;text-align:center;font:600 13.5px/1.45 system-ui,sans-serif;'+(dark?'color:#fff':'color:#5a3b00');
   var a=document.createElement('a');a.href=STORE;a.className='lc-order-card';a.textContent='💳 असली QR/NFC कार्ड मँगाएँ';
@@ -35,7 +41,7 @@ function mark(x,S,b,X){x.textAlign='center';x.textBaseline='middle';var fs=Math.
   x.font='900 '+fs+'px system-ui,Arial,sans-serif';var w1=x.measureText('Live').width,w2=x.measureText('Card').width,st=S/2-(w1+w2)/2;
   x.textAlign='left';x.fillStyle='#14203d';x.fillText('Live',st,S/2);x.fillStyle='#d4141c';x.fillText('Card',st+w1,S/2);
   x.textAlign='center';x.font='700 '+Math.round(b*0.11)+'px system-ui,Arial,sans-serif';x.fillStyle='#7a0a10';x.fillText('livecard.in',S/2,S/2+fs*0.9)}
-function draw(cv,url,px,mode,opt){opt=opt||{};var S=window.StudioQR.draw(cv,url,px||900,'H');var x=cv.getContext('2d');
+function draw(cv,url,px,mode,opt){opt=opt||{};if(mode==='paid')url=addO(url,opt);var S=window.StudioQR.draw(cv,url,px||900,'H');var x=cv.getContext('2d');
   var tok=(cv.__lcqTok||0)+1;cv.__lcqTok=tok;
   /* 26 Dec 2026 (John: "QR CODE ME SIRF LIVECARD KA LOGO LC ID NHI"): only the LiveCard logo in the middle, no LC ID text inside the QR. */
   var b=Math.round(S*0.24),X=Math.round((S-b)/2),r=Math.round(b*0.18),uno='';
@@ -63,5 +69,5 @@ function save(c,name){var du=c.toDataURL('image/png');if(window.ViNative&&ViNati
 /* Small note under a free QR: what the paid QR gives and where to get it */
 /* Old upsell now shows the order-card button (kept so old callers still work) */
 function upsell(id,dark){return orderBtn(dark)}
-window.LCQR={tier:tier,logo:logo,initial:initial,draw:draw,guard:guard,printPng:printPng,save:save,upsell:upsell,orderBtn:orderBtn,storeUrl:storeUrl};
+window.LCQR={addO:addO,tier:tier,logo:logo,initial:initial,draw:draw,guard:guard,printPng:printPng,save:save,upsell:upsell,orderBtn:orderBtn,storeUrl:storeUrl};
 })();

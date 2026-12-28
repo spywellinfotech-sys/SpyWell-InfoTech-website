@@ -15,8 +15,8 @@ function font(x,w,px){x.font=w+' '+Math.round(px)+'px '+FF}
 async function data(card){var id=card.design_id||card.id,q=null;
   try{if(SB&&id)q=await SB.from('studio_designs').select('id,slug,title,fields:content_json->fields').eq('id',id).maybeSingle();
     else if(SB&&card.slug)q=await SB.from('studio_designs').select('id,slug,title,fields:content_json->fields').eq('slug',card.slug).maybeSingle()}catch(e){}
-  var r=(q&&q.data)||{};var slug=r.slug||card.slug;
-  return {id:r.id||id,slug:slug,title:r.title||card.title||'',fields:r.fields||(card.content_json&&card.content_json.fields)||{},url:card.url||('https://livecard.in/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC'))}}
+  var r=(q&&q.data)||{};var slug=r.slug||card.slug,qo='';try{if(SB&&(r.id||id)){var qr=await SB.rpc('lc_qr_code',{p_id:r.id||id,p_src:'s'});if(qr&&typeof qr.data==='string'&&/^s[0-9a-f]{8}$/.test(qr.data))qo=qr.data}}catch(e){}
+  return {id:r.id||id,slug:slug,title:r.title||card.title||'',fields:r.fields||(card.content_json&&card.content_json.fields)||{},url:card.url||('https://livecard.in/v/'+String(slug||'').replace(/^lc(?=\d{7})/,'LC')),o:qo}}
 function deps(){if(window.StudioQR)return Promise.resolve();function ld(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
   return window.StudioQR?Promise.resolve():ld('/studio/qr.js')}
 var FONTS=null;function fonts(){if(LCSticker.noFonts)return Promise.resolve();if(FONTS)return FONTS;
@@ -72,7 +72,7 @@ async function draw(card,opt){opt=opt||{};var Z=SIZES[opt.size]||SIZES['4x6'];aw
   runs(x,[['Smart Business Card!','#fff']],W/2,Z.b2.y,'800',Z.b2.px,1,W-90*k);
   /* QR frame */
   var F=Z.fr;x.fillStyle='#fff';rr(x,F.x,F.y,F.w,F.h,F.r);x.fill();x.strokeStyle=RED;x.lineWidth=F.lw;rr(x,F.x,F.y,F.w,F.h,F.r);x.stroke();
-  var q=mk(10,10);window.StudioQR.draw(q,d.url,1400);var qx=q.getContext('2d'),qd=qx.getImageData(0,0,q.width,q.height).data,qz=0,row=Math.round(q.height*0.12);for(var i=0;i<q.width;i++){var p=(row*q.width+i)*4;if(qd[p]<128){qz=i;break}}
+  var q=mk(10,10);window.StudioQR.draw(q,(d.o&&!/[?&]o=/.test(d.url)?d.url+(d.url.indexOf('?')>=0?'&':'?')+'o='+d.o:d.url),1400);/* 28 Dec 2026: QR carries the original LiveCard code */var qx=q.getContext('2d'),qd=qx.getImageData(0,0,q.width,q.height).data,qz=0,row=Math.round(q.height*0.12);for(var i=0;i<q.width;i++){var p=(row*q.width+i)*4;if(qd[p]<128){qz=i;break}}
   x.imageSmoothingEnabled=false;var inner=q.width-2*qz,QS=Z.qr.s;x.drawImage(q,qz,qz,inner,inner,(W-QS)/2,Z.qr.y,QS,QS);x.imageSmoothingEnabled=true;
   /* SCAN ME pill + burst lines */
   var S=Z.scan,pt=S.y-S.h/2;x.fillStyle=redG(x,W/2-S.w/2,0,W/2+S.w/2,0);rr(x,W/2-S.w/2,pt,S.w,S.h,S.h/2);x.fill();x.strokeStyle='#fff';x.lineWidth=5*k;rr(x,W/2-S.w/2,pt,S.w,S.h,S.h/2);x.stroke();

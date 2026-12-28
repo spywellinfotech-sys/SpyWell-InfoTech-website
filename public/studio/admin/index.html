@@ -18,7 +18,7 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);fo
 <div class="top"><b><img src="/dyname/logo.webp" alt="LiveCard" width="30" height="30" style="background:#fff;border-radius:50%;padding:2px;vertical-align:middle;margin-right:8px">LiveCard · एडमिन</b><button type="button" id="rfa" aria-label="रिफ़्रेश" title="रिफ़्रेश" style="width:38px;height:38px;min-height:0;margin:0;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.55);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button><a href="/studio/#me">👤 User मोड</a></div>
 <div class="wrap" id="app"><div class="msg">लोड हो रहा है…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/studio/lc-ga.js"></script>
-<script src="/studio/render.js?v=20261228pt"></script><script src="/studio/lc-quickedit.js?v=20261228pt"></script><script src="/studio/lc-rs-admin.js?v=6"></script><script src="/studio/lc-earn-admin.js?v=2"></script><script src="/studio/lc-admmenu.js?v=10"></script>
+<script src="/studio/render.js?v=20261228pt"></script><script src="/studio/lc-quickedit.js?v=20261228pt"></script><script src="/studio/lc-rs-admin.js?v=6"></script><script src="/studio/lc-earn-admin.js?v=2"></script><script src="/studio/lc-admmenu.js?v=11"></script>
 <script>
 (function(){
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
@@ -579,7 +579,7 @@ async function promoView(){
 var SVD=null;
 /* cards the admin made for customers who have not logged in yet (studio_handover, unclaimed). They belong to the admin account until claimed,
    so they are counted and listed as their own entries, not as the admin's cards. */
-var HOD=null,HOS={},ADF=false,NTD=false;function istDay0(){var t=new Date(Date.now()+198e5);t.setUTCHours(0,0,0,0);return t.getTime()-198e5}
+var HOD=null,HOS={},ADF=false,NTD=false,SUSF=false,SUSM={};function istDay0(){var t=new Date(Date.now()+198e5);t.setUTCHours(0,0,0,0);return t.getTime()-198e5}
 function hoSet(L){HOD=L||[];HOS={};HOD.forEach(function(z){HOS[z.design_id]=1})}
 function hoLoad(){return sb.rpc('studio_admin_pending_cards',{p_days:0}).then(function(r){hoSet(r.error?[]:(r.data||[]));return HOD}).catch(function(){hoSet([]);return HOD})}
 function hoPick(k,z){if(k==='all')return true;var r=(SVD||[]).filter(function(x){return x.id===z.design_id})[0];return r?svcPick(k,r):(k==='inv'?z.type==='invitation':k==='card'?z.type==='visiting':false)}
@@ -612,9 +612,9 @@ function filterBar(){
   if(SVD&&HOD)fill();else Promise.all([SVD?null:sb.rpc('studio_admin_services').then(function(r){SVD=r.error?[]:(r.data||[])}),HOD?null:hoLoad()]).then(function(){fill();if(SVF!=='all')window.__draw()});
   tabs.appendChild(gr);gr.style.marginTop='10px';gr.style.marginBottom='14px'}
 function hoPub(){if(window.LCQuickPub)return Promise.resolve();return new Promise(function(res,rej){var s=document.createElement('script');s.src='/studio/lc-quickpub.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-function lcLoad(){if(window.LCPrint&&window.StudioQR)return Promise.resolve();function ld(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}return (window.StudioQR?Promise.resolve():ld('/studio/qr.js')).then(function(){return window.LCPrint?null:ld('/studio/printcard.js?v=19')})}
+function lcLoad(){if(window.LCPrint&&window.StudioQR)return Promise.resolve();function ld(u){return new Promise(function(res,rej){var s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}return (window.StudioQR?Promise.resolve():ld('/studio/qr.js')).then(function(){return window.LCPrint?null:ld('/studio/printcard.js?v=20')})}
 async function lcPrint(cards,box){box.textContent='⏳…';try{await lcLoad()}catch(e){box.textContent='❌ लोड नहीं हुआ';return}try{var ids=cards.map(function(c){return c.design_id||c.id}).filter(Boolean);var pr=await sb.from('studio_card_prints').select('design_id,nfc_at,nfc_paid_at').in('design_id',ids);var NM={};(pr.data||[]).forEach(function(r){if(r.nfc_at||r.nfc_paid_at)NM[r.design_id]=1});cards=cards.map(function(c){var y=Object.assign({},c);if(NM[c.design_id||c.id])y.nfc=true;return y})}catch(e){}LCPrint.send(sb,cards,box)}
-function stkLoad(){if(window.LCSticker)return Promise.resolve(LCSticker.init(sb));return new Promise(function(res,rej){var s=document.createElement('script');s.src='/studio/lc-sticker.js?v=1';s.onload=function(){res(LCSticker.init(sb))};s.onerror=rej;document.head.appendChild(s)})}
+function stkLoad(){if(window.LCSticker)return Promise.resolve(LCSticker.init(sb));return new Promise(function(res,rej){var s=document.createElement('script');s.src='/studio/lc-sticker.js?v=2';s.onload=function(){res(LCSticker.init(sb))};s.onerror=rej;document.head.appendChild(s)})}
 /* Office QR sticker (4x6 or 3x4 in, PDF) for one or more cards */
 async function lcSticker(cards,box){box.textContent='⏳…';try{await stkLoad()}catch(e){box.textContent='❌ लोड नहीं हुआ';return}LCSticker.picker(box,function(){return cards},cards.length===1?'livecard-sticker-'+cards[0].slug:'livecard-stickers-'+cards.length)}
 function custView(){
@@ -623,11 +623,15 @@ function custView(){
     [['all','सभी'],['lt50','50% से कम'],['mid','50–99%'],['full','100%'],['none','कार्ड नहीं']].forEach(function(x){var on=PCF===x[0];pcb.appendChild(h('button',{type:'button',text:x[1],style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #d4141c;background:'+(on?'#d4141c':'#fff')+';color:'+(on?'#fff':'#b30e15'),onclick:function(){PCF=x[0];load()}}))});
     pcb.appendChild(h('button',{type:'button',id:'app-chip',text:'📱 ऐप वाले'+(APPM?' ('+Object.keys(APPM).length+')':''),style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #16a34a;background:'+(APF?'#16a34a':'#f0fdf4')+';color:'+(APF?'#fff':'#14532d'),onclick:function(){APF=!APF;window.__draw()}}));
     pcb.appendChild(h('button',{type:'button',id:'adf-chip',text:'🛠️ एडमिन ने बनाए'+(HOD?' ('+HOD.length+')':''),style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #d97706;background:'+(ADF?'#d97706':'#fffbeb')+';color:'+(ADF?'#fff':'#92400e'),onclick:function(){ADF=!ADF;if(ADF)NTD=false;window.__draw()}}));
+    pcb.appendChild(h('button',{type:'button',id:'sus-chip',text:'🚩 शक वाले यूज़र',style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #111827;background:'+(SUSF?'#111827':'#f3f4f6')+';color:'+(SUSF?'#fff':'#111827'),onclick:function(){SUSF=!SUSF;window.__draw()}}));
+    pcb.appendChild(h('a',{href:'/studio/qrscan/',text:'🛡️ Suspend / जाँच',style:'margin:0;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #111827;background:#fff;color:#111827;text-decoration:none'}));
     pcb.appendChild(h('button',{type:'button',id:'ntd-chip',text:'🆕 आज नए',style:'margin:0;min-height:0;width:auto;padding:5px 10px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid #16a34a;background:'+(NTD?'#16a34a':'#f0fdf4')+';color:'+(NTD?'#fff':'#14532d'),onclick:function(){NTD=!NTD;if(NTD)ADF=false;window.__draw()}}));
     var so=h('select',{style:'margin:0;width:auto;padding:5px 8px;font-size:12.5px;border-radius:10px'},[h('option',{value:'',text:'क्रम: पहले जैसा'}),h('option',{value:'asc',text:'कम % पहले'}),h('option',{value:'desc',text:'ज़्यादा % पहले'})]);so.value=PCS;so.onchange=function(){PCS=so.value;load()};pcb.appendChild(so);
     body.insertBefore(pcb,list)}
   async function load(){list.textContent='';list.appendChild(h('div',{class:'msg',text:'लोड हो रहा है…'}));
     var r=await sb.rpc('studio_admin_customers',{p_search:q.value.trim()});list.textContent='';
+    /* 28 Dec 2026 (John: "Fake card scan ka flag User pe ban jaye"): users flagged for QR not made by LiveCard (only cards made after go-live) */
+    try{var sq=await sb.rpc('lc_qr_suspects',{p_days:30});SUSM={};((sq.data&&sq.data.rows)||[]).forEach(function(z){if(z.uid&&!SUSM[z.uid])SUSM[z.uid]=z});var sc=document.getElementById('sus-chip');if(sc)sc.textContent='🚩 शक वाले यूज़र ('+Object.keys(SUSM).length+')'}catch(e){}
     if(r.error){list.appendChild(h('div',{class:'msg bad',text:'सूची नहीं आई'}));return}
     if(SVF!=='all'&&!SVD){var sr=await sb.rpc('studio_admin_services');SVD=sr.error?[]:(sr.data||[])}
     var FS=SVF==='all'?null:userSet(SVF);var RD=FS?r.data.filter(function(c){return FS[c.id]}):r.data;if(NU&&!PQ){var cut=Date.now()-NU*864e5;RD=RD.filter(function(c){return new Date(c.created_at).getTime()>=cut}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at)})}
@@ -676,10 +680,12 @@ function custView(){
         (function(){var dl=ab('🗑️ कार्ड मिटाएँ','color:#b00020;border-color:#b00020',async function(){if(!dl.dataset.a){dl.dataset.a='1';dl.textContent='पक्का मिटाएँ? दोबारा दबाएँ';return}dl.disabled=true;
           var x=await sb.from('studio_designs').delete().eq('id',z.design_id).select('id');if(x.error||!x.data||!x.data.length){pm.textContent='मिटाया नहीं जा सका';dl.disabled=false;return}HOD=null;window.__draw()});return dl})()])))});
     var EX={};try{var ex=await sb.rpc('studio_admin_users_extra');EX=ex.data||{}}catch(e){}
+    if(SUSF){RD=RD.filter(function(c){return SUSM[c.id]});PD=[]}
     RD.forEach(function(c,ri){var x=EX[c.id]||{};var ph=String(c.phone||'').replace(/\D/g,'').slice(-10);
       /* 24 Dec 2026 John: "User list Compact": 2 short lines per user, details only on the user page */
       var pc=PCD&&PCD[c.id]?PCD[c.id].pct:null,ap=APPM&&APPM[c.id],bd=[];
       if(x.blocked)bd.push(h('span',{class:'ub2',text:'🚫 ब्लॉक',style:'background:#fde8e8;color:#b00020'}));
+      if(SUSM[c.id])bd.push(h('span',{class:'ub2',text:SUSM[c.id].blocked?'⛔ Suspended':'🚩 शक',title:'नकली QR का शक · /studio/qrscan/',style:'background:#111827;color:#fff'}));
       bd.push(h('span',{class:'ub2',text:pc==null?'कार्ड नहीं':pc+'%',style:pc==null?'background:#f3f4f6;color:#6b7280':'background:'+pcCol(pc)+';color:#fff'}));
       bd.push(h('span',{class:'ub2',text:'🪪 '+c.published+'/'+c.designs,title:'प्रकाशित/कुल कार्ड',style:'background:#f6eeee;color:#7a0a10'}));
       if(ap)bd.push(h('span',{class:'ub2',text:'📱'+(ap.ver?' '+ap.ver:''),title:'ऐप',style:'background:#dcfce7;color:#14532d'}));
@@ -1063,6 +1069,6 @@ function lcPitch(c){
   return hi+'आपका LiveCard लाइव है 🎉 इसका पूरा फ़ायदा उठाइए:\n\n⭐ Google रिव्यू QR: काउंटर पर लगाइए, रिव्यू बढ़ाइए\n🎬 फ़्री प्रमोशन वीडियो: स्टेटस पर लगाइए\n📇 Mini CRM: ग्राहकों का फ़ॉलो-अप कभी न भूलें\n💌 शादी, जन्मदिन के डिजिटल निमंत्रण कार्ड\n\n👉 https://livecard.in/studio/'+free+end;
 }
 </script>
-<script src="/studio/lc-admfab.js?v=10" defer></script>
+<script src="/studio/lc-admfab.js?v=11" defer></script>
 <script>(function(){function g(){if(location.hash!=='#push')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}var n=0;(function t(){if(typeof window.lcPushSend==='function'){window.lcPushSend();return}if(++n<80)setTimeout(t,250)})()}g();addEventListener('hashchange',g)})();</script>
 <script src="/studio/app-update.js?v=13" defer></script></body></html>
