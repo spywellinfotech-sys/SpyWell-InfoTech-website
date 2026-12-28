@@ -1452,7 +1452,7 @@
         root.appendChild(fab); root.appendChild(sh);
       }
     }
-    root.appendChild(el('div', 'ws-foot', '© ' + new Date().getFullYear() + ' ' + (f.business || f.name || '')));
+    root.appendChild(el('div', 'ws-foot', '© ' + new Date().getFullYear() + ' ' + ((NT ? f.name || f.business : f.business || f.name) || '')));
     if (typeof opts.onAct === 'function') root.addEventListener('click', function (ev) { var x = ev.target.closest ? ev.target.closest('[data-act]') : null; if (x) { try { opts.onAct(x.getAttribute('data-act')); } catch (e) { } } });
     var wan = s.anim || (['rich', 'soft', 'none'].indexOf(t.anim) >= 0 ? t.anim : 'rich');
     if (wan !== 'none' && !opts.demo && 'IntersectionObserver' in window) {
