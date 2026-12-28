@@ -1001,6 +1001,7 @@
     var q2 = el('div', 'pf-2');
     var mpu = (f.address || V.url(f.maplink)) ? (V.url(f.maplink) || maps([f.business, fullAddr(f, ['city'])].filter(Boolean).join(', '))) : '';
     if (mpu) q2.appendChild(actA(link('pf-chat', '📍 ' + P('लोकेशन', 'Location'), mpu), 'location'));
+    var bku = bookLink(f); if (bku) { var bka = actA(link('pf-chat', '', bku), 'booking'); bka.innerHTML = '<span style="display:inline-flex;width:1.2em;height:1.2em;margin-right:.35em">' + SOCSVG.cal.replace(/width="22" height="22"/, 'width="100%" height="100%"') + '</span>'; bka.appendChild(document.createTextNode(P('अपॉइंटमेंट लें', 'Book appointment'))); bka.style.background = 'linear-gradient(135deg,#7c3aed,#5b21b6)'; bka.style.color = '#fff'; bka.style.borderColor = '#fff'; q2.appendChild(bka); }
     var rvp = reviewBox(f, P);
     if (q2.children.length) bd.appendChild(q2);
     if (rvp) bd.appendChild(rvp);
