@@ -534,6 +534,10 @@ $('addTop').onclick=function(){editLead(null)};
 async function start(){var s=await sb.auth.getSession();ME=s.data&&s.data.session&&s.data.session.user;
   if(!ME){$('main').innerHTML='<div class="empty"><b>🔐</b>'+esc(T('CRM देखने के लिए लॉगिन करें'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/?next=crm">'+esc(T('लॉगिन करें'))+'</a></div>';trDom($('main'));return}
   if(ME.user_metadata&&ME.user_metadata.crm_off===true){$('main').innerHTML='<div class="empty"><b>📇</b>'+esc(T('CRM बंद है। मेनू में जाकर चालू करें, आपकी लीड सुरक्षित हैं।'))+'<br><br><a class="btn" style="text-decoration:none" href="/studio/#me">'+esc(T('मेनू खोलें'))+'</a></div>';try{$('nav').hidden=true}catch(e){}trDom($('main'));return}
+  /* 29 Dec 2026 (John): CRM is for Pro users. Others can request it; admin enables it from the admin panel (Premium toggle). */
+  var pr=await sb.rpc('lc_me_premium'),ad=await sb.rpc('studio_is_admin');
+  if(!(pr.data===true||ad.data===true)){$('main').innerHTML='<div class="empty"><b>🔒</b>'+esc(T('CRM सिर्फ़ Pro यूज़र के लिए है'))+'<br><br><button class="btn" id="crm-req" type="button">'+esc(T('🔓 Pro चालू करवाएँ'))+'</button></div>';
+    var rb=$('crm-req');if(rb)rb.onclick=async function(){rb.disabled=true;var x=await sb.rpc('lc_pro_request');rb.textContent=x&&!x.error?T('✓ रिक्वेस्ट भेज दी गई'):T('फिर कोशिश करें');if(x&&x.error)rb.disabled=false};trDom($('main'));return}
   applyCat();
   try{await loadAll()}catch(e){$('main').innerHTML='<div class="empty"><b>⚠️</b>'+esc(T('लोड नहीं हुआ, इंटरनेट देखकर दोबारा खोलें'))+'</div>';return}
   var h=(location.hash||'').slice(1);if(h&&(NAVS.some(function(n){return n[0]===h})||['pipe','rep','dash'].indexOf(h)>-1))VIEW=h;nav();render();crmFlush();if(h==='new'){try{history.replaceState(null,'','#leads')}catch(e){}editLead(null)}}
