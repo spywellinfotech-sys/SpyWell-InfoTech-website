@@ -18,7 +18,9 @@
       'html[data-th='+k+'] .top{background:linear-gradient(135deg,'+t.a+','+t.b+')!important}'+
       'html[data-th='+k+'] .top button{color:'+t.w+'}'});
   /* 29 Dec 2026 (John: "Ye color change hona chahiye tha"): card buttons follow the chosen app colour on this phone */
-  css+='html[data-thset] [data-act=savecontact],html[data-thset] .fl-bt,html[data-thset] .pf-share{background:linear-gradient(135deg,var(--lc-a),var(--lc-b))!important}'+
+  /* 29 Dec 2026 (John: "1 ya 2 me contrast hona chahiye"): page background gets a light tint of the app colour so the buttons stand out */
+  css+='html[data-thset] body,html[data-thset]{background:var(--lc-bg)!important}'+
+    'html[data-thset] [data-act=savecontact],html[data-thset] .fl-bt,html[data-thset] .pf-share{background:linear-gradient(135deg,var(--lc-a),var(--lc-b))!important}'+
     'html[data-thset] .fl-bt{box-shadow:0 6px 16px rgba(0,0,0,.25)}';
   css+='html[data-dk="1"]{filter:invert(1) hue-rotate(180deg);background:#fff}'+
     'html[data-dk="1"] img,html[data-dk="1"] video,html[data-dk="1"] iframe,html[data-dk="1"] canvas,html[data-dk="1"] picture,html[data-dk="1"] .lc-noinv{filter:invert(1) hue-rotate(180deg)}';
@@ -26,7 +28,7 @@
     return 'html[data-th=custom]{--wine:'+hex+'}html[data-th=custom] .top{background:linear-gradient(135deg,'+a+','+b+')!important}html[data-th=custom] .top button{color:'+hex+'}'}
   function apply(){var s=get(),h=document.documentElement;h.setAttribute('data-th',s.c);if(s.dk)h.setAttribute('data-dk','1');else h.removeAttribute('data-dk');
     var ab=s.c==='custom'?{a:mix(s.hex,'#000000',0.35),b:mix(s.hex,'#ffffff',0.2)}:{a:T[s.c].a,b:T[s.c].b};
-    h.style.setProperty('--lc-a',ab.a);h.style.setProperty('--lc-b',ab.b);
+    h.style.setProperty('--lc-a',ab.a);h.style.setProperty('--lc-b',ab.b);h.style.setProperty('--lc-bg',mix(ab.a,'#ffffff',0.82));
     var saved=false;try{saved=!!localStorage.getItem('lc_theme')}catch(e){}if(saved)h.setAttribute('data-thset','1');else h.removeAttribute('data-thset');
     var cs=document.getElementById('lc-theme-custom');if(!cs){cs=document.createElement('style');cs.id='lc-theme-custom';(document.head||document.documentElement).appendChild(cs)}
     cs.textContent=s.c==='custom'?customCss(s.hex):'';
