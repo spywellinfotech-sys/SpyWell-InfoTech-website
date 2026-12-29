@@ -244,6 +244,14 @@ DP.fonts().then(function(){requestAnimationFrame(npLoop);requestAnimationFrame(t
 (async function(){var sb=null;try{sb=window.__sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth',detectSessionInUrl:false}})}catch(e){}
  var u=null;try{var ss=sb&&await sb.auth.getSession();u=ss&&ss.data&&ss.data.session&&ss.data.session.user}catch(e){}
  if(!u){$('login').hidden=false;$('b-login').href='/studio/?go=janseva';paintMe();return}
+ /* 29 Dec 2026 (John): Netaji / Jan Seva tool is for Pro users. Others can request it; admin enables it from the admin panel. */
+ var pr=await sb.rpc('lc_me_premium'),ad=await sb.rpc('studio_is_admin');
+ if(!(pr.data===true||ad.data===true)){Array.from(document.body.children).forEach(function(el){if(el.tagName!=='SCRIPT')el.hidden=true});
+   var lk=document.createElement('div');lk.style.cssText='max-width:440px;margin:40px auto;padding:24px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#1a1212';
+   lk.innerHTML='<div style="font-size:40px">🔒</div><p style="font-weight:800;font-size:18px">नेता जी / जन-सेवा टूल सिर्फ़ Pro यूज़र के लिए है</p><button id="jsv-req" type="button" style="margin-top:12px;padding:14px 18px;border:0;border-radius:14px;font:800 16px system-ui,sans-serif;color:#fff;background:linear-gradient(120deg,#5e060c,#a10d16 55%,#e2242c);cursor:pointer">🔓 Pro चालू करवाएँ</button>';
+   document.body.appendChild(lk);var rb=document.getElementById('jsv-req');
+   rb.onclick=async function(){rb.disabled=true;var x=await sb.rpc('lc_pro_request');rb.textContent=x&&!x.error?'✓ रिक्वेस्ट भेज दी गई':'फिर कोशिश करें';if(x&&x.error)rb.disabled=false};
+   return}
  try{var d=await sb.from('studio_designs').select('id,slug,status,content_json,created_at').eq('user_id',u.id).eq('product_type','visiting').order('created_at',{ascending:true}).limit(20);
   var L=(d.data||[]),N=L.filter(function(x){return x.content_json&&x.content_json.style&&x.content_json.style.kind==='neta'});CARDS=N.length?N:L;
   CARDS.sort(function(a,b){return (b.status==='published')-(a.status==='published')});
