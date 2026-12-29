@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign Studio · LiveCard</title>
+<style>
+  body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f5f8;color:#1a1212}
+  header{background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:16px}
+  header h1{margin:0;font-size:20px}
+  main{max-width:560px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin:0 0 12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  label{display:block;font-weight:700;margin:10px 0 4px}
+  select,textarea,input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d9d9e3;border-radius:10px;font:inherit}
+  textarea{min-height:90px}
+  button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;font-size:16px}
+  button[disabled]{opacity:.5}
+  .out{white-space:pre-wrap;background:#fbfafc;border:1px dashed #cfcfe0;border-radius:10px;padding:12px;min-height:60px}
+  .muted{color:#6b6b7b;font-size:14px}
+  .bad{color:#b91c1c;font-weight:700}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>📣 Campaign Studio</h1><div class="muted" style="color:#ffe4e4">Caption, hashtag और घोषणा, अपनी भाषा में</div></header>
+<main>
+
+  <section id="login" class="card hidden">
+    <b>पहले LiveCard में लॉगिन करें</b>
+    <p class="muted">अपने LiveCard खाते से लॉगिन करके वापस आएँ।</p>
+    <a href="/studio/" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;text-decoration:none">LiveCard में लॉगिन करें</a>
+  </section>
+
+  <section id="app" class="card hidden">
+    <div class="muted">आपके credits: <b id="left">…</b> / <span id="allow">…</span>
+      <span id="passtag"></span></div>
+
+    <label for="kind">क्या बनाना है</label>
+    <select id="kind">
+      <option value="caption">सोशल मीडिया कैप्शन (1 credit)</option>
+      <option value="hashtags">Hashtags (1 credit)</option>
+      <option value="greeting">त्योहार / अवसर की शुभकामना (1 credit)</option>
+      <option value="announcement">सार्वजनिक घोषणा (2 credits)</option>
+      <option value="reel_script">Reel की स्क्रिप्ट (3 credits)</option>
+    </select>
+
+    <label for="lang">भाषा</label>
+    <select id="lang">
+      <option value="hinglish">Hinglish</option>
+      <option value="hi">हिंदी</option>
+      <option value="en">English</option>
+    </select>
+
+    <label for="topic">विषय (जैसे: कल दोपहर 2 बजे जनसभा, सभी आमंत्रित हैं)</label>
+    <textarea id="topic" maxlength="400" placeholder="यहाँ लिखें क्या बताना है"></textarea>
+
+    <button id="gen">बनाएँ</button>
+    <p id="err" class="bad"></p>
+  </section>
+
+  <section id="out" class="card hidden">
+    <b>नतीजा</b>
+    <div id="text" class="out"></div>
+    <button id="copy" type="button">कॉपी करें</button>
+    <p class="muted">AI का लिखा हुआ एक बार ज़रूर पढ़ लें। तथ्य, नंबर और तारीख आपको खुद जाँचने हैं।</p>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var URL='https://rxhanrtoaplwphmwpgqg.supabase.co';
+  var KEY='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+  var sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,storageKey:'spywell-studio-auth'}});
+  var $=function(id){return document.getElementById(id)};
+
+  function show(id,on){$(id).classList.toggle('hidden',!on)}
+  function balance(){
+    sb.rpc('campaign_credits_left').then(function(r){
+      if(r.error||!r.data){$('err').textContent='credits नहीं दिख रहे।';return}
+      $('left').textContent=r.data.left; $('allow').textContent=r.data.allowance;
+      $('passtag').textContent=r.data.pass?' · मासिक pass चालू':' · फ़्री सीमा';
+    });
+  }
+
+  sb.auth.getSession().then(function(s){
+    var session=s.data&&s.data.session;
+    if(!session){show('login',true);return}
+    show('app',true); balance();
+  });
+
+
+  $('gen').onclick=async function(){
+    $('err').textContent=''; var topic=$('topic').value.trim();
+    if(topic.length<3){$('err').textContent='विषय थोड़ा विस्तार से लिखें';return}
+    var s=await sb.auth.getSession(); var tok=s.data&&s.data.session&&s.data.session.access_token;
+    if(!tok){show('login',true);return}
+    $('gen').disabled=true; $('gen').textContent='बन रहा है…';
+    try{
+      var res=await fetch(URL+'/functions/v1/campaign-ai',{method:'POST',
+        headers:{'Authorization':'Bearer '+tok,'apikey':KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({kind:$('kind').value,lang:$('lang').value,topic:topic})});
+      var d=await res.json().catch(function(){return {}});
+      if(res.status===402){$('err').textContent='इस महीने के credits खत्म। Pass की जानकारी के लिए बाद में देखें।';balance();return}
+      if(!res.ok||!d.text){$('err').textContent='नहीं बन पाया ('+(d.error||res.status)+'), फिर कोशिश करें';balance();return}
+      $('text').textContent=d.text; show('out',true);
+      if(d.credits){$('left').textContent=d.credits.left}
+    }catch(_){$('err').textContent='नेटवर्क की दिक्कत, फिर कोशिश करें'}
+    finally{$('gen').disabled=false; $('gen').textContent='बनाएँ'}
+  };
+
+  $('copy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($('text').textContent)};
+})();
+</script>
+</body>
+</html>
