@@ -71,6 +71,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
+  /* inside the Campaign Studio app: remember it, so the LiveCard login page does not run the LiveCard update check */
+  try{if(window.ViNative)localStorage.setItem('lc_camp','1')}catch(e){}
   var URL='https://rxhanrtoaplwphmwpgqg.supabase.co';
   var KEY='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
   var sb=supabase.createClient(URL,KEY,{auth:{persistSession:true,storageKey:'spywell-studio-auth'}});

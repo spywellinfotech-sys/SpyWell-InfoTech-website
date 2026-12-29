@@ -12,7 +12,7 @@
   // admin side panel: only in the LiveCard Admin app (22 Dec 2026: the user app stays simple, no admin tools)
   if (ADM) (function () { var ds = document.createElement('script'); ds.src = '/studio/lc-admdock.js?v=10'; ds.defer = true; (document.head || document.documentElement).appendChild(ds); })();
   // Campaign Studio app (wrapper of /studio/campaign/): its own APK + version file, never the LiveCard app's
-  var CAMP = !ADM && /^\/studio\/campaign\/?$/.test(location.pathname);
+  var CAMP = !ADM && (/^\/studio\/campaign\/?$/.test(location.pathname) || (function () { try { return localStorage.getItem('lc_camp') === '1'; } catch (e) { return false; } })());
   var VJ = ADM ? 'https://livecard.in/app/admin-v.json' : CAMP ? 'https://livecard.in/studio/app/campaign-v.json' : 'https://livecard.in/app/v.json', APKN = ADM ? 'LiveCard-Admin.apk' : CAMP ? 'LiveCard-Campaign.apk' : 'LiveCard.apk';
   var VJ_GH = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/admin-v.json', APK_GH_ADM = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/LiveCard-Admin.apk';
   var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = CAMP ? 'https://livecard.in/studio/app/' : 'https://livecard.in/app/';
