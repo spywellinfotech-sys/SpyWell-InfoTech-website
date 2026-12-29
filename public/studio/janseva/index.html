@@ -98,6 +98,18 @@ canvas.cv{display:block;border-radius:14px;box-shadow:0 14px 34px rgba(20,20,40,
     <div class="seg" id="np-ar"><button data-a="tall" class="on">खड़ा (9:16)</button><button data-a="wide">आड़ा (16:9)</button></div>
     <div class="k" style="text-align:center;margin-top:6px">यह सिर्फ़ झलक है। नीचे अपनी फ़ोटो या वीडियो चुनें।</div></div></div>
    <div>
+    <div class="k" style="font-weight:700;margin:4px 0 8px">1 फ़ोटो चुनें · 2 पट्टी चुनें · 3 शेयर करें</div>
+    <div class="card">
+     <h3>अपनी फ़ोटो या वीडियो पर लगाएँ</h3>
+     <label class="pick" for="np-photo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span><b>फ़ोटो चुनें</b><small>पट्टी लगकर फ़ोटो तुरंत तैयार</small></span></label>
+     <input type="file" id="np-photo" accept="image/*" hidden>
+     <label class="pick" for="np-video"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg></span><span><b>वीडियो चुनें</b><small>3 मिनट तक का वीडियो, आवाज़ के साथ। जितना लंबा वीडियो, उतना समय लगेगा।</small></span></label>
+     <input type="file" id="np-video" accept="video/*" hidden>
+     <button class="btn b2" id="np-png">सिर्फ़ पट्टी (पारदर्शी PNG) बनाएँ</button>
+     <div class="k" style="margin-top:6px">PNG को किसी भी वीडियो ऐप (जैसे InShot, CapCut) में ऊपर लगा सकते हैं।</div>
+     <div id="np-pg" hidden><div class="prog"><i id="np-pgi"></i></div><div class="k" id="np-pgt"></div></div>
+     <div class="res" id="np-res"></div>
+    </div>
     <div class="card">
      <h3>पट्टी पर क्या लिखा हो</h3>
      <label class="f">नाम</label><input class="t" id="np-n" maxlength="50">
@@ -109,17 +121,6 @@ canvas.cv{display:block;border-radius:14px;box-shadow:0 14px 34px rgba(20,20,40,
      <input type="file" id="np-lgf" accept="image/*" hidden>
      <label class="f">रंग</label><div class="sw" id="np-sw"></div>
      <div class="row2" id="np-cc" hidden><label class="k">पट्टी <input type="color" id="np-c1" value="#0b2a6b"></label><label class="k">किनारा <input type="color" id="np-c2" value="#f5b301"></label></div>
-    </div>
-    <div class="card">
-     <h3>अपनी फ़ोटो या वीडियो पर लगाएँ</h3>
-     <label class="pick" for="np-photo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span><b>फ़ोटो चुनें</b><small>पट्टी लगकर फ़ोटो तुरंत तैयार</small></span></label>
-     <input type="file" id="np-photo" accept="image/*" hidden>
-     <label class="pick" for="np-video"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg></span><span><b>वीडियो चुनें</b><small>3 मिनट तक का वीडियो, आवाज़ के साथ। जितना लंबा वीडियो, उतना समय लगेगा।</small></span></label>
-     <input type="file" id="np-video" accept="video/*" hidden>
-     <button class="btn b2" id="np-png">सिर्फ़ पट्टी (पारदर्शी PNG) बनाएँ</button>
-     <div class="k" style="margin-top:6px">PNG को किसी भी वीडियो ऐप (जैसे InShot, CapCut) में ऊपर लगा सकते हैं।</div>
-     <div id="np-pg" hidden><div class="prog"><i id="np-pgi"></i></div><div class="k" id="np-pgt"></div></div>
-     <div class="res" id="np-res"></div>
     </div>
    </div>
   </div>
