@@ -658,7 +658,11 @@
       var r = await sb.from('studio_designs').update(upd).eq('id', D.id).select('id').single();
       sv.disabled = false; sv.textContent = T(SVT);
       if (r.error || !r.data) { msg.textContent = T('सेव नहीं हुआ। इंटरनेट जाँचकर दोबारा दबाएँ।'); return; }
-      dirty = false; close(); if (o.done) try { o.done(D.id); } catch (e) { }
+      dirty = false; close();
+      /* 29 Dec 2026 (John: "Neta ji card banaye me khul jaye"): a netaji card opens its Jan Seva page after saving */
+      var netaSaved = !!(C.style && C.style.kind === 'neta');
+      if (o.done) try { var dr = o.done(D.id); if (netaSaved) Promise.resolve(dr).then(function () { location.href = '/studio/janseva/'; }, function () { location.href = '/studio/janseva/'; }); } catch (e) { }
+      else if (netaSaved) location.href = '/studio/janseva/';
     };
     document.documentElement.style.overflow = 'hidden'; document.body.appendChild(ov);
     try { if (window.I18N && I18N.apply) I18N.apply(ov); } catch (e) { }
