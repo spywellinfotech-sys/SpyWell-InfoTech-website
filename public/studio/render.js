@@ -919,8 +919,10 @@
     var w = el('div', 'fl-wrap'), sc = el('div', 'fl-sc'), inn = el('div', 'fl-in'), fr = el('div', 'fl-f'), bk = el('div', 'fl-b');
     // 29 Dec 2026 (John: "App theme me colour change karne se card ka 1 no ka colour bhi badlna chahiye"): on this phone the
     // app theme (lc_theme) drives card 1 unless the card has its own colour set in the editor (style.flip).
-    var appFlip = null; try { var lt = JSON.parse(localStorage.getItem('lc_theme') || 'null'); if (lt && FLIPTH[lt.c]) appFlip = lt.c; } catch (e) {}
-    var fth = FLIPTH[(d.style && d.style.flip) || appFlip || acTheme(d.style) || palTheme(opts && opts.__pal) || 'red'] || FLIPTH.red; fr.style.background = fth[1]; if (d.style && d.style.flip === 'custom' && d.style.fc) { var cf = customFront(d.style.fc); fr.style.background = cf.bg; if (cf.dark) { fr.style.color = '#1a1212'; fr.classList.add('fl-dk'); } } if (d.style && d.style.flip === 'black') fr.style.border = '1.5px solid #c9a646';
+    var appFlip = null, appHex = null; try { var lt = JSON.parse(localStorage.getItem('lc_theme') || 'null'); if (lt && FLIPTH[lt.c]) appFlip = lt.c; if (lt && lt.c === 'custom' && /^#[0-9a-f]{6}$/i.test(lt.hex || '')) appHex = lt.hex; } catch (e) {}
+    var fth = FLIPTH[(d.style && d.style.flip) || appFlip || acTheme(d.style) || palTheme(opts && opts.__pal) || 'red'] || FLIPTH.red; fr.style.background = fth[1];
+    if (!(d.style && d.style.flip) && appHex) { var cfa = customFront(appHex); fr.style.background = cfa.bg; if (cfa.dark) { fr.style.color = '#1a1212'; fr.classList.add('fl-dk'); } }
+    if (d.style && d.style.flip === 'custom' && d.style.fc) { var cf = customFront(d.style.fc); fr.style.background = cf.bg; if (cf.dark) { fr.style.color = '#1a1212'; fr.classList.add('fl-dk'); } } if (d.style && d.style.flip === 'black') fr.style.border = '1.5px solid #c9a646';
     if (d.images.logo) { var lg = picture('fl-lg', d.images.logo, 'logo'); lg.style.width = 'auto'; fr.appendChild(lg); } else fr.appendChild(el('span', 'fl-chip'));
     fr.appendChild(el('span', 'fl-nfc', '📶'));
     if (d.images.photo) { var ph = picture('pf-ph', d.images.photo, 'circle'); fr.appendChild(ph); }
