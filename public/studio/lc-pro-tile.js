@@ -10,11 +10,11 @@
     document.head.appendChild(s);
   }
   function run() {
-    var el = document.getElementById('pt-t');
-    if (!el || !window.supabase) return;
+    var els = ['pt-t', 'c-pt'].map(function (i) { return document.getElementById(i); }).filter(Boolean);
+    if (!els.length || !window.supabase) return;
     try {
       var sb = window.supabase.createClient(SB_URL, SB_KEY);
-      sb.rpc('lc_me_premium').then(function (r) { if (r && r.data === true) el.style.display = ''; }, function () {});
+      sb.rpc('lc_me_premium').then(function (r) { if (r && r.data === true) els.forEach(function (el) { el.style.display = el.id === 'c-pt' ? 'flex' : ''; }); }, function () {});
     } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { lib(run); });
