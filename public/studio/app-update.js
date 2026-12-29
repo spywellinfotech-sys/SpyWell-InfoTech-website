@@ -11,9 +11,11 @@
   if (ADM) { var as = document.createElement('script'); as.src = '/studio/lc-adminapp.js?v=4'; (document.head || document.documentElement).appendChild(as); }
   // admin side panel: only in the LiveCard Admin app (22 Dec 2026: the user app stays simple, no admin tools)
   if (ADM) (function () { var ds = document.createElement('script'); ds.src = '/studio/lc-admdock.js?v=10'; ds.defer = true; (document.head || document.documentElement).appendChild(ds); })();
-  var VJ = ADM ? 'https://livecard.in/app/admin-v.json' : 'https://livecard.in/app/v.json', APKN = ADM ? 'LiveCard-Admin.apk' : 'LiveCard.apk';
+  // Campaign Studio app (wrapper of /studio/campaign/): its own APK + version file, never the LiveCard app's
+  var CAMP = !ADM && /^\/studio\/campaign\/?$/.test(location.pathname);
+  var VJ = ADM ? 'https://livecard.in/app/admin-v.json' : CAMP ? 'https://livecard.in/studio/app/campaign-v.json' : 'https://livecard.in/app/v.json', APKN = ADM ? 'LiveCard-Admin.apk' : CAMP ? 'LiveCard-Campaign.apk' : 'LiveCard.apk';
   var VJ_GH = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/admin-v.json', APK_GH_ADM = 'https://raw.githubusercontent.com/spywellinfotech-sys/livecard-app/admin-release/LiveCard-Admin.apk';
-  var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = 'https://livecard.in/app/';
+  var APK_GH = 'https://github.com/spywellinfotech-sys/livecard-app/releases/download/vicard-latest/LiveCard-latest.apk', APK = APK_GH, APK_SITE = CAMP ? 'https://livecard.in/studio/app/' : 'https://livecard.in/app/';
   function show(lat) {
     if (document.getElementById('lc-upd')) return;
     var ov = document.createElement('div'); ov.id = 'lc-upd';
@@ -45,7 +47,7 @@
     fetch(VJ + '?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (v) { if (v && v.v) return v; if (!ADM) return null; return fetch(VJ_GH + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (g) { if (g && g.v) { g.gh = 1; return g; } return null; }); })
-      .then(function (v) { if (v && v.v) { APK = v.gh ? APK_GH_ADM : 'https://livecard.in/app/' + APKN + '?v=' + v.v; return { name: '1.0.' + v.v }; } if (ADM) return null; APK = APK_GH; return fetch('https://api.github.com/repos/spywellinfotech-sys/livecard-app/releases/tags/vicard-latest', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); })
+      .then(function (v) { if (v && v.v) { APK = v.gh ? APK_GH_ADM : (CAMP ? 'https://livecard.in/studio/app/' : 'https://livecard.in/app/') + APKN + '?v=' + v.v; return { name: '1.0.' + v.v }; } if (ADM || CAMP) return null; APK = APK_GH; return fetch('https://api.github.com/repos/spywellinfotech-sys/livecard-app/releases/tags/vicard-latest', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); })
       .then(function (j) {
         var m = j && /1\.0\.(\d+)/.exec(j.name || ''), lat = m ? +m[1] : 0;
         try { if (lat) localStorage.setItem('lc_apk_latest', String(lat)); } catch (e) { }
