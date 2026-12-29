@@ -25,6 +25,13 @@
 <header><h1>📣 Campaign Studio</h1><div class="muted" style="color:#ffe4e4">Caption, hashtag और घोषणा, अपनी भाषा में</div></header>
 <main>
 
+  <div class="card" style="display:flex;gap:8px;padding:8px">
+    <button id="tab-w" type="button" style="margin:0;background:#d4141c">✍️ लेखन</button>
+    <button id="tab-n" type="button" style="margin:0;background:#555">🙏 नेता जी / जन-सेवा</button>
+  </div>
+  <section id="netaji" class="card hidden" style="padding:0;overflow:hidden">
+    <iframe src="/studio/janseva/" title="नेता जी / जन-सेवा" style="border:0;width:100%;height:82vh;display:block"></iframe>
+  </section>
   <section id="login" class="card hidden">
     <b>पहले LiveCard में लॉगिन करें</b>
     <p class="muted">अपने LiveCard खाते से लॉगिन करके वापस आएँ।</p>
@@ -78,6 +85,16 @@
   var $=function(id){return document.getElementById(id)};
 
   function show(id,on){$(id).classList.toggle('hidden',!on)}
+  function tab(w){
+    $('app').classList.toggle('hidden', !w);
+    $('out').classList.toggle('hidden', true);
+    $('netaji').classList.toggle('hidden', w);
+    $('tab-w').style.background = w ? '#d4141c' : '#555';
+    $('tab-n').style.background = w ? '#555' : '#d4141c';
+  }
+  $('tab-w').onclick=function(){tab(true);};
+  $('tab-n').onclick=function(){tab(false);};
+
   function balance(){
     sb.rpc('campaign_credits_left').then(function(r){
       if(r.error||!r.data){$('err').textContent='credits नहीं दिख रहे।';return}
