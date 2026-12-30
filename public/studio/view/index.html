@@ -122,7 +122,14 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
       var go=document.createElement('a');go.href=gu;go.target='_blank';go.rel='noopener';go.textContent='⭐ '+(hiR?'Google पर रिव्यू दें':'Write a Google review');go.setAttribute('style','display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;font-size:15px');
       var no=document.createElement('button');no.textContent=hiR?'बाद में':'Later';no.setAttribute('style','display:block;margin:12px auto 0;background:none;border:none;color:#5f6368;font-size:14px;cursor:pointer');
       function closeRv(){try{localStorage.setItem(gk,'1')}catch(e){}ov.remove()}
-      go.onclick=closeRv;no.onclick=closeRv;ov.onclick=function(e){if(e.target===ov)closeRv()};
+      go.onclick=function(){
+        go.style.display='none';
+        var t1=document.createElement('div');t1.setAttribute('style','font-size:15px;margin:6px 0 12px');t1.textContent=hiR?'रिव्यू देने के बाद इसी टैब पर वापस आएँ':'After writing your review, come back to this tab';
+        var okb=document.createElement('button');okb.textContent=hiR?'✅ मैंने रिव्यू दे दिया':'✅ I wrote my review';okb.setAttribute('style','display:inline-block;background:#0f9d58;color:#fff;font-weight:700;padding:11px 22px;border-radius:999px;font-size:15px;border:none;cursor:pointer');
+        okb.onclick=function(){bx.textContent='';var th=document.createElement('div');th.setAttribute('style','font-size:16px;margin:14px 0');th.textContent=hiR?'धन्यवाद! 🙏':'Thank you! 🙏';bx.appendChild(th);setTimeout(closeRv,1200)};
+        bx.insertBefore(t1,no);bx.insertBefore(okb,no);
+      };
+      no.onclick=closeRv;ov.onclick=function(e){if(e.target===ov)closeRv()};
       bx.appendChild(go);bx.appendChild(no);ov.appendChild(bx);document.body.appendChild(ov);
     },2500)}}catch(e){}}
   /* Dec 18 2026 (John): physical PVC/NFC card buyers are premium users with a Verified tag on their card and mini website */
