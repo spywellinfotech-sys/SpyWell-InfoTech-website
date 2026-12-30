@@ -284,10 +284,6 @@
       var hbar = el('div', 'position:absolute;left:0;bottom:0;height:4px;width:0;background:#ffc21a;transition:width .35s'); top.appendChild(hbar);
       meterTop = el('div', 'background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1.5px solid #f3d3d4');
       wrap.appendChild(meterTop);
-      /* 31 Dec: quick edit me template badalne ka button (purana editor ka Template tab, overlay me) */
-      var tplBtn = el('button', 'width:100%;margin:0 0 12px;padding:11px;border-radius:12px;border:1.5px solid #d4141c;background:#fff;color:#7a0a10;font-weight:800;font-size:15px;min-height:0', T('🎨 टेम्पलेट / डिज़ाइन बदलें'));
-      tplBtn.type = 'button'; tplBtn.onclick = function () { openTplPicker(id); };
-      wrap.appendChild(tplBtn);
       hpill.onclick = function () { meterTop.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
       var mh = el('div', 'display:flex;align-items:baseline;justify-content:space-between;gap:8px');
       mh.appendChild(el('div', 'font-weight:800;font-size:16px;color:#7a0a10', T('📊 आपका कार्ड कितना पूरा है')));
@@ -649,7 +645,10 @@
     var msg = el('div', 'max-width:560px;margin:0 auto 6px;font-size:13.5px;font-weight:700;color:#b00020;text-align:center');
     var SVT = o.isNew ? '🚀 सेव करें और कार्ड लाइव करें' : '✅ सेव करें';
     var sv = btn('display:block;width:100%;max-width:560px;margin:0 auto;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#16a34a,#0f7a37)', SVT);
-    bar.appendChild(msg); bar.appendChild(sv); ov.appendChild(bar);
+    /* 31 Dec: template/design badalne ka button Save ke ठीक upar (purana editor ka Template tab, overlay me) */
+    var tplB = btn('display:block;width:100%;max-width:560px;margin:0 auto 8px;border:1.5px solid #d4141c;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#7a0a10;background:#fff', T('🎨 टेम्पलेट / डिज़ाइन बदलें'));
+    tplB.onclick = function () { openTplPicker(id); };
+    bar.appendChild(msg); bar.appendChild(tplB); bar.appendChild(sv); ov.appendChild(bar);
     /* 24 Dec 2026 (John: draft saved, then editing broke / jumped to home): the phone's back now closes this editor (asks first if
        something is unsaved) instead of leaving the page; closing the editor takes its own history step back. */
     var QP = false; try { history.pushState({ qe: 1 }, ''); QP = true; } catch (e) { }
