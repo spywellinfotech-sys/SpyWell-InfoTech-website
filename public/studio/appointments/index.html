@@ -40,6 +40,16 @@ var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(t){return t?new Date(t).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'-'}
 var LBL={REQUESTED:'नया अनुरोध',ACCEPTED:'स्वीकार',DENIED:'मना'};
+function ics(t){return t.replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')}
+function calBtns(a){
+  var st=new Date(a.slot_at),en=new Date(st.getTime()+30*60000);
+  var ttl=(a.label?'['+a.label+'] ':'')+'LiveCard अपॉइंटमेंट: '+a.visitor_name;
+  var det='मोबाइल: '+a.visitor_mobile+(a.purpose?' | कारण: '+a.purpose:'');
+  var g='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ttl)+'&dates='+ics(st.toISOString())+'/'+ics(en.toISOString())+'&details='+encodeURIComponent(det)+'&ctz=Asia/Kolkata';
+  var ic='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//LiveCard//EN\r\nBEGIN:VEVENT\r\nUID:appt-'+a.id+'@livecard.in\r\nDTSTAMP:'+ics(new Date().toISOString())+'\r\nDTSTART:'+ics(st.toISOString())+'\r\nDTEND:'+ics(en.toISOString())+'\r\nSUMMARY:'+ttl.replace(/[,;\\]/g,' ')+'\r\nDESCRIPTION:'+det.replace(/[,;\\]/g,' ')+'\r\nEND:VEVENT\r\nEND:VCALENDAR';
+  var u='data:text/calendar;charset=utf-8,'+encodeURIComponent(ic);
+  return '<div style="margin-top:8px"><a href="'+g+'" target="_blank" rel="noopener" style="display:inline-block;margin-right:8px;padding:8px 12px;border-radius:10px;background:#1a73e8;color:#fff;text-decoration:none;font-size:14px">📅 Google Calendar</a><a href="'+u+'" download="appointment-'+a.id+'.ics" style="display:inline-block;padding:8px 12px;border-radius:10px;border:1px solid #111827;color:#111827;text-decoration:none;font-size:14px">⬇️ .ics</a></div>';
+}
 function showErr(m){var e=$('er');e.hidden=!m;e.textContent=m||''}
 async function loadCards(){
   var s=await sb.auth.getSession(); var me=s.data&&s.data.session&&s.data.session.user;
@@ -66,20 +76,21 @@ async function loadList(cardId){
       (a.preferred_at?'<div class="k">पसंदीदा समय: '+fmt(a.preferred_at)+'</div>':'')+
       (a.purpose?'<div style="margin:6px 0">'+esc(a.purpose)+'</div>':'')+
       '<span class="tag '+esc(a.status)+'">'+(LBL[a.status]||esc(a.status))+'</span>'+
-      (a.status==='ACCEPTED'?'<div class="ok">समय: '+fmt(a.slot_at)+'</div>':'')+
+      (a.status==='ACCEPTED'?'<div class="ok">'+(a.label?esc(a.label)+' · ':'')+'समय: '+fmt(a.slot_at)+'</div>'+calBtns(a):'')+
       (a.status==='DENIED'?'<div class="k">कारण: '+esc(a.reason)+'</div>':'');
     if(a.status==='REQUESTED'){
       var ta=document.createElement('input');ta.type='datetime-local';
+      var lb=document.createElement('select');['मुलाकात','फ़ोन कॉल','वीडियो कॉल','ज़रूरी'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;lb.appendChild(o)});
       var acc=document.createElement('button');acc.textContent='✅ स्वीकार करें (समय के साथ)';
       var rs=document.createElement('textarea');rs.rows=2;rs.placeholder='मना करने का कारण (कम से कम 3 अक्षर)';
       var den=document.createElement('button');den.textContent='❌ मना करें';den.className='o d';
       acc.onclick=async function(){ if(!ta.value){showErr('पहले समय चुनें');return} showErr('');
-        var rr=await sb.rpc('card_appt_respond',{p_id:a.id,p_action:'accept',p_slot:new Date(ta.value).toISOString(),p_reason:null});
+        var rr=await sb.rpc('card_appt_respond',{p_id:a.id,p_action:'accept',p_slot:new Date(ta.value).toISOString(),p_reason:null,p_label:lb.value});
         if(rr.data&&rr.data.ok){loadList(cardId);return} showErr(rr.data&&rr.data.error==='slot'?'आने वाला समय चुनें':'जवाब नहीं गया, दोबारा कोशिश करें') };
       den.onclick=async function(){ if(rs.value.trim().length<3){showErr('कारण लिखें');return} showErr('');
         var rr=await sb.rpc('card_appt_respond',{p_id:a.id,p_action:'deny',p_slot:null,p_reason:rs.value.trim()});
         if(rr.data&&rr.data.ok){loadList(cardId);return} showErr('जवाब नहीं गया, दोबारा कोशिश करें') };
-      c.appendChild(ta);c.appendChild(acc);c.appendChild(rs);c.appendChild(den);
+      c.appendChild(ta);c.appendChild(lb);c.appendChild(acc);c.appendChild(rs);c.appendChild(den);
     }
     box.appendChild(c);
   });
