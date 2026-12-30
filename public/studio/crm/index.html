@@ -545,5 +545,14 @@ window.__crm={sbSet:function(x){sb=x},start:start};
 if(!window.__CRM_TEST)start();
 })();
 </script>
-<script src="/studio/app-update.js?v=14" defer></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script></body>
+<script src="/studio/app-update.js?v=14" defer></script><script src="/studio/lc-share.js?v=15" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script>
+<script>
+(function(){
+function openDir(){var o=document.getElementById('lc-dirov');if(!o){o=document.createElement('div');o.id='lc-dirov';o.style.cssText='position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column';var h=document.createElement('div');h.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee;font-weight:600';h.innerHTML='<span>📒 बिज़नेस डायरेक्टरी</span>';var x=document.createElement('button');x.type='button';x.textContent='✕ बंद';x.style.cssText='border:0;background:#f3f3f3;padding:6px 12px;border-radius:8px;font-size:14px';x.onclick=function(){o.style.display='none'};h.appendChild(x);o.appendChild(h);var f=document.createElement('iframe');f.src='/studio/directory/?embed=1';f.style.cssText='flex:1;border:0;width:100%';o.appendChild(f);document.body.appendChild(o)}else{o.style.display='flex'}}
+function addBtn(id){var c=document.getElementById(id);if(!c||c.querySelector('[data-dir]'))return;var b=document.createElement('button');b.type='button';b.setAttribute('data-dir','1');b.innerHTML='<span>📒</span>डायरेक्टरी';b.onclick=openDir;c.appendChild(b)}
+function addAll(){addBtn('side');addBtn('nav')}
+if(typeof nav==='function'){var _nav=nav;nav=function(){_nav();addAll()}}
+addAll();
+})();
+</script></body>
 </html>

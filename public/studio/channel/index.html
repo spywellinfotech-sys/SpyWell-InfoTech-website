@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>चैनल फ़ीड | LiveCard</title><meta name="robots" content="noindex">
+<link rel="icon" href="/dyname/logo.png">
+<style>
+body{margin:0;background:#f6f7f9;color:#202124;font:16px/1.5 Hind,Poppins,system-ui,sans-serif}
+.wrap{max-width:560px;margin:auto;padding:12px}
+.card{background:#fff;border:1px solid #e3e5e8;border-radius:14px;padding:14px;margin:10px 0}
+.k{font-size:13px;color:#5f6368}.e{color:#b00020;font-size:14px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<div class="wrap">
+  <div class="k" style="margin:6px 0">जिन चैनलों को आपने फ़ॉलो किया है, उनकी पोस्ट यहाँ दिखेंगी।</div>
+  <div id="list"></div>
+  <div class="e" id="er" hidden></div>
+</div>
+<script>
+(function(){
+var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+var box=document.getElementById('list');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(t){return t?new Date(t).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):''}
+async function load(){
+  var s=await sb.auth.getSession();
+  if(!(s.data&&s.data.session)){box.innerHTML='<div class="card">फ़ीड देखने के लिए पहले लॉगिन करें।</div>';return}
+  var r=await sb.rpc('net_my_feed',{p_limit:50});
+  if(r.error){box.innerHTML='<div class="card e">फ़ीड नहीं मिली, दोबारा कोशिश करें।</div>';return}
+  var rows=r.data||[];
+  if(!rows.length){box.innerHTML='<div class="card k">अभी कोई पोस्ट नहीं। चैनल फ़ॉलो करने पर पोस्ट यहाँ आएँगी।</div>';return}
+  box.textContent='';
+  rows.forEach(function(p){var c=document.createElement('div');c.className='card';c.innerHTML='<div>'+esc(p.body)+'</div><div class="k" style="margin-top:6px">'+fmt(p.created_at)+'</div>';box.appendChild(c)});
+}
+load();
+})();
+</script>
+</body></html>
