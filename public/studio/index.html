@@ -2500,7 +2500,14 @@ async function planTile(){
     if(fu.length){n++;var od=fu.filter(function(x){return new Date(x.due_at)<sod}).length;
       var r2=mk('div','pl-r'),d2=mk('div','');d2.appendChild(mk('b','','📞 फ़ॉलो-अप: '+fu.length+' बाकी'+(od?' ('+od+' पुराने)':'')));d2.appendChild(mk('div','',fu.slice(0,3).map(function(x){return x.name||x.mobile||'—'}).join(', ')+(fu.length>3?' …':'')));r2.appendChild(d2);
       var b2=mk('button','','देखें');b2.type='button';b2.onclick=function(){setTab('saved')};r2.appendChild(b2);box.appendChild(r2)}
-    if(!n){var e0=mk('div','pl-r');e0.appendChild(mk('div','','🎉 आज कोई function या follow-up नहीं है।'));box.appendChild(e0)}
+    /* 31 Dec: aaj ki appointments (visiting cards ki) bhi aaj ke plan me */
+    try{var vcs=(LIST||[]).filter(function(x){return x.product_type==='visiting'&&x.id}).slice(0,8);
+      var ars=await Promise.all(vcs.map(function(x){return sb.rpc('card_appt_owner_list',{p_card:x.id}).then(function(r){var d=r&&r.data;return {c:x,a:Array.isArray(d)?d:[]}},function(){return {c:x,a:[]}})}));
+      var apT=[];ars.forEach(function(g){g.a.forEach(function(a){var raw=(a.status==='ACCEPTED'||a.status==='OFFERED')?a.slot_at:(a.status==='REQUESTED'?a.preferred_at:null);if(!raw)return;var when=new Date(raw);if(fnYmd(when)===td)apT.push({a:a,when:when})})});
+      apT.sort(function(p,q){return p.when-q.when}).forEach(function(z){n++;var r3=mk('div','pl-r'),d3=mk('div','');var st=z.a.status==='ACCEPTED'?'✅ पक्की':(z.a.status==='OFFERED'?'⏳ विज़िटर की पुष्टि बाकी':'🆕 नई रिक्वेस्ट, जवाब दें');
+        d3.appendChild(mk('b','','📅 अपॉइंटमेंट · '+fnTm(z.when.toTimeString().slice(0,5))+' · '+(z.a.label||'मुलाकात')));d3.appendChild(mk('div','',(z.a.visitor_name||'विज़िटर')+' · '+st));r3.appendChild(d3);
+        if(z.a.visitor_mobile){var a3=mk('a','','📞');a3.href='tel:+91'+String(z.a.visitor_mobile).replace(/\D/g,'').slice(-10);a3.setAttribute('aria-label','कॉल');r3.appendChild(a3)}box.appendChild(r3)})}catch(e){}
+    if(!n){var e0=mk('div','pl-r');e0.appendChild(mk('div','','🎉 आज कोई function, follow-up या appointment नहीं है।'));box.appendChild(e0)}
     var fut=mk('div','');fut.hidden=!PLOPEN;
     if(fnF.length||ff.length){var t2=mk('div','','⏭ आगे के function और tasks');t2.style.cssText='font-weight:800;font-size:13px;margin:12px 0 2px;opacity:.95';fut.appendChild(t2);
       fnGroup(fnF).forEach(function(g){fut.appendChild(fnGrow(g,'🎊 ',true))});
