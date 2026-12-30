@@ -148,6 +148,7 @@
       var r = await K.rpc('lc_kit_start', { p_token: T, p_items: s, p_name: document.getElementById('nm').value, p_mobile: document.getElementById('mb').value,
         p_email: document.getElementById('em').value, p_business: document.getElementById('bz').value, p_consent: true, p_idem: idem, p_assisted: false });
       if (!r || !r.ok) { b.disabled = false; pm.textContent = K.err(r); if (r && r.error === 'need_otp') otp(document.getElementById('mb').value); return; }
+      if (!r.total) { var a0 = await K.rpc('lc_kit_act_info', { p_code: r.code }); sessionStorage.removeItem(key); done(a0 && a0.link && a0.link.indexOf('/v/') === 0 ? a0.link : ''); return; }
       pm.textContent = 'भुगतान खुल रहा है…';
       K.payCode(r.code, INFO.type + ' · ' + INFO.kit, async function () { sessionStorage.removeItem(key); var a = await K.rpc('lc_kit_act_info', { p_code: r.code }); done(a && a.link && a.link.indexOf('/v/') === 0 ? a.link : ''); },
         function (m) { b.disabled = false; pm.textContent = m; });
