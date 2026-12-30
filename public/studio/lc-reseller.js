@@ -27,7 +27,9 @@
   function place(el) {
     var old = document.getElementById('lc-rs-tile'); if (old) old.remove();
     var ref = document.getElementById('c-ref');
-    if (ref && ref.parentNode) { ref.parentNode.insertBefore(el, ref); return true; }
+    /* studio home only: on other tabs the tile stays hidden (index.html setTab toggles it) */
+    var curTab = document.body && document.body.getAttribute('data-tab');
+    if (ref && ref.parentNode) { if (curTab && curTab !== 'home') el.classList.add('tab-h'); ref.parentNode.insertBefore(el, ref); return true; }
     var pts = document.getElementById('h-pts');
     if (pts && pts.parentNode) { pts.parentNode.insertBefore(el, pts.nextSibling); return true; }
     var g = document.querySelector('.app .w .g');
