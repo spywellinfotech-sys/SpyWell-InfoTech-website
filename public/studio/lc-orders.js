@@ -24,9 +24,11 @@
     if (!ME || (!ME.store && !ME.n)) return;
     var el = tile(ME);
     var ref = document.getElementById('c-ref');
-    if (ref && ref.parentNode) { ref.parentNode.insertBefore(el, ref); return; }
+    /* studio home only: on other tabs the tile stays hidden (index.html setTab toggles it) */
+    var curTab = document.body && document.body.getAttribute('data-tab');
+    if (ref && ref.parentNode) { if (curTab && curTab !== 'home') el.classList.add('tab-h'); ref.parentNode.insertBefore(el, ref); return; }
     var pts = document.getElementById('h-pts');
-    if (pts && pts.parentNode) { pts.parentNode.insertBefore(el, pts); return; }
+    if (pts && pts.parentNode) { if (curTab && curTab !== 'home') el.classList.add('tab-h'); pts.parentNode.insertBefore(el, pts); return; }
     var g = document.querySelector('.app .w .g');
     if (g && g.parentNode) { el.style.margin = '12px 0'; g.parentNode.insertBefore(el, g); }
   }
