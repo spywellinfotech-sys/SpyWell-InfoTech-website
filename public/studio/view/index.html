@@ -109,6 +109,22 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
     if(isSite)window.StudioRender.site(box,(tp.data&&tp.data.config)||{},c,{shareUrl:'https://livecard.in/web/'+encodeURIComponent(String(s).toLowerCase()),cardUrl:'/v/'+(LCC||encodeURIComponent(s)),onAct:track,onShagun:shagunSave,noShagun:sty.shagun_off===true,onThread:async function(){var x=await sb.rpc('studio_enquiry_thread',{p_slug:s,p_visitor:vid});return x.error?[]:(x.data||[])},onThreadReply:async function(id,txt){var x=await sb.rpc('studio_enquiry_visitor_reply',{p_slug:s,p_visitor:vid,p_enquiry:id,p_body:txt});return x.error?'err':x.data},onEnquiry:async function(n,m,msg,c2,l){var x=await sb.rpc('studio_enquiry_add',{p_slug:s,p_name:n,p_mobile:m,p_message:msg,p_visitor:vid,p_city:c2||null,p_loc:l||null});return x.error?'err':x.data}});
     else window.StudioRender.render(box,t,(tp.data&&tp.data.config)||{},c,{shareUrl:'https://livecard.in/'+(t==='invitation'?'inv/':'v/')+(LCC&&t!=='invitation'?LCC:encodeURIComponent(String(s).toLowerCase())),onAct:track,onEnquiry:async function(n,m,msg,c2,l){var x=await sb.rpc('studio_enquiry_add',{p_slug:s,p_name:n,p_mobile:m,p_message:msg,p_visitor:vid,p_city:c2||null,p_loc:l||null});return x.error?'err':x.data},onShagun:shagunSave,noShagun:sty.shagun_off===true})}
   paint(cj);
+  /* Dec 30 2026 (John): visitors see a one-time Google review popup when the card owner has a Google link */
+  if(t==='visiting'&&!cs){try{var grv=(cj&&cj.fields&&cj.fields.gbiz)||'';var gu=/^https:\/\/(?:[a-z0-9-]+\.)*(google\.[a-z.]+|g\.page|goo\.gl|maps\.app\.goo\.gl|g\.co)\//i.test(grv)?grv:'';var gk='lc_rvp_'+s;
+    var seen=false;try{seen=!!localStorage.getItem(gk)}catch(e){}
+    if(gu&&!seen&&!(cj&&cj.demo===true)){setTimeout(function(){
+      var hiR=(function(){try{return (localStorage.getItem('sp_lang')||'en')==='hi'}catch(e){return false}})();
+      var ov=document.createElement('div');ov.id='lc-rvpop';ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px');
+      var bx=document.createElement('div');bx.setAttribute('style','background:#fff;color:#202124;border-radius:18px;padding:22px 18px;max-width:340px;width:100%;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)');
+      bx.innerHTML='<div style="font:700 16px Arial,sans-serif;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent">Google</div>'+
+        '<div style="color:#fbbc05;font-size:24px;letter-spacing:3px;margin:4px 0">★★★★★</div>'+
+        '<div style="font-size:15px;margin:6px 0 14px">'+(hiR?'हमारी सेवा पसंद आई? Google पर रिव्यू ज़रूर दें':'Liked the service? Please leave a Google review')+'</div>';
+      var go=document.createElement('a');go.href=gu;go.target='_blank';go.rel='noopener';go.textContent='⭐ '+(hiR?'Google पर रिव्यू दें':'Write a Google review');go.setAttribute('style','display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:999px;font-size:15px');
+      var no=document.createElement('button');no.textContent=hiR?'बाद में':'Later';no.setAttribute('style','display:block;margin:12px auto 0;background:none;border:none;color:#5f6368;font-size:14px;cursor:pointer');
+      function closeRv(){try{localStorage.setItem(gk,'1')}catch(e){}ov.remove()}
+      go.onclick=closeRv;no.onclick=closeRv;ov.onclick=function(e){if(e.target===ov)closeRv()};
+      bx.appendChild(go);bx.appendChild(no);ov.appendChild(bx);document.body.appendChild(ov);
+    },2500)}}catch(e){}}
   /* Dec 18 2026 (John): physical PVC/NFC card buyers are premium users with a Verified tag on their card and mini website */
   if(t==='visiting'&&!cs){try{sb.rpc('lc_pub_verified',{p_slug:s}).then(function(r){if(!r||r.data!==true||document.getElementById('lc-vbadge'))return;
     var hiV=(function(){try{return (localStorage.getItem('sp_lang')||'en')==='hi'}catch(e){return false}})();
