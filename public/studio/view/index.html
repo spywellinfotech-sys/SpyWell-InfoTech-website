@@ -135,9 +135,26 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
   /* Dec 30 2026 (John): appointment request on the visiting card; owner accepts with a slot or denies with a reason */
   if(t==='visiting'&&!cs&&!(cj&&cj.demo===true)){try{
     var apK='lc_appt_'+s, apB=document.createElement('button');apB.id='lc-apbtn';apB.textContent='📅 अपॉइंटमेंट लें';
-    apB.setAttribute('style','position:fixed;right:16px;bottom:16px;z-index:99998;background:#111827;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer');
-    function apStatus(){var tk=null;try{tk=localStorage.getItem(apK)}catch(e){} if(!tk)return; sb.rpc('card_appt_status',{p_token:tk}).then(function(r){var d=r&&r.data;if(!d||d.error)return;var mp={REQUESTED:'अनुरोध भेजा गया',ACCEPTED:'स्वीकार',DENIED:'मना'};apB.textContent='📅 स्थिति: '+(mp[d.status]||d.status)})}
-    apB.onclick=function(){
+    apB.setAttribute('style','display:block;margin:14px auto 4px;background:#111827;color:#fff;border:none;border-radius:999px;padding:12px 22px;font:700 15px system-ui,sans-serif;cursor:pointer');
+    function offerModal(tk,slot){
+      var ov=document.createElement('div');ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px');
+      var bx=document.createElement('div');bx.setAttribute('style','background:#fff;color:#202124;border-radius:16px;padding:20px 16px;max-width:360px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box');
+      var h1=document.createElement('div');h1.style.cssText='font:700 16px system-ui;margin-bottom:6px';h1.textContent='मालिक ने यह समय दिया है';
+      var tm=document.createElement('div');tm.style.cssText='font-size:15px;margin:6px 0 12px;color:#0f9d58;font-weight:700';tm.textContent=new Date(slot).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'});
+      var msg=document.createElement('div');msg.style.cssText='font-size:13px;color:#b91c1c;min-height:18px';
+      var okb=document.createElement('button');okb.textContent='✅ यह समय ठीक है';okb.setAttribute('style','width:100%;background:#0f9d58;color:#fff;border:none;border-radius:12px;padding:12px;font:700 15px system-ui;cursor:pointer');
+      var rs=document.createElement('textarea');rs.rows=2;rs.placeholder='समय ठीक न हो तो कारण लिखें';rs.setAttribute('style','width:100%;padding:10px;border-radius:10px;border:1px solid #dadce0;font:inherit;box-sizing:border-box;margin-top:10px');
+      var nob=document.createElement('button');nob.textContent='❌ मना करें';nob.setAttribute('style','width:100%;background:#fff;color:#b91c1c;border:1px solid #b91c1c;border-radius:12px;padding:11px;font:700 15px system-ui;cursor:pointer;margin-top:8px');
+      var cl=document.createElement('button');cl.textContent='बाद में';cl.setAttribute('style','width:100%;background:none;border:none;color:#5f6368;padding:10px;margin-top:4px;cursor:pointer');
+      okb.onclick=async function(){okb.disabled=true;var r=await sb.rpc('card_appt_visitor_respond',{p_token:tk,p_action:'confirm',p_reason:null});okb.disabled=false;if(r.data&&r.data.ok){bx.textContent='';var th=document.createElement('div');th.style.cssText='font-size:15px;margin:14px 0;text-align:center';th.textContent='✅ अपॉइंटमेंट पक्की हो गई';bx.appendChild(th);setTimeout(function(){ov.remove();apStatus()},1500)}else msg.textContent='पुष्टि नहीं हुई, दोबारा कोशिश करें'};
+      nob.onclick=async function(){if(rs.value.trim().length<3){msg.textContent='कारण लिखें';return}nob.disabled=true;var r=await sb.rpc('card_appt_visitor_respond',{p_token:tk,p_action:'decline',p_reason:rs.value.trim()});nob.disabled=false;if(r.data&&r.data.ok){ov.remove();apStatus()}else msg.textContent='मना नहीं हुआ, दोबारा कोशिश करें'};
+      cl.onclick=function(){ov.remove()};
+      bx.appendChild(h1);bx.appendChild(tm);bx.appendChild(okb);bx.appendChild(rs);bx.appendChild(nob);bx.appendChild(msg);bx.appendChild(cl);ov.appendChild(bx);document.body.appendChild(ov);
+    }
+    function apStatus(){var tk=null;try{tk=localStorage.getItem(apK)}catch(e){} if(!tk)return; sb.rpc('card_appt_status',{p_token:tk}).then(function(r){var d=r&&r.data;if(!d||d.error)return;
+      if(d.status==='OFFERED'){apB.textContent='📅 समय मिला, पुष्टि करें';apB.onclick=function(){offerModal(tk,d.slot_at)};return}
+      apB.onclick=openForm;var mp={REQUESTED:'अनुरोध भेजा गया',ACCEPTED:'अपॉइंटमेंट पक्की',DENIED:'मना'};apB.textContent='📅 स्थिति: '+(mp[d.status]||d.status)})}
+    var openForm=function(){
       var ov=document.createElement('div');ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px');
       var bx=document.createElement('div');bx.setAttribute('style','background:#fff;color:#202124;border-radius:16px;padding:20px 16px;max-width:360px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;max-height:90vh;overflow:auto');
       bx.innerHTML='<div style="font:700 17px system-ui">अपॉइंटमेंट का अनुरोध</div><div style="font-size:13px;color:#5f6368;margin:4px 0 12px">मालिक स्वीकार करेंगे तो समय तय होगा। मना करने पर कारण दिखेगा।</div>';
@@ -165,7 +182,8 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
       bx.appendChild(fld('नाम',nm));bx.appendChild(fld('मोबाइल',mb));bx.appendChild(fld('कारण',pu));bx.appendChild(fld('आप कब मिलना चाहेंगे (वैकल्पिक)',pf));bx.appendChild(ckl);bx.appendChild(msg);bx.appendChild(sub);bx.appendChild(cancel);
       ov.appendChild(bx);document.body.appendChild(ov);
     };
-    document.body.appendChild(apB);apStatus();
+    apB.onclick=openForm;
+    box.parentNode.insertBefore(apB,box.nextSibling);apStatus();
   }catch(e){}}
   /* Dec 18 2026 (John): physical PVC/NFC card buyers are premium users with a Verified tag on their card and mini website */
   if(t==='visiting'&&!cs){try{sb.rpc('lc_pub_verified',{p_slug:s}).then(function(r){if(!r||r.data!==true||document.getElementById('lc-vbadge'))return;

@@ -13,7 +13,7 @@ button{margin-top:8px;padding:11px 14px;border:0;border-radius:10px;background:v
 button.o{background:#fff;color:var(--r);border:1px solid var(--r)}button.d{background:#b91c1c}
 .k{font-size:13px;color:var(--mut)}.e{color:#b00020;font-size:14px;margin-top:6px}.ok{color:#0f9d58;font-size:14px;margin-top:6px}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.REQUESTED{background:#fef3c7;color:#92400e}.ACCEPTED{background:#d1fae5;color:#065f46}.DENIED{background:#fee2e2;color:#991b1b}
+.REQUESTED{background:#fef3c7;color:#92400e}.OFFERED{background:#dbeafe;color:#1e40af}.ACCEPTED{background:#d1fae5;color:#065f46}.DENIED{background:#fee2e2;color:#991b1b}
 [hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -39,7 +39,7 @@ var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publ
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(t){return t?new Date(t).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):'-'}
-var LBL={REQUESTED:'नया अनुरोध',ACCEPTED:'स्वीकार',DENIED:'मना'};
+var LBL={REQUESTED:'नया अनुरोध',OFFERED:'समय भेजा, पुष्टि बाकी',ACCEPTED:'पक्की',DENIED:'मना'};
 function ics(t){return t.replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z')}
 function calBtns(a){
   var st=new Date(a.slot_at),en=new Date(st.getTime()+30*60000);
@@ -76,16 +76,17 @@ async function loadList(cardId){
       (a.preferred_at?'<div class="k">पसंदीदा समय: '+fmt(a.preferred_at)+'</div>':'')+
       (a.purpose?'<div style="margin:6px 0">'+esc(a.purpose)+'</div>':'')+
       '<span class="tag '+esc(a.status)+'">'+(LBL[a.status]||esc(a.status))+'</span>'+
+      (a.status==='OFFERED'?'<div class="k">प्रस्तावित समय: '+fmt(a.slot_at)+'</div>':'')+
       (a.status==='ACCEPTED'?'<div class="ok">'+(a.label?esc(a.label)+' · ':'')+'समय: '+fmt(a.slot_at)+'</div>'+calBtns(a):'')+
       (a.status==='DENIED'?'<div class="k">कारण: '+esc(a.reason)+'</div>':'');
     if(a.status==='REQUESTED'){
       var ta=document.createElement('input');ta.type='datetime-local';
       var lb=document.createElement('select');['मुलाकात','फ़ोन कॉल','वीडियो कॉल','ज़रूरी'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v;lb.appendChild(o)});
-      var acc=document.createElement('button');acc.textContent='✅ स्वीकार करें (समय के साथ)';
+      var acc=document.createElement('button');acc.textContent='🕒 यह समय भेजें (विज़िटर पुष्टि करेगा)';
       var rs=document.createElement('textarea');rs.rows=2;rs.placeholder='मना करने का कारण (कम से कम 3 अक्षर)';
       var den=document.createElement('button');den.textContent='❌ मना करें';den.className='o d';
       acc.onclick=async function(){ if(!ta.value){showErr('पहले समय चुनें');return} showErr('');
-        var rr=await sb.rpc('card_appt_respond',{p_id:a.id,p_action:'accept',p_slot:new Date(ta.value).toISOString(),p_reason:null,p_label:lb.value});
+        var rr=await sb.rpc('card_appt_respond',{p_id:a.id,p_action:'offer',p_slot:new Date(ta.value).toISOString(),p_reason:null,p_label:lb.value});
         if(rr.data&&rr.data.ok){loadList(cardId);return} showErr(rr.data&&rr.data.error==='slot'?'आने वाला समय चुनें':'जवाब नहीं गया, दोबारा कोशिश करें') };
       den.onclick=async function(){ if(rs.value.trim().length<3){showErr('कारण लिखें');return} showErr('');
         var rr=await sb.rpc('card_appt_respond',{p_id:a.id,p_action:'deny',p_slot:null,p_reason:rs.value.trim()});
