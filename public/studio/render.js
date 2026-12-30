@@ -1188,7 +1188,7 @@
     var fx = FXLIST.indexOf(s.fx || t.fx) >= 0 ? (s.fx || t.fx) : ''; if (fx && !(opts.demo && !opts.play)) { root.className += ' fx-' + fx; fxOverlay(root, fx); }
     if (type === 'invitation' && d.images.bg) { st.backgroundImage = 'url("' + d.images.bg.url + '")'; st.backgroundPosition = '50% ' + d.images.bg.pos + '%'; st.setProperty('--pane', rgba(bg, 0.88)); } else st.setProperty('--pane', 'transparent');
     var mo = type === 'visiting' && t.motif ? txt(t.motif, 8) : '';
-    if (type === 'visiting') buildVisiting(root, d, opts); else buildInvitation(root, d, { occasion: t.occasion, ornament: s.ornament === 'none' ? '' : (s.ornament || (t.ornament === 'none' ? '' : txt(t.ornament, 4))) }, opts);
+    if (type === 'visiting') buildVisiting(root, d, opts); else buildInvitation(root, d, { occasion: (s.occasion || t.occasion), ornament: s.ornament === 'none' ? '' : (s.ornament || (t.ornament === 'none' ? '' : txt(t.ornament, 4))) }, opts);
     if (mo) root.insertBefore(motifStrip(mo), root.firstChild);
     var anim = s.anim || (['rich', 'soft', 'none'].indexOf(t.anim) >= 0 ? t.anim : 'rich'), play = !!opts.play || !opts.demo;
     if (anim !== 'none' && play) {
