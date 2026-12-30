@@ -233,6 +233,25 @@
       document.body.appendChild(o);
     });
   }
+  /* template chooser overlay: the old editor's Template tab (tab=tpl) inside a full-screen frame */
+  function openTplPicker(designId) {
+    var ov = document.createElement('div');
+    ov.id = 'lc-tplov';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column';
+    var hd = document.createElement('div');
+    hd.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee;font-weight:700';
+    hd.appendChild(document.createElement('span')).textContent = '🎨 टेम्पलेट चुनें';
+    var x = document.createElement('button');
+    x.type = 'button'; x.textContent = '✕ बंद';
+    x.style.cssText = 'border:0;background:#f3f3f3;padding:6px 12px;border-radius:8px;font-size:14px';
+    x.onclick = function () { ov.remove(); };
+    hd.appendChild(x); ov.appendChild(hd);
+    var fr = document.createElement('iframe');
+    fr.src = '/studio/editor/?v=20261129&tab=tpl&id=' + encodeURIComponent(designId);
+    fr.style.cssText = 'flex:1;border:0;width:100%';
+    ov.appendChild(fr);
+    document.body.appendChild(ov);
+  }
   async function open(sb, id, o) {
     o = o || {};
     var q = await sb.from('studio_designs').select('id,user_id,product_type,title,status,slug,content_json,template_id').eq('id', id).single();
@@ -265,6 +284,10 @@
       var hbar = el('div', 'position:absolute;left:0;bottom:0;height:4px;width:0;background:#ffc21a;transition:width .35s'); top.appendChild(hbar);
       meterTop = el('div', 'background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);border:1.5px solid #f3d3d4');
       wrap.appendChild(meterTop);
+      /* 31 Dec: quick edit me template badalne ka button (purana editor ka Template tab, overlay me) */
+      var tplBtn = el('button', 'width:100%;margin:0 0 12px;padding:11px;border-radius:12px;border:1.5px solid #d4141c;background:#fff;color:#7a0a10;font-weight:800;font-size:15px;min-height:0', T('🎨 टेम्पलेट / डिज़ाइन बदलें'));
+      tplBtn.type = 'button'; tplBtn.onclick = function () { openTplPicker(id); };
+      wrap.appendChild(tplBtn);
       hpill.onclick = function () { meterTop.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
       var mh = el('div', 'display:flex;align-items:baseline;justify-content:space-between;gap:8px');
       mh.appendChild(el('div', 'font-weight:800;font-size:16px;color:#7a0a10', T('📊 आपका कार्ड कितना पूरा है')));
