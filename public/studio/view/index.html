@@ -132,6 +132,41 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
       no.onclick=closeRv;ov.onclick=function(e){if(e.target===ov)closeRv()};
       bx.appendChild(go);bx.appendChild(no);ov.appendChild(bx);document.body.appendChild(ov);
     },2500)}}catch(e){}}
+  /* Dec 30 2026 (John): appointment request on the visiting card; owner accepts with a slot or denies with a reason */
+  if(t==='visiting'&&!cs&&!(cj&&cj.demo===true)){try{
+    var apK='lc_appt_'+s, apB=document.createElement('button');apB.id='lc-apbtn';apB.textContent='📅 अपॉइंटमेंट लें';
+    apB.setAttribute('style','position:fixed;right:16px;bottom:16px;z-index:99998;background:#111827;color:#fff;border:none;border-radius:999px;padding:12px 18px;font:700 14px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer');
+    function apStatus(){var tk=null;try{tk=localStorage.getItem(apK)}catch(e){} if(!tk)return; sb.rpc('card_appt_status',{p_token:tk}).then(function(r){var d=r&&r.data;if(!d||d.error)return;var mp={REQUESTED:'अनुरोध भेजा गया',ACCEPTED:'स्वीकार',DENIED:'मना'};apB.textContent='📅 स्थिति: '+(mp[d.status]||d.status)})}
+    apB.onclick=function(){
+      var ov=document.createElement('div');ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px');
+      var bx=document.createElement('div');bx.setAttribute('style','background:#fff;color:#202124;border-radius:16px;padding:20px 16px;max-width:360px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;max-height:90vh;overflow:auto');
+      bx.innerHTML='<div style="font:700 17px system-ui">अपॉइंटमेंट का अनुरोध</div><div style="font-size:13px;color:#5f6368;margin:4px 0 12px">मालिक स्वीकार करेंगे तो समय तय होगा। मना करने पर कारण दिखेगा।</div>';
+      function fld(lbl,el){var w=document.createElement('div');w.style.margin='8px 0';var l=document.createElement('div');l.textContent=lbl;l.style.cssText='font-size:13px;margin-bottom:4px';w.appendChild(l);w.appendChild(el);return w}
+      function inp(type,ph){var i=document.createElement(type==='textarea'?'textarea':'input');if(type!=='textarea')i.type=type;i.placeholder=ph||'';i.setAttribute('style','width:100%;padding:10px;border-radius:10px;border:1px solid #dadce0;font:inherit;box-sizing:border-box');return i}
+      var nm=inp('text','आपका नाम'),mb=inp('tel','मोबाइल नंबर (10 अंक)'),pu=inp('textarea','मिलने का कारण (वैकल्पिक)'),pf=inp('datetime-local');
+      mb.maxLength=14;pu.rows=3;
+      var ck=document.createElement('input');ck.type='checkbox';var ckl=document.createElement('label');ckl.style.cssText='font-size:12px;display:flex;gap:6px;align-items:flex-start;margin:10px 0';ckl.appendChild(ck);ckl.appendChild(document.createTextNode(' मैं सहमत हूँ कि मेरा नाम और नंबर कार्ड-मालिक को अपॉइंटमेंट के लिए दिखाया जाए।'));
+      var msg=document.createElement('div');msg.style.cssText='font-size:13px;color:#b91c1c;min-height:18px;margin:6px 0';
+      var sub=document.createElement('button');sub.textContent='अनुरोध भेजें';sub.setAttribute('style','width:100%;background:#111827;color:#fff;border:none;border-radius:12px;padding:12px;font:700 15px system-ui;cursor:pointer');
+      var cancel=document.createElement('button');cancel.textContent='बंद करें';cancel.setAttribute('style','width:100%;background:none;border:none;color:#5f6368;padding:10px;margin-top:6px;cursor:pointer');
+      sub.onclick=async function(){
+        msg.textContent='';
+        if(!ck.checked){msg.textContent='सहमति ज़रूरी है';return}
+        sub.disabled=true;
+        var pref=pf.value?new Date(pf.value).toISOString():null;
+        var r=await sb.rpc('card_appt_request_slug',{p_slug:s,p_name:nm.value,p_mobile:mb.value,p_purpose:pu.value||null,p_pref:pref});
+        sub.disabled=false;
+        var d=r&&r.data||{};
+        if(d.ok){try{localStorage.setItem(apK,d.token)}catch(e){}bx.textContent='';var ok=document.createElement('div');ok.style.cssText='font-size:15px;margin:14px 0;text-align:center';ok.textContent='✅ अनुरोध भेज दिया गया। मालिक जवाब देंगे।';bx.appendChild(ok);cancel.textContent='बंद करें';bx.appendChild(cancel);apStatus();return}
+        var em={name:'नाम कम से कम 2 अक्षर का हो',mobile:'सही मोबाइल नंबर डालें',too_many:'आज के लिए सीमा पूरी हो गई',past_time:'आने वाला समय चुनें',notfound:'कार्ड नहीं मिला'};
+        msg.textContent=em[d.error]||'अनुरोध नहीं भेजा जा सका';
+      };
+      cancel.onclick=function(){ov.remove()};ov.onclick=function(e){if(e.target===ov)ov.remove()};
+      bx.appendChild(fld('नाम',nm));bx.appendChild(fld('मोबाइल',mb));bx.appendChild(fld('कारण',pu));bx.appendChild(fld('आप कब मिलना चाहेंगे (वैकल्पिक)',pf));bx.appendChild(ckl);bx.appendChild(msg);bx.appendChild(sub);bx.appendChild(cancel);
+      ov.appendChild(bx);document.body.appendChild(ov);
+    };
+    document.body.appendChild(apB);apStatus();
+  }catch(e){}}
   /* Dec 18 2026 (John): physical PVC/NFC card buyers are premium users with a Verified tag on their card and mini website */
   if(t==='visiting'&&!cs){try{sb.rpc('lc_pub_verified',{p_slug:s}).then(function(r){if(!r||r.data!==true||document.getElementById('lc-vbadge'))return;
     var hiV=(function(){try{return (localStorage.getItem('sp_lang')||'en')==='hi'}catch(e){return false}})();
