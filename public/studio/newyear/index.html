@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>नया साल 2027 मुबारक | LiveCard</title>
+<meta name="description" content="LiveCard की तरफ़ से नए साल 2027 की शुभकामनाएँ">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 0%,#3b0508,#0b0304 70%);color:#fff;font-family:Hind,Poppins,system-ui,sans-serif;overflow-x:hidden}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px;text-align:center}
+.logo{width:74px;height:74px;border-radius:50%;background:#fff;padding:6px;box-shadow:0 0 30px rgba(255,80,80,.6);animation:pop 1.2s ease-out both}
+h1{font-size:clamp(34px,9vw,64px);margin:18px 0 4px;background:linear-gradient(90deg,#ffd166,#ff6b6b,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 4s linear infinite,rise 1s ease-out both}
+.sub{font-size:clamp(16px,4vw,20px);opacity:.92;animation:rise 1.4s ease-out both}
+.cd{display:flex;gap:10px;justify-content:center;margin:22px 0;flex-wrap:wrap;animation:rise 1.6s ease-out both}
+.cd div{background:rgba(255,255,255,.08);border:1px solid rgba(255,209,102,.4);border-radius:14px;padding:10px 14px;min-width:72px}
+.cd b{display:block;font-size:28px;color:#ffd166}
+.cd span{font-size:12px;opacity:.8}
+.msg{max-width:520px;font-size:16px;line-height:1.6;opacity:.95;animation:rise 1.8s ease-out both}
+.premium{margin-top:32px;width:100%;max-width:520px;border-radius:20px;padding:22px 18px;background:linear-gradient(135deg,rgba(255,209,102,.18),rgba(255,107,107,.14));border:1.5px solid #ffd166;box-shadow:0 0 40px rgba(255,209,102,.25);animation:rise 2s ease-out both}
+.premium .tag{display:inline-block;background:#ffd166;color:#3b0508;font-weight:800;font-size:12px;border-radius:999px;padding:3px 12px;letter-spacing:.5px}
+.premium h2{margin:10px 0 6px;font-size:24px}
+.premium ul{list-style:none;padding:0;margin:12px 0;text-align:left;font-size:15px}
+.premium li{padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.2)}
+.premium li:before{content:'✨ ';}
+.btn{display:inline-block;margin-top:12px;background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#3b0508;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:14px;font-size:16px;box-shadow:0 8px 20px rgba(255,159,28,.4)}
+.soon{font-size:12px;opacity:.75;margin-top:10px}
+.link{color:#ffd166;font-size:14px;margin-top:20px;display:inline-block}
+@keyframes shine{to{background-position:200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <img class="logo" src="/studio/logo.png" alt="LiveCard" onerror="this.style.display='none'">
+  <h1>नया साल मुबारक!</h1>
+  <div class="sub">Happy New Year 2027 · आपका साल खुशियों से भरा हो</div>
+
+  <div class="cd" aria-live="polite">
+    <div><b id="d">00</b><span>दिन</span></div>
+    <div><b id="h">00</b><span>घंटे</span></div>
+    <div><b id="m">00</b><span>मिनट</span></div>
+    <div><b id="s">00</b><span>सेकंड</span></div>
+  </div>
+  <div class="msg" id="msg">1 जनवरी 2027 की आधी रात तक का उलटी गिनती।</div>
+
+  <section class="premium">
+    <span class="tag">PREMIUM</span>
+    <h2>LiveCard Premium</h2>
+    <ul>
+      <li>प्रीमियम वेरिफ़ाइड बैज</li>
+      <li>ज़्यादा कार्ड, ज़्यादा लीड</li>
+      <li>बिज़नेस ऐप्स और ऐड-ऑन्स की पूरी सुविधा</li>
+      <li>नए साल का खास ऑफ़र</li>
+    </ul>
+    <a class="btn" href="/studio/">अभी LiveCard खोलें</a>
+    <div class="soon">प्रीमियम की कीमत और ऑफ़र जल्द घोषित होंगे।</div>
+  </section>
+
+  <a class="link" href="/studio/">← LiveCard होम</a>
+</div>
+
+<script>
+(function(){
+  var c=document.getElementById('fx'),x=c.getContext('2d'),W,H,parts=[];
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+  addEventListener('resize',size);size();
+  var cols=['#ffd166','#ff6b6b','#ffffff','#4ade80','#60a5fa','#f472b6'];
+  function burst(){
+    var cx=Math.random()*W,cy=Math.random()*H*0.5+40,col=cols[(Math.random()*cols.length)|0],n=40+((Math.random()*30)|0);
+    for(var i=0;i<n;i++){var a=Math.PI*2*i/n,sp=1+Math.random()*3.2;parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:col})}
+  }
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setInterval(function(){if(!reduce)burst()},900);
+  function frame(){
+    x.fillStyle='rgba(11,3,4,.25)';x.fillRect(0,0,W,H);
+    for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.04;p.vx*=0.985;p.life-=0.014;
+      if(p.life<=0){parts.splice(i,1);continue}
+      x.globalAlpha=p.life;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2,0,Math.PI*2);x.fill()}
+    x.globalAlpha=1;requestAnimationFrame(frame)
+  }
+  frame();
+
+  /* Countdown to 1 Jan 2027 00:00 IST */
+  var target=Date.UTC(2027,0,1,0,0,0)-(5.5*3600*1000);
+  var d=document.getElementById('d'),h=document.getElementById('h'),m=document.getElementById('m'),s=document.getElementById('s'),msg=document.getElementById('msg');
+  function pad(n){return (n<10?'0':'')+n}
+  function tick(){
+    var diff=target-Date.now();
+    if(diff<=0){d.textContent=h.textContent=m.textContent=s.textContent='00';msg.textContent='🎉 नया साल 2027 मुबारक हो! 🎉';return}
+    var sec=Math.floor(diff/1000);
+    d.textContent=pad(Math.floor(sec/86400));h.textContent=pad(Math.floor(sec%86400/3600));
+    m.textContent=pad(Math.floor(sec%3600/60));s.textContent=pad(sec%60);
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body></html>
