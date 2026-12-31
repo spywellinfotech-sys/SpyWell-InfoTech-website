@@ -1,6 +1,7 @@
 /* 29 Dec 2026 (John): "प्रो टूल" on the app home only for Pro users.
    Pro = bought a PVC/NFC card, or turned on by admin (RPC lc_me_premium). Tile stays hidden otherwise. */
 (function () {
+  return; /* Pro tools tile removed from Utility */
   var SB_URL = 'https://rxhanrtoaplwphmwpgqg.supabase.co', SB_KEY = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
   function lib(cb) {
     if (window.supabase) return cb();
