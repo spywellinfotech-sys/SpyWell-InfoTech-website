@@ -48,6 +48,11 @@ function postCard(p){
   var an=document.createElement('b');an.textContent=p.author_name||'सदस्य';hd.appendChild(an);
   if(p.card_slug){var cl=document.createElement('a');cl.href='/v/'+encodeURIComponent(String(p.card_slug).replace(/^lc(?=\d{7})/,'LC'));cl.target='_blank';cl.rel='noopener';cl.textContent='🪪 '+(p.card_title||'कार्ड देखें');cl.style.cssText='font-size:12px;background:#fff1f0;color:#d4141c;border-radius:10px;padding:2px 8px;text-decoration:none';hd.appendChild(cl)}
   c.appendChild(hd);
+  var lk=document.createElement('button');lk.type='button';var st={liked:!!p.liked,n:p.likes||0};
+  function paintLk(){lk.textContent=(st.liked?'❤️ पसंद':'🤍 पसंद')+' · '+st.n;lk.style.cssText='margin-right:8px;padding:6px 12px;border:1px solid #f0d6d4;border-radius:10px;background:'+(st.liked?'#fff1f0':'#fff')+';color:#7a0a10;font:700 13px system-ui;cursor:pointer'}
+  paintLk();lk.onclick=async function(){lk.disabled=true;var q=await sb.rpc('net_like',{p_post:p.id,p_on:!st.liked});lk.disabled=false;var v=q&&q.data;
+    if(v&&v.ok){st.liked=v.liked;st.n=v.likes;paintLk()}else if(v&&v.error==='login'){location.href='/studio/'}else if(v&&v.error==='follow_first'){alert('पसंद करने के लिए पहले चैनल फ़ॉलो करें')}};
+  var ac=document.createElement('div');ac.style.cssText='margin-top:8px;display:flex;align-items:center;flex-wrap:wrap';ac.appendChild(lk);c.appendChild(ac);
   var bd=document.createElement('div');bd.style.whiteSpace='pre-wrap';bd.textContent=p.body||'';c.appendChild(bd);
   var tm=document.createElement('div');tm.className='k';tm.style.marginTop='6px';tm.textContent=fmt(p.created_at);c.appendChild(tm);
   var b=document.createElement('button');b.type='button';b.className='share';b.textContent='🔗 शेयर करें';b.onclick=function(){shareP(p)};c.appendChild(b);
