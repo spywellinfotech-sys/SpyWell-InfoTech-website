@@ -17,6 +17,9 @@
       var u = await c.auth.getUser();
       uid = u && u.data && u.data.user && u.data.user.id;
       if (!uid) return;
+      /* testing phase: visible to admins only */
+      var ad = await c.rpc('studio_is_admin');
+      if (!ad || ad.data !== true) return;
       var host = document.getElementById('c-apps');
       if (!host) return;
       await load();
