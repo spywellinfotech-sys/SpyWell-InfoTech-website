@@ -1,37 +1,104 @@
 <!doctype html>
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>चैनल फ़ीड | LiveCard</title><meta name="robots" content="noindex">
+<title>LiveCard चैनल | LiveCard</title><meta name="description" content="LiveCard की ताज़ा पोस्ट और अपडेट">
 <link rel="icon" href="/dyname/logo.png">
 <style>
 body{margin:0;background:#f6f7f9;color:#202124;font:16px/1.5 Hind,Poppins,system-ui,sans-serif}
 .wrap{max-width:560px;margin:auto;padding:12px}
 .card{background:#fff;border:1px solid #e3e5e8;border-radius:14px;padding:14px;margin:10px 0}
 .k{font-size:13px;color:#5f6368}.e{color:#b00020;font-size:14px}
+.hd{background:linear-gradient(135deg,#ea580c,#ED1C24);color:#fff;border-radius:16px;padding:16px;margin-top:8px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;margin-top:10px}
+.follow{background:#16a34a;color:#fff}.unfollow{background:#fff;color:#555;border:1px solid #ccc}
+.share{background:#fff;color:#ED1C24;border:1px solid #ED1C24;border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;margin-top:8px}
+.fl{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid #f0f0f0}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head><body>
 <div class="wrap">
-  <div class="k" style="margin:6px 0">जिन चैनलों को आपने फ़ॉलो किया है, उनकी पोस्ट यहाँ दिखेंगी।</div>
-  <div id="list"></div>
+  <div class="hd">
+    <div style="font-weight:800;font-size:18px">📡 LiveCard चैनल</div>
+    <div style="font-size:13px;opacity:.95">LiveCard की ताज़ा पोस्ट और अपडेट</div>
+    <div id="fc" style="font-size:13px;margin-top:6px;opacity:.95"></div>
+    <div id="fbox"></div>
+  </div>
+  <div id="owner"></div>
+  <div id="list"><div class="card k">लोड हो रहा है…</div></div>
   <div class="e" id="er" hidden></div>
 </div>
 <script>
 (function(){
+var CH='06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf';
 var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
-var box=document.getElementById('list');
+var list=document.getElementById('list'),fbox=document.getElementById('fbox'),fc=document.getElementById('fc'),owner=document.getElementById('owner');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(t){return t?new Date(t).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):''}
-async function load(){
-  var s=await sb.auth.getSession();
-  if(!(s.data&&s.data.session)){box.innerHTML='<div class="card">फ़ीड देखने के लिए पहले लॉगिन करें।</div>';return}
-  var r=await sb.rpc('net_my_feed',{p_limit:50});
-  if(r.error){box.innerHTML='<div class="card e">फ़ीड नहीं मिली, दोबारा कोशिश करें।</div>';return}
-  var rows=r.data||[];
-  if(!rows.length){box.innerHTML='<div class="card k">अभी कोई पोस्ट नहीं। चैनल फ़ॉलो करने पर पोस्ट यहाँ आएँगी।</div>';return}
-  box.textContent='';
-  rows.forEach(function(p){var c=document.createElement('div');c.className='card';c.innerHTML='<div>'+esc(p.body)+'</div><div class="k" style="margin-top:6px">'+fmt(p.created_at)+'</div>';box.appendChild(c)});
+function msg(t){list.innerHTML='<div class="card k">'+esc(t)+'</div>'}
+
+async function shareP(p){
+  var url=location.origin+'/studio/channel/?p='+p.id;
+  var text=p.body;
+  try{ if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:text,url:url});return} }catch(e){return}
+  try{ await navigator.clipboard.writeText(url+'\n\n'+text); alert('लिंक कॉपी हो गया'); }catch(e){ prompt('इस लिंक को कॉपी करें',url) }
 }
-load();
+
+function postCard(p){
+  var c=document.createElement('div');c.className='card';c.setAttribute('data-pid',p.id);
+  c.innerHTML='<div style="white-space:pre-wrap">'+esc(p.body)+'</div><div class="k" style="margin-top:6px">'+fmt(p.created_at)+'</div>';
+  var b=document.createElement('button');b.type='button';b.className='share';b.textContent='🔗 शेयर करें';b.onclick=function(){shareP(p)};c.appendChild(b);
+  return c;
+}
+
+async function loadPosts(){
+  var r=await sb.rpc('net_public_posts',{p_card:CH,p_limit:50});
+  if(r.error){msg('पोस्ट नहीं मिलीं, दोबारा कोशिश करें।');return}
+  var rows=r.data||[];
+  if(!rows.length){msg('अभी कोई पोस्ट नहीं है।');return}
+  list.textContent='';
+  rows.forEach(function(p){list.appendChild(postCard(p))});
+  var want=new URLSearchParams(location.search).get('p');
+  if(want){var el=list.querySelector('[data-pid="'+want+'"]');if(el)el.scrollIntoView({behavior:'smooth'})}
+}
+
+async function followUI(){
+  var s=await sb.auth.getSession();
+  if(!(s.data&&s.data.session)){
+    fbox.innerHTML='';var a=document.createElement('a');a.href='/studio/';a.className='btn follow';a.style.textDecoration='none';a.style.textAlign='center';a.textContent='📡 फ़ॉलो करने के लिए लॉगिन करें';fbox.appendChild(a);return;
+  }
+  var f=await sb.rpc('net_is_following',{p_card:CH});
+  var on=f.data===true;
+  fbox.innerHTML='';
+  var b=document.createElement('button');b.type='button';b.className='btn '+(on?'unfollow':'follow');
+  b.textContent=on?'✓ फ़ॉलो कर रहे हैं (अनफ़ॉलो करें)':'📡 चैनल फ़ॉलो करें';
+  b.onclick=async function(){
+    b.disabled=true;
+    var r=on?await sb.rpc('net_leave',{p_card:CH}):await sb.rpc('net_follow',{p_card:CH,p_consent_version:'channel_page'});
+    b.disabled=false;
+    if(r.error||(r.data&&r.data.error)){alert('अभी नहीं हो पाया, दोबारा कोशिश करें');return}
+    followUI();
+  };
+  fbox.appendChild(b);
+}
+
+async function countUI(){
+  var r=await sb.rpc('net_verified_followers',{p_card:CH});
+  if(!r.error&&typeof r.data==='number')fc.textContent='👥 '+r.data+' फ़ॉलोअर';
+}
+
+async function ownerUI(){
+  var s=await sb.auth.getSession();
+  if(!(s.data&&s.data.session))return;
+  var r=await sb.rpc('net_owner_followers',{p_card:CH,p_limit:200});
+  if(r.error||!r.data||r.data.error)return;
+  var d=r.data;
+  var c=document.createElement('div');c.className='card';
+  var h=document.createElement('div');h.style.fontWeight='800';h.textContent='👥 आपके फ़ॉलोअर ('+d.count+')';c.appendChild(h);
+  (d.followers||[]).forEach(function(f){var row=document.createElement('div');row.className='fl';row.innerHTML='<span>'+esc(f.name)+'</span><span class="k">'+esc(fmt(f.joined_at))+'</span>';c.appendChild(row)});
+  if(!(d.followers||[]).length){var e=document.createElement('div');e.className='k';e.textContent='अभी कोई फ़ॉलोअर नहीं है।';c.appendChild(e)}
+  owner.appendChild(c);
+}
+
+loadPosts();countUI();followUI();ownerUI();
 })();
 </script>
 </body></html>
