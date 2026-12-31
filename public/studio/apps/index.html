@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>मेरे बिज़नेस ऐप्स (टेस्टिंग) | LiveCard</title>
+<style>
+body{margin:0;background:#f6f7fb;font:15px/1.5 Hind,Poppins,system-ui,sans-serif;color:#1f2430}
+.top{background:linear-gradient(135deg,#7a0a10,#d4141c);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:10px}
+.top b{font-size:17px;flex:1}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #eceef2;border-radius:14px;padding:14px;margin:10px 0}
+.k{font-size:12px;color:#6b7280}
+.note{font-size:13px;color:#7a0a10;background:#fff1f0;border-radius:10px;padding:8px 10px;margin:10px 0}
+</style></head><body>
+<div class="top"><b>🧩 मेरे बिज़नेस ऐप्स (टेस्टिंग)</b><a href="/studio/">⬅ होम</a></div>
+<div class="w">
+  <div class="note">यह टेस्टिंग पेज सिर्फ़ admin के लिए है। यहाँ इंस्टॉल / अनइंस्टॉल करके देखें।</div>
+  <div id="c-modapps" style="padding:12px 14px"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+window.__sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
+})();
+</script>
+<script src="/studio/lc-apps.js"></script>
+</body></html>
