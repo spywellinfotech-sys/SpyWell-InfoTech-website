@@ -20,7 +20,9 @@
       /* testing phase: visible to admins only */
       var ad = await c.rpc('studio_is_admin');
       if (!ad || ad.data !== true) return;
-      var host = document.getElementById('c-apps');
+      var ad = await c.rpc('studio_is_admin');
+      if (!ad || ad.data !== true) return; /* testing: admins only */
+      var host = document.getElementById('c-modapps');
       if (!host) return;
       await load();
       draw();
@@ -64,7 +66,7 @@
   }
 
   function draw() {
-    var host = document.getElementById('c-apps');
+    var host = document.getElementById('c-modapps');
     host.textContent = '';
     host.hidden = false;
     host.appendChild(el('b', '', '🧩 मेरे बिज़नेस ऐप्स'));
@@ -95,17 +97,17 @@
     if (!UI.length) { host.appendChild(el('div', 'k', 'ऊपर से अपनी इंडस्ट्री चुनें, उसके ऐप्स यहाँ दिखेंगे।')); return; }
 
     var ids = moduleIdsForUser();
-    var mine = MOD.filter(function (m) { return ids.indexOf(m.id) >= 0 && UM[m.id] === true; });
-    var more = MOD.filter(function (m) { return ids.indexOf(m.id) >= 0 && UM[m.id] !== true; });
-
-    host.appendChild(el('div', 'k', 'मेरे इंस्टॉल ऐप्स'));
-    if (!mine.length) host.appendChild(el('div', 'k', 'अभी कोई ऐप इंस्टॉल नहीं है। नीचे से जोड़ें।'));
-    mine.forEach(function (m) { host.appendChild(row(m, true)); });
-
-    if (more.length) {
-      host.appendChild(el('div', 'k', 'सुझाए गए ऐप्स'));
-      more.forEach(function (m) { host.appendChild(row(m, false)); });
-    }
+    var shown = [];
+    UI.forEach(function (ind) {
+      var mods = MOD.filter(function (m) { return IM.some(function (r) { return r.industry_id === ind && r.module_id === m.id; }); });
+      if (!mods.length) return;
+      var g = el('div', ''); g.style.cssText = 'margin-top:12px;border-top:1px solid #f1e6e4;padding-top:8px';
+      g.appendChild(el('div', '', '🏷️ ' + nameOf(ind)));
+      g.firstChild.style.cssText = 'font-weight:800;font-size:14px;color:#7a0a10';
+      mods.forEach(function (m) { if (shown.indexOf(m.id) >= 0) return; shown.push(m.id); g.appendChild(row(m, UM[m.id] === true)); });
+      host.appendChild(g);
+    });
+    if (!shown.length) host.appendChild(el('div', 'k', 'इन इंडस्ट्री के लिए अभी कोई ऐप नहीं है।'));
   }
 
   function row(m, installed) {
