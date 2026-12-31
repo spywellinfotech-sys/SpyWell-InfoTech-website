@@ -53,7 +53,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var QG=h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px'});MB.appendChild(QG);
   function qt(ic,t,bg,fn){var lk=typeof fn==='string',d=h(lk?'a':'div',{style:'cursor:pointer;border-radius:12px;padding:10px;color:#fff;display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;font-weight:800;font-size:13.5px;line-height:1.25;background:linear-gradient(135deg,'+bg+')'},[h('span',{text:ic,style:'font-size:20px;flex:none'}),h('span',{text:t,style:'flex:1;min-width:0'})]);if(lk)d.href=fn;else d.onclick=fn;QG.appendChild(d);return d}
   function grpOpen(re){var q=[].filter.call(document.querySelectorAll('.gh'),function(x){return re.test(x.textContent)})[0];if(!q)return null;try{var MM=window.__admM,gq=MM&&MM.groupOf(q);if(gq)MM.open(gq)}catch(e){}if(q.nextElementSibling&&q.nextElementSibling.hidden)q.click();return q}
-  var pcTop=document.createElement('div');MB.appendChild(pcTop);popupTile(pcTop).catch(function(){});var mdTop=document.createElement('div');MB.appendChild(mdTop);modsTile(mdTop).catch(function(){});
+  var pcTop=document.createElement('div');MB.appendChild(pcTop);popupTile(pcTop).catch(function(){});
   var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')ALR.appendChild(aiTop)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
   qt('💳','Smart Card ऑर्डर (QR / NFC)','#0f172a,#1d4ed8','/studio/smartorders/');
   qt('🏭','प्रिंटर वेंडर (PVC/NFC छपाई ऑर्डर)','#7a0a10,#b91c1c','/studio/printers/');
@@ -932,40 +932,6 @@ async function helpTile(box){var r=await sb.rpc('studio_admin_help_stats');box.t
   sw.onclick=async function(){sw.disabled=true;var e=await sb.rpc('studio_admin_set_help',{p_on:!on});if(e.error){sw.disabled=false;sw.textContent='नहीं हुआ';return}helpTile(box)};
   c.appendChild(t);c.appendChild(sw);box.appendChild(c)}
 /* 31 Dec: card-buy popup ki kimat aur on/off (lc_popup_cfg; app ka popup yahi se padhta hai) */
-async function modsTile(box){
-  var mr=await sb.from('lc_modules').select('id,name_hi,icon,status,is_free,sort').order('sort',{ascending:true});
-  var ir=await sb.from('studio_industries').select('id,name_hi,sort').order('sort',{ascending:true});
-  var mm=await sb.from('lc_industry_modules').select('industry_id,module_id');
-  if(mr.error||ir.error||mm.error)return;
-  var mods=mr.data||[],inds=ir.data||[],map={};
-  (mm.data||[]).forEach(function(r){(map[r.module_id]=map[r.module_id]||[]).push(r.industry_id)});
-  var w=document.createElement('div');w.style.cssText='background:#fff;border:1px solid #eee;border-radius:14px;padding:14px;margin:10px 0';
-  var t=document.createElement('div');t.style.cssText='font-weight:800;font-size:16px;margin-bottom:4px';t.textContent='🧩 इंडस्ट्री Lite Apps';w.appendChild(t);
-  var k=document.createElement('div');k.style.cssText='font-size:12px;color:#666;margin-bottom:8px';k.textContent='ऐप चालू/बंद करें, मुफ़्त सेट करें, और कौन सी इंडस्ट्री को दिखेगा यह चुनें।';w.appendChild(k);
-  mods.forEach(function(m){
-    var box2=document.createElement('details');box2.style.cssText='border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0';
-    var sm=document.createElement('summary');sm.style.cssText='font-weight:700;cursor:pointer';sm.textContent=(m.icon||'🧩')+' '+m.name_hi+(m.status==='live'?'':' · बंद');box2.appendChild(sm);
-    var st=document.createElement('select');st.style.cssText='width:100%;padding:9px;margin:8px 0;border:1px solid #ccc;border-radius:10px;font-size:14px';
-    [['live','चालू (सबको दिखेगा)'],['hidden','बंद (किसी को नहीं)']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(m.status===o[0])op.selected=true;st.appendChild(op)});box2.appendChild(st);
-    var lf=document.createElement('label');lf.style.cssText='display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:6px 0';var fr=document.createElement('input');fr.type='checkbox';fr.checked=m.is_free!==false;lf.appendChild(fr);lf.appendChild(document.createTextNode('मुफ़्त मॉड्यूल'));box2.appendChild(lf);
-    var ind=document.createElement('details');ind.style.cssText='margin:6px 0';var is=document.createElement('summary');is.textContent='इंडस्ट्री चुनें ('+(map[m.id]||[]).length+')';is.style.cssText='font-size:13px;font-weight:700;cursor:pointer';ind.appendChild(is);
-    var cks={};inds.forEach(function(i){var l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0';var c=document.createElement('input');c.type='checkbox';c.checked=(map[m.id]||[]).indexOf(i.id)>=0;cks[i.id]=c;l.appendChild(c);l.appendChild(document.createTextNode(i.name_hi));ind.appendChild(l)});
-    box2.appendChild(ind);
-    var msg=document.createElement('div');msg.style.cssText='font-size:13px;min-height:16px;margin:6px 0;color:#0f7a37';box2.appendChild(msg);
-    var sv=document.createElement('button');sv.type='button';sv.textContent='सेव करें';sv.style.cssText='width:100%;padding:11px;border:0;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;font-size:14px';
-    sv.onclick=async function(){sv.disabled=true;
-      var u=await sb.from('lc_modules').update({status:st.value,is_free:fr.checked}).eq('id',m.id);
-      var pick=inds.filter(function(i){return cks[i.id].checked}).map(function(i){return {industry_id:i.id,module_id:m.id}});
-      var d=await sb.from('lc_industry_modules').delete().eq('module_id',m.id);
-      var ins=pick.length?await sb.from('lc_industry_modules').insert(pick):{error:null};
-      sv.disabled=false;
-      if(u.error||d.error||ins.error){msg.style.color='#b00020';msg.textContent='सेव नहीं हुआ';return}
-      msg.style.color='#0f7a37';msg.textContent='सेव हो गया ✓';
-    };
-    box2.appendChild(sv);w.appendChild(box2);
-  });
-  box.appendChild(w);
-}
 async function popupTile(box){
   var r=await sb.rpc('lc_popup_cfg_get');if(r.error||!r.data)return;
   var c=r.data;
