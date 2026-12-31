@@ -3064,7 +3064,7 @@ c.rpc("campaign_module_on").then(function(r){if(r&&r.data===true){var e=document
 <script>/* 31 Dec 2026 (John): home tiles: sam sankhya me sab aadhe; visible tiles odd ho to aakhri tile puri width */
 (function(){var g=document.getElementById('c-tiles2');if(!g)return;
 function fix(){var kids=[].filter.call(g.children,function(k){return k.style.display!=='none'&&!k.hidden});[].forEach.call(g.children,function(k){k.style.gridColumn=''});if(kids.length%2===1)kids[kids.length-1].style.gridColumn='1/-1'}
-new MutationObserver(fix).observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true});fix();})();</script>
+var mo=new MutationObserver(function(){mo.disconnect();fix();mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true})});mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true});fix();})();</script>
 <script>/* 31 Dec 2026 (John): CRM switch off ho to My Saved Cards Utility me rahe, Menu se hatega nahi */
 (function(){function sync(){var off=document.body.classList.contains('crm-off'),r=document.getElementById('pf-saved'),cs=document.getElementById('c-saved'),pr=document.getElementById('v-prof');if(!r||!cs||!pr)return;if(off){if(r.parentNode!==cs)cs.appendChild(r)}else if(r.parentNode!==pr){pr.insertBefore(r,document.getElementById('pf-sett')||pr.firstChild)}}
 setInterval(sync,800);sync();})();</script>
