@@ -156,19 +156,15 @@ async function openListing(){
   var sh=lmSheet();var msg=mk('div','k','लोड हो रहा है…');sh.appendChild(msg);
   var u=await sb.auth.getUser();
   if(!u.data||!u.data.user){msg.textContent='डायरेक्टरी में लिस्ट करने के लिए पहले लॉगिन करें।';var a=mk('a','','लॉगिन करने के लिए यहाँ जाएँ →');a.href='/studio/';a.style.cssText='display:block;font-weight:700;color:#d4141c;margin-top:8px';sh.appendChild(a);return}
-  var r=await sb.from('studio_designs').select('id,slug,content_json').eq('product_type','visiting').eq('status','published');
+  var r=await sb.from('studio_designs').select('id,slug,content_json,published_at').eq('product_type','visiting').eq('status','published').order('published_at',{ascending:false});
   var cards=(r.data||[]).filter(function(c){return c.slug});
   msg.remove();
   if(!cards.length){sh.appendChild(mk('div','k','पहले अपना विज़िटिंग कार्ड बनाएँ और प्रकाशित करें, फिर यहाँ से लिस्ट करें।'));return}
-  var body=mk('div','');
-  if(cards.length>1){
-    var sel=document.createElement('select');sel.style.marginBottom='6px';
-    cards.forEach(function(c){var f=(c.content_json&&c.content_json.fields)||{};var o=document.createElement('option');o.value=c.id;o.textContent=(f.business||f.name||c.slug);sel.appendChild(o)});
-    sel.onchange=function(){lmCard(cards.filter(function(c){return c.id===sel.value})[0],body)};
-    sh.appendChild(sel);
-  }
-  sh.appendChild(body);
-  lmCard(cards[0],body);
+  /* default: the business already listed, otherwise the latest published card. Only one business is shown. */
+  var pick=cards[0];
+  for(var i=0;i<cards.length;i++){var mm=await sb.rpc('studio_dir_mine',{p_design:cards[i].id});if(mm&&mm.data&&mm.data.listed){pick=cards[i];break}}
+  var body=mk('div','');sh.appendChild(body);
+  lmCard(pick,body);
 }
 $('lmb').onclick=function(){openListing()};
 $('lmbox').onclick=function(e){if(e.target===$('lmbox'))lmClose()};
