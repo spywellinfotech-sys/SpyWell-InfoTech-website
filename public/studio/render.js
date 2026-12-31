@@ -966,11 +966,11 @@
     ic('Google ⭐', V.url(f.gbiz), 'gbiz', '#fff', 'G', '#1a73e8');
     if (row.children.length) { row.style.cssText = 'display:flex;justify-content:center;flex-wrap:wrap;gap:12px 6px;margin:12px 0 2px'; w.appendChild(row); }
     var yv = ytBox(f, P('मेरा वीडियो', 'My Video')); if (yv) w.appendChild(yv);
-    if (vcardText(f, false)) { var sv0 = el('button', 'fl-bt', '👤 ' + P('कॉन्टैक्ट सेव करें', 'Save Contact')); sv0.type = 'button'; sv0.style.background = '#fff'; sv0.style.color = '#4a0000'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; w.appendChild(sv0); }
+    if (vcardText(f, false)) { var sv0 = el('button', 'fl-bt', '👤 ' + P('कॉन्टैक्ट सेव करें', 'Save Contact')); sv0.type = 'button'; sv0.style.background = 'linear-gradient(135deg,#16a34a,#0f7a37)'; sv0.style.color = '#fff'; sv0.setAttribute('data-act', 'savecontact'); sv0.onclick = function () { saveVcard(f); }; w.appendChild(sv0); }
     var pyb = payBtn(d, 'fl-bt', 'background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border:2px solid #fff', L); if (pyb) w.appendChild(pyb);
     if (mini) { var mb = actA(link('fl-bt', isPF(d) ? '💼 ' + P('पोर्टफ़ोलियो देखें', 'Portfolio') : '🌐 ' + P('मिनी वेबसाइट देखें', 'Mini Website'), mini), 'miniweb'); mb.style.background = 'linear-gradient(135deg,#1d4ed8,#3b82f6)'; mb.style.color = '#fff'; mb.style.border = '2px solid #fff'; w.appendChild(mb); }
     var shp = el('div', 'pf-sharep'); shp.hidden = true; var built = false;
-    var shb = el('button', 'fl-bt', '🔗 ' + P('यह कार्ड शेयर करें', 'Share this Card')); shb.type = 'button'; shb.style.background = 'linear-gradient(90deg,#f39a1f,#d4141c)'; shb.style.color = '#fff';
+    var shb = el('button', 'fl-bt', '🔗 ' + P('यह कार्ड शेयर करें', 'Share this Card')); shb.type = 'button'; shb.style.background = 'linear-gradient(90deg,#f59e0b,#ea580c)'; shb.style.color = '#fff';
     shb.onclick = function () { if (!built) { built = true; var acts = el('div', 'sr-act'); acts.appendChild(saveCardBtn(root, f)); shp.appendChild(acts); shp.appendChild(shareBar(f, opts, root)); } shp.hidden = !shp.hidden; };
     w.appendChild(shb); w.appendChild(shp); root.appendChild(w);
   }

@@ -20,7 +20,7 @@
   /* 29 Dec 2026 (John: "Ye color change hona chahiye tha"): card buttons follow the chosen app colour on this phone */
   /* 29 Dec 2026 (John: "1 ya 2 me contrast hona chahiye"): page background gets a light tint of the app colour so the buttons stand out */
   css+='html[data-thset] body,html[data-thset]{background:var(--lc-bg)!important}'+
-    'html[data-thset] [data-act=savecontact],html[data-thset] .fl-bt,html[data-thset] .pf-share{background:linear-gradient(135deg,var(--lc-a),var(--lc-b))!important}'+
+    'html[data-thset] .pf-share{background:linear-gradient(135deg,var(--lc-a),var(--lc-b))!important}'+
     'html[data-thset] .fl-bt{box-shadow:0 6px 16px rgba(0,0,0,.25)}';
   css+='html[data-dk="1"]{filter:invert(1) hue-rotate(180deg);background:#fff}'+
     'html[data-dk="1"] img,html[data-dk="1"] video,html[data-dk="1"] iframe,html[data-dk="1"] canvas,html[data-dk="1"] picture,html[data-dk="1"] .lc-noinv{filter:invert(1) hue-rotate(180deg)}';
