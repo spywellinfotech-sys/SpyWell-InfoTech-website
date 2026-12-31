@@ -436,7 +436,7 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 <button type="button" id="out" hidden style="margin-top:4px;width:100%;background:#fff;color:#b3261e;border:1.5px solid #b3261e">🚪 लॉगआउट</button>
 </div>
 
-<div class="card" id="c-biz" style="padding:0;overflow:hidden;border:0"><a href="/studio/directory/" style="display:flex;align-items:center;gap:14px;padding:18px 18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0f766e,#14b8a6);border-radius:16px"><span style="font-size:40px;line-height:1">📒</span><span style="flex:1;min-width:0"><b style="display:block;font-size:20px;line-height:1.25">बिज़नेस डायरेक्टरी</b><span style="display:block;font-size:14px;line-height:1.45;opacity:.95;margin-top:3px">अपने आसपास के बिज़नेस खोजें</span></span><span style="font-size:24px">›</span></a></div>
+<div class="card" id="c-biz" hidden style="padding:0;overflow:hidden;border:0"><a href="/studio/directory/" style="display:flex;align-items:center;gap:14px;padding:18px 18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0f766e,#14b8a6);border-radius:16px"><span style="font-size:40px;line-height:1">📒</span><span style="flex:1;min-width:0"><b style="display:block;font-size:20px;line-height:1.25">बिज़नेस डायरेक्टरी</b><span style="display:block;font-size:14px;line-height:1.45;opacity:.95;margin-top:3px">अपने आसपास के बिज़नेस खोजें</span></span><span style="font-size:24px">›</span></a></div>
 <div class="wrap" style="padding:0 0 10px;text-align:center"><a href="/dyname/" style="display:inline-block;font-size:13px;color:var(--wine);font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px">✨ LiveCard क्या है? →</a>
 
 <div class="k" style="margin:10px 0 0;font-size:11px;line-height:1.8"><a href="/dyname/privacy/">Privacy</a> · <a href="/dyname/terms/">Terms</a> · <a href="/dyname/disclaimer/">Disclaimer</a> · <a href="/dyname/refund/">Refund</a></div></div>
@@ -457,6 +457,7 @@ window.addEventListener('pageshow',heal);document.addEventListener('visibilitych
 setInterval(heal,1200);
 if(!window.supabase){$('v-load').textContent='लोड नहीं हो पाया। इंटरनेट जाँचकर पेज दोबारा खोलें।';return}
 var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});window.__sb=sb;
+(async function(){try{var ss=await sb.auth.getSession();var on=!!(ss.data&&ss.data.session);var b=document.getElementById('c-biz');if(b&&on)b.hidden=false;sb.auth.onAuthStateChange(function(_e,se){var x=document.getElementById('c-biz');if(x)x.hidden=!se})}catch(e){}})();
 try{var _jq=new URLSearchParams(location.search).get('join');if(_jq&&/^[A-Za-z0-9]{6}$/.test(_jq))localStorage.setItem('lc_join',_jq.toUpperCase())}catch(e){}
 /* light read cache: same read-only RPC with same args within 30s is served from memory (fewer network calls) */
 (function(){var RO={studio_is_admin:1,studio_sub_info:1,studio_my_stats:1,studio_my_stats_detail:1,studio_ref_me:1,studio_lb_board:1,studio_inv_archive_info:1,studio_sub_enabled:1},C={},orig=sb.rpc.bind(sb);
