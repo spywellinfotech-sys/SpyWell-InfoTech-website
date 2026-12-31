@@ -457,6 +457,14 @@ window.addEventListener('pageshow',heal);document.addEventListener('visibilitych
 setInterval(heal,1200);
 if(!window.supabase){$('v-load').textContent='लोड नहीं हो पाया। इंटरनेट जाँचकर पेज दोबारा खोलें।';return}
 var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});window.__sb=sb;
+/* New Year 2027 popup: shows once on 1 Jan 2027 (IST) or later, per device */
+(function(){try{var ist=new Date(Date.now()+5.5*3600*1000).toISOString().slice(0,10);if(ist<'2027-01-01'||ist>'2027-01-07')return;if(localStorage.getItem('lc_ny27'))return;localStorage.setItem('lc_ny27','1');
+var ov=document.createElement('div');ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px');
+var bx=document.createElement('div');bx.setAttribute('style','background:linear-gradient(135deg,#3b0508,#7a0a10);color:#fff;border-radius:18px;padding:22px 18px;max-width:340px;width:100%;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 0 30px rgba(255,209,102,.4)');
+bx.innerHTML='<div style="font-size:40px">🎉</div><div style="font-weight:800;font-size:21px;margin:6px 0">नया साल 2027 मुबारक!</div><div style="font-size:14px;opacity:.9;margin-bottom:14px">LiveCard परिवार की तरफ़ से आपके नए साल की ढेर सारी शुभकामनाएँ।</div>';
+var go=document.createElement('a');go.href='/studio/newyear/';go.textContent='शुभकामनाएँ देखें';go.setAttribute('style','display:block;background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#3b0508;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;margin-bottom:8px');bx.appendChild(go);
+var x=document.createElement('button');x.textContent='बंद करें';x.setAttribute('style','background:none;border:none;color:#ffd166;font:700 14px system-ui;cursor:pointer;padding:8px');x.onclick=function(){ov.remove()};bx.appendChild(x);
+ov.appendChild(bx);ov.onclick=function(e){if(e.target===ov)ov.remove()};document.body.appendChild(ov)}catch(e){}})();
 (async function(){try{var ss=await sb.auth.getSession();var on=!!(ss.data&&ss.data.session);var b=document.getElementById('c-biz');if(b&&on)b.hidden=false;sb.auth.onAuthStateChange(function(_e,se){var x=document.getElementById('c-biz');if(x)x.hidden=!se})}catch(e){}})();
 try{var _jq=new URLSearchParams(location.search).get('join');if(_jq&&/^[A-Za-z0-9]{6}$/.test(_jq))localStorage.setItem('lc_join',_jq.toUpperCase())}catch(e){}
 /* light read cache: same read-only RPC with same args within 30s is served from memory (fewer network calls) */
