@@ -40,7 +40,7 @@
     var at=document.getElementById('pf-sett');box.insertBefore(b,at||box.firstChild);
     if(N!=null)setCount(N)}
   function fmtMob(m){m=String(m||'').replace(/\D/g,'').slice(-10);return m.length===10?m:''}
-  function draw(list,o){var body=o.querySelector('.lcsv-body');body.textContent='';var q=(o.querySelector('input')||{}).value||'';q=q.trim().toLowerCase();
+  function draw(list,o){var body=o.querySelector('.lcsv-body');body.textContent='';if(window.__lcModHost)body.appendChild(window.__lcModHost);var q=(o.querySelector('input')||{}).value||'';q=q.trim().toLowerCase();
     var rows=list.filter(function(x){return !q||((x.title||'')+' '+(x.subtitle||'')+' '+(x.mobile||'')).toLowerCase().indexOf(q)>=0});
     if(!list.length){var e=document.createElement('div');e.style.cssText='text-align:center;padding:40px 18px;color:#555';
       e.innerHTML='<div style="width:76px;height:76px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(135deg,#fff1f0,#ffe0de);color:#a3121b;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="11" rx="2.2"/><circle cx="7" cy="10" r="1.8"/><path d="M4.8 13.6c.5-1.1 1.2-1.6 2.2-1.6s1.7.5 2.2 1.6M11 9h4M11 12h3"/><path d="M20.5 8v11.5l-2.6-1.7-2.6 1.7V16"/></svg></div><b style="display:block;font-size:17px;color:#2b0a0d"></b><div style="font-size:14px;margin-top:6px;line-height:1.45"></div>';
