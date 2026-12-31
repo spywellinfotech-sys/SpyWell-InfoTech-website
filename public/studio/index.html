@@ -3064,7 +3064,7 @@ c.auth.getSession().then(function(r){if(r&&r.data&&r.data.session)back()});},300
 c.rpc("campaign_module_on").then(function(r){if(r&&r.data===true){var e=document.getElementById("c-cs");if(e)e.style.display="flex"}},function(){});},300)})();</script>
 <script>/* 31 Dec 2026 (John): home tiles: sam sankhya me sab aadhe; visible tiles odd ho to aakhri tile puri width */
 (function(){var g=document.getElementById('c-tiles2');if(!g)return;
-function wide(k){var d=k.id==='c-enq'&&k.querySelector('.des');return !!(d&&d.offsetParent!==null)}
+function wide(k){if(k.id==='c-enq')return true;var d=k.id==='c-enq'&&k.querySelector('.des');return !!(d&&d.offsetParent!==null)}
 function fix(){var kids=[].filter.call(g.children,function(k){return k.style.display!=='none'&&!k.hidden});[].forEach.call(g.children,function(k){k.style.gridColumn=''});var half=[];kids.forEach(function(k){if(wide(k))k.style.gridColumn='1/-1';else half.push(k)});var pair=['c-pts','c-enq'];if(half.length%2===1){var cand=half.filter(function(k){return pair.indexOf(k.id)<0});if(cand.length)cand[cand.length-1].style.gridColumn='1/-1'}}
 var mo=new MutationObserver(function(){mo.disconnect();fix();mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true})});mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true});fix();})();</script>
 <script>/* 31 Dec 2026 (John): CRM switch off ho to My Saved Cards Utility me rahe, Menu se hatega nahi */
