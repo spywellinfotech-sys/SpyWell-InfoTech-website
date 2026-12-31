@@ -28,7 +28,7 @@ body{margin:0;background:#f6f7f9;color:#202124;font:16px/1.5 Hind,Poppins,system
 </div>
 <script>
 (function(){
-var CH='06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf';
+var CH=(new URLSearchParams(location.search).get('c'))||'06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf';
 var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
 var list=document.getElementById('list'),fbox=document.getElementById('fbox'),fc=document.getElementById('fc'),owner=document.getElementById('owner');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -91,6 +91,15 @@ async function ownerUI(){
   var r=await sb.rpc('net_owner_followers',{p_card:CH,p_limit:200});
   if(r.error||!r.data||r.data.error)return;
   var d=r.data;
+  var cb=document.createElement('div');cb.className='card';cb.innerHTML='<div style="font-weight:800">✍️ नई पोस्ट लिखें</div>';
+  var ta=document.createElement('textarea');ta.maxLength=1000;ta.rows=3;ta.placeholder='अपने फ़ॉलोअर्स के लिए कुछ लिखें (1000 अक्षर तक)';ta.style.cssText='width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #ddd;border-radius:10px;font:inherit';cb.appendChild(ta);
+  var pb=document.createElement('button');pb.type='button';pb.textContent='पोस्ट करें';pb.style.cssText='width:100%;margin-top:8px;padding:11px;border:0;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;font-size:14px';cb.appendChild(pb);
+  var pm=document.createElement('div');pm.className='k';pm.style.cssText='margin-top:6px;min-height:16px';cb.appendChild(pm);
+  var MSG={locked:'पोस्ट करने के लिए कम से कम 1 फ़ॉलोअर चाहिए।',daily_limit:'आज के 5 पोस्ट पूरे हो चुके हैं। कल फिर कोशिश करें।',empty:'कुछ लिखें।',login:'पहले लॉगिन करें।',not_owner:'यह चैनल आपका नहीं है।'};
+  pb.onclick=async function(){var t=ta.value.trim();if(!t){pm.textContent=MSG.empty;return}pb.disabled=true;pm.textContent='पोस्ट हो रही है…';
+    var q=await sb.rpc('net_post',{p_card:CH,p_body:t});var v=q&&q.data;pb.disabled=false;
+    if(v&&v.ok){ta.value='';pm.textContent='✓ पोस्ट हो गई';loadPosts()}else{pm.textContent=MSG[(v&&v.error)||'']||'पोस्ट नहीं हुई, दोबारा कोशिश करें।'}};
+  owner.appendChild(cb);
   var c=document.createElement('div');c.className='card';
   var h=document.createElement('div');h.style.fontWeight='800';h.textContent='👥 आपके फ़ॉलोअर ('+d.count+')';c.appendChild(h);
   (d.followers||[]).forEach(function(f){var row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 0;border-bottom:1px solid #f1e6e4;font-size:13px';var nm=document.createElement('b');nm.textContent=f.name||'सदस्य';row.appendChild(nm);if(f.lcid){var id=document.createElement('span');id.className='k';id.style.cssText='font-family:monospace;font-size:12px';id.textContent=f.lcid;row.appendChild(id)}(f.cards||[]).forEach(function(k){var a=document.createElement('a');a.href='/v/'+encodeURIComponent(String(k.slug||'').replace(/^lc(?=\d{7})/,'LC'));a.target='_blank';a.rel='noopener';a.textContent='🪪 '+(k.title||k.slug);a.style.cssText='font-size:12px;background:#fff1f0;color:#d4141c;border-radius:10px;padding:2px 8px;text-decoration:none';row.appendChild(a)});var dt=document.createElement('span');dt.className='k';dt.style.cssText='margin-left:auto;font-size:11px';dt.textContent=fmt(f.joined_at);row.appendChild(dt);c.appendChild(row)});
