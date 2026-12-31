@@ -28,7 +28,9 @@
   function uid(){try{return (typeof ME!=='undefined'&&ME&&ME.id)||null}catch(e){return null}}
   async function fetchCards(){var s=sbc(),u=uid();if(!s||!u)return null;
     var r=await s.from('studio_saved_cards').select('id,product_type,slug,title,subtitle,mobile,whatsapp,created_at,fav').eq('user_id',u).order('created_at',{ascending:false});
-    if(r.error)return null;return r.data||[]}
+    if(r.error)return null;var L2=r.data||[];var sl=L2.map(function(x){return x.slug}).filter(Boolean);
+    if(sl.length){try{var oi=await s.rpc('studio_saved_owner_info',{p_slugs:sl});var mp={};((oi&&oi.data)||[]).forEach(function(y){mp[y.slug]=y});L2.forEach(function(x){var y=mp[x.slug];if(y){x.lcid=y.lcid||'';x.industry=y.industry||''}})}catch(e){}}
+    return L2}
   function setCount(n){N=n;var b=document.getElementById('pf-saved');if(!b)return;var c=b.querySelector('.n');if(c){c.textContent=n>99?'99+':String(n);c.hidden=!n}}
   function row(){var box=document.getElementById('v-prof');if(!box||document.getElementById('pf-saved'))return;css();
     var b=document.createElement('button');b.type='button';b.id='pf-saved';
@@ -51,6 +53,7 @@
       var nm=(x.title||x.slug||'').trim();var av=document.createElement('div');av.className='lcsv-av';av.textContent=(nm.replace(/[^\p{L}\p{N}]/gu,'').charAt(0)||'L').toUpperCase();r.appendChild(av);
       var bd=document.createElement('div');bd.className='lcsv-b';var t=document.createElement('b');t.textContent=(x.fav?'★ ':'')+nm;bd.appendChild(t);
       var sub=String(x.subtitle||'').trim();if(sub){var s=document.createElement('small');s.textContent=sub;bd.appendChild(s)}
+      if(x.lcid||x.industry){var oi2=document.createElement('small');oi2.style.cssText='color:#7a0a10;font-weight:600';oi2.textContent=[x.lcid,x.industry?'🏷️ '+x.industry:''].filter(Boolean).join(' · ');bd.appendChild(oi2)}
       var mob=fmtMob(x.mobile);if(mob){var m=document.createElement('small');m.textContent='+91 '+mob;m.style.color='#333';m.style.fontWeight='600';bd.appendChild(m)}
       var ac=document.createElement('div');ac.className='lcsv-a';
       if(x.slug){var ob=document.createElement('button');ob.type='button';ob.className='p';ob.innerHTML=SV.open+'<span></span>';ob.querySelector('span').textContent=L('कार्ड खोलें','Open card');
