@@ -233,25 +233,6 @@
       document.body.appendChild(o);
     });
   }
-  /* template chooser overlay: the old editor's Template tab (tab=tpl) inside a full-screen frame */
-  function openTplPicker(designId) {
-    var ov = document.createElement('div');
-    ov.id = 'lc-tplov';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:10000;background:#fff;display:flex;flex-direction:column';
-    var hd = document.createElement('div');
-    hd.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #eee;font-weight:700';
-    hd.appendChild(document.createElement('span')).textContent = '🎨 टेम्पलेट चुनें';
-    var x = document.createElement('button');
-    x.type = 'button'; x.textContent = '✕ बंद';
-    x.style.cssText = 'border:0;background:#f3f3f3;padding:6px 12px;border-radius:8px;font-size:14px';
-    x.onclick = function () { ov.remove(); };
-    hd.appendChild(x); ov.appendChild(hd);
-    var fr = document.createElement('iframe');
-    fr.src = '/studio/editor/?old=1&tab=tpl&id=' + encodeURIComponent(designId);
-    fr.style.cssText = 'flex:1;border:0;width:100%';
-    ov.appendChild(fr);
-    document.body.appendChild(ov);
-  }
   async function open(sb, id, o) {
     o = o || {};
     var q = await sb.from('studio_designs').select('id,user_id,product_type,title,status,slug,content_json,template_id').eq('id', id).single();
@@ -645,10 +626,7 @@
     var msg = el('div', 'max-width:560px;margin:0 auto 6px;font-size:13.5px;font-weight:700;color:#b00020;text-align:center');
     var SVT = o.isNew ? '🚀 सेव करें और कार्ड लाइव करें' : '✅ सेव करें';
     var sv = btn('display:block;width:100%;max-width:560px;margin:0 auto;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,#16a34a,#0f7a37)', SVT);
-    /* 31 Dec: template/design badalne ka button Save ke ठीक upar (purana editor ka Template tab, overlay me) */
-    var tplB = btn('display:block;width:100%;max-width:560px;margin:0 auto 8px;border:1.5px solid #d4141c;border-radius:14px;padding:12px;font-weight:800;font-size:15px;color:#7a0a10;background:#fff', T('🎨 टेम्पलेट / डिज़ाइन बदलें'));
-    tplB.onclick = function () { openTplPicker(id); };
-    bar.appendChild(msg); bar.appendChild(tplB); bar.appendChild(sv); ov.appendChild(bar);
+    bar.appendChild(msg); bar.appendChild(sv); ov.appendChild(bar);
     /* 24 Dec 2026 (John: draft saved, then editing broke / jumped to home): the phone's back now closes this editor (asks first if
        something is unsaved) instead of leaving the page; closing the editor takes its own history step back. */
     var QP = false; try { history.pushState({ qe: 1 }, ''); QP = true; } catch (e) { }
