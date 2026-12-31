@@ -435,6 +435,7 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 <button type="button" id="delacc" hidden style="margin-top:10px;width:100%;min-height:0;padding:8px;background:none;color:#888;border:0;font-size:13px;text-decoration:underline">🗑️ मेरा खाता हटाएँ (Delete my account)</button>
 </div>
 
+<div class="card" id="c-biz" style="padding:0;overflow:hidden;border:0"><a href="/studio/directory/" style="display:flex;align-items:center;gap:14px;padding:18px 18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0f766e,#14b8a6);border-radius:16px"><span style="font-size:40px;line-height:1">📒</span><span style="flex:1;min-width:0"><b style="display:block;font-size:20px;line-height:1.25">बिज़नेस डायरेक्टरी</b><span style="display:block;font-size:14px;line-height:1.45;opacity:.95;margin-top:3px">अपने आसपास के बिज़नेस खोजें</span></span><span style="font-size:24px">›</span></a></div>
 <div class="wrap" style="padding:0 0 10px;text-align:center"><a href="/dyname/" style="display:inline-block;font-size:13px;color:var(--wine);font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 14px">✨ LiveCard क्या है? →</a>
 
 <div class="k" style="margin:10px 0 0;font-size:11px;line-height:1.8"><a href="/dyname/privacy/">Privacy</a> · <a href="/dyname/terms/">Terms</a> · <a href="/dyname/disclaimer/">Disclaimer</a> · <a href="/dyname/refund/">Refund</a></div></div>
@@ -2252,7 +2253,7 @@ function setTab(t,nopush){try{window.__lcTab=t;setTimeout(function(){window.lcLi
   if(t==='dir'){var cd=$('c-dir');if(!cd.firstChild){var fr=document.createElement('iframe');fr.src='/studio/channel/?embed=1';fr.style.cssText='width:100%;height:calc(100vh - 150px);height:calc(100dvh - 150px);border:0;display:block';cd.appendChild(fr)}}
   TABMAP.forEach(function(x){x[0].classList.toggle('tab-h',x[1]!==t)});
   /* 31 Dec: reseller tile (added by lc-reseller.js, not in TABMAP) must show on home only */
-  ['lc-rs-tile','lc-ord-tile'].forEach(function(id){var tl=document.getElementById(id);if(tl)tl.classList.toggle('tab-h',t!=='home')});
+  ['lc-rs-tile','lc-ord-tile','c-biz'].forEach(function(id){var tl=document.getElementById(id);if(tl)tl.classList.toggle('tab-h',t!=='home')});
   document.body.setAttribute('data-tab',t);if(t==='me'){try{shopShow()}catch(e){}try{sb.rpc('studio_is_admin').then(function(r){if(r&&r.data===true){var b=document.getElementById('pf-lcins');if(b){b.style.display='none'}}})}catch(e){}}
   document.querySelectorAll('#tabbar button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});
   try{if(nopush||CURT===null)history.replaceState({tab:t},'','#'+t);else if(CURT!==t)history.pushState({tab:t},'','#'+t)}catch(e){}CURT=t;window.scrollTo(0,0);if(t==='disc')setTimeout(function(){discFill();if(!$('dres').childNodes.length)discGo(false)},30)}
