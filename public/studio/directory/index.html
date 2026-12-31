@@ -172,6 +172,7 @@ async function openListing(){
 }
 $('lmb').onclick=function(){openListing()};
 $('lmbox').onclick=function(e){if(e.target===$('lmbox'))lmClose()};
+if(/[?&]manage=1/.test(location.search))setTimeout(openListing,300);
 
 init();
 })();
