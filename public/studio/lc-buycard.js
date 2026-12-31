@@ -25,6 +25,8 @@
   try { if (navigator.webdriver) return; } catch (e) { }
   var B = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
   var SK = 'lc_buy_shown', PREVIEW = /[?&]lcbuy=1/.test(location.search);
+  /* 31 Dec: prices and on/off come from admin (lc_popup_cfg). Fallback = old prices if the read fails. */
+  var CFG = { pvc: 899, nfc: 1199, enabled: true }, CFG_DONE = false;
   function inApp() { try { return !!window.ViNative || /; wv\)/.test(navigator.userAgent) } catch (e) { return false } }
   function sess() { try { var j = JSON.parse(localStorage.getItem('spywell-studio-auth') || 'null'); if (j && j.currentSession) j = j.currentSession; return j && j.access_token ? j : null } catch (e) { return null } }
   async function rpc(fn, args) {
@@ -63,7 +65,7 @@
     ['💳 मज़बूत प्रीमियम PVC कार्ड, LiveCard डिज़ाइन', '🔳 कार्ड का अपना QR, स्कैन करते ही आपका LiveCard', '📶 NFC कार्ड: फ़ोन से छुआते ही कार्ड खुलेगा', '🏷️ 5 QR स्टिकर, टेबल स्टैंड और दीवार स्टिकर साथ में'].forEach(function (t) { ul.appendChild(el('div', '', t)) });
     b.appendChild(ul);
     var pr = el('div', 'display:flex;gap:10px;margin:12px 0 14px');
-    [['PVC कार्ड', '₹899'], ['NFC कार्ड', '₹1199']].forEach(function (p) {
+    [['PVC कार्ड', '₹' + CFG.pvc], ['NFC कार्ड', '₹' + CFG.nfc]].forEach(function (p) {
       var d = el('div', 'flex:1;border:1.5px solid #f0c4c6;background:#fff5f5;border-radius:14px;padding:8px 6px;text-align:center');
       d.appendChild(el('div', 'font-size:13px;font-weight:700;color:#6e0d12', p[0]));
       d.appendChild(el('div', 'font-size:22px;font-weight:800;color:#161616', p[1]));
@@ -106,6 +108,8 @@
   async function check() {
     if (shown() || blocked()) return 'wait';
     if (!sess()) return 'nosess';
+    if (!CFG_DONE) { CFG_DONE = true; try { var cf = await rpc('lc_popup_cfg_get'); if (cf) CFG = { pvc: cf.pvc, nfc: cf.nfc, enabled: cf.enabled !== false } } catch (e) { } }
+    if (!CFG.enabled) return 'off';
     var st = null; try { st = await rpc('lc_share_status') } catch (e) { return 'err' }
     if (!st) return 'nosess';
     if (st.exempt) { mark(); return 'paid' }          // plan or PVC/NFC card: never

@@ -53,6 +53,7 @@ function dt(x){return x?new Date(x).toLocaleDateString((window.spLoc?spLoc():'hi
   var QG=h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px'});MB.appendChild(QG);
   function qt(ic,t,bg,fn){var lk=typeof fn==='string',d=h(lk?'a':'div',{style:'cursor:pointer;border-radius:12px;padding:10px;color:#fff;display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none;font-weight:800;font-size:13.5px;line-height:1.25;background:linear-gradient(135deg,'+bg+')'},[h('span',{text:ic,style:'font-size:20px;flex:none'}),h('span',{text:t,style:'flex:1;min-width:0'})]);if(lk)d.href=fn;else d.onclick=fn;QG.appendChild(d);return d}
   function grpOpen(re){var q=[].filter.call(document.querySelectorAll('.gh'),function(x){return re.test(x.textContent)})[0];if(!q)return null;try{var MM=window.__admM,gq=MM&&MM.groupOf(q);if(gq)MM.open(gq)}catch(e){}if(q.nextElementSibling&&q.nextElementSibling.hidden)q.click();return q}
+  var pcTop=document.createElement('div');MB.appendChild(pcTop);popupTile(pcTop).catch(function(){});
   var aiTop=h('div');MB.appendChild(aiTop);aiTile(aiTop).then(function(){if(aiTop.dataset.low==='1')ALR.appendChild(aiTop)}).catch(function(){});var hpTop=h('div');MB.appendChild(hpTop);helpTile(hpTop);var stTop=h('div');MB.appendChild(stTop);storeTile(stTop);
   qt('💳','Smart Card ऑर्डर (QR / NFC)','#0f172a,#1d4ed8','/studio/smartorders/');
   qt('🏭','प्रिंटर वेंडर (PVC/NFC छपाई ऑर्डर)','#7a0a10,#b91c1c','/studio/printers/');
@@ -930,6 +931,20 @@ async function helpTile(box){var r=await sb.rpc('studio_admin_help_stats');box.t
   var sw=h('button',{type:'button',text:on?'बंद करें':'चालू करें',style:'flex:none;width:auto;margin:0;min-height:0;padding:10px 14px;border:0;border-radius:12px;font-weight:800;color:#fff;background:'+(on?'#b00020':'#16a34a')});
   sw.onclick=async function(){sw.disabled=true;var e=await sb.rpc('studio_admin_set_help',{p_on:!on});if(e.error){sw.disabled=false;sw.textContent='नहीं हुआ';return}helpTile(box)};
   c.appendChild(t);c.appendChild(sw);box.appendChild(c)}
+/* 31 Dec: card-buy popup ki kimat aur on/off (lc_popup_cfg; app ka popup yahi se padhta hai) */
+async function popupTile(box){
+  var r=await sb.rpc('lc_popup_cfg_get');if(r.error||!r.data)return;
+  var c=r.data;
+  var w=document.createElement('div');w.style.cssText='background:#fff;border:1px solid #eee;border-radius:14px;padding:14px;margin:10px 0';
+  var t=document.createElement('div');t.style.cssText='font-weight:800;font-size:16px;margin-bottom:8px';t.textContent='💳 कार्ड खरीदने वाला popup';w.appendChild(t);
+  function inp(lbl,val){var l=document.createElement('label');l.style.cssText='display:block;font-size:13px;font-weight:700;margin:6px 0';l.textContent=lbl;var i=document.createElement('input');i.type='number';i.min='0';i.value=val;i.style.cssText='display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;border-radius:10px;font-size:15px;margin-top:4px';l.appendChild(i);w.appendChild(l);return i}
+  var ip=inp('PVC कार्ड की कीमत (₹)',c.pvc), inn=inp('NFC कार्ड की कीमत (₹)',c.nfc);
+  var lt=document.createElement('label');lt.style.cssText='display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:10px 0';var ck=document.createElement('input');ck.type='checkbox';ck.checked=c.enabled!==false;lt.appendChild(ck);lt.appendChild(document.createTextNode('Popup चालू रखें (ऐप में दिखेगा)'));w.appendChild(lt);
+  var msg=document.createElement('div');msg.style.cssText='font-size:13px;margin:6px 0;min-height:16px;color:#0f7a37';w.appendChild(msg);
+  var sv=document.createElement('button');sv.type='button';sv.textContent='सेव करें';sv.style.cssText='width:100%;padding:12px;border:0;border-radius:12px;background:#d4141c;color:#fff;font-weight:800;font-size:15px';
+  sv.onclick=async function(){var p=parseInt(ip.value,10),q=parseInt(inn.value,10);if(isNaN(p)||isNaN(q)||p<0||q<0){msg.style.color='#b00020';msg.textContent='कीमत सही भरें';return}sv.disabled=true;var s=await sb.rpc('lc_popup_cfg_set',{p_pvc:p,p_nfc:q,p_enabled:ck.checked});sv.disabled=false;if(s.error){msg.style.color='#b00020';msg.textContent='सेव नहीं हुआ';return}msg.style.color='#0f7a37';msg.textContent='✅ सेव हो गया';};
+  w.appendChild(sv);box.appendChild(w);
+}
 async function aiTile(box){
   var r=await sb.rpc('studio_admin_ai_cost');box.textContent='';if(r.error||!r.data)return;
   var x=r.data,rem=x.remaining_usd,low=rem!=null&&Number(rem)<=Number(x.low_usd),empty=rem==null;box.dataset.low=low?'1':'';
