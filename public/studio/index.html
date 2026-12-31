@@ -288,6 +288,7 @@ paint(true);setTimeout(load,1600)})()</script><a id="pf-soc" hidden href="/studi
 <button type="button" id="pf-cancel" class="alt" style="width:100%;margin-top:8px">रद्द करें</button>
 </div>
 <div class="ok" id="pf-ok2"></div>
+<button type="button" id="delacc" style="margin-top:14px;width:100%;min-height:0;padding:8px;background:none;color:#888;border:0;font-size:13px;text-decoration:underline">🗑️ मेरा खाता हटाएँ (Delete my account)</button>
 </form>
 <div id="c-hello"><div style="flex:1;min-width:0;position:relative;z-index:2"><b><span class="hw">👋</span> Welcome<span id="hl-n"></span></b><small>Your Identity. Your Digital Card.</small></div><button type="button" id="hl-ref" hidden style="position:relative;z-index:2;display:block;flex:none;width:auto;text-align:center;margin:0;padding:8px 12px;min-height:0;border:0;border-radius:12px;background:#fff;color:#7a0a10;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.25)">रेफ़र करें, कमाएँ</button><i style="right:16px;top:10px">✨</i><i style="right:52px;top:34px;animation-delay:.7s;font-size:12px">✨</i><i style="right:24px;bottom:8px;animation-delay:1.3s;font-size:13px">⭐</i></div>
 <div class="c-tiles2" id="c-tiles2">
@@ -432,7 +433,6 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 
 </div></div>
 <button type="button" id="out" hidden style="margin-top:4px;width:100%;background:#fff;color:#b3261e;border:1.5px solid #b3261e">🚪 लॉगआउट</button>
-<button type="button" id="delacc" hidden style="margin-top:10px;width:100%;min-height:0;padding:8px;background:none;color:#888;border:0;font-size:13px;text-decoration:underline">🗑️ मेरा खाता हटाएँ (Delete my account)</button>
 </div>
 
 <div class="card" id="c-biz" style="padding:0;overflow:hidden;border:0"><a href="/studio/directory/" style="display:flex;align-items:center;gap:14px;padding:18px 18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0f766e,#14b8a6);border-radius:16px"><span style="font-size:40px;line-height:1">📒</span><span style="flex:1;min-width:0"><b style="display:block;font-size:20px;line-height:1.25">बिज़नेस डायरेक्टरी</b><span style="display:block;font-size:14px;line-height:1.45;opacity:.95;margin-top:3px">अपने आसपास के बिज़नेस खोजें</span></span><span style="font-size:24px">›</span></a></div>
@@ -447,7 +447,7 @@ var b=document.createElement('a');b.textContent=a[4]?'⬇️ APK':'देखे�
 var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
 var $=function(i){return document.getElementById(i)};
 var VIEWS=['load','login','reg','mob','otp','forgot','newpw','dash'];
-function show(v){VIEWS.forEach(function(x){$('v-'+x).hidden=x!==v});$('out').hidden=v!=='dash';if($('delacc'))$('delacc').hidden=v!=='dash';var tb=$('tabbar');if(tb)tb.hidden=v!=='dash';var ibb=$('ib');if(ibb&&v!=='dash')ibb.hidden=true}
+function show(v){VIEWS.forEach(function(x){$('v-'+x).hidden=x!==v});$('out').hidden=v!=='dash';var tb=$('tabbar');if(tb)tb.hidden=v!=='dash';var ibb=$('ib');if(ibb&&v!=='dash')ibb.hidden=true}
 var HEALING=0,HTRY=0;
 function heal(){try{var dv=$('v-dash');if(!dv||dv.hidden)return;var tb=$('tabbar');if(tb&&tb.hidden)tb.hidden=false;
   if(!document.querySelector('#v-dash .tab-h')&&typeof setTab==='function'){setTab(location.hash.slice(1)||'home',true)}
