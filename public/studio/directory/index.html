@@ -22,7 +22,7 @@
 .sp .lk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sp .lk a{flex:none;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #d4141c;color:#d4141c;border-radius:99px;padding:6px 11px;background:#fff}.sp .lk a.p{background:#d4141c;color:#fff}.sp .lk a.g{background:#e7f8ee;border-color:#1ea952;color:#0b6b32}
 /*desk-v1*/@media(min-width:1000px){.w{max-width:900px}}</style></head><body>
 <div class="top" id="tp"><img src="/studio/vicard-icon.webp" alt=""><b>बिज़नेस डायरेक्टरी</b><a href="/studio/">← ऐप</a></div>
-<div class="w"><a href="mailto:admin@livecard.in?subject=List%20my%20business%20in%20Directory" style="display:block;text-align:center;background:#d4141c;color:#fff;border-radius:12px;padding:12px 6px;text-decoration:none;font-weight:700;margin-bottom:10px">📝 मेरा बिज़नेस लिस्ट करें</a></div>
+<div class="w"><button type="button" id="lmb" style="background:#d4141c;color:#fff;border:0;border-radius:12px;padding:12px 6px;font-weight:700;margin-bottom:10px">📝 मेरा बिज़नेस लिस्ट करें</button><div id="lmbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:flex-end;justify-content:center"><div id="lmsheet" style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;box-sizing:border-box"></div></div></div>
 <div class="w"><div id="bl" hidden style="background:linear-gradient(135deg,#fff4c2,#fff);border:1.5px solid #f0d98a;border-radius:14px;padding:12px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">🎯</span><div><b style="display:block">Buy Leads</b><span class="k">ग्राहकों की ज़रूरतें देखें, या अपनी ज़रूरत डालें</span></div></div><a href="/studio/leads/" target="_top" style="display:block;text-align:center;margin-top:10px;background:#d4141c;color:#fff;border-radius:10px;padding:11px 6px;text-decoration:none;font-weight:700">🎯 Buy Leads खोलें</a></div><div id="m" class="k" style="padding:30px 0;text-align:center">लोड हो रहा है…</div><div id="adm"></div><div id="bar" hidden>
 <div style="display:flex;gap:8px"><input id="q" type="search" placeholder="🔍 नाम, बिज़नेस, व्यवसाय या शहर से खोजें"><button id="fb" type="button" style="width:auto;flex:none;padding:11px 14px;font-weight:700;color:#b30e15">🎚 फ़िल्टर</button></div>
 <input type="hidden" id="ind"><input type="hidden" id="city">
@@ -119,6 +119,60 @@ async function init(){
   $('q').oninput=function(){clearTimeout(TM);TM=setTimeout(function(){go(false)},350)};$('fb').onclick=function(){$('fp').hidden=!$('fp').hidden;$('fb').style.background=$('fp').hidden?'#fff':'#fff1f0'};$('more').onclick=function(){go(true)};
   try{var lo=await sb.rpc('studio_lead_ok_me');$('bl').hidden=!(lo&&lo.data===true)}catch(e){}
   await loadSaved();await go(false);sponsored();admin()}
+var LMB_TXT='मैं सहमति देता/देती हूँ कि मेरा नाम, बिज़नेस, शहर, मोबाइल नंबर और कार्ड/मिनी वेबसाइट का लिंक बिज़नेस डायरेक्टरी में लॉगिन किए हुए यूज़र को दिखे और वे इसे सेव कर सकें। मैं इसे कभी भी हटा सकता/सकती हूँ।';
+function lmClose(){$('lmbox').style.display='none';go(false)}
+function lmSheet(){var b=$('lmbox');b.style.display='flex';var sh=$('lmsheet');sh.textContent='';var h=mk('div','','📒 बिज़नेस डायरेक्टरी');h.style.cssText='display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;margin-bottom:10px';var x=mk('button','','✕');x.type='button';x.style.cssText='width:auto;padding:4px 10px;background:#fff;border:1px solid #f0d6d4;color:#1a1212';x.onclick=lmClose;h.appendChild(x);sh.appendChild(h);return sh}
+async function lmCard(c,body){
+  body.textContent='';body.appendChild(mk('div','k','लोड हो रहा है…'));
+  var q=await sb.rpc('studio_dir_mine',{p_design:c.id});var m=q&&q.data;
+  body.textContent='';
+  if(!m){body.appendChild(mk('div','k','यह कार्ड अभी उपलब्ध नहीं है।'));return}
+  if(!m.open){body.appendChild(mk('div','k','डायरेक्टरी अभी चालू नहीं है। बाद में फिर कोशिश करें।'));return}
+  var msg=mk('div','k','');msg.style.cssText='margin-top:8px;font-weight:700';
+  if(m.listed){
+    body.appendChild(mk('div','','✓ आपका कार्ड डायरेक्टरी में लिस्टेड है और अभी दिख रहा है।'));
+    if(m.paid_until)body.appendChild(mk('div','k','वैधता: '+new Date(m.paid_until).toLocaleDateString('en-IN')));
+    var off=mk('button','alt','डायरेक्टरी से हटाएँ');off.type='button';off.style.marginTop='10px';
+    off.onclick=async function(){off.disabled=true;var d=await sb.rpc('studio_dir_set',{p_design:c.id,p_listed:false,p_city:''});var v=d&&d.data;
+      if(v&&v.ok){lmCard(c,body);return}
+      off.disabled=false;msg.textContent='हटाया नहीं गया, दोबारा कोशिश करें।'};
+    body.appendChild(off);body.appendChild(msg);
+  }else{
+    var lab=mk('label','');lab.style.cssText='display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:6px';
+    var cb=document.createElement('input');cb.type='checkbox';cb.style.cssText='width:auto;margin:3px 0 0;flex:none';lab.appendChild(cb);lab.appendChild(mk('span','',LMB_TXT));body.appendChild(lab);
+    var ci=document.createElement('input');ci.type='text';ci.maxLength=40;ci.placeholder='आपका शहर / कस्बा';ci.value=m.city||'';ci.style.marginTop='8px';
+    if(m.card_city){ci.readOnly=true;ci.style.background='#fff1f0'}
+    body.appendChild(ci);
+    body.appendChild(mk('div','k',m.card_city?'शहर कार्ड से लिया गया है ('+m.card_city+')। बदलना हो तो कार्ड में "शहर" बदलें।':'सही शहर लिखें। आप इसी शहर की डायरेक्टरी में दिखेंगे।'));
+    var ok=mk('button','','सहमति दें और डायरेक्टरी में लिस्ट करें');ok.type='button';ok.disabled=true;ok.style.marginTop='10px';
+    cb.onchange=function(){ok.disabled=!cb.checked};
+    ok.onclick=async function(){ok.disabled=true;var d=await sb.rpc('studio_dir_set',{p_design:c.id,p_listed:true,p_city:ci.value.trim()});var v=d&&d.data;
+      if(v&&v.ok){lmCard(c,body);return}
+      msg.textContent=v&&v.error==='city'?'पहले अपना शहर/कस्बा लिखें।':v&&v.error==='closed'?'डायरेक्टरी अभी चालू नहीं है।':'सेव नहीं हुआ, दोबारा कोशिश करें।';ok.disabled=!cb.checked};
+    body.appendChild(ok);body.appendChild(msg);
+  }
+}
+async function openListing(){
+  var sh=lmSheet();var msg=mk('div','k','लोड हो रहा है…');sh.appendChild(msg);
+  var u=await sb.auth.getUser();
+  if(!u.data||!u.data.user){msg.textContent='डायरेक्टरी में लिस्ट करने के लिए पहले लॉगिन करें।';var a=mk('a','','लॉगिन करने के लिए यहाँ जाएँ →');a.href='/studio/';a.style.cssText='display:block;font-weight:700;color:#d4141c;margin-top:8px';sh.appendChild(a);return}
+  var r=await sb.from('studio_designs').select('id,slug,content_json').eq('product_type','visiting').eq('status','published');
+  var cards=(r.data||[]).filter(function(c){return c.slug});
+  msg.remove();
+  if(!cards.length){sh.appendChild(mk('div','k','पहले अपना विज़िटिंग कार्ड बनाएँ और प्रकाशित करें, फिर यहाँ से लिस्ट करें।'));return}
+  var body=mk('div','');
+  if(cards.length>1){
+    var sel=document.createElement('select');sel.style.marginBottom='6px';
+    cards.forEach(function(c){var f=(c.content_json&&c.content_json.fields)||{};var o=document.createElement('option');o.value=c.id;o.textContent=(f.business||f.name||c.slug);sel.appendChild(o)});
+    sel.onchange=function(){lmCard(cards.filter(function(c){return c.id===sel.value})[0],body)};
+    sh.appendChild(sel);
+  }
+  sh.appendChild(body);
+  lmCard(cards[0],body);
+}
+$('lmb').onclick=function(){openListing()};
+$('lmbox').onclick=function(e){if(e.target===$('lmbox'))lmClose()};
+
 init();
 })();
 </script><script src="/studio/app-update.js?v=14" defer></script><script src="/studio/lc-mobgate.js?v=3" defer></script><script src="/studio/lc-share.js?v=15" defer></script>
