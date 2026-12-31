@@ -135,7 +135,7 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
   /* Dec 30 2026 (John): appointment request on the visiting card; owner accepts with a slot or denies with a reason */
   if(t==='visiting'&&!cs&&!(cj&&cj.demo===true)){try{
     var apK='lc_appt_'+s, apB=document.createElement('button');apB.id='lc-apbtn';apB.textContent='📅 अपॉइंटमेंट लें';
-    apB.setAttribute('style','display:block;margin:14px auto 4px;background:#111827;color:#fff;border:none;border-radius:999px;padding:12px 22px;font:700 15px system-ui,sans-serif;cursor:pointer');
+    apB.setAttribute('style','display:block;margin:14px auto 4px;background:linear-gradient(135deg,#d4141c,#ef3b34);color:#fff;border:none;border-radius:999px;padding:12px 22px;font:700 15px system-ui,sans-serif;cursor:pointer;animation:lcapbPulse 1.8s ease-in-out infinite');/* 31 Dec 2026 (John): appointment button animated aur red */var apSt=document.createElement('style');apSt.textContent='@keyframes lcapbPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,20,28,.55)}50%{transform:scale(1.05);box-shadow:0 0 0 12px rgba(212,20,28,0)}}';document.head.appendChild(apSt);
     function offerModal(tk,slot){
       var ov=document.createElement('div');ov.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px');
       var bx=document.createElement('div');bx.setAttribute('style','background:#fff;color:#202124;border-radius:16px;padding:20px 16px;max-width:360px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box');
