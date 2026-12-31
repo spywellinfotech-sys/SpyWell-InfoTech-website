@@ -183,7 +183,8 @@ var sb=window.supabase.createClient(B,K,{auth:{persistSession:false,autoRefreshT
       ov.appendChild(bx);document.body.appendChild(ov);
     };
     apB.onclick=openForm;
-    box.parentNode.insertBefore(apB,box.nextSibling);apStatus();
+    /* 31 Dec 2026 (John): appointment button card ke upar khali jagah me */
+    box.parentNode.insertBefore(apB,box);apStatus();
   }catch(e){}}
   /* Dec 18 2026 (John): physical PVC/NFC card buyers are premium users with a Verified tag on their card and mini website */
   if(t==='visiting'&&!cs){try{sb.rpc('lc_pub_verified',{p_slug:s}).then(function(r){if(!r||r.data!==true||document.getElementById('lc-vbadge'))return;
