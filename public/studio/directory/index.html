@@ -118,9 +118,10 @@ async function init(){
   var si=await sb.from('studio_industries').select('id,name_hi,name_en,sort').order('sort',{ascending:true});INDS=si.data||[];drawChips();
   $('q').oninput=function(){clearTimeout(TM);TM=setTimeout(function(){go(false)},350)};$('fb').onclick=function(){$('fp').hidden=!$('fp').hidden;$('fb').style.background=$('fp').hidden?'#fff':'#fff1f0'};$('more').onclick=function(){go(true)};
   try{var lo=await sb.rpc('studio_lead_ok_me');$('bl').hidden=!(lo&&lo.data===true)}catch(e){}
-  await loadSaved();await go(false);sponsored();admin()}
+  await loadSaved();await go(false);sponsored();admin();lmHideIfListed()}
 var LMB_TXT='मैं सहमति देता/देती हूँ कि मेरा नाम, बिज़नेस, शहर, मोबाइल नंबर और कार्ड/मिनी वेबसाइट का लिंक बिज़नेस डायरेक्टरी में लॉगिन किए हुए यूज़र को दिखे और वे इसे सेव कर सकें। मैं इसे कभी भी हटा सकता/सकती हूँ।';
-function lmClose(){$('lmbox').style.display='none';go(false)}
+function lmClose(){$('lmbox').style.display='none';$('lmb').style.display='';lmHideIfListed();go(false)}
+async function lmHideIfListed(){try{var u=await sb.auth.getUser();if(!u.data||!u.data.user)return;var r=await sb.from('studio_designs').select('id').eq('product_type','visiting').eq('status','published');var L=r.data||[];for(var i=0;i<L.length;i++){var m=await sb.rpc('studio_dir_mine',{p_design:L[i].id});if(m&&m.data&&m.data.listed){$('lmb').style.display='none';return}}}catch(e){}}
 function lmSheet(){var b=$('lmbox');b.style.display='flex';var sh=$('lmsheet');sh.textContent='';var h=mk('div','','📒 बिज़नेस डायरेक्टरी');h.style.cssText='display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;margin-bottom:10px';var x=mk('button','','✕');x.type='button';x.style.cssText='width:auto;padding:4px 10px;background:#fff;border:1px solid #f0d6d4;color:#1a1212';x.onclick=lmClose;h.appendChild(x);sh.appendChild(h);return sh}
 async function lmCard(c,body){
   body.textContent='';body.appendChild(mk('div','k','लोड हो रहा है…'));
