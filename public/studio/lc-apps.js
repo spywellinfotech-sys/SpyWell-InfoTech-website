@@ -12,22 +12,24 @@
     var t = setInterval(function () { if (!window.__sb) return; clearInterval(t); c = window.__sb; init(); }, 300);
   }
 
+  function note(m) { var h = document.getElementById('c-modapps'); if (h) { h.hidden = false; h.textContent = m; } }
+
   async function init() {
     try {
       var u = await c.auth.getUser();
       uid = u && u.data && u.data.user && u.data.user.id;
-      if (!uid) return;
+      if (!uid) { note('लॉगिन नहीं मिला। पहले livecard.in/studio/ पर लॉगिन करें।'); return; }
       /* testing phase: visible to admins only */
       var ad = await c.rpc('studio_is_admin');
       if (!ad || ad.data !== true) return;
       var ad = await c.rpc('studio_is_admin');
-      if (!ad || ad.data !== true) return; /* testing: admins only */
+      if (!ad || ad.data !== true) { note('यह अकाउंट admin नहीं है, इसलिए ऐप अभी नहीं दिख रहे।'); return; } /* testing: admins only */
       var host = document.getElementById('c-modapps');
       if (!host) return;
       window.__lcModHost = host; /* My Saved Cards overlay shows this card */
       await load();
       draw();
-    } catch (e) { }
+    } catch (e) { note('त्रुटि: ' + (e && e.message ? e.message : e)); }
   }
 
   async function load() {
