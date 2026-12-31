@@ -36,12 +36,12 @@ var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbB
 var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
 if(/[?&]embed=1/.test(location.search)){document.getElementById('tp').style.display='none'}
 function $(i){return document.getElementById(i)}function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-var INDS=[],MYC='';try{MYC=localStorage.getItem('dir_city')||''}catch(e){}
+var INDS=[],MYC='',ALLC=false;try{MYC=localStorage.getItem('dir_city')||''}catch(e){}
 function emo(n){return /दुकान|बिज़नेस|रिटेल|किराना|कपड़|जनरल/.test(n)?'🏪':/आईटी|सॉफ्टवेयर|वेब|कंप्यूटर/.test(n)?'💻':/सर्विस|मरम्मत|रिपेयर|मैकेनिक/.test(n)?'🔧':/फ्रीलांस|सलाहकार|कंसल्ट/.test(n)?'🧑‍💼':/शिक्षा|कोचिंग|स्कूल|ट्यूशन/.test(n)?'🎓':/स्वास्थ्य|डॉक्टर|अस्पताल|दवा|क्लिनिक/.test(n)?'🏥':/खाना|रेस्तरां|होटल|मिठाई|केटरिंग/.test(n)?'🍽':/ट्रांसपोर्ट|गाड़ी|वाहन|टैक्सी/.test(n)?'🚚':/निर्माण|बिल्डर|प्रॉपर्टी|इलेक्ट्रिक|प्लंबर/.test(n)?'🏗':'🏷'}
 function chip(t,on,fn){var b=mk('button','ch'+(on?' on':''),t);b.type='button';b.onclick=fn;return b}
-function pick(id,v){if(id==='city')setTimeout(function(){try{sponsored()}catch(e){}},0);$(id).value=v;if(id==='city'){try{if(v)localStorage.setItem('dir_city',v);MYC=v||MYC}catch(e){}}drawChips();go(false)}
+function pick(id,v){if(id==='city')setTimeout(function(){try{sponsored()}catch(e){}},0);$(id).value=v;if(id==='city'){ALLC=!v;try{if(v)localStorage.setItem('dir_city',v);MYC=v||MYC}catch(e){}}drawChips();go(false)}
 function drawChips(){var cc=$('cch'),ic=$('ich'),ac=$('act');cc.textContent='';ic.textContent='';ac.textContent='';
-  var cv=$('city').value,iv=$('ind').value,cl=CITIES.slice();if(MYC&&cl.indexOf(MYC)>0){cl.splice(cl.indexOf(MYC),1);cl.unshift(MYC)}
+  var cv=$('city').value||(MYC&&!ALLC?MYC:''),iv=$('ind').value,cl=CITIES.slice();if(MYC&&cl.indexOf(MYC)>0){cl.splice(cl.indexOf(MYC),1);cl.unshift(MYC)}
   cc.appendChild(chip('सभी',!cv,function(){pick('city','')}));cl.forEach(function(c){cc.appendChild(chip((c===MYC?'📍 ':'')+c,cv===c,function(){pick('city',c)}))});
   ic.appendChild(chip('सभी',!iv,function(){pick('ind','')}));INDS.forEach(function(o){ic.appendChild(chip(emo(o.name_hi)+' '+(o.name_en||o.name_hi),iv===o.id,function(){pick('ind',o.id)}))});
   if(cv){ac.appendChild(chip('📍 '+cv+' ✕',true,function(){pick('city','')}))}
@@ -50,7 +50,7 @@ var OFF=0,LIM=20,TOT=0,TM=null,ISADM=false,CITIES=[],SAVED={};
 async function loadSaved(){try{var u=await sb.auth.getUser();if(!u.data||!u.data.user)return;var r=await sb.from('studio_saved_cards').select('slug').eq('product_type','visiting');SAVED={};(r.data||[]).forEach(function(x){SAVED[x.slug]=1})}catch(e){}}
 async function go(more){
   if(!more){OFF=0;$('list').textContent=''}
-  var r=await sb.rpc('studio_dir_list',{p_q:$('q').value.trim(),p_ind:$('ind').value,p_city:$('city').value,p_off:OFF,p_lim:LIM});
+  var r=await sb.rpc('studio_dir_list',{p_q:$('q').value.trim(),p_ind:$('ind').value,p_city:$('city').value||(MYC&&!ALLC?MYC:''),p_off:OFF,p_lim:LIM});
   var d=r.data;
   if(r.error&&/permission|denied|401|403/i.test(String(r.error.message||r.error.code))){d={error:'login'}}
   if(d&&d.error==='login'){$('m').hidden=false;$('bar').hidden=true;$('more').hidden=true;$('m').textContent='';var lp=mk('div','','डायरेक्टरी देखने के लिए पहले लॉगिन करें।');lp.style.marginBottom='10px';var lb=mk('a','','🔐 लॉगिन करें');lb.href='/studio/';lb.style.cssText='display:inline-block;background:#d4141c;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600';$('m').appendChild(lp);$('m').appendChild(lb);return}
