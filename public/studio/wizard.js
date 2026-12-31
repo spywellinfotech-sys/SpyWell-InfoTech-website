@@ -43,6 +43,7 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
       }, function (e) { if (fin) return; fin = true; clearTimeout(g); bad(e && e.code); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
     });
   }
+  var IND_OPTS = [['','— चुनें —'],['retail','रिटेल / जनरल स्टोर'],['grocery','किराना / राशन'],['food','रेस्टोरेंट / खाना / कैटरिंग'],['sweets','मिठाई / बेकरी'],['clothing','कपड़े / गारमेंट्स'],['footwear','जूते-चप्पल'],['jewellery','ज्वेलरी / सुनार'],['electronics','इलेक्ट्रॉनिक्स / मोबाइल'],['electrical','इलेक्ट्रीशियन / बिजली'],['plumber','प्लंबर / सैनिटरी'],['carpenter','कारपेंटर / फर्नीचर'],['construction','निर्माण / ठेकेदार'],['hardware','हार्डवेयर / पेंट'],['realestate','प्रॉपर्टी / रियल एस्टेट'],['auto','ऑटो / गैराज / मैकेनिक'],['carrental','टैक्सी / कार रेंटल / ट्रैवल'],['transport','ट्रांसपोर्ट / लॉजिस्टिक्स'],['medical','डॉक्टर / क्लिनिक / अस्पताल'],['pharmacy','मेडिकल स्टोर / दवाई'],['lab','पैथोलॉजी / लैब'],['education','स्कूल / कोचिंग / ट्यूटर'],['legal','वकील / कानूनी'],['ca','सीए / अकाउंटिंग / टैक्स'],['finance','फाइनेंस / लोन / बीमा'],['it','आईटी / सॉफ्टवेयर / वेब'],['cctv','सीसीटीवी / सिक्योरिटी'],['marketing','मार्केटिंग / प्रिंटिंग / फ्लेक्स'],['photo','फोटोग्राफी / वीडियो'],['event','इवेंट / टेंट / डेकोरेशन'],['salon','सैलून / ब्यूटी पार्लर'],['fitness','जिम / फिटनेस / योग'],['agri','खेती / बीज / खाद'],['dairy','डेयरी / दूध'],['manufacture','मैन्युफैक्चरिंग / फैक्ट्री'],['recycling','रीसाइक्लिंग / कबाड़'],['hotel','होटल / गेस्ट हाउस'],['ngo','एनजीओ / सामाजिक / धार्मिक'],['govt','सरकारी / राजनीति'],['freelance','फ्रीलांसर / सलाहकार'],['other','अन्य']];
   function stepsFor(type, occ, R, site, quick) {
     var O = (R && R.OCCASIONS && R.OCCASIONS[occ]) || {}, L = O.labels || {}, hide = O.hide || [];
     if (type === 'invitation') {
@@ -61,6 +62,7 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
       { k: 'mobile', q: _t('आपका मोबाइल नंबर?'), h: _t('10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे'), t: 'tel', req: 1 },
       { k: 'business', q: _t('बिज़नेस का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', req: 1 },
       { k: 'designation', q: _t('आपका पद या काम?'), h: _t('जैसे: प्रोपराइटर, डॉक्टर, इलेक्ट्रीशियन'), t: 'text', req: 1 },
+      { k: 'industry', q: _t('आपकी इंडस्ट्री?'), h: _t('सूची से चुनें'), t: 'select', req: 1 },
       { k: 'dealsin', q: _t('आप किस चीज़ का काम करते हैं?'), h: _t('जैसे: CCTV, सॉफ़्टवेयर, कंप्यूटर'), t: 'text', req: 1 },
       { k: 'city', q: _t('आप किस शहर में हैं?'), h: _t('जैसे: सहारनपुर'), t: 'text', req: 1 },
       { k: 'address', q: _t('बिज़नेस / ऑफ़िस का पूरा पता?'), h: _t('गली, मोहल्ला, शहर'), t: 'area', req: 1 }
@@ -69,6 +71,7 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
       { k: 'name', q: _t('आपका नाम क्या है?'), h: _t('जैसे: विनीत कुमार'), t: 'text', req: 1 },
       { k: 'business', q: _t('बिज़नेस का नाम?'), h: _t('जैसे: श्री श्याम ट्रेडर्स'), t: 'text', skip: 1 },
       { k: 'designation', q: _t('आपका पद या काम?'), h: _t('जैसे: प्रोपराइटर, डॉक्टर, इलेक्ट्रीशियन'), t: 'text', skip: 1 },
+      { k: 'industry', q: _t('आपकी इंडस्ट्री?'), h: _t('सूची से चुनें'), t: 'select', req: 1 },
       { k: 'mobile', q: _t('आपका मोबाइल नंबर?'), h: _t('10 अंक — कॉल और WhatsApp बटन इसी से बनेंगे'), t: 'tel', req: 1 },
       { k: 'city', q: _t('आप किस शहर में हैं?'), h: _t('जैसे: सहारनपुर'), t: 'text', skip: 1 },
       { k: 'address', q: _t('बिज़नेस / ऑफ़िस का पूरा पता?'), h: _t('गली, मोहल्ला, शहर'), t: 'area', skip: 1 },
@@ -124,7 +127,7 @@ var _EN={"📍 मेरी लोकेशन से अपने-आप भर
 
     function ask() {
       var s = steps[i]; shell(s.q, s.h, i, steps.length);
-      var inp = s.t === 'area' ? el('textarea') : el('input'); if (s.t !== 'area') inp.type = s.t === 'tel' ? 'tel' : s.t === 'date' ? 'date' : 'text';
+      var inp = s.t === 'area' ? el('textarea') : s.t === 'select' ? el('select') : el('input'); if (s.t === 'select') { IND_OPTS.forEach(function (o) { var op = el('option', '', _t(o[1])); op.value = o[0]; inp.appendChild(op); }); } else if (s.t !== 'area') inp.type = s.t === 'tel' ? 'tel' : s.t === 'date' ? 'date' : 'text';
       if (s.t === 'tel') { inp.inputMode = 'numeric'; inp.maxLength = 10; }
       inp.placeholder = s.t === 'date' ? '' : (s.h || ''); inp.value = A.fields[s.k] || ''; box.appendChild(inp);
       var er = el('div', 'wz-er');

@@ -1,0 +1,136 @@
+/* Industry Lite Apps (phase 1): "मेरे बिज़नेस ऐप्स" card on studio home.
+   - Industries come from the user's visiting cards (content_json.fields.industry) and can be added/removed here.
+   - Modules are linked to industries (lc_industry_modules); the user installs/uninstalls them (lc_user_modules).
+   - Uninstalling only hides the module; no data is deleted. All rows are protected by RLS (auth.uid() = user_id). */
+(function () {
+  var c = null, uid = '', IND = [], MOD = [], IM = [], UI = [], UM = {};
+
+  function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function btn(txt, fn, style) { var b = el('button', '', txt); b.type = 'button'; b.onclick = fn; b.style.cssText = style || ''; return b; }
+
+  function start() {
+    var t = setInterval(function () { if (!window.__sb) return; clearInterval(t); c = window.__sb; init(); }, 300);
+  }
+
+  async function init() {
+    try {
+      var u = await c.auth.getUser();
+      uid = u && u.data && u.data.user && u.data.user.id;
+      if (!uid) return;
+      var host = document.getElementById('c-apps');
+      if (!host) return;
+      await load();
+      draw();
+    } catch (e) { }
+  }
+
+  async function load() {
+    var q = await Promise.all([
+      c.from('studio_industries').select('id,name_hi,sort').order('sort', { ascending: true }),
+      c.from('lc_user_industries').select('industry_id').eq('user_id', uid),
+      c.from('lc_industry_modules').select('industry_id,module_id'),
+      c.from('lc_modules').select('id,name_hi,description_hi,icon,open_url,sort').eq('status', 'live').order('sort', { ascending: true }),
+      c.from('lc_user_modules').select('module_id,enabled').eq('user_id', uid),
+      c.from('studio_designs').select('content_json').eq('user_id', uid).eq('product_type', 'visiting').limit(50)
+    ]);
+    IND = (q[0].data || []);
+    UI = (q[1].data || []).map(function (r) { return r.industry_id; });
+    IM = (q[2].data || []);
+    MOD = (q[3].data || []);
+    UM = {};
+    (q[4].data || []).forEach(function (r) { UM[r.module_id] = r.enabled; });
+
+    // Industries already chosen on the user's visiting cards are added automatically (once).
+    var fromCards = [];
+    (q[5].data || []).forEach(function (d) {
+      var f = d && d.content_json && d.content_json.fields && d.content_json.fields.industry;
+      if (f && IND.some(function (i) { return i.id === f; }) && UI.indexOf(f) < 0 && fromCards.indexOf(f) < 0) fromCards.push(f);
+    });
+    if (fromCards.length) {
+      await c.from('lc_user_industries').upsert(fromCards.map(function (id) { return { user_id: uid, industry_id: id }; }), { onConflict: 'user_id,industry_id' });
+      UI = UI.concat(fromCards);
+    }
+  }
+
+  function nameOf(id) { var x = IND.filter(function (i) { return i.id === id; })[0]; return x ? x.name_hi : id; }
+
+  function moduleIdsForUser() {
+    var ids = [];
+    IM.forEach(function (r) { if (UI.indexOf(r.industry_id) >= 0 && ids.indexOf(r.module_id) < 0) ids.push(r.module_id); });
+    return ids;
+  }
+
+  function draw() {
+    var host = document.getElementById('c-apps');
+    host.textContent = '';
+    host.hidden = false;
+    host.appendChild(el('b', '', '🧩 मेरे बिज़नेस ऐप्स'));
+    host.appendChild(el('div', 'k', 'आपकी इंडस्ट्री के हिसाब से काम के ऐप्स'));
+
+    // Industry chips
+    var chips = el('div', '');
+    chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:10px 0';
+    UI.forEach(function (id) {
+      var ch = el('span', '', nameOf(id) + ' ×');
+      ch.style.cssText = 'background:#fff1f1;color:#7a0a10;border:1px solid #f3c2c2;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer';
+      ch.onclick = async function () { await c.from('lc_user_industries').delete().eq('user_id', uid).eq('industry_id', id); UI = UI.filter(function (x) { return x !== id; }); draw(); };
+      chips.appendChild(ch);
+    });
+    host.appendChild(chips);
+
+    var sel = el('select');
+    sel.style.cssText = 'width:100%;padding:9px;border-radius:10px;border:1px solid #ddd;font-size:14px;margin-bottom:10px';
+    sel.appendChild(new Option('+ इंडस्ट्री जोड़ें', ''));
+    IND.forEach(function (i) { if (UI.indexOf(i.id) < 0) sel.appendChild(new Option(i.name_hi, i.id)); });
+    sel.onchange = async function () {
+      var id = sel.value; if (!id) return;
+      await c.from('lc_user_industries').upsert({ user_id: uid, industry_id: id }, { onConflict: 'user_id,industry_id' });
+      UI.push(id); await load(); draw();
+    };
+    host.appendChild(sel);
+
+    if (!UI.length) { host.appendChild(el('div', 'k', 'ऊपर से अपनी इंडस्ट्री चुनें, उसके ऐप्स यहाँ दिखेंगे।')); return; }
+
+    var ids = moduleIdsForUser();
+    var mine = MOD.filter(function (m) { return ids.indexOf(m.id) >= 0 && UM[m.id] === true; });
+    var more = MOD.filter(function (m) { return ids.indexOf(m.id) >= 0 && UM[m.id] !== true; });
+
+    host.appendChild(el('div', 'k', 'मेरे इंस्टॉल ऐप्स'));
+    if (!mine.length) host.appendChild(el('div', 'k', 'अभी कोई ऐप इंस्टॉल नहीं है। नीचे से जोड़ें।'));
+    mine.forEach(function (m) { host.appendChild(row(m, true)); });
+
+    if (more.length) {
+      host.appendChild(el('div', 'k', 'सुझाए गए ऐप्स'));
+      more.forEach(function (m) { host.appendChild(row(m, false)); });
+    }
+  }
+
+  function row(m, installed) {
+    var r = el('div', '');
+    r.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #eee;border-radius:12px;margin:6px 0';
+    var ic = el('div', '', m.icon || '🧩'); ic.style.cssText = 'font-size:24px;flex:none';
+    var mid = el('div', ''); mid.style.cssText = 'flex:1;min-width:0';
+    mid.appendChild(el('b', '', m.name_hi));
+    mid.appendChild(el('div', 'k', m.description_hi || ''));
+    r.appendChild(ic); r.appendChild(mid);
+    if (installed) {
+      if (m.open_url) {
+        var a = el('a', '', 'खोलें →'); a.href = m.open_url;
+        a.style.cssText = 'flex:none;background:#d4141c;color:#fff;border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;text-decoration:none';
+        r.appendChild(a);
+      }
+      r.appendChild(btn('हटाएँ', async function () {
+        await c.from('lc_user_modules').update({ enabled: false }).eq('user_id', uid).eq('module_id', m.id);
+        UM[m.id] = false; draw();
+      }, 'flex:none;background:#fff;color:#555;border:1px solid #ccc;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer'));
+    } else {
+      r.appendChild(btn('+ जोड़ें', async function () {
+        await c.from('lc_user_modules').upsert({ user_id: uid, module_id: m.id, enabled: true }, { onConflict: 'user_id,module_id' });
+        UM[m.id] = true; draw();
+      }, 'flex:none;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer'));
+    }
+    return r;
+  }
+
+  start();
+})();
