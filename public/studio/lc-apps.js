@@ -20,6 +20,8 @@
       /* testing phase: visible to admins only */
       var ad = await c.rpc('studio_is_admin');
       if (!ad || ad.data !== true) return;
+      var ad = await c.rpc('studio_is_admin');
+      if (!ad || ad.data !== true) return; /* testing: admins only */
       var host = document.getElementById('c-modapps');
       if (!host) return;
       window.__lcModHost = host; /* My Saved Cards overlay shows this card */
