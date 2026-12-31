@@ -1185,6 +1185,8 @@ async function dup(id,btn){btn.disabled=true;
 async function del(id,btn){btn.disabled=true;var r=await sb.from('studio_designs').delete().eq('id',id);armed='';if(r.error){btn.textContent='नहीं मिटा'}loadList()}
 var OCCSEL='';
 function pickOcc(){
+  /* 31 Dec: naya card ka form Home tab par khule, Menu me nahi */
+  try{if(typeof setTab==='function')setTab('home',true)}catch(e){}
   $('c-new').hidden=true;$('c-pick').hidden=false;$('pk-err').textContent='';$('pk-title').textContent='कौन सा इनविटेशन कार्ड बनाना है?';
   var g=$('pk-grid');g.textContent='';var O=R.OCCASIONS;
   Object.keys(O).forEach(function(k){
@@ -2241,7 +2243,7 @@ var TABMAP=null;
 var CURT=null;var H0=location.hash,ADMR=0;
 function setTab(t,nopush){try{window.__lcTab=t;setTimeout(function(){window.lcLivePing&&lcLivePing()},300)}catch(e){}
   if(!TABMAP){var dc=$('v-dash').children;TABMAP=[];
-    var items=[[$('d-name').closest('.card'),'me'],[$('c-hello'),'home'],[$('c-dp'),'home'],[$('c-rf'),'home'],[$('c-tt'),'home'],[$('c-neta'),'home'],[$('c-plan'),'home'],[$('c-welcome'),'home'],[$('c-qa'),'home'],[$('c-my'),'home'],[$('c-plans'),'me'],[$('c-ref'),'home'],[$('c-lb'),'me'],[$('c-inv'),'home'],[$('c-insall'),'me'],[$('c-corp'),'me'],[$('c-info'),'home'],[$('c-trial'),'home'],[$('c-sendaddr'),'home'],[$('c-addr'),'home'],[$('c-addr2'),'home'],[$('c-greet'),'home'],[$('c-bill'),'home'],[$('c-fn'),'home'],[$('c-loc'),'home'],[$('c-enq'),'home'],[$('c-uns'),'home'],[$('c-bc'),'saved'],[$('c-chat'),'home'],[$('c-note'),'me'],[$('c-new'),'me'],[$('c-pick'),'me'],[$('c-disc'),'disc'],[$('c-dir'),'dir'],[$('c-adm'),'adm'],[$('c-saved'),'saved'],[$('d-list')&&$('d-list').parentNode,'none'],[$('d-act')&&$('d-act').parentNode,'none'],[$('c-sub'),'me'],[$('v-prof'),'me'],[$('c-apps'),'me'],[$('c-sup'),'me'],[$('out'),'me']];
+    var items=[[$('d-name').closest('.card'),'me'],[$('c-hello'),'home'],[$('c-dp'),'home'],[$('c-rf'),'home'],[$('c-tt'),'home'],[$('c-neta'),'home'],[$('c-plan'),'home'],[$('c-welcome'),'home'],[$('c-qa'),'home'],[$('c-my'),'home'],[$('c-plans'),'me'],[$('c-ref'),'home'],[$('c-lb'),'me'],[$('c-inv'),'home'],[$('c-insall'),'me'],[$('c-corp'),'me'],[$('c-info'),'home'],[$('c-trial'),'home'],[$('c-sendaddr'),'home'],[$('c-addr'),'home'],[$('c-addr2'),'home'],[$('c-greet'),'home'],[$('c-bill'),'home'],[$('c-fn'),'home'],[$('c-loc'),'home'],[$('c-enq'),'home'],[$('c-uns'),'home'],[$('c-bc'),'saved'],[$('c-chat'),'home'],[$('c-note'),'me'],[$('c-new'),'home'],[$('c-pick'),'home'],[$('c-disc'),'disc'],[$('c-dir'),'dir'],[$('c-adm'),'adm'],[$('c-saved'),'saved'],[$('d-list')&&$('d-list').parentNode,'none'],[$('d-act')&&$('d-act').parentNode,'none'],[$('c-sub'),'me'],[$('v-prof'),'me'],[$('c-apps'),'me'],[$('c-sup'),'me'],[$('out'),'me']];
     items.forEach(function(x){if(x[0])TABMAP.push(x)})}
   if(t==='disc')t=$('tb-dir').hidden?'home':'dir';try{if(t==='saved'&&document.body.classList.contains('crm-off')&&!localStorage.getItem('sp_pending_save'))t='home'}catch(e){}if(['home','dir','saved','me','adm'].indexOf(t)<0||(t==='dir'&&$('tb-dir').hidden)||(t==='adm'&&$('tb-adm').hidden))t='home';
   if(t==='adm'){var ca=$('c-adm');if(!ca.firstChild){var fa=document.createElement('iframe');fa.src='/studio/admin/?embed=1&t='+Date.now();fa.id='adm-fr';fa.scrolling='no';fa.style.cssText='width:100%;height:900px;border:0;display:block';ca.appendChild(fa)}}
