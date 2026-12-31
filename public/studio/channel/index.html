@@ -93,7 +93,7 @@ async function ownerUI(){
   var d=r.data;
   var c=document.createElement('div');c.className='card';
   var h=document.createElement('div');h.style.fontWeight='800';h.textContent='👥 आपके फ़ॉलोअर ('+d.count+')';c.appendChild(h);
-  (d.followers||[]).forEach(function(f){var row=document.createElement('div');row.className='fl';row.innerHTML='<span>'+esc(f.name)+'</span><span class="k">'+esc(fmt(f.joined_at))+'</span>';c.appendChild(row)});
+  (d.followers||[]).forEach(function(f){var row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 0;border-bottom:1px solid #f1e6e4;font-size:13px';var nm=document.createElement('b');nm.textContent=f.name||'सदस्य';row.appendChild(nm);if(f.lcid){var id=document.createElement('span');id.className='k';id.style.cssText='font-family:monospace;font-size:12px';id.textContent=f.lcid;row.appendChild(id)}(f.cards||[]).forEach(function(k){var a=document.createElement('a');a.href='/web/'+encodeURIComponent(k.slug);a.target='_blank';a.rel='noopener';a.textContent='🪪 '+(k.title||k.slug);a.style.cssText='font-size:12px;background:#fff1f0;color:#d4141c;border-radius:10px;padding:2px 8px;text-decoration:none';row.appendChild(a)});var dt=document.createElement('span');dt.className='k';dt.style.cssText='margin-left:auto;font-size:11px';dt.textContent=fmt(f.joined_at);row.appendChild(dt);c.appendChild(row)});
   if(!(d.followers||[]).length){var e=document.createElement('div');e.className='k';e.textContent='अभी कोई फ़ॉलोअर नहीं है।';c.appendChild(e)}
   owner.appendChild(c);
 }
