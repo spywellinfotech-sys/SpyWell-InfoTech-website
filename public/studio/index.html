@@ -2485,12 +2485,13 @@ function fnGrow(g,pre,badge){var r1=mk('div','pl-r'),d=mk('div','');var tt=mk('b
   if(g.items.length>1&&g.place)d.appendChild(mk('div','','📍 '+g.place));r1.appendChild(d);
   if(g.place){var a=mk('a','','📍 मैप');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g.place);a.target='_blank';a.rel='noopener';r1.appendChild(a)}return r1}
 async function planTile(){
-  var box=$('c-plan');if(!box)return;
+  var box=$('c-plan');if(!box)return;var RUN=(planTile.run=(planTile.run||0)+1);
   try{
     var now=new Date(),td=fnYmd(now),W=(window.I18N&&I18N.lang==='hi')?['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],M=(window.I18N&&I18N.lang==='hi')?['जन','फ़र','मार्च','अप्रै','मई','जून','जुला','अग','सित','अक्टू','नव','दिस']:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     var fnT=(FN||[]).filter(function(e){return e.fdate===td}),fnN=(FN||[]).filter(function(e){return fnDiff(e.fdate)===1}),fnF=(FN||[]).filter(function(e){return fnDiff(e.fdate)>1});
     var sod=new Date(now.getFullYear(),now.getMonth(),now.getDate()),eod=new Date(sod.getTime()+864e5-1000);var fa=[];
     try{var r=await sb.from('studio_followups').select('id,name,mobile,due_at,note').eq('status','open').eq('kind','task').order('due_at',{ascending:true}).limit(150);if(r&&!r.error)fa=r.data||[]}catch(e){}
+    if(RUN!==planTile.run)return;
     var fu=fa.filter(function(x){return new Date(x.due_at)<=eod}),ff=fa.filter(function(x){return new Date(x.due_at)>eod});
     var cfn=$('c-fn');if(cfn&&box.contains(cfn))box.parentNode.insertBefore(cfn,box.nextSibling);
     box.textContent='';
@@ -2506,7 +2507,7 @@ async function planTile(){
     /* 31 Dec: aaj ki appointments (visiting cards ki) bhi aaj ke plan me */
     try{var vcs=(LIST||[]).filter(function(x){return x.product_type==='visiting'&&x.id}).slice(0,8);
       var ars=await Promise.all(vcs.map(function(x){return sb.rpc('card_appt_owner_list',{p_card:x.id}).then(function(r){var d=r&&r.data;return {c:x,a:Array.isArray(d)?d:[]}},function(){return {c:x,a:[]}})}));
-      var apT=[];ars.forEach(function(g){g.a.forEach(function(a){var raw=(a.status==='ACCEPTED'||a.status==='OFFERED')?a.slot_at:(a.status==='REQUESTED'?a.preferred_at:null);if(!raw)return;var when=new Date(raw);if(fnYmd(when)===td)apT.push({a:a,when:when})})});
+      if(RUN!==planTile.run)return;var apT=[];ars.forEach(function(g){g.a.forEach(function(a){var raw=(a.status==='ACCEPTED'||a.status==='OFFERED')?a.slot_at:(a.status==='REQUESTED'?a.preferred_at:null);if(!raw)return;var when=new Date(raw);if(fnYmd(when)===td)apT.push({a:a,when:when})})});
       apT.sort(function(p,q){return p.when-q.when}).forEach(function(z){n++;var r3=mk('div','pl-r'),d3=mk('div','');var st=z.a.status==='ACCEPTED'?'✅ पक्की':(z.a.status==='OFFERED'?'⏳ विज़िटर की पुष्टि बाकी':'🆕 नई रिक्वेस्ट, जवाब दें');
         d3.appendChild(mk('b','','📅 अपॉइंटमेंट · '+fnTm(z.when.toTimeString().slice(0,5))+' · '+(z.a.label||'मुलाकात')));d3.appendChild(mk('div','',(z.a.visitor_name||'विज़िटर')+' · '+st));r3.appendChild(d3);
         if(z.a.visitor_mobile){var a3=mk('a','','📞');a3.href='tel:+91'+String(z.a.visitor_mobile).replace(/\D/g,'').slice(-10);a3.setAttribute('aria-label','कॉल');r3.appendChild(a3)}box.appendChild(r3)})}catch(e){}
