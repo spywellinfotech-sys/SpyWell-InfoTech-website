@@ -247,7 +247,7 @@
     x.onclick = function () { ov.remove(); };
     hd.appendChild(x); ov.appendChild(hd);
     var fr = document.createElement('iframe');
-    fr.src = '/studio/editor/?v=20261129&tab=tpl&id=' + encodeURIComponent(designId);
+    fr.src = '/studio/editor/?old=1&tab=tpl&id=' + encodeURIComponent(designId);
     fr.style.cssText = 'flex:1;border:0;width:100%';
     ov.appendChild(fr);
     document.body.appendChild(ov);
