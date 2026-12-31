@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Lite Apps कंट्रोल पैनल (Admin) | LiveCard</title><link rel="icon" href="/dyname/logo.png">
+<style>
+body{margin:0;background:#f6f7fb;font:15px/1.5 Hind,Poppins,system-ui,sans-serif;color:#1f2430}
+.top{background:linear-gradient(135deg,#4c1d95,#7c3aed);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;background:rgba(255,255,255,.18);padding:6px 10px;border-radius:10px}
+.top b{font-size:17px;flex:1}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #eceef2;border-radius:14px;padding:14px;margin:10px 0}
+.h{font-weight:800;font-size:16px;margin-bottom:6px}
+.k{font-size:12px;color:#6b7280}
+select,input[type=checkbox]{font:inherit}
+select{padding:9px;border:1px solid #ccc;border-radius:10px;font-size:14px;width:100%}
+details{border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+label.ck{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}
+button.sv{width:100%;padding:11px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:800;font-size:14px;margin-top:8px;cursor:pointer}
+button.sv:disabled{opacity:.6}
+.msg{font-size:13px;min-height:16px;margin:6px 0;color:#0f7a37}
+.bad{color:#b00020}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px}
+.live{background:#dcfce7;color:#166534}.hid{background:#fee2e2;color:#991b1b}
+</style></head><body>
+<div class="top"><b>🧩 Lite Apps कंट्रोल पैनल</b><a href="/studio/admin/">⬅ एडमिन</a></div>
+<div class="w">
+  <div id="gate" class="card k">लोड हो रहा है…</div>
+  <div id="app" hidden>
+    <div class="card">
+      <div class="h">इंडस्ट्री के हिसाब से ऐप्स</div>
+      <div class="k">हर इंडस्ट्री में कौन से ऐप जुड़े हैं। नीचे से बदलाव करें।</div>
+      <div id="overview"></div>
+    </div>
+    <div class="card">
+      <div class="h">सभी ऐप (बदलें और सेव करें)</div>
+      <div class="k">चालू (live) ऐप सिर्फ़ उन्हीं यूज़र्स को दिखेंगे जिनकी इंडस्ट्री से वो जुड़ा है। बंद (hidden) ऐप किसी को नहीं दिखेगा। अभी टेस्टिंग के लिए ऐप सिर्फ़ admin को दिख रहे हैं।</div>
+      <div id="mods"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
+function $(i){return document.getElementById(i)}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+var MODS=[],INDS=[],MAP={};
+
+async function load(){
+  var mr=await sb.from('lc_modules').select('id,name_hi,icon,status,is_free,sort').order('sort',{ascending:true});
+  var ir=await sb.from('studio_industries').select('id,name_hi,sort').order('sort',{ascending:true});
+  var mm=await sb.from('lc_industry_modules').select('industry_id,module_id');
+  if(mr.error||ir.error||mm.error){$('gate').className='card bad';$('gate').textContent='डेटा लोड नहीं हुआ: '+((mr.error||ir.error||mm.error).message||'');return false}
+  MODS=mr.data||[];INDS=ir.data||[];MAP={};
+  (mm.data||[]).forEach(function(r){(MAP[r.module_id]=MAP[r.module_id]||[]).push(r.industry_id)});
+  return true;
+}
+
+function nameI(id){var x=INDS.filter(function(i){return i.id===id})[0];return x?x.name_hi:id}
+
+function drawOverview(){
+  var box=$('overview');box.textContent='';
+  var any=false;
+  INDS.forEach(function(ind){
+    var mods=MODS.filter(function(m){return (MAP[m.id]||[]).indexOf(ind.id)>=0});
+    if(!mods.length)return;
+    any=true;
+    var g=mk('div','',('🏷️ '+ind.name_hi));g.style.cssText='font-weight:800;color:#4c1d95;margin-top:10px';box.appendChild(g);
+    mods.forEach(function(m){
+      var r=mk('div','k',(m.icon||'🧩')+' '+m.name_hi+' · '+(m.status==='live'?'चालू':'बंद')+' · '+(m.is_free!==false?'फ़्री':'पेड'));
+      r.style.cssText='font-size:13px;margin-left:8px;color:#1f2430';box.appendChild(r);
+    });
+  });
+  if(!any)box.appendChild(mk('div','k','अभी कोई इंडस्ट्री-ऐप जुड़ाव नहीं है।'));
+}
+
+function drawMods(){
+  var box=$('mods');box.textContent='';
+  MODS.forEach(function(m){
+    var d=mk('details');
+    var sm=mk('summary','',(m.icon||'🧩')+' '+m.name_hi);
+    var tg=mk('span',m.status==='live'?'tag live':'tag hid',m.status==='live'?'चालू':'बंद');sm.appendChild(tg);
+    d.appendChild(sm);
+
+    var st=document.createElement('select');
+    [['live','चालू (जिन्हें इंडस्ट्री से जुड़ा है उन्हें दिखेगा)'],['hidden','बंद (किसी को नहीं दिखेगा)']].forEach(function(o){
+      var op=document.createElement('option');op.value=o[0];op.textContent=o[1];if(m.status===o[0])op.selected=true;st.appendChild(op);
+    });
+    st.style.marginTop='8px';d.appendChild(st);
+
+    var lf=mk('label','ck');lf.style.cssText='font-weight:700;margin:8px 0';
+    var fr=document.createElement('input');fr.type='checkbox';fr.checked=m.is_free!==false;lf.appendChild(fr);lf.appendChild(document.createTextNode('मुफ़्त (फ़्री)'));d.appendChild(lf);
+
+    var idet=mk('details');var isum=mk('summary','','इंडस्ट्री चुनें ('+(MAP[m.id]||[]).length+')');isum.style.fontSize='13px';idet.appendChild(isum);
+    var cks={};
+    INDS.forEach(function(i){
+      var l=mk('label','ck');var c=document.createElement('input');c.type='checkbox';c.checked=(MAP[m.id]||[]).indexOf(i.id)>=0;
+      cks[i.id]=c;l.appendChild(c);l.appendChild(document.createTextNode(i.name_hi));idet.appendChild(l);
+    });
+    d.appendChild(idet);
+
+    var msg=mk('div','msg');d.appendChild(msg);
+    var sv=mk('button','sv','सेव करें');sv.type='button';
+    sv.onclick=async function(){
+      sv.disabled=true;msg.className='msg';msg.textContent='सेव हो रहा है…';
+      var u=await sb.from('lc_modules').update({status:st.value,is_free:fr.checked}).eq('id',m.id);
+      var pick=INDS.filter(function(i){return cks[i.id].checked}).map(function(i){return {industry_id:i.id,module_id:m.id}});
+      var del=await sb.from('lc_industry_modules').delete().eq('module_id',m.id);
+      var ins=pick.length?await sb.from('lc_industry_modules').insert(pick):{error:null};
+      sv.disabled=false;
+      if(u.error||del.error||ins.error){msg.className='msg bad';msg.textContent='सेव नहीं हुआ, दोबारा कोशिश करें।';return}
+      msg.textContent='सेव हो गया ✓';
+      m.status=st.value;m.is_free=fr.checked;MAP[m.id]=pick.map(function(p){return p.industry_id});
+      tg.className=m.status==='live'?'tag live':'tag hid';tg.textContent=m.status==='live'?'चालू':'बंद';
+      drawOverview();
+    };
+    d.appendChild(sv);
+    box.appendChild(d);
+  });
+  if(!MODS.length)box.appendChild(mk('div','k','अभी कोई ऐप नहीं है।'));
+}
+
+async function init(){
+  var u=await sb.auth.getUser();
+  if(!u.data||!u.data.user){$('gate').textContent='पहले LiveCard में लॉगिन करें।';return}
+  var a=await sb.rpc('studio_is_admin');
+  if(a.data!==true){$('gate').className='card bad';$('gate').textContent='यह पेज सिर्फ़ admin के लिए है।';return}
+  var ok=await load();
+  if(!ok)return;
+  $('gate').hidden=true;$('app').hidden=false;
+  drawOverview();drawMods();
+}
+init();
+})();
+</script>
+</body></html>
