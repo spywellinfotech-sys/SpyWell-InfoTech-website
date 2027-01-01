@@ -113,28 +113,32 @@
 
   function row(m, installed) {
     var r = el('div', '');
-    r.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #eee;border-radius:12px;margin:6px 0';
-    var ic = el('div', '', m.icon || '🧩'); ic.style.cssText = 'font-size:24px;flex:none';
-    var mid = el('div', ''); mid.style.cssText = 'flex:1;min-width:0';
-    mid.appendChild(el('b', '', m.name_hi));
-    mid.appendChild(el('div', 'k', m.description_hi || ''));
+    r.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:8px 0;background:#fff;box-sizing:border-box;width:100%';
+    var ic = el('div', '', m.icon || '🧩'); ic.style.cssText = 'font-size:24px;flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:#fff1f2;display:flex;align-items:center;justify-content:center';
+    var mid = el('div', ''); mid.style.cssText = 'flex:1 1 140px;min-width:120px;word-break:normal;overflow-wrap:break-word';
+    var tt = el('b', '', m.name_hi); tt.style.cssText = 'display:block;font-size:15px;line-height:1.3;color:#111827';
+    var ds = el('div', 'k', m.description_hi || ''); ds.style.cssText = 'font-size:12.5px;line-height:1.35;color:#64748b;margin-top:2px';
+    mid.appendChild(tt);
+    mid.appendChild(ds);
     r.appendChild(ic); r.appendChild(mid);
+    var acts = el('div', ''); acts.style.cssText = 'display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto';
     if (installed) {
       if (m.open_url) {
         var a = el('a', '', 'खोलें →'); a.href = m.open_url;
-        a.style.cssText = 'flex:none;background:#d4141c;color:#fff;border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;text-decoration:none';
-        r.appendChild(a);
+        a.style.cssText = 'flex:0 0 auto;width:auto;margin:0;background:#d4141c;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center';
+        acts.appendChild(a);
       }
-      r.appendChild(btn('हटाएँ', async function () {
+      acts.appendChild(btn('हटाएँ', async function () {
         await c.from('lc_user_modules').update({ enabled: false }).eq('user_id', uid).eq('module_id', m.id);
         UM[m.id] = false; draw();
-      }, 'flex:none;background:#fff;color:#555;border:1px solid #ccc;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer'));
+      }, 'flex:0 0 auto;width:auto;margin:0;min-height:0;background:#fff;color:#555;border:1px solid #d1d5db;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center'));
     } else {
-      r.appendChild(btn('+ जोड़ें', async function () {
+      acts.appendChild(btn('+ जोड़ें', async function () {
         await c.from('lc_user_modules').upsert({ user_id: uid, module_id: m.id, enabled: true }, { onConflict: 'user_id,module_id' });
         UM[m.id] = true; draw();
-      }, 'flex:none;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer'));
+      }, 'flex:0 0 auto;width:auto;margin:0;min-height:0;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center'));
     }
+    r.appendChild(acts);
     return r;
   }
 
