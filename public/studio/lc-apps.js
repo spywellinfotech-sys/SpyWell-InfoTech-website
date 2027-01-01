@@ -19,6 +19,9 @@
       var u = await c.auth.getUser();
       uid = u && u.data && u.data.user && u.data.user.id;
       if (!uid) { note('लॉगिन नहीं मिला। पहले livecard.in/studio/ पर लॉगिन करें।'); return; }
+      /* testing phase: visible to admins only */
+      var ad = await c.rpc('studio_is_admin');
+      if (!ad || ad.data !== true) { if (/\/studio\/apps\//.test(location.pathname)) note('यह फ़ीचर अभी Admin टेस्टिंग में है, जल्द सबके लिए आएगा।'); return; }
       var host = document.getElementById('c-modapps');
       if (!host) return;
       window.__lcModHost = host; /* My Saved Cards overlay shows this card */
