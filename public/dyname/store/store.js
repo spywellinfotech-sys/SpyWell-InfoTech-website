@@ -1,7 +1,7 @@
 /* LiveCard Store (livecard.in/store/): cart, choose the card to print, address from that card (editable), Razorpay, my orders. 18 Dec 2026 */
 (function () {
   var SB_URL = 'https://rxhanrtoaplwphmwpgqg.supabase.co', SB_KEY = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
-  var P = { pvc: { id: '4ac20708-dd49-4076-83b0-04ab352e8f0f', name: 'LiveCard PVC Smart Card', price: 899 }, nfc: { id: 'e06a7acf-7e8d-431b-a132-386d147711f0', name: 'LiveCard NFC Smart Card', price: 1199 } };
+  var P = { pvc: { id: '4ac20708-dd49-4076-83b0-04ab352e8f0f', name: 'LiveCard PVC Smart Card', price: 299 }, nfc: { id: 'e06a7acf-7e8d-431b-a132-386d147711f0', name: 'LiveCard NFC Smart Card', price: 499 } };
   var HOME = /\/dyname\//.test(location.pathname) ? '/dyname/store/' : '/store/';
   var $ = function (id) { return document.getElementById(id); };
   function el(t, css, txt) { var e = document.createElement(t); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; }
@@ -30,8 +30,8 @@
       m.onclick = function () { cart[k]--; if (cart[k] < 1) delete cart[k]; saveCart(); paintCart(); }; pl.onclick = function () { cart[k] = Math.min(cart[k] + 1, 20); saveCart(); paintCart(); };
       q.appendChild(m); q.appendChild(v); q.appendChild(pl); r.appendChild(q); L.appendChild(r);
     });
-    var dl = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;border-radius:10px;background:#e9f8ef;color:#0f7a37;font-weight:800'); /* John Dec 26: PVC/NFC home delivery is free */
-    dl.appendChild(el('span', '', '🚚 होम डिलीवरी · Home delivery')); dl.appendChild(el('span', '', 'फ़्री · ₹0')); L.appendChild(dl);
+    var dl = el('div', 'display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff8e6;color:#8a5300;font-weight:800');
+    dl.appendChild(el('span', '', '🚚 डिलीवरी · Delivery')); dl.appendChild(el('span', '', 'अलग से / Extra')); L.appendChild(dl);
     L.appendChild(el('div', 'text-align:right;font-size:20px;font-weight:900;color:#b8121a;margin-top:8px', 'कुल: ₹' + total()));
     $('checkout').classList.remove('hide'); paintCheckout();
   }
@@ -159,7 +159,7 @@
   function done(oid, byCredit) {
     cart = {}; saveCart(); var C = $('ck'); C.removeAttribute('data-ready'); C.innerHTML = ''; CREDIT = { avail: 0, held: 0 };
     C.appendChild(el('div', 'font-size:20px;font-weight:900;color:#0f7a37', (byCredit ? '✅ ऑर्डर पक्का! पूरा भुगतान आपके रेफ़र इनाम से हुआ। ऑर्डर ' : '✅ भुगतान मिल गया! ऑर्डर ') + (OCODE || '')));
-    C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर आपके पते पर भेजा जाएगा, होम डिलीवरी फ़्री है। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
+    C.appendChild(el('p', '', 'आपका कार्ड जल्दी प्रिंट होकर आपके पते पर भेजा जाएगा (डिलीवरी शुल्क अलग से)। ऑर्डर की कॉपी आपके ईमेल पर भेजी गई है। कूरियर और ट्रैकिंग नीचे "मेरे ऑर्डर" में दिखेंगे।'));
     $('cartl').innerHTML = ''; $('cartl').appendChild(el('p', 'color:#6b6b6b;margin:0', 'धन्यवाद!')); loadOrders(); $('orders').scrollIntoView({ behavior: 'smooth' });
   }
   var SHIP = { new: ['🆕 ऑर्डर मिला', '#fff4e5', '#8a5300'], printing: ['🖨 प्रिंट हो रहा है', '#eef4ff', '#1d4ed8'], packed: ['📦 पैक हो गया', '#eef4ff', '#1d4ed8'], shipped: ['🚚 भेज दिया', '#eef4ff', '#1d4ed8'], delivered: ['✅ पहुँच गया', '#e9f8ef', '#0f7a37'] };
