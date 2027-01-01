@@ -2259,7 +2259,7 @@ function setTab(t,nopush){try{window.__lcTab=t;setTimeout(function(){window.lcLi
     items.forEach(function(x){if(x[0])TABMAP.push(x)})}
   if(t==='disc')t=$('tb-dir').hidden?'home':'dir';if(['home','dir','saved','me','adm'].indexOf(t)<0||(t==='dir'&&$('tb-dir').hidden)||(t==='adm'&&$('tb-adm').hidden))t='home';
   if(t==='adm'){var ca=$('c-adm');if(!ca.firstChild){var fa=document.createElement('iframe');fa.src='/studio/admin/?embed=1&t='+Date.now();fa.id='adm-fr';fa.scrolling='no';fa.style.cssText='width:100%;height:900px;border:0;display:block';ca.appendChild(fa)}}
-  if(t==='dir'){var cd=$('c-dir');if(!cd.firstChild){var fr=document.createElement('iframe');fr.src='/studio/channel/?embed=1';fr.style.cssText='width:100%;height:calc(100vh - 150px);height:calc(100dvh - 150px);border:0;display:block';cd.appendChild(fr)}}
+  if(t==='dir'){var cd=$('c-dir');if(!cd.firstChild){var fr=document.createElement('iframe');fr.src='/studio/channel/?embed=1&v=2';fr.style.cssText='width:100%;height:calc(100vh - 150px);height:calc(100dvh - 150px);border:0;display:block';cd.appendChild(fr)}}
   TABMAP.forEach(function(x){x[0].classList.toggle('tab-h',x[1]!==t)});
   /* 31 Dec: reseller tile (added by lc-reseller.js, not in TABMAP) must show on home only */
   ['lc-rs-tile','lc-ord-tile','c-biz'].forEach(function(id){var tl=document.getElementById(id);if(tl)tl.classList.toggle('tab-h',t!=='home')});
@@ -2267,6 +2267,7 @@ function setTab(t,nopush){try{window.__lcTab=t;setTimeout(function(){window.lcLi
   document.querySelectorAll('#tabbar button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});
   try{if(nopush||CURT===null)history.replaceState({tab:t},'','#'+t);else if(CURT!==t)history.pushState({tab:t},'','#'+t)}catch(e){}CURT=t;window.scrollTo(0,0);if(t==='disc')setTimeout(function(){discFill();if(!$('dres').childNodes.length)discGo(false)},30)}
 window.addEventListener('message',function(e){try{if(e.origin!==location.origin||!e.data||e.data.t!=='adm-h')return;var f=document.getElementById('adm-fr');if(f&&e.data.h>200)f.style.height=Math.ceil(e.data.h)+'px'}catch(x){}});
+window.addEventListener('message',function(e){try{if(e.origin===location.origin&&e.data&&e.data.t==='lc-go-home')setTab('home')}catch(x){}});
 window.addEventListener('popstate',function(){if(document.getElementById('vw'))return;var h=(location.hash||'#home').slice(1);if(TABMAP)setTab(h,true)});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tabbar button');if(b&&b.getAttribute('data-tab'))setTab(b.getAttribute('data-tab'))});
 document.querySelectorAll('#c-qa button').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-tab');if(t==='ref'){openRef();return}if(t==='new'){setTab('me');var e=$('c-new');setTimeout(function(){e.scrollIntoView({behavior:'smooth'})},80);return}setTab(t)}});
@@ -3073,8 +3074,8 @@ c.auth.getSession().then(function(r){if(r&&r.data&&r.data.session)back()});},300
 <script>/* 31 Dec 2026 (John): home tiles: sam sankhya me sab aadhe; visible tiles odd ho to aakhri tile puri width */
 (function(){var g=document.getElementById('c-tiles2');if(!g)return;
 function wide(k){if(k.id==='c-enq')return true;var d=k.id==='c-enq'&&k.querySelector('.des');return !!(d&&d.offsetParent!==null)}
-function fix(){var kids=[].filter.call(g.children,function(k){return k.style.display!=='none'&&!k.hidden});[].forEach.call(g.children,function(k){k.style.gridColumn=''});var half=[];kids.forEach(function(k){if(wide(k))k.style.gridColumn='1/-1';else half.push(k)});var pair=['c-pts','c-enq'];if(half.length%2===1){var cand=half.filter(function(k){return pair.indexOf(k.id)<0});if(cand.length)cand[cand.length-1].style.gridColumn='1/-1'}}
-var mo=new MutationObserver(function(){mo.disconnect();fix();mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true})});mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden'],childList:true});fix();})();</script>
+function fix(){var kids=[].filter.call(g.children,function(k){return !/^(SCRIPT|STYLE)$/i.test(k.tagName)&&!k.hidden&&!k.classList.contains('tab-h')&&k.style.display!=='none'&&getComputedStyle(k).display!=='none'});[].forEach.call(g.children,function(k){k.style.gridColumn=''});var half=[];kids.forEach(function(k){if(wide(k))k.style.gridColumn='1/-1';else half.push(k)});var pair=['c-pts','c-enq'];if(half.length%2===1){var cand=half.filter(function(k){return pair.indexOf(k.id)<0});if(cand.length)cand[cand.length-1].style.gridColumn='1/-1'}}
+var mo=new MutationObserver(function(){mo.disconnect();fix();mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden','class'],childList:true})});mo.observe(g,{subtree:true,attributes:true,attributeFilter:['style','hidden','class'],childList:true});fix();})();</script>
 <script>/* 31 Dec 2026 (John): CRM switch off ho to My Saved Cards Utility me rahe, Menu se hatega nahi */
 (function(){function sync(){var off=document.body.classList.contains('crm-off'),r=document.getElementById('pf-saved'),cs=document.getElementById('c-saved'),pr=document.getElementById('v-prof');if(!r||!cs||!pr)return;if(off){if(r.parentNode!==cs)cs.appendChild(r)}else if(r.parentNode!==pr){pr.insertBefore(r,document.getElementById('pf-sett')||pr.firstChild)}}
 setInterval(sync,800);sync();})();</script>

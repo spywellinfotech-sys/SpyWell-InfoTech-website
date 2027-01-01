@@ -143,7 +143,7 @@ body{padding-bottom:76px}
 <header class="topbar">
   <div class="tb-in">
     <div class="tb-l">
-      <a href="/studio/" class="ibtn" aria-label="स्टूडियो वापस">←</a>
+      <a href="/studio/" target="_top" id="btn-back" class="ibtn" aria-label="स्टूडियो वापस">←</a>
       <div class="tb-title">LiveCard चैनल <span class="vbadge" title="Official">✓</span></div>
     </div>
     <div class="tb-r">
@@ -225,6 +225,9 @@ body{padding-bottom:76px}
   var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
   var list=document.getElementById('list'),fbox=document.getElementById('fbox'),ownerComp=document.getElementById('owner-comp'),secFol=document.getElementById('sec-followers'),toastEl=document.getElementById('toast'),tTimer=null;
   var IS_OWNER=false, POSTS=[], FOLLOWERS=[], openMenuEl=null, compOpen=false;
+  var EMBED=/embed=1/.test(location.search)||(window.self!==window.top);
+  var backBtn=document.getElementById("btn-back");
+  if(backBtn&&EMBED){backBtn.onclick=function(ev){ev.preventDefault();try{window.parent.postMessage({t:"lc-go-home"},location.origin)}catch(e){try{top.location.href="/studio/"}catch(e2){}}}}
 
   function toast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(tTimer);tTimer=setTimeout(function(){toastEl.style.display='none'},2400)}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -437,7 +440,7 @@ body{padding-bottom:76px}
       lk.disabled=false;
       var v=q&&q.data;
       if(v&&v.ok){st.liked=v.liked;st.n=+(v.likes||0);p.liked=st.liked;p.likes=st.n;paintLk(true)}
-      else if(v&&v.error==='login'){location.href='/studio/'}
+      else if(v&&v.error==='login'){try{top.location.href='/studio/'}catch(e){location.href='/studio/'}}
       else if(v&&v.error==='follow_first'){toast('पसंद करने के लिए पहले चैनल फ़ॉलो करें')}
       else{toast('अभी अपडेट नहीं हुआ, फिर कोशिश करें')}
     };
