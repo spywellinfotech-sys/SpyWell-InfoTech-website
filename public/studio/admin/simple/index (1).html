@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LiveCard आसान एडमिन | Simple Admin</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/admin/icon-192.png" />
+  <meta name="theme-color" content="#ED1C24" />
+  <style>
+    :root{--r:#ED1C24;--rd:#b8121a;--g:#16a34a;--gd:#0f7a37;--w:#b45309;--bg:#f5f6f8;--card:#ffffff;--ink:#18181b;--mut:#64748b;--line:#e2e8f0}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;-webkit-text-size-adjust:100%}
+    .shell{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+    @media(min-width:520px){.shell{border-left:1px solid var(--line);border-right:1px solid var(--line);box-shadow:0 0 30px rgba(0,0,0,.05)}}
+    header{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line);height:56px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .brand{display:flex;align-items:center;gap:8px;min-width:0}
+    .logo{width:30px;height:30px;border-radius:9px;background:var(--r);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+    .brand b{display:block;font-size:15px;line-height:1.15;white-space:nowrap}
+    .brand small{display:block;font-size:11.5px;color:var(--mut);line-height:1.15}
+    .rf{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink);flex:none}
+    main{flex:1;padding:14px 14px 86px}
+    .panel[hidden]{display:none!important}
+    .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+    .kpi.ok{border-color:#86efac;background:#f0fdf4}
+    .kpi small{display:block;font-size:12px;color:var(--mut)}
+    .kpi b{display:block;font-size:24px;line-height:1.15;margin:3px 0 2px;font-variant-numeric:tabular-nums}
+    .kpi.ok b{color:var(--gd)}
+    .kpi span{font-size:11.5px;color:var(--mut)}
+    .btn{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:14px;padding:13px 15px;font:800 14.5px inherit;cursor:pointer;text-decoration:none;margin-bottom:9px}
+    .btn.red{background:var(--r);color:#fff}
+    .btn.wht{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+    .btn.grn{background:var(--g);color:#fff;justify-content:center}
+    .btn.sm{width:auto;margin:0;padding:7px 11px;border-radius:10px;font-size:12.5px;justify-content:center}
+    .btn:disabled{opacity:.6}
+    .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:12px}
+    .box h3{margin:0 0 8px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+    .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);text-decoration:none;display:block}
+    .tile i{font-style:normal;font-size:19px;display:block;margin-bottom:3px}
+    .tile b{display:block;font-size:13px;line-height:1.2}
+    .tile small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+    .warn{background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:11px 13px;font-size:12.5px;color:#78350f;margin-bottom:12px}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+    .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer}
+    .chip.on{background:var(--r);color:#fff;border-color:var(--r)}
+    .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px}
+    .row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+    .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:#f1f5f9;color:#334155}
+    .tag.paid{background:#dcfce7;color:#14532d}
+    .tag.pend{background:#fef3c7;color:#92400e}
+    input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:11px;font:14.5px inherit;background:#fff;color:var(--ink)}
+    label.fld{display:block;font-size:12.5px;font-weight:700;margin-bottom:9px}
+    label.fld input,label.fld select{margin-top:4px}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    nav.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:64px;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);z-index:30}
+    nav.bnav button{background:none;border:0;font:inherit;font-size:11.5px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+    nav.bnav button i{font-style:normal;font-size:19px;line-height:1}
+    nav.bnav button.on{color:var(--r);font-weight:800}
+    .ovl{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+    .ovl[hidden]{display:none!important}
+    .sheet{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px}
+    .shd{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+    .shd b{font-size:15px}
+    .shx{border:1px solid var(--line);background:var(--bg);width:32px;height:32px;border-radius:50%;font-weight:800;cursor:pointer}
+    .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:60}
+    .toast[hidden]{display:none!important}
+    .empty{text-align:center;color:var(--mut);padding:26px 12px;font-size:13.5px}
+    .swrow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:700}
+    .swrow input{width:20px;height:20px;accent-color:var(--g)}
+  </style>
+  <script src="/studio/lc-play.js?v=2"></script>
+  <script src="/studio/appback.js?v=2"></script>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="logo">L</div>
+        <div><b>LiveCard आसान एडमिन</b><small id="sub-st">लोड हो रहा है…</small></div>
+      </div>
+      <button type="button" class="rf" id="btn-rf">↻ रिफ़्रेश</button>
+    </header>
+
+    <main id="gate"><div class="empty">लॉगिन जाँचा जा रहा है…</div></main>
+
+    <main id="app" hidden>
+      <!-- TAB 1: HOME -->
+      <section id="p-home" class="panel">
+        <div class="kpis">
+          <div class="kpi"><small>कुल यूज़र</small><b id="k-users">—</b><span id="k-pub">लाइव कार्ड: —</span></div>
+          <div class="kpi"><small>पेंडिंग ऑर्डर</small><b id="k-pend">—</b><span>प्रिंट / डिलीवरी बाकी</span></div>
+          <div class="kpi"><small>कुल पेड बिक्री</small><b id="k-rev">—</b><span id="k-ordcnt">0 ऑर्डर</span></div>
+          <div class="kpi ok"><small>अनुमानित लाभ</small><b id="k-prof">—</b><span>PVC ₹50 · NFC ₹100</span></div>
+        </div>
+
+        <button type="button" class="btn red" id="act-neword"><span>📦 ऑर्डर, बिल और डिलीवरी देखें</span><span>›</span></button>
+        <button type="button" class="btn wht" id="act-price"><span>💳 प्राइस बदलें (PVC / NFC)</span><span>›</span></button>
+
+        <div class="box">
+          <h3>काम के डेली टूल</h3>
+          <div class="tgrid">
+            <button type="button" class="tile" id="t-wa"><i>💬</i><b>WhatsApp मैसेज</b><small>6 तैयार हिंदी टेम्पलेट</small></button>
+            <button type="button" class="tile" id="t-calc"><i>🧮</i><b>मुनाफ़ा कैलकुलेटर</b><small>असली लागत और बचत</small></button>
+            <a class="tile" href="/studio/partners/"><i>🤝</i><b>रीसेलर कमीशन</b><small>पार्टनर और पेआउट</small></a>
+            <a class="tile" href="/studio/printers/"><i>🖨</i><b>प्रिंटर वेंडर</b><small>PVC/NFC छपाई ऑर्डर</small></a>
+          </div>
+          <div class="tgrid" style="margin-top:8px">
+            <a class="tile" href="/studio/kits/#orders"><i>🧰</i><b>किट स्टॉक ऑर्डर</b><small>ऑर्डर पर किट जोड़ें</small></a>
+            <a class="tile" href="/studio/admin/"><i>⚙️</i><b>पुराने सभी टूल</b><small>पूरा एडमिन पैनल</small></a>
+          </div>
+        </div>
+
+        <div id="home-leads" class="box" hidden>
+          <h3>नए "कार्ड बनवाइए" लीड्स</h3>
+          <div id="home-leads-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ORDERS -->
+      <section id="p-orders" class="panel" hidden>
+        <div class="chips" id="ord-chips">
+          <button type="button" class="chip on" data-f="all">सभी</button>
+          <button type="button" class="chip" data-f="pending">पेंडिंग</button>
+          <button type="button" class="chip" data-f="paid">पेड</button>
+          <button type="button" class="chip" data-f="delivered">पहुँच गया</button>
+        </div>
+        <div id="ord-list"><div class="empty">ऑर्डर लोड हो रहे हैं…</div></div>
+      </section>
+
+      <!-- TAB 3: USERS & LEADS -->
+      <section id="p-users" class="panel" hidden>
+        <div class="chips" id="usr-chips">
+          <button type="button" class="chip on" data-u="users">यूज़र्स</button>
+          <button type="button" class="chip" data-u="leads">लीड्स (बनवाइए)</button>
+        </div>
+        <div id="usr-search-box" style="margin-bottom:10px">
+          <input id="usr-q" placeholder="नाम, मोबाइल या ईमेल खोजें…" />
+        </div>
+        <div id="usr-list"><div class="empty">लोड हो रहा है…</div></div>
+      </section>
+
+      <!-- TAB 4: PRICING -->
+      <section id="p-price" class="panel" hidden>
+        <div class="box">
+          <h3>स्टोर चेकआउट प्राइस (सीधे Supabase में सेव)</h3>
+          <div class="g2">
+            <label class="fld">PVC कार्ड (₹)<input id="pr-pvc" type="number" min="0" value="299" /></label>
+            <label class="fld">NFC कार्ड (₹)<input id="pr-nfc" type="number" min="0" value="499" /></label>
+          </div>
+          <div id="pop-wrap">
+            <div class="swrow"><span>ऐप में कार्ड खरीदने वाला Popup चालू</span><input id="pr-pop" type="checkbox" checked /></div>
+            <div id="pop-note" style="font-size:12px;color:var(--mut);margin-bottom:8px"></div>
+          </div>
+          <button type="button" class="btn red" id="pr-save" style="justify-content:center;margin-top:8px">✅ प्राइस सेव करें</button>
+          <div id="pr-msg" style="font-size:13px;font-weight:700;text-align:center;min-height:18px"></div>
+        </div>
+
+        <div class="box">
+          <h3>कॉम्बो गाइड (WhatsApp ऑर्डर रेट)</h3>
+          <div style="font-size:13px;color:#334155;line-height:1.8">
+            • <b>QR Kit Only:</b> ₹199 + delivery<br>
+            • <b>Printed PVC Card:</b> ₹299 + delivery<br>
+            • <b>Shop Starter Combo (PVC+QR):</b> ₹399 + delivery<br>
+            • <b>Tap NFC Card:</b> ₹499 + delivery<br>
+            • <b>Pro Business Kit (NFC+PVC+QR):</b> ₹699 + delivery<br>
+            • <b>Team 10-Pack (10×PVC+QR):</b> ₹2,499 + delivery
+          </div>
+        </div>
+
+        <a class="btn wht" href="/studio/admin/"><span>🧰 पुराने सभी एडवांस टूल खोलें</span><span>›</span></a>
+      </section>
+    </main>
+
+    <nav class="bnav" id="bnav" hidden>
+      <button type="button" class="on" data-t="home"><i>🏠</i><span>आज</span></button>
+      <button type="button" data-t="orders"><i>📦</i><span>ऑर्डर</span></button>
+      <button type="button" data-t="users"><i>👥</i><span>यूज़र</span></button>
+      <button type="button" data-t="price"><i>💳</i><span>प्राइस</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL SHEETS -->
+  <div class="ovl" id="ovl" hidden>
+    <div class="sheet">
+      <div class="shd"><b id="sh-title">टूल</b><button type="button" class="shx" id="sh-x">✕</button></div>
+
+      <!-- WhatsApp Tool -->
+      <div id="sh-wa" class="shb" hidden>
+        <div class="g2" style="margin-bottom:8px">
+          <input id="wt-name" placeholder="नाम" />
+          <input id="wt-phone" placeholder="मोबाइल (10 अंक)" maxlength="10" inputmode="numeric" />
+        </div>
+        <select id="wt-tpl" style="margin-bottom:8px">
+          <option value="day1">🎉 85 यूज़र — न्यू ईयर ऑफ़र</option>
+          <option value="preview">🖼 प्रिंट से पहले प्रीव्यू OK लें</option>
+          <option value="ship">🚚 ऑर्डर डिस्पैच सूचना</option>
+          <option value="play">⭐ Play Store लाइव + 5★ रिव्यू</option>
+          <option value="reseller">🤝 प्रिंटिंग प्रेस / CSC रीसेलर पिच</option>
+          <option value="lohri">🔥 लोहड़ी / मकर संक्रांति विश</option>
+        </select>
+        <textarea id="wt-msg" rows="6" style="margin-bottom:10px"></textarea>
+        <div class="g2">
+          <button type="button" class="btn wht sm" style="width:100%" id="wt-copy">📋 कॉपी करें</button>
+          <a class="btn grn sm" style="width:100%" id="wt-send" href="#" target="_blank" rel="noopener">WhatsApp भेजें</a>
+        </div>
+      </div>
+
+      <!-- Profit Calculator -->
+      <div id="sh-calc" class="shb" hidden>
+        <select id="cl-item" style="margin-bottom:8px">
+          <option value="starter">Shop Starter Combo — ₹399 (लागत ₹100)</option>
+          <option value="pro">Pro Business Kit — ₹699 (लागत ₹200)</option>
+          <option value="pvc">PVC Card — ₹299 (लागत ₹50)</option>
+          <option value="nfc">NFC Card — ₹499 (लागत ₹100)</option>
+          <option value="qr">QR Kit Only — ₹199 (लागत ₹50)</option>
+          <option value="team">Team 10-Pack — ₹2,499 (लागत ₹1,000)</option>
+        </select>
+        <div class="g2" style="margin-bottom:8px">
+          <select id="cl-del"><option value="0">लोकल डिलीवरी (₹0)</option><option value="70">कूरियर (+₹70)</option></select>
+          <select id="cl-ch"><option value="direct">सीधी सेल</option><option value="reseller">रीसेलर सेल</option></select>
+        </div>
+        <label class="fld">मात्रा (Qty): <span id="cl-qv">1</span><input id="cl-qty" type="range" min="1" max="50" value="1" /></label>
+        <div class="kpis" style="margin-top:8px">
+          <div class="kpi"><small>कुल बिक्री</small><b id="cl-rev" style="font-size:20px">₹0</b></div>
+          <div class="kpi"><small>लागत + कमीशन</small><b id="cl-cost" style="font-size:20px">₹0</b></div>
+        </div>
+        <div class="kpi ok" style="text-align:center"><small>आपका शुद्ध मुनाफ़ा</small><b id="cl-prof">₹0</b></div>
+      </div>
+
+      <!-- Bill / Receipt Tool -->
+      <div id="sh-bill" class="shb" hidden>
+        <textarea id="bill-txt" rows="9" readonly style="margin-bottom:10px;font-family:monospace;font-size:13px"></textarea>
+        <div class="g2">
+          <button type="button" class="btn wht sm" style="width:100%" id="bill-copy">📋 बिल कॉपी</button>
+          <a class="btn grn sm" style="width:100%" id="bill-send" href="#" target="_blank" rel="noopener">WhatsApp भेजें</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (function () {
+    var B = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
+    var PVC_ID = '4ac20708-dd49-4076-83b0-04ab352e8f0f', NFC_ID = 'e06a7acf-7e8d-431b-a132-386d147711f0';
+    var NPVC_ID = '1e356ead-ce49-447a-9da6-ac568ab40986', NNFC_ID = 'f928b197-38de-40d2-8866-4fc1fecc76a3';
+    var $ = function (id) { return document.getElementById(id); };
+    var fmt = function (n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); };
+    var CAT = {
+      starter: { price: 399, cost: 100, comm: 120 },
+      pro:     { price: 699, cost: 200, comm: 200 },
+      pvc:     { price: 299, cost: 50,  comm: 90 },
+      nfc:     { price: 499, cost: 100, comm: 150 },
+      qr:      { price: 199, cost: 50,  comm: 50 },
+      team:    { price: 2499,cost: 1000,comm: 500 }
+    };
+    var sb = null, ORDERS = [], USERS = [], LEADS = [], ordF = 'all', usrMode = 'users';
+
+    function toast(m) { var t = $('toast'); t.textContent = m; t.hidden = false; setTimeout(function () { t.hidden = true; }, 1800); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+    function goTab(t) {
+      document.querySelectorAll('.panel').forEach(function (p) { p.hidden = true; });
+      $('p-' + t).hidden = false;
+      document.querySelectorAll('#bnav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('#bnav button').forEach(function (b) { b.onclick = function () { goTab(b.getAttribute('data-t')); }; });
+    $('act-neword').onclick = function () { goTab('orders'); };
+    $('act-price').onclick = function () { goTab('price'); };
+
+    function openSh(id, title) {
+      document.querySelectorAll('.shb').forEach(function (x) { x.hidden = true; });
+      $('sh-' + id).hidden = false; $('sh-title').textContent = title; $('ovl').hidden = false;
+    }
+    $('sh-x').onclick = function () { $('ovl').hidden = true; };
+    $('ovl').onclick = function (e) { if (e.target === $('ovl')) $('ovl').hidden = true; };
+    $('t-wa').onclick = function () { updateWA(); openSh('wa', '💬 1-टैप WhatsApp मैसेज'); };
+    $('t-calc').onclick = function () { updateCalc(); openSh('calc', '🧮 मुनाफ़ा कैलकुलेटर'); };
+
+    var WA_T = {
+      day1: function (n) { return 'नमस्ते ' + n + ' जी! 🎉\nLiveCard.in की तरफ़ से नए साल 2027 की शुभकामनाएँ!\nक्या आपने अपना डिजिटल कार्ड शेयर करना शुरू किया? कोई मदद चाहिए तो YES लिखें।\n\nखास ऑफ़र: Starter Combo ₹399 | Pro Kit ₹699 (+ डिलीवरी अलग से)।'; },
+      preview: function (n) { return 'नमस्ते ' + n + ' जी! आपके कार्ड का फ़ाइनल प्रीव्यू तैयार है। कृपया नाम, नंबर और पता चेक करके "OK" लिख दें — उसके बाद प्रिंट शुरू होगा। 🙏'; },
+      ship: function (n) { return 'नमस्ते ' + n + ' जी! आपका LiveCard स्मार्ट कार्ड पैक होकर डिलीवरी के लिए निकल चुका है। कोई सवाल हो तो यहीं मैसेज करें। 🚚'; },
+      play: function (n) { return 'नमस्ते ' + n + ' जी! LiveCard ऐप अब Google Play Store पर लाइव है 🎉\nकृपया 10 सेकंड निकालकर 5-स्टार रिव्यू ज़रूर दें! 🙏'; },
+      reseller: function (n) { return 'नमस्ते ' + n + ' जी! बिना स्टॉक रखे हर कार्ड पर ₹90 से ₹500 कमीशन कमाएँ:\n• PVC ₹299 → ₹90\n• Starter ₹399 → ₹120\n• NFC ₹499 → ₹150\n• Pro Kit ₹699 → ₹200\nशुरू करने के लिए "PARTNER" लिखें!'; },
+      lohri: function (n) { return 'नमस्ते ' + n + ' जी! 🔥 लोहड़ी व मकर संक्रांति की हार्दिक शुभकामनाएँ!\nअपने बिज़नेस नाम और फ़ोटो के साथ फ़्री पोस्टर LiveCard पर 1 मिनट में बनाएँ!'; }
+    };
+    function updateWA() {
+      var n = ($('wt-name').value || '').trim() || 'जी';
+      var ph = ($('wt-phone').value || '').replace(/\D/g, '').slice(-10);
+      var msg = WA_T[$('wt-tpl').value](n);
+      $('wt-msg').value = msg;
+      $('wt-send').href = (ph.length === 10 ? 'https://wa.me/91' + ph : 'https://wa.me/') + '?text=' + encodeURIComponent(msg);
+    }
+    function quickWA(name, phone, tpl) {
+      $('wt-name').value = name || ''; $('wt-phone').value = String(phone || '').replace(/\D/g, '').slice(-10);
+      $('wt-tpl').value = tpl || 'day1'; updateWA(); openSh('wa', '💬 1-टैप WhatsApp मैसेज');
+    }
+    ['wt-name', 'wt-phone', 'wt-tpl'].forEach(function (id) { $(id).addEventListener('input', updateWA); });
+    $('wt-copy').onclick = function () { navigator.clipboard.writeText($('wt-msg').value); toast('मैसेज कॉपी हो गया ✓'); };
+
+    function updateCalc() {
+      var p = CAT[$('cl-item').value], del = +$('cl-del').value, isR = $('cl-ch').value === 'reseller', q = +$('cl-qty').value;
+      $('cl-qv').textContent = q;
+      var rev = p.price * q, cost = (p.cost + del + (isR ? p.comm : 0)) * q;
+      $('cl-rev').textContent = fmt(rev); $('cl-cost').textContent = fmt(cost); $('cl-prof').textContent = fmt(rev - cost);
+    }
+    ['cl-item', 'cl-del', 'cl-ch', 'cl-qty'].forEach(function (id) { $(id).addEventListener('input', updateCalc); });
+
+    function itemCost(items) {
+      var c = 0;
+      (items || []).forEach(function (i) {
+        var q = +(i.q || 1), nm = String(i.name || '').toLowerCase();
+        c += q * (nm.indexOf('nfc') >= 0 ? 100 : 50);
+      });
+      return c;
+    }
+    function renderOrders() {
+      var paid = ORDERS.filter(function (o) { return !!o.paid_at; });
+      var pend = ORDERS.filter(function (o) { return o.status !== 'cancel' && (o.ship_status || 'new') !== 'delivered'; });
+      var rev = paid.reduce(function (s, o) { return s + (+o.total || 0); }, 0);
+      var prof = paid.reduce(function (s, o) { return s + ((+o.total || 0) - itemCost(o.items)); }, 0);
+      $('k-pend').textContent = pend.length; $('k-rev').textContent = fmt(rev); $('k-ordcnt').textContent = paid.length + ' पेड ऑर्डर'; $('k-prof').textContent = fmt(prof);
+
+      var list = ORDERS.filter(function (o) {
+        if (ordF === 'pending') return o.status !== 'cancel' && (o.ship_status || 'new') !== 'delivered';
+        if (ordF === 'paid') return !!o.paid_at;
+        if (ordF === 'delivered') return (o.ship_status || '') === 'delivered';
+        return true;
+      });
+      if (!list.length) { $('ord-list').innerHTML = '<div class="empty">इस फ़िल्टर में कोई ऑर्डर नहीं है।</div>'; return; }
+      var SH = { new: 'नया', printing: 'प्रिंटिंग', packed: 'पैक हुआ', shipped: 'भेज दिया', delivered: '✅ पहुँच गया' };
+      $('ord-list').innerHTML = list.map(function (o) {
+        var items = (o.items || []).map(function (i) { return esc(i.name) + ' × ' + (i.q || 1); }).join(', ') || 'Smart Card';
+        var st = SH[o.ship_status || 'new'] || 'नया';
+        var ph = String(o.cust_mobile || '').replace(/\D/g, '').slice(-10);
+        return '<div class="item"><div class="row"><div><b>' + esc(o.cust_name || 'ग्राहक') + '</b><div style="font-size:12px;color:var(--mut)">' + esc(o.code || ('#' + o.id)) + ' · ' + esc(o.cust_city || '') + ' · ' + items + '</div></div>' +
+          '<div style="text-align:right"><b style="font-size:16px">' + fmt(o.total) + '</b><br><span class="tag ' + (o.paid_at ? 'paid' : 'pend') + '">' + (o.paid_at ? 'पेड' : 'बाकी') + '</span></div></div>' +
+          '<div class="acts"><span class="tag">' + st + '</span>' +
+          '<button type="button" class="btn wht sm" data-bill="' + o.id + '">🧾 बिल</button>' +
+          (ph ? '<button type="button" class="btn grn sm" data-wa="' + esc(o.cust_name || '') + '|' + ph + '">WA</button>' : '') +
+          ((o.ship_status || 'new') !== 'delivered' ? '<button type="button" class="btn red sm" data-deliv="' + o.id + '">डिलीवर ✓</button>' : '') +
+          '</div></div>';
+      }).join('');
+      $('ord-list').querySelectorAll('[data-wa]').forEach(function (b) {
+        b.onclick = function () { var p = b.getAttribute('data-wa').split('|'); quickWA(p[0], p[1], 'ship'); };
+      });
+      $('ord-list').querySelectorAll('[data-bill]').forEach(function (b) {
+        b.onclick = function () { openBill(+b.getAttribute('data-bill')); };
+      });
+      $('ord-list').querySelectorAll('[data-deliv]').forEach(function (b) {
+        b.onclick = async function () {
+          b.disabled = true;
+          var oid = +b.getAttribute('data-deliv');
+          var r = await sb.from('studio_store_orders').update({ ship_status: 'delivered' }).eq('id', oid);
+          if (r.error) { toast('अपडेट नहीं हुआ: ' + r.error.message); b.disabled = false; return; }
+          var o = ORDERS.find(function (x) { return x.id === oid; }); if (o) o.ship_status = 'delivered';
+          renderOrders(); toast('डिलीवर मार्क हो गया ✓');
+        };
+      });
+    }
+    function openBill(oid) {
+      var o = ORDERS.find(function (x) { return x.id === oid; }); if (!o) return;
+      var items = (o.items || []).map(function (i) { return (i.name || 'Card') + ' × ' + (i.q || 1); }).join(', ');
+      var txt = '🧾 *LiveCard.in — ऑर्डर रसीद*\nऑर्डर नं.: ' + (o.code || ('#' + o.id)) + '\nनाम: ' + (o.cust_name || '') + '\nशहर: ' + (o.cust_city || '') + '\nसामान: ' + items + '\n*कुल: ' + fmt(o.total) + '* (डिलीवरी शुल्क नियमानुसार)\nस्थिति: ' + (o.paid_at ? 'भुगतान मिला ✅' : 'भुगतान बाकी') + '\n\nधन्यवाद! — LiveCard by SpyWell InfoTech\nWhatsApp: +91 98379 00303';
+      $('bill-txt').value = txt;
+      var ph = String(o.cust_mobile || '').replace(/\D/g, '').slice(-10);
+      $('bill-send').href = (ph ? 'https://wa.me/91' + ph : 'https://wa.me/') + '?text=' + encodeURIComponent(txt);
+      openSh('bill', '🧾 WhatsApp रसीद / बिल');
+    }
+    $('bill-copy').onclick = function () { navigator.clipboard.writeText($('bill-txt').value); toast('बिल कॉपी हो गया ✓'); };
+    document.querySelectorAll('#ord-chips .chip').forEach(function (c) {
+      c.onclick = function () { ordF = c.getAttribute('data-f'); document.querySelectorAll('#ord-chips .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); renderOrders(); };
+    });
+
+    function renderUsers() {
+      $('usr-search-box').hidden = usrMode !== 'users';
+      if (usrMode === 'leads') {
+        if (!LEADS.length) { $('usr-list').innerHTML = '<div class="empty">अभी कोई नया लीड नहीं है।</div>'; return; }
+        $('usr-list').innerHTML = LEADS.map(function (x) {
+          var ph = String(x.mobile || '').replace(/\D/g, '').slice(-10);
+          return '<div class="item"><div class="row"><div><b>' + esc(x.name || 'लीड') + '</b><div style="font-size:12px;color:var(--mut)">' + esc([x.city, x.interest, x.status].filter(Boolean).join(' · ')) + '</div></div>' +
+            (ph ? '<button type="button" class="btn grn sm" data-lwa="' + esc(x.name || '') + '|' + ph + '">WA</button>' : '') + '</div></div>';
+        }).join('');
+        $('usr-list').querySelectorAll('[data-lwa]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-lwa').split('|'); quickWA(p[0], p[1], 'day1'); }; });
+        return;
+      }
+      var q = ($('usr-q').value || '').trim().toLowerCase();
+      var list = USERS.filter(function (u) { return !q || ((u.full_name || '') + ' ' + (u.phone || '') + ' ' + (u.email || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 60);
+      if (!list.length) { $('usr-list').innerHTML = '<div class="empty">कोई यूज़र नहीं मिला।</div>'; return; }
+      $('usr-list').innerHTML = list.map(function (u) {
+        var ph = String(u.phone || '').replace(/\D/g, '').slice(-10);
+        return '<div class="item"><div class="row"><div style="min-width:0"><b>' + esc(u.full_name || '(नाम नहीं)') + '</b><div style="font-size:12px;color:var(--mut)">' + esc([ph, 'कार्ड: ' + (u.designs || 0), 'लाइव: ' + (u.published || 0)].filter(Boolean).join(' · ')) + '</div></div>' +
+          '<div style="display:flex;gap:6px;flex:none">' +
+          '<button type="button" class="btn wht sm" data-qr="' + esc(u.id || '') + '" data-qn="' + esc(u.full_name || 'यूज़र') + '">QR</button>' +
+          (ph ? '<button type="button" class="btn grn sm" data-uwa="' + esc(u.full_name || '') + '|' + ph + '">मैसेज</button>' : '') +
+          '</div></div></div>';
+      }).join('');
+      $('usr-list').querySelectorAll('[data-uwa]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-uwa').split('|'); quickWA(p[0], p[1], 'day1'); }; });
+      $('usr-list').querySelectorAll('[data-qr]').forEach(function (b) {
+        b.onclick = async function () {
+          var uid = b.getAttribute('data-qr'), nm = b.getAttribute('data-qn'); if (!uid) return;
+          b.disabled = true;
+          var g = await sb.rpc('lc_qr_grant_get', { p_user: uid });
+          if (g.error) { toast('QR स्थिति नहीं मिली: ' + g.error.message); b.disabled = false; return; }
+          var next = !g.data;
+          if (!confirm(nm + ' के लिए मोबाइल QR ' + (next ? 'चालू (ऑर्डर मिला)' : 'बंद') + ' करें?')) { b.disabled = false; return; }
+          var s = await sb.rpc('lc_qr_grant_set', { p_user: uid, p_on: next, p_note: 'Simple Admin' });
+          b.disabled = false;
+          if (s.error) { toast('अपडेट नहीं हुआ: ' + s.error.message); return; }
+          b.textContent = next ? 'QR ✓' : 'QR बंद';
+          b.className = 'btn sm ' + (next ? 'grn' : 'wht');
+          toast(nm + ': QR ' + (next ? 'चालू हो गया ✓' : 'बंद हो गया'));
+        };
+      });
+    }
+    $('usr-q').addEventListener('input', renderUsers);
+    document.querySelectorAll('#usr-chips .chip').forEach(function (c) {
+      c.onclick = function () { usrMode = c.getAttribute('data-u'); document.querySelectorAll('#usr-chips .chip').forEach(function (x) { x.classList.toggle('on', x === c); }); renderUsers(); };
+    });
+
+    $('pr-save').onclick = async function () {
+      var pvc = parseInt($('pr-pvc').value, 10), nfc = parseInt($('pr-nfc').value, 10);
+      if (isNaN(pvc) || isNaN(nfc) || pvc < 0 || nfc < 0) { $('pr-msg').style.color = '#b00020'; $('pr-msg').textContent = 'सही कीमत भरें।'; return; }
+      var btn = $('pr-save'); btn.disabled = true; $('pr-msg').style.color = 'var(--mut)'; $('pr-msg').textContent = 'सेव हो रहा है…';
+      var e1 = await sb.from('studio_store_products').update({ price: pvc, mrp: pvc }).eq('id', PVC_ID);
+      var e2 = await sb.from('studio_store_products').update({ price: nfc, mrp: nfc }).eq('id', NFC_ID);
+      await sb.from('nfc_products').update({ price_inr: pvc }).eq('id', NPVC_ID);
+      await sb.from('nfc_products').update({ price_inr: nfc }).eq('id', NNFC_ID);
+      var ep = await sb.rpc('lc_popup_cfg_set', { p_pvc: pvc, p_nfc: nfc, p_enabled: $('pr-pop').checked });
+      btn.disabled = false;
+      if (e1.error || e2.error) { $('pr-msg').style.color = '#b00020'; $('pr-msg').textContent = 'स्टोर प्राइस सेव नहीं हुआ: ' + ((e1.error || e2.error).message); return; }
+      $('pr-msg').style.color = 'var(--gd)';
+      $('pr-msg').textContent = ep.error ? '✅ स्टोर प्राइस सेव हुए (Popup RPC उपलब्ध नहीं था)' : '✅ स्टोर और Popup दोनों प्राइस सेव हो गए!';
+      toast('प्राइस अपडेट हो गए ✓');
+    };
+
+    async function loadAll() {
+      $('sub-st').textContent = 'अपडेट हो रहा है…';
+      try {
+        var rU = await sb.rpc('studio_admin_customers', { p_search: '' });
+        if (!rU.error && Array.isArray(rU.data)) {
+          USERS = rU.data;
+          $('k-users').textContent = USERS.length;
+          var pub = USERS.reduce(function (s, u) { return s + (+u.published || 0); }, 0);
+          $('k-pub').textContent = 'लाइव कार्ड: ' + pub;
+        }
+      } catch (e) {}
+      try {
+        var rO = await sb.from('studio_store_orders').select('id,code,cust_name,cust_mobile,cust_city,items,total,pay,status,ship_status,paid_at,created_at').order('id', { ascending: false }).limit(50);
+        if (!rO.error && Array.isArray(rO.data)) { ORDERS = rO.data; renderOrders(); }
+      } catch (e) {}
+      try {
+        var rL = await sb.rpc('studio_admin_card_requests');
+        if (!rL.error && Array.isArray(rL.data)) {
+          LEADS = rL.data;
+          var fresh = LEADS.filter(function (x) { return x.status === 'new' || x.status === 'contacted'; }).slice(0, 3);
+          $('home-leads').hidden = !fresh.length;
+          if (fresh.length) {
+            $('home-leads-list').innerHTML = fresh.map(function (x) {
+              var ph = String(x.mobile || '').replace(/\D/g, '').slice(-10);
+              return '<div class="row" style="padding:7px 0;border-top:1px solid var(--line);font-size:13px"><div><b>' + esc(x.name || '') + '</b><div style="font-size:11.5px;color:var(--mut)">' + esc([x.city, x.interest].filter(Boolean).join(' · ')) + '</div></div>' +
+                (ph ? '<button type="button" class="btn grn sm" data-hl="' + esc(x.name || '') + '|' + ph + '">WA</button>' : '') + '</div>';
+            }).join('');
+            $('home-leads-list').querySelectorAll('[data-hl]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-hl').split('|'); quickWA(p[0], p[1], 'day1'); }; });
+          }
+        }
+      } catch (e) {}
+      try {
+        var rP = await sb.from('studio_store_products').select('id,price').in('id', [PVC_ID, NFC_ID]);
+        if (!rP.error && rP.data) {
+          rP.data.forEach(function (x) { if (x.id === PVC_ID) $('pr-pvc').value = x.price; if (x.id === NFC_ID) $('pr-nfc').value = x.price; });
+        }
+      } catch (e) {}
+      try {
+        var rPop = await sb.rpc('lc_popup_cfg_get');
+        if (!rPop.error && rPop.data) {
+          $('pr-pop').checked = rPop.data.enabled !== false;
+          $('pop-note').textContent = 'लाइव Popup: PVC ₹' + rPop.data.pvc + ' · NFC ₹' + rPop.data.nfc;
+        } else {
+          $('pop-note').textContent = 'Popup RPC अभी लोड नहीं हुआ — मुख्य स्टोर प्राइस ऊपर से सेव होते हैं।';
+        }
+      } catch (e) {}
+      renderUsers();
+      $('sub-st').textContent = 'लाइव डेटा जुड़ा है ●';
+    }
+
+    $('btn-rf').onclick = function () { loadAll(); toast('डेटा रिफ़्रेश हुआ ✓'); };
+
+    (async function init() {
+      if (!window.supabase) { $('gate').innerHTML = '<div class="empty">लोड नहीं हो पाया। इंटरनेट जाँचें।</div>'; return; }
+      sb = window.supabase.createClient(B, K, { auth: { storageKey: 'spywell-studio-auth' } });
+      var s = await sb.auth.getSession();
+      if (!s.data.session) { location.replace('/studio/'); return; }
+      var a = await sb.rpc('studio_is_admin');
+      if (a.error || a.data !== true) { $('gate').innerHTML = '<div class="empty">इस पेज को खोलने की अनुमति नहीं है।</div>'; return; }
+      $('gate').hidden = true; $('app').hidden = false; $('bnav').hidden = false;
+      loadAll();
+    })();
+  })();
+  </script>
+</body>
+</html>
