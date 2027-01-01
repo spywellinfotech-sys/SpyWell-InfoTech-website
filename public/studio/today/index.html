@@ -69,13 +69,20 @@ input.t:focus{outline:none;border-color:var(--red)}
 @media(max-width:899px){.sbar{display:block}main{padding-bottom:110px}}
 .tt #dptabs{display:none!important}
 .nt #dptabs{display:none!important}.ntw{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:linear-gradient(135deg,#f6f7fb,#fff);border:1px solid var(--line);margin-bottom:6px}.ntw .ph{width:58px;height:58px;border-radius:50%;background:#eef0f6 center/cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 2px #d9dce8}.ntw b{display:block;font-size:16px}.ntw small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.tsp{border:1.5px solid #f4c9a8;background:linear-gradient(135deg,#fffaf3,#fff 60%,#fff5f5)}
+.tsp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.tsp-hd b{font-size:15.5px;color:#8b1a2b;display:flex;align-items:center;gap:6px}.tsp-yr{flex:none;background:linear-gradient(135deg,#d4141c,#8b1a2b);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.tsp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tsp-tag{background:#fff0df;color:#9a3412;border:1px solid #fed7aa;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.tsp-h{font-size:14.5px;font-weight:700;color:var(--ink);margin:0 0 4px}.tsp-m{font-size:13px;color:#4b4b57;line-height:1.45;margin:0}
+.tsp-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tsp-acts button{border-radius:12px;padding:9px 10px;font:700 13px Hind,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}.tsp-acts .tp1{background:#fff1f1;border-color:#f3c6c8;color:var(--red)}.tsp-acts .tp2{background:linear-gradient(135deg,#1d1d26,#3b3b4a);border-color:transparent;color:#fff}
+.tsp-acts button:active{transform:scale(.97)}.opt-png svg{background:linear-gradient(135deg,#0f766e,#0d9488)!important}
 [hidden]{display:none!important}
 </style>
 <script src="/studio/lc-play.js?v=2"></script>
 <script src="/studio/appback.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/studio/dp/days.js?v=1"></script>
-<script src="/studio/dp/dp.js?v=3"></script>
+<script src="/studio/dp/history.js?v=1"></script>
+<script src="/studio/dp/dp.js?v=4"></script>
 <script src="/studio/tt/tt.js?v=1"></script>
 <script src="/studio/vendor/mp4-muxer.min.js"></script><script src="/studio/vendor/gifenc.js?v=1"></script>
 <script src="/studio/dp/tabs.js?v=1" defer></script></head><body>
@@ -91,6 +98,18 @@ input.t:focus{outline:none;border-color:var(--red)}
   </div>
  </div>
  <div>
+  <div class="card tsp" id="tsp" hidden>
+   <div class="tsp-hd"><b>⭐ आज का ख़ास</b><span class="tsp-yr" id="tsp-yr" hidden></span></div>
+   <div class="tsp-tags" id="tsp-tags"></div>
+   <div id="tsp-hist" hidden>
+    <p class="tsp-h" id="tsp-hh"></p>
+    <p class="tsp-m" id="tsp-hm"></p>
+   </div>
+   <div class="tsp-acts" id="tsp-acts" hidden>
+    <button type="button" class="tp1" id="tsp-use">पोस्ट में दिखाएँ</button>
+    <button type="button" class="tp2" id="tsp-dl">⬇ PNG डाउनलोड</button>
+   </div>
+  </div>
   <div class="card login" id="login" hidden>
    <h3>अपने नाम और नंबर वाला पोस्ट बनाइए</h3>
    <div class="k">लॉगिन करते ही आपके LiveCard से नाम, नंबर, फ़ोटो और कार्ड का लिंक पोस्ट पर अपने आप लग जाएगा।</div>
@@ -122,7 +141,8 @@ input.t:focus{outline:none;border-color:var(--red)}
   </div>
   <div class="card">
    <button class="btn b1" id="b-share"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>शेयर करें</button>
-   <div class="k" style="text-align:center;margin-top:6px">वीडियो या GIF चुनें, फिर WhatsApp, स्टेटस, Facebook या Instagram पर भेजें</div>
+   <button class="btn b2" id="b-dlpng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>पोस्ट ग्राफ़िक डाउनलोड करें (PNG)</button>
+   <div class="k" style="text-align:center;margin-top:6px">इमेज (PNG), वीडियो या GIF चुनें — 1-टैप में डाउनलोड या शेयर करें</div>
   </div>
   <a class="card" id="soc" hidden href="/studio/social/" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;background:radial-gradient(130% 120% at 100% 0%,#2b5fd9 0%,#1d1f5e 45%,#120b2e 100%);border:0"><span style="display:flex;flex:none"><span style="width:38px;height:38px;border-radius:12px;background:#1877f2;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.3)"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg></span><span style="width:38px;height:38px;border-radius:12px;margin-left:-8px;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.3)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg></span></span><span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px;line-height:1.25">Facebook / Instagram पर अपने आप</b><small id="soc-s" style="display:block;font-size:12.5px;opacity:.88">एक बार पेज जोड़ें, रोज़ का पोस्ट अपने आप जाएगा</small></span><span style="flex:none;background:#fff;color:#1d1f5e;font-weight:700;font-size:13px;padding:7px 12px;border-radius:99px" id="soc-b">जोड़ें</span></a>
   <div class="card"><h3>कैप्शन</h3><div class="cap" id="cap"></div><button class="lnk" id="b-cap">कैप्शन कॉपी करें</button></div>
@@ -130,7 +150,7 @@ input.t:focus{outline:none;border-color:var(--red)}
  </div>
 </main>
 <div id="sh" hidden><div class="sh-bg" id="sh-bg"></div><div class="sh-box"><div class="sh-grab"></div><div class="sh-hd"><b id="sh-t">क्या शेयर करना है?</b><button id="sh-x" aria-label="बंद करें"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <div id="sh-pick"><button class="opt" id="b-vid"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg><span><b>वीडियो <em class="rec">HD 720p · सबसे अच्छा</em></b><small>9 सेकंड, साफ़ एनिमेशन, संगीत और आख़िर में LiveCard</small></span></button><button class="opt" id="b-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M9.5 10.2H8.2a1.8 1.8 0 0 0 0 3.6h1.3v-1.6H8.8M12 10v4M15 14v-4h2.3M15 12h1.8"/></svg><span><b>GIF</b><small>हल्की चलती तस्वीर, जल्दी बनती है</small></span></button></div>
+ <div id="sh-pick"><button class="opt" id="b-vid"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M16 10l5-3v10l-5-3z"/></svg><span><b>वीडियो <em class="rec">HD 720p · सबसे अच्छा</em></b><small>9 सेकंड, साफ़ एनिमेशन, संगीत और आख़िर में LiveCard</small></span></button><button class="opt opt-png" id="b-png"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 15l-4.5-4.5L7 20"/></svg><span><b>पोस्ट ग्राफ़िक (HD इमेज)</b><small>तुरंत तैयार क्रिस्प PNG (1080p), डाउनलोड और स्टेटस के लिए</small></span></button><button class="opt" id="b-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M9.5 10.2H8.2a1.8 1.8 0 0 0 0 3.6h1.3v-1.6H8.8M12 10v4M15 14v-4h2.3M15 12h1.8"/></svg><span><b>GIF</b><small>हल्की चलती तस्वीर, जल्दी बनती है</small></span></button></div>
  <div id="pg" hidden><div class="prog"><i id="pgi"></i></div><div class="k" id="pgt">आपके फ़ोन पर वीडियो बन रहा है…</div></div>
  <div id="res" hidden></div>
 </div></div>
@@ -152,9 +172,25 @@ function strip(){var b=$('days');b.textContent='';if(S.tt){b.hidden=true;return}
  list.forEach(function(ds){var d=DP.parse(ds),L=DP.forDate(ds),sp=!L[0].gm,el=document.createElement('div');el.className='day'+(sp?' sp':'')+(ds===S.d?' on':'');
   el.innerHTML='<span></span><b></b><i></i>';el.children[0].textContent=ds===TODAY?'आज':DP.WD[d.getDay()].slice(0,3);el.children[1].textContent=d.getDate();el.children[2].textContent=sp?L[0].t:'सुविचार';
   el.onclick=function(){S.d=ds;S.i=0;S.m=0;strip();sel();clearRes();hit('view')};b.appendChild(el);if(ds===S.d)setTimeout(function(){try{el.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}},50)})}
-function sel(){var L=entries(),o=$('occ');o.textContent='';if(L.length>1)L.forEach(function(e,i){var c=document.createElement('button');c.className='chip'+(i===S.i?' on':'');c.textContent=e.gm?'सुविचार':e.t;c.onclick=function(){S.i=i;S.m=0;sel();clearRes()};o.appendChild(c)});o.hidden=L.length<2;
+function renderSpecial(){var box=$('tsp');if(!box)return;if(S.tt){box.hidden=true;return}
+ var L=DP.forDate(S.d),fest=L.filter(function(x){return !x.gm&&!x.hist}),hi=L.filter(function(x){return x.hist})[0]||null;
+ var tags=$('tsp-tags');tags.textContent='';
+ fest.forEach(function(x){var sp=document.createElement('span');sp.className='tsp-tag';sp.textContent='🎉 '+x.t;tags.appendChild(sp)});
+ if(hi&&hi.sp&&!fest.some(function(x){return x.t===hi.sp})){var sp2=document.createElement('span');sp2.className='tsp-tag';sp2.textContent='✨ '+hi.sp;tags.appendChild(sp2)}
+ if(!tags.children.length){var sp3=document.createElement('span');sp3.className='tsp-tag';sp3.textContent='☀ '+DP.WD[DP.parse(S.d).getDay()]+' विशेष';tags.appendChild(sp3)}
+ var hb=$('tsp-hist'),yr=$('tsp-yr'),acts=$('tsp-acts');
+ if(hi){yr.hidden=false;yr.textContent='वर्ष '+hi.y;hb.hidden=false;$('tsp-hh').textContent='📜 आज का इतिहास: '+hi.h;$('tsp-hm').textContent=(hi.m&&hi.m[0])||'';acts.hidden=false;
+  var hiIdx=L.indexOf(hi);$('tsp-use').textContent=S.i===hiIdx?'पोस्ट में दिख रहा है ✓':'पोस्ट में दिखाएँ';
+  $('tsp-use').onclick=function(){S.i=hiIdx;S.m=0;sel();clearRes();window.scrollTo({top:0,behavior:'smooth'})};
+  $('tsp-dl').onclick=function(){S.i=hiIdx;S.m=0;sel();exportPng(true)};
+ }else{yr.hidden=true;hb.hidden=true;acts.hidden=false;
+  $('tsp-use').textContent='आज का पोस्ट देखें';$('tsp-use').onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};
+  $('tsp-dl').onclick=function(){exportPng(true)};
+ }
+ box.hidden=false}
+function sel(){var L=entries(),o=$('occ');o.textContent='';if(L.length>1)L.forEach(function(e,i){var c=document.createElement('button');c.className='chip'+(i===S.i?' on':'');c.textContent=e.hist?'📜 इतिहास':e.gm?'सुविचार':e.t;c.onclick=function(){S.i=i;S.m=0;sel();clearRes()};o.appendChild(c)});o.hidden=L.length<2;
  var m=$('msgs');m.textContent='';(E().m||[]).forEach(function(x,i){var c=document.createElement('button');c.className='chip'+(i===S.m?' on':'');c.textContent='संदेश '+(i+1);c.onclick=function(){S.m=i;sel();clearRes()};m.appendChild(c)});
- $('tsub').textContent=S.tt?'आज का ट्रेंड · '+DP.dateText(S.d):DP.dateText(S.d);cap();t0=performance.now()}
+ $('tsub').textContent=S.tt?'आज का ट्रेंड · '+DP.dateText(S.d):DP.dateText(S.d);renderSpecial();cap();t0=performance.now()}
 function cap(){$('cap').textContent=DP.caption(spec())}
 /* live preview */
 function size(){var tall=S.f==='tall',vw=Math.min(window.innerWidth-60,380),w=tall?Math.min(vw,300):Math.min(vw,340),h=tall?w*16/9:w,dpr=Math.min(window.devicePixelRatio||1,2);
@@ -171,18 +207,29 @@ $('w-ed').onclick=function(){var f=$('w-form');f.hidden=!f.hidden;$('f-n').value
 /* making the file */
 function fname(ext){return 'LiveCard-'+E().id+'-'+S.d+'.'+ext}
 function clearRes(){var r=$('res');if(!S.busy){r.hidden=true;r.textContent='';$('sh-pick').hidden=false;$('sh-t').textContent='क्या शेयर करना है?'}}
+function setBusy(on){S.busy=on;['b-vid','b-img','b-png','b-dlpng','tsp-dl'].forEach(function(id){if($(id))$(id).disabled=on})}
 async function safe(fn){try{return await fn()}catch(e){if(S.photo&&/taint|insecure|SecurityError/i.test(String(e&&(e.name+e.message)))){S.photo=null;showWho();return await fn()}throw e}}
-$('b-vid').onclick=async function(){if(S.busy)return;S.busy=true;var b=this;$('sh-pick').hidden=true;$('sh-t').textContent='आपका वीडियो बन रहा है';b.disabled=true;$('b-img').disabled=true;$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर वीडियो बन रहा है… यह पेज खुला रखें';
+function mkPng(){var tall=S.f==='tall',W=1080,H=tall?1920:1080;return safe(function(){return DP.still(spec(true),W,H,'image/png')})}
+async function exportPng(autoSave){if(S.busy)return;if(!A){toast('फ़ॉन्ट और ग्राफ़िक लोड हो रहे हैं, 1 सेकंड में दोबारा दबाएँ');return}
+ if($('sh').hidden)openSh();setBusy(true);$('sh-pick').hidden=true;$('sh-t').textContent='HD पोस्ट ग्राफ़िक बन रहा है';$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='40%';$('pgt').textContent='1080p PNG तैयार हो रही है…';
+ var pb=null;try{pb=await mkPng()}catch(e){console.warn('png',e)}
+ $('pgi').style.width='100%';setBusy(false);$('pg').hidden=true;
+ if(!pb){alert('इमेज नहीं बन पाई। दोबारा कोशिश करें।');pick();return}
+ var fn=fname('png');show(pb,fn,'image/png','');hit('save');
+ if(autoSave){var NV=window.ViNative;if(!(NV&&(NV.saveFile||NV.save))){try{var u=URL.createObjectURL(pb),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},2000);toast('PNG डाउनलोड हो गया ✓')}catch(e){}}}}
+$('b-png').onclick=function(){exportPng(false)};
+$('b-dlpng').onclick=function(){exportPng(true)};
+$('b-vid').onclick=async function(){if(S.busy)return;setBusy(true);$('sh-pick').hidden=true;$('sh-t').textContent='आपका वीडियो बन रहा है';$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर वीडियो बन रहा है… यह पेज खुला रखें';
  var tall=S.f==='tall',W=720,H=tall?1280:720,mu=$('o-mu').checked,blob=null,prog=function(p){$('pgi').style.width=Math.round(p*100)+'%'};
  try{blob=await safe(function(){return DP.mp4(spec(true),W,H,prog,mu)})}catch(e){console.warn('mp4',e);blob=null}
  if(!blob){try{$('pgt').textContent='वीडियो बन रहा है… स्क्रीन चालू रखें (9 सेकंड)';blob=await safe(function(){return DP.record(spec(true),W,H,prog,mu)})}catch(e){console.warn('rec',e);blob=null}}
- S.busy=false;b.disabled=false;$('b-img').disabled=false;$('pg').hidden=true;
+ setBusy(false);$('pg').hidden=true;
  if(!blob||!blob.size){$('pg').hidden=false;$('pgt').textContent='इस फ़ोन में वीडियो नहीं बन पाया, GIF बन रहा है…';var gb=null;try{gb=await mkGif(prog)}catch(e){}$('pg').hidden=true;if(gb){show(gb,fname('gif'),'image/gif','इस फ़ोन में वीडियो नहीं बन पाया, इसलिए GIF बना दिया है।');hit('gif')}else alert('यह फ़ोन वीडियो या GIF नहीं बना पाया। Chrome अपडेट करके दोबारा कोशिश करें।');return}
  var type=(blob.type||'video/mp4').split(';')[0];show(blob,fname(type.indexOf('webm')>-1?'webm':'mp4'),type,type.indexOf('webm')>-1?'यह वीडियो WEBM में बना है। WhatsApp न ले तो Chrome अपडेट करें या LiveCard ऐप से बनाएँ।':'');hit('video')};
 function mkGif(prog){var tall=S.f==='tall';return safe(function(){return DP.gif(spec(true),tall?360:420,tall?640:420,prog)})}
-$('b-img').onclick=async function(){if(S.busy)return;S.busy=true;var b=this;$('sh-pick').hidden=true;$('sh-t').textContent='आपकी GIF बन रही है';b.disabled=true;$('b-vid').disabled=true;$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर GIF बन रही है… यह पेज खुला रखें';
+$('b-img').onclick=async function(){if(S.busy)return;setBusy(true);$('sh-pick').hidden=true;$('sh-t').textContent='आपकी GIF बन रही है';$('res').hidden=true;$('pg').hidden=false;$('pgi').style.width='0';$('pgt').textContent='आपके फ़ोन पर GIF बन रही है… यह पेज खुला रखें';
  var gb=null;try{gb=await mkGif(function(p){$('pgi').style.width=Math.round(p*100)+'%'})}catch(e){console.warn('gif',e)}
- S.busy=false;b.disabled=false;$('b-vid').disabled=false;$('pg').hidden=true;
+ setBusy(false);$('pg').hidden=true;
  if(!gb){alert('GIF नहीं बन पाई। दोबारा कोशिश करें।');pick();return}show(gb,fname('gif'),'image/gif','');hit('gif')};
 function show(blob,fn,type,warn){var r=$('res');r.hidden=false;r.textContent='';$('sh-t').textContent='कहाँ शेयर करें?';$('sh-pick').hidden=true;
  var url=URL.createObjectURL(blob),m;if(type.indexOf('video')===0){m=document.createElement('video');m.controls=true;m.playsInline=true;m.loop=true;m.muted=true;m.autoplay=true;m.src=url}else{m=document.createElement('img');m.src=url;m.alt='पोस्ट'}m.style.maxHeight='34vh';m.style.width='auto';m.style.maxWidth='100%';r.appendChild(m);
@@ -200,7 +247,7 @@ function show(blob,fn,type,warn){var r=$('res');r.hidden=false;r.textContent='';
  var st=document.createElement('div');st.className='k';st.style.cssText='margin-top:10px;text-align:center';r.appendChild(st);
  if(warn){var n=document.createElement('div');n.className='note';n.textContent=warn;r.appendChild(n)}
  var cn=document.createElement('div');cn.className='note';cn.style.background='#f1fbf4';cn.style.borderColor='#c7ecd3';cn.textContent=S.user&&!S.brand&&S.who.link?'शेयर दबाते ही कैप्शन और आपके कार्ड का लिंक कॉपी हो जाता है। WhatsApp में लिखने की जगह पर दबाकर पेस्ट करें।':'शेयर दबाते ही कैप्शन कॉपी हो जाता है। ऐप में लिखने की जगह पर दबाकर पेस्ट करें।';r.appendChild(cn);
- var ag=document.createElement('button');ag.className='lnk';ag.style.cssText='display:block;margin:8px auto 0';ag.textContent='वीडियो / GIF दोबारा चुनें';ag.onclick=function(){pick()};r.appendChild(ag);
+ var ag=document.createElement('button');ag.className='lnk';ag.style.cssText='display:block;margin:8px auto 0';ag.textContent='वीडियो / इमेज / GIF दोबारा चुनें';ag.onclick=function(){pick()};r.appendChild(ag);
  function b64(){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(String(f.result).split(',')[1])};f.readAsDataURL(blob)})}
  function nsave(){if(saving)return saving;saving=b64().then(function(d){var u='';try{u=NV.saveFile(d,fn,type)||''}catch(e){}if(!u&&type==='image/jpeg'&&NV.save){try{u=NV.save(d,fn.replace(/\.jpg$/,''))||''}catch(e){}}URI=u;return u});return saving}
  async function save(){hit('save');if(NV&&(NV.saveFile||NV.save)){st.textContent='फ़ोन में सेव हो रहा है…';var u=await nsave();st.textContent=u?'फ़ोन में सेव हो गया (Downloads/LiveCard या Pictures)':'सेव नहीं हो पाया, दोबारा कोशिश करें';return}

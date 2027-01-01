@@ -45,6 +45,8 @@
     var gm = { d: s, id: 'gm', th: 'morning', t: 'सुविचार', h: 'सुप्रभात, शुभ ' + WD[d.getDay()], m: [], tag: '#Suvichar #GoodMorning', gm: 1 };
     var g = D.gm || []; for (var i = 0; i < 3 && g.length; i++) gm.m.push(DP.suv(s, i * 45));
     if (!L.length) L = [gm]; else L = L.concat([gm]);
+    var hi = window.DP_HISTORY_GET ? window.DP_HISTORY_GET(s) : null;
+    if (hi) L = L.concat([{ d: s, id: 'hist-' + s.slice(5), th: hi.th || 'book', t: 'आज का इतिहास', kick: 'आज का इतिहास · ' + hi.y, h: hi.h, m: [hi.m], tag: hi.tag || '#AajKaItihaas #OnThisDay', hist: 1, y: hi.y, sp: hi.sp || '', st: hi.t || '' }]);
     return L;
   };
 
@@ -456,8 +458,8 @@
     var mp = eo(k(t, 0.7, 1.4)), my = hy + (hf.L.length - 1) * lh + (tall ? 70 : 52) * s;
     c.globalAlpha = mp; c.fillStyle = acc; c.save(); c.translate(W / 2, my - (tall ? 22 : 18) * s); c.fillRect(-60 * s * mp, -2 * s, 120 * s * mp, 4 * s); c.rotate(0.785); c.fillRect(-7 * s, -7 * s, 14 * s, 14 * s); c.restore();
     if (e.gm) { c.save(); c.textAlign = 'center'; c.font = '700 ' + (tall ? 28 : 24) * s + 'px ' + BF; c.fillStyle = th.light ? acc : hexA(acc, 0.95); c.fillText('आज का सुविचार', W / 2, my + (tall ? 36 : 26) * s); c.restore(); my += (tall ? 66 : 48) * s; }
-    var band = tall && spec.suv && !e.gm;
-    var mf = fit(c, e.gm ? '“' + (spec.msg || '') + '”' : (spec.msg || ''), W - 190 * s, band ? 3 : (tall ? 4 : 3), (e.gm ? (tall ? 54 : 42) : tall ? (band ? 40 : 44) : 36) * s, 26 * s, BF, '500');
+    var band = tall && spec.suv && !e.gm && !e.hist;
+    var mf = fit(c, e.gm ? '“' + (spec.msg || '') + '”' : (spec.msg || ''), W - 190 * s, band ? 3 : (e.hist ? (tall ? 5 : 4) : (tall ? 4 : 3)), (e.gm ? (tall ? 54 : 42) : tall ? (band ? 40 : 44) : 36) * s, 24 * s, BF, '500');
     c.fillStyle = th.light ? ink : 'rgba(255,255,255,.94)'; c.textAlign = 'center'; c.font = '500 ' + mf.f + 'px ' + BF;
     mf.L.forEach(function (ln, i) { c.fillText(ln, W / 2, my + (tall ? 48 : 38) * s + i * mf.f * 1.42 + (1 - mp) * 20 * s); });
     if (e.src) { c.font = '500 ' + (tall ? 24 : 20) * s + 'px ' + BF; c.fillStyle = th.light ? hexA(ink, 0.65) : 'rgba(255,255,255,.62)'; var sl = fit(c, 'स्रोत: ' + e.src, W - 200 * s, 1, (tall ? 24 : 20) * s, 16 * s, BF, '500'); c.font = '500 ' + sl.f + 'px ' + BF; c.fillText(sl.L[0], W / 2, my + (tall ? 48 : 38) * s + mf.L.length * mf.f * 1.42 + (tall ? 18 : 6) * s); }
@@ -518,7 +520,7 @@
   DP.caption = function (spec) {
     var e = spec.e, w = spec.who || {}, L = [e.kick ? e.kick + ': ' + e.h : e.h, '', e.gm ? 'आज का सुविचार: ' + (spec.msg || '') : (spec.msg || '')];
     if (e.src) L.push('', 'स्रोत: ' + e.src);
-    if (spec.suv && !e.gm) L.push('', 'आज का सुविचार: ' + spec.suv);
+    if (spec.suv && !e.gm && !e.hist) L.push('', 'आज का सुविचार: ' + spec.suv);
     if (spec.brand || !w.name) { L.push('', 'अपना डिजिटल विज़िटिंग कार्ड बनाएँ, अभी फ़्री: https://livecard.in'); }
     else if (w.by) { L.push('', w.by, w.name + (w.biz ? ', ' + w.biz : '')); if (w.link && /\/v\//.test(w.link)) L.push('डिजिटल कार्ड: https://' + w.link.replace(/^https?:\/\//, '')); if (w.post) L.push('आप भी अपने नाम से पोस्ट बनाएँ: ' + w.post); }
     else { L.push('', '- ' + w.name + (w.biz ? ', ' + w.biz : '')); if (w.mob) L.push('मोबाइल: ' + w.mob); if (w.link && !/^(https?:\/\/)?(www\.)?livecard\.in\/?$/i.test(w.link)) L.push('मेरा डिजिटल कार्ड: https://' + w.link.replace(/^https?:\/\//, '')); L.push('अपना डिजिटल कार्ड बनाएँ: https://livecard.in'); }
@@ -607,9 +609,10 @@
   };
 
   /* ---------- export ---------- */
-  DP.still = function (spec, W, H) {
+  DP.still = function (spec, W, H, fmt) {
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H; DP.draw(cv.getContext('2d'), W, H, DP.DUR, spec);
-    return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/jpeg', 0.92); } catch (e) { rej(e); } });
+    var mime = fmt === 'image/png' ? 'image/png' : 'image/jpeg';
+    return new Promise(function (res, rej) { try { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, mime, mime === 'image/jpeg' ? 0.92 : undefined); } catch (e) { rej(e); } });
   };
   /* MP4 straight on the phone (WebCodecs). Returns null when the phone can't, so the caller can try DP.recordClip.
      Dec 28 2026 (John: "वीडियो की क्वालिटी डल आ रही है, 720p"): High/Main profile first, ~6 Mbps, quality mode.

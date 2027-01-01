@@ -119,7 +119,7 @@ async function news(): Promise<Cand[]> {
         const src = trustOf(dec(sm[1])); if (!src) continue;
         const h = tag(it, "title").replace(/\s+-\s+[^-]+$/, ""); if (!h) continue;
         out.push({ k: "n" + out.length, term: h, traffic: 0, heads: [h], srcs: [{ n: src, u: "" }], via: "news", cat: { SPORTS: "sport", ENTERTAINMENT: "film", TECHNOLOGY: "tech", BUSINESS: "biz", SCIENCE: "science" }[sec] });
-        if (++n >= 4) break;
+        if (++n >= 8) break;
       }
     } catch (_) { /* next section */ }
   }
@@ -168,12 +168,12 @@ Deno.serve(async (req) => {
   let cands = T.list.filter((c) => c.srcs.length > 0 && !BLOCK.test(c.term + " " + c.heads.join(" ")));
   log.push(`trends ${T.seen}, verified+safe words ${cands.length}`);
   cands.sort((a, b2) => b2.traffic - a.traffic);
-  cands = cands.slice(0, 20);
+  cands = cands.slice(0, 30);
   const pool: Cand[] = [...cands];
-  if (cands.length < 8 && key) {
+  if (cands.length < 22 && key) {
     const N = (await news()).filter((c) => !BLOCK.test(c.term));
     log.push(`news extra ${N.length}`);
-    pool.push(...N.slice(0, 16));
+    pool.push(...N.slice(0, Math.max(0, 40 - pool.length)));
   }
 
   let items: any[] = [], ai = false;
@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
   }
   // trends first (most searched first), then news fill-ups
   items.sort((a, b2) => (a.via === b2.via ? b2.traffic - a.traffic : a.via === "trends" ? -1 : 1));
-  items = items.slice(0, 10).map((x, i) => ({ i, ...x }));
+  items = items.slice(0, 20).map((x, i) => ({ i, ...x }));
   log.push(`kept ${items.length}${ai ? " (ai)" : " (templates)"}`);
 
   if (dry) return json({ d, ai, items, log, cands: pool.map((c) => ({ k: c.k, term: c.term, traffic: c.traffic, srcs: c.srcs.map((s) => s.n) })) });

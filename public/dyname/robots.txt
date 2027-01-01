@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /studio/admin/
+Disallow: /studio/campaign/
+Disallow: /studio/today/
+Disallow: /functions/
+Disallow: /rest/
+Disallow: /Newshost/
 Sitemap: https://livecard.in/sitemap.xml

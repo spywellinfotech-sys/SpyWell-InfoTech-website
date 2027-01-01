@@ -555,6 +555,8 @@ async function chanView(){
     msg.textContent='❌ '+(m[e.error]||(r.error&&r.error.message)||'पोस्ट नहीं हुई');
   }});
   box.appendChild(pb);
+  var openL=h('a',{href:'/studio/channel/',target:'_blank',rel:'noopener',class:'btn alt',style:'display:block;text-align:center;text-decoration:none;margin-top:8px',text:'📡 Facebook जैसा पूरा चैनल फ़ीड खोलें →'});
+  box.appendChild(openL);
   var list=h('div',{style:'margin-top:14px'});body.appendChild(list);
   async function load(){
     var s=await sb.rpc('net_channel_status',{p_card:CHAN_CARD}); var d=s.data||{};
@@ -563,7 +565,30 @@ async function chanView(){
     var p=await sb.rpc('net_public_posts',{p_card:CHAN_CARD,p_limit:20}); var rows=p.data||[];
     list.textContent=''; list.appendChild(h('b',{text:'हाल की पोस्ट'}));
     if(!rows.length) list.appendChild(h('div',{class:'k',text:'अभी कोई पोस्ट नहीं'}));
-    rows.forEach(function(x){list.appendChild(h('div',{class:'card',style:'margin:8px 0'},[h('div',{text:x.body}),h('div',{class:'k',text:new Date(x.created_at).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'})})]))});
+    rows.forEach(function(x){
+      var pc=h('div',{class:'card',style:'margin:8px 0'});
+      var bd=h('div',{style:'white-space:pre-wrap',text:x.body});
+      var tm=h('div',{class:'k',style:'margin-top:6px',text:new Date(x.created_at).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata'})});
+      var ab=h('div',{style:'display:flex;gap:8px;margin-top:8px'});
+      var eb=h('button',{class:'btn alt',style:'width:auto;margin:0;padding:6px 12px;font-size:13px',text:'✏️ एडिट',onclick:async function(){
+        var nt=prompt('पोस्ट बदलें (1000 अक्षर तक):',x.body||'');
+        if(nt==null)return; nt=nt.trim(); if(!nt){alert('पोस्ट खाली नहीं हो सकती');return}
+        var q=await sb.rpc('net_post_edit',{p_post:x.id,p_body:nt.slice(0,1000)});
+        if(q.error){alert(/Could not find|does not exist/i.test(q.error.message)?'एडिट SQL अभी Supabase में चलाना बाकी है':q.error.message);return}
+        if(q.data&&q.data.ok===false){alert('अपडेट नहीं हुआ');return}
+        load();
+      }});
+      var db=h('button',{class:'btn danger',style:'width:auto;margin:0;padding:6px 12px;font-size:13px',text:'🗑 डिलीट',onclick:async function(){
+        if(!confirm('यह पोस्ट हमेशा के लिए हटाएँ?'))return;
+        var q=await sb.rpc('net_post_delete',{p_post:x.id});
+        if(q.error){alert(/Could not find|does not exist/i.test(q.error.message)?'डिलीट SQL अभी Supabase में चलाना बाकी है':q.error.message);return}
+        if(q.data&&q.data.ok===false){alert('डिलीट नहीं हुआ');return}
+        load();
+      }});
+      ab.appendChild(eb);ab.appendChild(db);
+      pc.appendChild(bd);pc.appendChild(tm);pc.appendChild(ab);
+      list.appendChild(pc);
+    });
   }
   load();
 }

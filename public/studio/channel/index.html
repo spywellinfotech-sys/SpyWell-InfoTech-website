@@ -1,247 +1,625 @@
 <!doctype html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LiveCard चैनल | LiveCard</title><meta name="description" content="LiveCard की ताज़ा पोस्ट और अपडेट">
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LiveCard चैनल | LiveCard</title>
+<meta name="description" content="LiveCard की ताज़ा पोस्ट और अपडेट">
 <link rel="icon" href="/dyname/logo.png">
+<meta name="theme-color" content="#ED1C24">
 <style>
-:root{--r:#ED1C24;--rd:#b8121a;--g:#16a34a;--gd:#0f7a37;--k:#1f2937;--m:#64748b;--l:#e5e7eb;--bg:#f6f7f9}
+:root{
+  --r:#ED1C24;--rd:#b8121a;--rb:#1877f2;--g:#16a34a;--gd:#0f7a37;
+  --bg:#f0f2f5;--card:#ffffff;--ink:#050505;--mut:#65676b;--line:#ced0d4;--soft:#e4e6eb;--hov:#f2f2f2
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--k);font:15.5px/1.55 Hind,Poppins,system-ui,-apple-system,sans-serif;padding-bottom:84px}
-.wrap{max-width:560px;margin:0 auto;padding:12px}
-.card{background:#fff;border:1px solid var(--l);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px rgba(15,23,42,.04);transition:box-shadow .25s,border-color .25s}
-.card.hl{border-color:var(--r);box-shadow:0 0 0 3px rgba(237,28,36,.16)}
-.k{font-size:12.5px;color:var(--m)}.e{color:#b00020;font-size:14px}
-.hd{background:linear-gradient(135deg,#c9151c,#ED1C24 55%,#ea580c);color:#fff;border-radius:18px;padding:16px;margin-top:6px;box-shadow:0 8px 20px rgba(237,28,36,.22)}
-.hd-t{display:flex;align-items:center;gap:10px}
-.hd-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14.5px;cursor:pointer;margin-top:12px}
-.follow{background:#16a34a;color:#fff}.unfollow{background:#fff;color:#374151;border:1px solid #d1d5db}
-/* Post layout */
-.p-hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.p-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#fff1f2,#ffe4e6);color:var(--rd);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;border:1px solid #fecdd3}
-.p-meta{min-width:0;flex:1}
-.p-nm-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.p-nm-row b{font-size:15px;line-height:1.2}
-.p-card{font-size:11.5px;font-weight:700;background:#fff1f2;color:var(--rd);border:1px solid #fecdd3;border-radius:999px;padding:2px 8px;text-decoration:none;white-space:nowrap}
-.p-time{font-size:12px;color:var(--m);margin-top:1px}
-.p-body{white-space:pre-wrap;word-break:break-word;font-size:15.5px;line-height:1.6;color:#111827}
-.p-body a{color:#c9151c;font-weight:700;text-decoration:underline;word-break:break-all}
-.p-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9}
-.act{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;font:700 13px system-ui,-apple-system,sans-serif;cursor:pointer;text-decoration:none;border:1px solid var(--l);background:#fff;color:#374151}
-.act.liked{background:#fff1f2;border-color:#fca5a5;color:var(--rd)}
-.act.wa{background:#ecfdf5;border-color:#bbf7d0;color:var(--gd)}
-.act.sh{margin-left:auto;border-color:#fecdd3;color:var(--rd)}
-.act:disabled{opacity:.6}
-/* Composer */
-.comp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.qbtn{border:1px solid #fecdd3;background:#fff1f2;color:var(--rd);border-radius:999px;padding:4px 10px;font:700 12px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.comp-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-.post-btn{border:0;border-radius:12px;padding:10px 22px;background:var(--r);color:#fff;font:800 14.5px system-ui,sans-serif;cursor:pointer}
-.post-btn:disabled{opacity:.55}
-/* Followers */
-.frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
-.frow:last-child{border-bottom:0}
-/* Toast */
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:99;display:none;box-shadow:0 8px 20px rgba(0,0,0,.25);white-space:nowrap}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",Hind,sans-serif;-webkit-tap-highlight-color:transparent}
+body{padding-bottom:76px}
+
+/* Sticky Facebook-style Top Header */
+.topbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #dddfe2;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tb-in{width:100%;max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tb-l{display:flex;align-items:center;gap:8px;min-width:0}
+.ibtn{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;text-decoration:none;flex:none}
+.ibtn:hover{background:#d8dadf}
+.tb-title{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.tb-r{display:flex;align-items:center;gap:6px;flex:none}
+.vbadge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#1877f2;color:#fff;font-size:10px;font-weight:900;flex:none}
+
+.wrap{max-width:600px;margin:0 auto}
+
+/* Profile Cover Card (Facebook Page style) */
+.prof-card{background:#fff;border-bottom:1px solid #dddfe2;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media(min-width:612px){.prof-card{border-radius:0 0 10px 10px;margin-top:0}}
+.cover{height:132px;background:linear-gradient(135deg,#991b1b 0%,#ED1C24 45%,#f97316 100%);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px 14px}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 85% 75%,rgba(255,255,255,.16),transparent 40%)}
+.cover-tag{position:relative;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.92);background:rgba(0,0,0,.22);padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+
+.prof-body{padding:0 14px 12px}
+.prof-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:-42px;margin-bottom:8px;position:relative;z-index:2}
+.pav{width:88px;height:88px;border-radius:50%;border:4px solid #fff;background:linear-gradient(135deg,#fff1f2,#ffe4e6);box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-size:34px;font-weight:900;color:var(--rd)}
+.pav img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-name{font-size:21px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prof-bio{font-size:13.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+.prof-acts{display:flex;align-items:center;gap:8px;margin-top:12px}
+.fbtn{flex:1;height:38px;border:0;border-radius:8px;font:700 14.5px inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.fbtn.pri{background:var(--r);color:#fff}
+.fbtn.sec{background:var(--soft);color:var(--ink)}
+.fbtn:disabled{opacity:.6}
+.sbtn{height:38px;padding:0 13px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font:700 14px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none;flex:none;white-space:nowrap}
+
+/* Navigation Tabs (Owner gets Followers tab; visitors NEVER see follower count) */
+.tabs{display:flex;border-top:1px solid #e4e6eb;padding:0 8px;background:#fff}
+.tab{flex:none;padding:11px 14px;border:0;background:none;font:700 14px inherit;color:var(--mut);cursor:pointer;position:relative}
+.tab.on{color:var(--r)}
+.tab.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--r)}
+
+/* Feed Cards */
+.card{background:#fff;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.1);border-top:1px solid #e4e6eb;border-bottom:1px solid #e4e6eb;transition:box-shadow .25s,outline .25s}
+@media(min-width:612px){.card{border-radius:10px;border:1px solid #dddfe2}}
+.card.hl{outline:3px solid rgba(237,28,36,.35);box-shadow:0 4px 16px rgba(237,28,36,.18)}
+.pad{padding:12px 14px}
+
+/* Facebook-style Composer */
+.comp-row{display:flex;align-items:center;gap:10px}
+.cav{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#fff1f2,#ffe4e6);color:var(--rd);font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;border:1px solid #fecdd3}
+.cav img{width:100%;height:100%;object-fit:cover}
+.comp-pill{flex:1;background:var(--bg);border:0;border-radius:999px;padding:10px 15px;font:inherit;font-size:14.5px;color:var(--mut);text-align:left;cursor:pointer}
+.comp-pill:hover{background:#e4e6eb}
+.comp-ta{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15.5px;resize:vertical;min-height:86px;margin-top:10px;outline:none;background:#fafafa}
+.comp-ta:focus{border-color:var(--r);background:#fff}
+.comp-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;border-top:1px solid #f0f2f5;margin-top:10px}
+.comp-chips::-webkit-scrollbar{display:none}
+.qchip{flex:none;border:0;background:#f0f2f5;color:#1c1e21;border-radius:999px;padding:6px 11px;font:700 12.5px inherit;cursor:pointer;white-space:nowrap}
+.qchip:hover{background:#e4e6eb}
+.comp-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.post-btn{border:0;border-radius:8px;padding:8px 20px;background:var(--r);color:#fff;font:800 14px inherit;cursor:pointer}
+.post-btn:disabled{opacity:.5}
+.cancel-btn{border:0;border-radius:8px;padding:8px 14px;background:var(--soft);color:var(--ink);font:700 13.5px inherit;cursor:pointer}
+
+/* Post Header */
+.p-hd{display:flex;align-items:flex-start;gap:10px;padding:12px 14px 8px;position:relative}
+.p-meta{flex:1;min-width:0}
+.p-name-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.p-author{font-weight:700;font-size:15px;color:var(--ink);line-height:1.25}
+.p-card{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#1877f2;background:#e7f3ff;border-radius:999px;padding:2px 8px;text-decoration:none;white-space:nowrap}
+.p-sub{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut);margin-top:1px;flex-wrap:wrap}
+.p-menu-btn{width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;margin:-4px -6px 0 0}
+.p-menu-btn:hover{background:var(--hov)}
+.p-menu{position:absolute;top:44px;right:12px;background:#fff;border:1px solid #dddfe2;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:190px;z-index:20;overflow:hidden;padding:4px 0}
+.p-menu button,.p-menu a{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:10px 14px;text-align:left;font:600 14px inherit;color:var(--ink);cursor:pointer;text-decoration:none}
+.p-menu button:hover,.p-menu a:hover{background:var(--hov)}
+.p-menu .dng{color:#c9151c}
+
+/* Post Body */
+.p-body{padding:2px 14px 10px;font-size:15.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#050505}
+.p-body a{color:#1877f2;text-decoration:none;font-weight:600;word-break:break-all}
+.p-body a:hover{text-decoration:underline}
+.seemore{border:0;background:none;padding:0;margin-left:4px;font:700 14.5px inherit;color:var(--mut);cursor:pointer}
+.p-edit{padding:2px 14px 12px}
+
+/* Facebook Reactions Summary Line */
+.p-stats{display:flex;align-items:center;justify-content:space-between;padding:4px 14px 9px;font-size:13px;color:var(--mut)}
+.p-react-l{display:flex;align-items:center;gap:6px}
+.p-heart-dot{width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#ED1C24,#ff5a5f);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;box-shadow:0 1px 2px rgba(237,28,36,.35)}
+
+/* Classic Facebook 3-Column Action Bar */
+.p-acts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #e4e6eb;margin:0 12px;padding:4px 0}
+.f-act{border:0;background:transparent;border-radius:6px;padding:8px 4px;font:700 13.5px inherit;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,transform .12s}
+.f-act:hover{background:var(--hov)}
+.f-act:active{transform:scale(.96)}
+.f-act.liked{color:var(--r)}
+.f-act.wa{color:#15803d}
+.f-act:disabled{opacity:.55}
+.pop{animation:pop .25s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+/* Followers List (Owner Only) */
+.frow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #f0f2f5}
+.frow:first-child{border-top:0}
+.f-info{flex:1;min-width:0}
+.f-name{font-weight:700;font-size:14.5px;line-height:1.25}
+.f-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--mut);margin-top:2px}
+.srch{width:100%;border:0;background:var(--bg);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;outline:none}
+
+/* Info Box */
+.info-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #f0f2f5;font-size:14px}
+.info-row:first-child{border-top:0}
+
+/* Skeleton Shimmer */
+.skel{padding:14px}
+.sk{background:linear-gradient(90deg,#e4e6eb 25%,#f0f2f5 50%,#e4e6eb 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:6px}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+.empty{padding:28px 18px;text-align:center;color:var(--mut);font-size:14px}
+.k{font-size:12.5px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1e21;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:99;display:none;box-shadow:0 8px 24px rgba(0,0,0,.28);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+[hidden]{display:none!important}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head><body>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-in">
+    <div class="tb-l">
+      <a href="/studio/" class="ibtn" aria-label="स्टूडियो वापस">←</a>
+      <div class="tb-title">LiveCard चैनल <span class="vbadge" title="Official">✓</span></div>
+    </div>
+    <div class="tb-r">
+      <button type="button" class="ibtn" id="btn-rf" aria-label="रिफ़्रेश">↻</button>
+      <button type="button" class="ibtn" id="btn-shch" aria-label="चैनल शेयर करें">↗</button>
+    </div>
+  </div>
+</header>
+
 <div class="wrap">
-  <div class="hd">
-    <div class="hd-t">
-      <div class="hd-ic">📡</div>
-      <div>
-        <div style="font-weight:900;font-size:18.5px;line-height:1.2">LiveCard चैनल</div>
-        <div style="font-size:12.5px;opacity:.92">LiveCard की ताज़ा पोस्ट, ऑफ़र और अपडेट</div>
+  <!-- Facebook-style Profile Header -->
+  <section class="prof-card">
+    <div class="cover"><span class="cover-tag">LiveCard.in · Official Channel</span></div>
+    <div class="prof-body">
+      <div class="prof-top">
+        <div class="pav" id="ch-av"><img src="/dyname/logo.webp" alt="LiveCard" onerror="this.remove();this.parentNode.textContent='L'"></div>
+      </div>
+      <div class="prof-name">LiveCard चैनल <span class="vbadge" title="Verified">✓</span></div>
+      <div class="prof-bio">ताज़ा पोस्ट, स्मार्ट कार्ड ऑफ़र, बिज़नेस टिप्स और नए अपडेट — सीधे आपके फ़ीड में।</div>
+      <div class="prof-acts">
+        <div id="fbox" style="flex:1;display:flex"></div>
+        <a href="https://livecard.in/" target="_blank" rel="noopener" class="sbtn">🪪 वेबसाइट</a>
+        <button type="button" class="sbtn" id="btn-shch2">↗ शेयर</button>
       </div>
     </div>
-    <div id="fc" style="font-size:13px;margin-top:6px;opacity:.95"></div>
-    <div id="fbox"></div>
-  </div>
-  <div id="owner"></div>
-  <div id="list"><div class="card k">लोड हो रहा है…</div></div>
-  <div class="e" id="er" hidden></div>
+    <nav class="tabs" id="ch-tabs">
+      <button type="button" class="tab on" data-tab="feed">पोस्ट</button>
+      <button type="button" class="tab" data-tab="about">जानकारी</button>
+      <button type="button" class="tab" data-tab="followers" id="tab-fol-btn" hidden>फ़ॉलोअर्स</button>
+    </nav>
+  </section>
+
+  <!-- Composer (Owner Only) -->
+  <div id="owner-comp"></div>
+
+  <!-- FEED TAB -->
+  <section id="sec-feed">
+    <div id="list">
+      <div class="card skel">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+          <div class="sk" style="width:40px;height:40px;border-radius:50%"></div>
+          <div style="flex:1"><div class="sk" style="height:12px;width:45%;margin-bottom:6px"></div><div class="sk" style="height:10px;width:28%"></div></div>
+        </div>
+        <div class="sk" style="height:12px;width:96%;margin-bottom:8px"></div>
+        <div class="sk" style="height:12px;width:82%;margin-bottom:8px"></div>
+        <div class="sk" style="height:12px;width:54%"></div>
+      </div>
+      <div class="card skel">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+          <div class="sk" style="width:40px;height:40px;border-radius:50%"></div>
+          <div style="flex:1"><div class="sk" style="height:12px;width:40%;margin-bottom:6px"></div><div class="sk" style="height:10px;width:24%"></div></div>
+        </div>
+        <div class="sk" style="height:12px;width:90%;margin-bottom:8px"></div>
+        <div class="sk" style="height:12px;width:68%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT TAB -->
+  <section id="sec-about" hidden>
+    <div class="card pad">
+      <div style="font-weight:800;font-size:16px;margin-bottom:8px">इस चैनल के बारे में</div>
+      <div class="info-row"><span>📡</span><div><b>LiveCard आधिकारिक चैनल</b><div class="k">यहाँ नए फ़ीचर, प्रिंटेड PVC/NFC कार्ड ऑफ़र और बिज़नेस टिप्स पोस्ट किए जाते हैं।</div></div></div>
+      <div class="info-row"><span>🔒</span><div><b>प्राइवेसी</b><div class="k">बाहर के लोगों को फ़ॉलोअर संख्या या लिस्ट नहीं दिखती। फ़ॉलो करने के लिए आपका Verified LiveCard होना ज़रूरी है।</div></div></div>
+      <div class="info-row"><span>💬</span><div><b>सपोर्ट और ऑर्डर</b><div class="k"><a href="https://wa.me/919837900303" target="_blank" rel="noopener" style="color:#15803d;font-weight:700;text-decoration:none">WhatsApp: +91 98379 00303</a></div></div></div>
+      <div class="info-row"><span>🌐</span><div><b>वेबसाइट</b><div class="k"><a href="https://livecard.in/" target="_blank" rel="noopener" style="color:#1877f2;font-weight:700;text-decoration:none">https://livecard.in</a></div></div></div>
+    </div>
+  </section>
+
+  <!-- FOLLOWERS TAB (OWNER ONLY) -->
+  <section id="sec-followers" hidden></section>
 </div>
+
 <div id="toast"></div>
+
 <script>
 (function(){
-var CH=(new URLSearchParams(location.search).get('c'))||'06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf';
-var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
-var list=document.getElementById('list'),fbox=document.getElementById('fbox'),fc=document.getElementById('fc'),owner=document.getElementById('owner'),toastEl=document.getElementById('toast'),tTimer=null;
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fmt(t){return t?new Date(t).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):''}
-function msg(t){list.innerHTML='<div class="card k">'+esc(t)+'</div>'}
-function toast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(tTimer);tTimer=setTimeout(function(){toastEl.style.display='none'},2200)}
+  var CH=(new URLSearchParams(location.search).get('c'))||'06066c96-4ab5-45fe-b1e4-c63b5e8c8dcf';
+  var sb=supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co','sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d',{auth:{storageKey:'spywell-studio-auth'}});
+  var list=document.getElementById('list'),fbox=document.getElementById('fbox'),ownerComp=document.getElementById('owner-comp'),secFol=document.getElementById('sec-followers'),toastEl=document.getElementById('toast'),tTimer=null;
+  var IS_OWNER=false, POSTS=[], FOLLOWERS=[], openMenuEl=null, compOpen=false;
 
-/* Safely render post text with clickable http(s) / livecard.in links */
-function renderBody(el,txt){
-  el.textContent='';
-  var s=String(txt||'');
-  var re=/(https?:\/\/[^\s]+|www\.livecard\.in[^\s]*|\blivecard\.in\/[^\s]*)/gi;
-  var last=0,m;
-  while((m=re.exec(s))!==null){
-    if(m.index>last)el.appendChild(document.createTextNode(s.slice(last,m.index)));
-    var raw=m[0];
-    var trail='';
-    while(/[.,;:!?)\]]$/.test(raw)){trail=raw.slice(-1)+trail;raw=raw.slice(0,-1)}
-    var href=/^https?:\/\//i.test(raw)?raw:'https://'+raw;
-    var a=document.createElement('a');
-    a.href=href;a.target='_blank';a.rel='noopener';a.textContent=raw;
-    el.appendChild(a);
-    if(trail)el.appendChild(document.createTextNode(trail));
-    last=m.index+m[0].length;
+  function toast(t){toastEl.textContent=t;toastEl.style.display='block';clearTimeout(tTimer);tTimer=setTimeout(function(){toastEl.style.display='none'},2400)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fullFmt(t){return t?new Date(t).toLocaleString('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'}):''}
+  function relFmt(t){
+    if(!t)return '';
+    var d=new Date(t),diff=(Date.now()-d.getTime())/1000;
+    if(diff<60)return 'अभी-अभी';
+    if(diff<3600)return Math.floor(diff/60)+' मि. पहले';
+    if(diff<86400)return Math.floor(diff/3600)+' घं. पहले';
+    if(diff<172800)return 'कल '+d.toLocaleTimeString('hi-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
+    if(diff<604800)return Math.floor(diff/86400)+' दिन पहले';
+    return d.toLocaleDateString('hi-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'});
   }
-  if(last<s.length)el.appendChild(document.createTextNode(s.slice(last)));
-}
+  function msg(t){list.innerHTML='<div class="card empty">'+esc(t)+'</div>'}
+  function postUrl(p){return location.origin+'/studio/channel/?c='+encodeURIComponent(CH)+'&p='+encodeURIComponent(p.id)}
+  function waShareUrl(p){return 'https://wa.me/?text='+encodeURIComponent((p.body||'')+'\n\n'+postUrl(p))}
 
-function postUrl(p){return location.origin+'/studio/channel/?p='+encodeURIComponent(p.id)}
-function waShareUrl(p){return 'https://wa.me/?text='+encodeURIComponent((p.body||'')+'\n\n'+postUrl(p))}
-
-async function shareP(p){
-  var url=postUrl(p);
-  var text=p.body||'';
-  try{if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:text,url:url});return}}catch(e){return}
-  try{await navigator.clipboard.writeText(url+'\n\n'+text);toast('✓ लिंक कॉपी हो गया')}catch(e){prompt('इस लिंक को कॉपी करें',url)}
-}
-
-function postCard(p){
-  var c=document.createElement('div');c.className='card';c.setAttribute('data-pid',p.id);
-  var hd=document.createElement('div');hd.className='p-hd';
-  var nm=p.author_name||'सदस्य';
-  var av=document.createElement('div');av.className='p-av';av.textContent=nm.trim().charAt(0).toUpperCase()||'L';hd.appendChild(av);
-  var meta=document.createElement('div');meta.className='p-meta';
-  var nr=document.createElement('div');nr.className='p-nm-row';
-  var an=document.createElement('b');an.textContent=nm;nr.appendChild(an);
-  if(p.card_slug){
-    var cl=document.createElement('a');cl.className='p-card';
-    cl.href='/v/'+encodeURIComponent(String(p.card_slug).replace(/^lc(?=\d{7})/,'LC'));
-    cl.target='_blank';cl.rel='noopener';cl.textContent='🪪 '+(p.card_title||'कार्ड देखें');
-    nr.appendChild(cl);
-  }
-  meta.appendChild(nr);
-  var tm=document.createElement('div');tm.className='p-time';tm.textContent=fmt(p.created_at);meta.appendChild(tm);
-  hd.appendChild(meta);c.appendChild(hd);
-
-  var bd=document.createElement('div');bd.className='p-body';renderBody(bd,p.body);c.appendChild(bd);
-
-  /* Clean bottom action bar: Like + WhatsApp + Share */
-  var ac=document.createElement('div');ac.className='p-act';
-  var lk=document.createElement('button');lk.type='button';var st={liked:!!p.liked,n:p.likes||0};
-  function paintLk(){lk.textContent=(st.liked?'❤️ पसंद':'🤍 पसंद')+' · '+st.n;lk.className='act'+(st.liked?' liked':'')}
-  paintLk();
-  lk.onclick=async function(){
-    lk.disabled=true;
-    var q=await sb.rpc('net_like',{p_post:p.id,p_on:!st.liked});
-    lk.disabled=false;
-    var v=q&&q.data;
-    if(v&&v.ok){st.liked=v.liked;st.n=v.likes;paintLk()}
-    else if(v&&v.error==='login'){location.href='/studio/'}
-    else if(v&&v.error==='follow_first'){toast('पसंद करने के लिए पहले चैनल फ़ॉलो करें')}
-    else{toast('अभी अपडेट नहीं हुआ, फिर कोशिश करें')}
-  };
-  ac.appendChild(lk);
-
-  var wa=document.createElement('a');wa.className='act wa';wa.href=waShareUrl(p);wa.target='_blank';wa.rel='noopener';wa.textContent='WhatsApp';ac.appendChild(wa);
-
-  var b=document.createElement('button');b.type='button';b.className='act sh';b.textContent='🔗 शेयर करें';b.onclick=function(){shareP(p)};ac.appendChild(b);
-  c.appendChild(ac);
-  return c;
-}
-
-async function loadPosts(){
-  var r=await sb.rpc('net_public_posts',{p_card:CH,p_limit:50});
-  if(r.error){msg('पोस्ट नहीं मिलीं, दोबारा कोशिश करें।');return}
-  var rows=r.data||[];
-  if(!rows.length){msg('अभी कोई पोस्ट नहीं है।');return}
-  list.textContent='';
-  rows.forEach(function(p){list.appendChild(postCard(p))});
-  var want=new URLSearchParams(location.search).get('p');
-  if(want){
-    var el=list.querySelector('[data-pid="'+want.replace(/[^a-zA-Z0-9_-]/g,'')+'"]');
-    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(function(){el.classList.remove('hl')},2400)}
-  }
-}
-
-async function followUI(){
-  var s=await sb.auth.getSession();
-  if(!(s.data&&s.data.session)){
-    fbox.innerHTML='';var a=document.createElement('a');a.href='/studio/';a.className='btn follow';a.style.textDecoration='none';a.style.textAlign='center';a.textContent='📡 फ़ॉलो करने के लिए लॉगिन करें';fbox.appendChild(a);return;
-  }
-  var f=await sb.rpc('net_is_following',{p_card:CH});
-  var on=f.data===true;
-  fbox.innerHTML='';
-  var b=document.createElement('button');b.type='button';b.className='btn '+(on?'unfollow':'follow');
-  b.textContent=on?'✓ फ़ॉलो कर रहे हैं (अनफ़ॉलो करें)':'📡 चैनल फ़ॉलो करें';
-  b.onclick=async function(){
-    b.disabled=true;
-    var r=on?await sb.rpc('net_leave',{p_card:CH}):await sb.rpc('net_follow',{p_card:CH,p_consent_version:'channel_page'});
-    b.disabled=false;
-    if(r.error||(r.data&&r.data.error)){toast('अभी नहीं हो पाया, दोबारा कोशिश करें');return}
-    toast(on?'अनफ़ॉलो कर दिया':'✓ अब आप फ़ॉलो कर रहे हैं');
-    followUI();
-  };
-  fbox.appendChild(b);
-}
-
-async function ownerUI(){
-  var s=await sb.auth.getSession();
-  if(!(s.data&&s.data.session))return;
-  var r=await sb.rpc('net_owner_followers',{p_card:CH,p_limit:200});
-  if(r.error||!r.data||r.data.error)return;
-  var d=r.data;
-  var cb=document.createElement('div');cb.className='card';
-  var ct=document.createElement('div');ct.className='comp-top';
-  ct.innerHTML='<div style="font-weight:800">✍️ नई पोस्ट लिखें</div>';
-  var qb=document.createElement('button');qb.type='button';qb.className='qbtn';qb.textContent='🎁 ऑफ़र भरें';
-  ct.appendChild(qb);cb.appendChild(ct);
-  var ta=document.createElement('textarea');ta.maxLength=1000;ta.rows=3;ta.placeholder='अपने फ़ॉलोअर्स के लिए कुछ लिखें (1000 अक्षर तक)';
-  ta.style.cssText='width:100%;margin-top:8px;padding:10px 12px;border:1px solid #d1d5db;border-radius:12px;font:inherit;resize:vertical';cb.appendChild(ta);
-  var cft=document.createElement('div');cft.className='comp-ft';
-  var cnt=document.createElement('span');cnt.className='k';cnt.textContent='0 / 1000';
-  var pb=document.createElement('button');pb.type='button';pb.className='post-btn';pb.textContent='पोस्ट करें';
-  cft.appendChild(cnt);cft.appendChild(pb);cb.appendChild(cft);
-  var pm=document.createElement('div');pm.className='k';pm.style.cssText='margin-top:6px;min-height:16px';cb.appendChild(pm);
-  function updCnt(){cnt.textContent=ta.value.length+' / 1000'}
-  ta.addEventListener('input',updCnt);
-  qb.onclick=function(){
-    ta.value='नमस्ते दोस्तों! 🙏\n\nअब आपका प्रिंटेड LiveCard स्मार्ट कार्ड नए ऑफ़र में:\n• PVC Smart Card (QR सहित): ₹299\n• Shop Starter Combo (PVC + QR Kit): ₹399\n• Pro Kit (NFC + PVC + QR Kit): ₹699\n(डिलीवरी शुल्क अलग से)\n\nऑर्डर के लिए WhatsApp करें: https://wa.me/919837900303\nhttps://livecard.in/';
-    updCnt();ta.focus();
-  };
-  var MSG={locked:'पोस्ट करने के लिए कम से कम 1 फ़ॉलोअर चाहिए।',daily_limit:'आज के 5 पोस्ट पूरे हो चुके हैं। कल फिर कोशिश करें।',empty:'कुछ लिखें।',login:'पहले लॉगिन करें।',not_owner:'यह चैनल आपका नहीं है।'};
-  pb.onclick=async function(){
-    var t=ta.value.trim();if(!t){pm.textContent=MSG.empty;return}
-    pb.disabled=true;pm.textContent='पोस्ट हो रही है…';
-    var q=await sb.rpc('net_post',{p_card:CH,p_body:t});
-    var v=q&&q.data;pb.disabled=false;
-    if(v&&v.ok){ta.value='';updCnt();pm.textContent='✓ पोस्ट हो गई';toast('✓ पोस्ट लाइव हो गई');loadPosts()}
-    else{pm.textContent=MSG[(v&&v.error)||'']||'पोस्ट नहीं हुई, दोबारा कोशिश करें।'}
-  };
-  owner.appendChild(cb);
-
-  var c=document.createElement('details');c.className='card';
-  var h=document.createElement('summary');h.style.cssText='font-weight:800;cursor:pointer;list-style:none';
-  h.textContent='👥 आपके फ़ॉलोअर ('+d.count+') · देखने के लिए दबाएँ';c.appendChild(h);
-  (d.followers||[]).forEach(function(f){
-    var row=document.createElement('div');row.className='frow';
-    var av=document.createElement('div');av.style.cssText='width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;background:#fff1f2;color:#b8121a;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px';
-    if(f.img){var im=document.createElement('img');im.src=f.img;im.alt='';im.loading='lazy';im.style.cssText='width:100%;height:100%;object-fit:cover';im.onerror=function(){av.textContent=(f.name||'स')[0];im.remove()};av.appendChild(im)}
-    else{av.textContent=(f.name||'स')[0]}
-    row.appendChild(av);
-    var nm=document.createElement('b');nm.textContent=f.name||'सदस्य';row.appendChild(nm);
-    if(f.lcid){var id=document.createElement('span');id.className='k';id.style.cssText='font-family:monospace;font-size:12px';id.textContent=f.lcid;row.appendChild(id)}
-    (f.cards||[]).slice(0,1).forEach(function(k){
-      var a=document.createElement('a');a.className='p-card';
-      a.href='/v/'+encodeURIComponent(String(k.slug||'').replace(/^lc(?=\d{7})/,'LC'));
-      a.target='_blank';a.rel='noopener';a.textContent='🪪 '+(k.title||k.slug);
-      row.appendChild(a);
-    });
-    var dt=document.createElement('span');dt.className='k';dt.style.cssText='margin-left:auto;font-size:11px';dt.textContent=fmt(f.joined_at);row.appendChild(dt);
-    c.appendChild(row);
+  /* Close open post menus on outside click */
+  document.addEventListener('click',function(e){
+    if(openMenuEl&&!openMenuEl.contains(e.target)&&!e.target.closest('.p-menu-btn')){
+      openMenuEl.remove();openMenuEl=null;
+    }
   });
-  if(!(d.followers||[]).length){var e=document.createElement('div');e.className='k';e.style.marginTop='6px';e.textContent='अभी कोई फ़ॉलोअर नहीं है।';c.appendChild(e)}
-  owner.appendChild(c);
-}
 
-loadPosts();followUI();ownerUI();
+  /* Tab switching */
+  function showTab(t){
+    document.querySelectorAll('#ch-tabs .tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===t)});
+    document.getElementById('sec-feed').hidden=t!=='feed';
+    document.getElementById('sec-about').hidden=t!=='about';
+    secFol.hidden=t!=='followers';
+    ownerComp.hidden=(t!=='feed'||!IS_OWNER);
+  }
+  document.querySelectorAll('#ch-tabs .tab').forEach(function(b){
+    b.onclick=function(){showTab(b.getAttribute('data-tab'))};
+  });
+
+  /* Safely render post body with clickable links */
+  function renderBody(el,txt,expanded){
+    el.textContent='';
+    var full=String(txt||'');
+    var needsTrim=!expanded&&full.length>280;
+    var s=needsTrim?full.slice(0,280).trimEnd()+'…':full;
+    var re=/(https?:\/\/[^\s]+|www\.livecard\.in[^\s]*|\blivecard\.in\/[^\s]*)/gi;
+    var last=0,m;
+    while((m=re.exec(s))!==null){
+      if(m.index>last)el.appendChild(document.createTextNode(s.slice(last,m.index)));
+      var raw=m[0],trail='';
+      while(/[.,;:!?)\]]$/.test(raw)){trail=raw.slice(-1)+trail;raw=raw.slice(0,-1)}
+      var href=/^https?:\/\//i.test(raw)?raw:'https://'+raw;
+      var a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=raw;
+      el.appendChild(a);
+      if(trail)el.appendChild(document.createTextNode(trail));
+      last=m.index+m[0].length;
+    }
+    if(last<s.length)el.appendChild(document.createTextNode(s.slice(last)));
+    if(needsTrim){
+      var more=document.createElement('button');more.type='button';more.className='seemore';more.textContent='और पढ़ें';
+      more.onclick=function(){renderBody(el,full,true)};
+      el.appendChild(more);
+    }
+  }
+
+  async function shareChannel(){
+    var url=location.origin+'/studio/channel/?c='+encodeURIComponent(CH);
+    try{if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:'LiveCard की ताज़ा पोस्ट और ऑफ़र देखें:',url:url});return}}catch(e){return}
+    try{await navigator.clipboard.writeText(url);toast('✓ चैनल लिंक कॉपी हो गया')}catch(e){prompt('लिंक कॉपी करें',url)}
+  }
+  async function shareP(p){
+    var url=postUrl(p),text=p.body||'';
+    try{if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:text,url:url});return}}catch(e){return}
+    try{await navigator.clipboard.writeText(url+'\n\n'+text);toast('✓ पोस्ट लिंक कॉपी हो गया')}catch(e){prompt('लिंक कॉपी करें',url)}
+  }
+  document.getElementById('btn-shch').onclick=shareChannel;
+  document.getElementById('btn-shch2').onclick=shareChannel;
+  document.getElementById('btn-rf').onclick=function(){toast('अपडेट हो रहा है…');loadPosts()};
+
+  function enterEditMode(card,p,bodyEl,statsEl,actsEl){
+    if(card.querySelector('.p-edit'))return;
+    bodyEl.hidden=true;statsEl.hidden=true;actsEl.hidden=true;
+    var ed=document.createElement('div');ed.className='p-edit';
+    var ta=document.createElement('textarea');ta.className='comp-ta';ta.maxLength=1000;ta.rows=4;ta.value=p.body||'';
+    var ft=document.createElement('div');ft.className='comp-ft';
+    var cnt=document.createElement('span');cnt.className='k';cnt.textContent=ta.value.length+' / 1000';
+    var btns=document.createElement('div');btns.style.cssText='display:flex;gap:6px';
+    var cb=document.createElement('button');cb.type='button';cb.className='cancel-btn';cb.textContent='रद्द करें';
+    var sbBtn=document.createElement('button');sbBtn.type='button';sbBtn.className='post-btn';sbBtn.textContent='सेव करें';
+    btns.appendChild(cb);btns.appendChild(sbBtn);ft.appendChild(cnt);ft.appendChild(btns);
+    var em=document.createElement('div');em.className='k';em.style.cssText='margin-top:6px;color:#b00020';
+    ed.appendChild(ta);ed.appendChild(ft);ed.appendChild(em);
+    card.insertBefore(ed,statsEl);
+    ta.addEventListener('input',function(){cnt.textContent=ta.value.length+' / 1000'});
+    ta.focus();
+
+    function exit(){ed.remove();bodyEl.hidden=false;statsEl.hidden=false;actsEl.hidden=false}
+    cb.onclick=exit;
+    sbBtn.onclick=async function(){
+      var t=ta.value.trim();
+      if(!t){em.textContent='पोस्ट खाली नहीं हो सकती।';return}
+      sbBtn.disabled=true;em.style.color='#65676b';em.textContent='सेव हो रहा है…';
+      var q=await sb.rpc('net_post_edit',{p_post:p.id,p_body:t});
+      sbBtn.disabled=false;
+      if(q.error){
+        em.style.color='#b00020';
+        var raw=String(q.error.message||'');
+        em.textContent=/Could not find|does not exist/i.test(raw)?'एडिट फ़ीचर का SQL अभी Supabase में चलाना बाकी है।':('अपडेट नहीं हुआ: '+raw);
+        return;
+      }
+      var v=q.data||{};
+      if(v.ok===false){
+        var M={empty:'पोस्ट खाली नहीं हो सकती।',not_owner:'सिर्फ़ मालिक एडिट कर सकता है।',not_found:'पोस्ट नहीं मिली।',login:'पहले लॉगिन करें।'};
+        em.style.color='#b00020';em.textContent=M[v.error]||'अपडेट नहीं हुआ।';return;
+      }
+      p.body=t;p.updated_at=new Date().toISOString();
+      renderBody(bodyEl,t,true);
+      var edTag=card.querySelector('.p-edtag');if(edTag)edTag.hidden=false;
+      exit();
+      toast('✓ पोस्ट अपडेट हो गई');
+    };
+  }
+
+  async function deletePost(card,p){
+    if(!confirm('क्या यह पोस्ट हमेशा के लिए हटाना चाहते हैं?'))return;
+    var q=await sb.rpc('net_post_delete',{p_post:p.id});
+    if(q.error){
+      var raw=String(q.error.message||'');
+      toast(/Could not find|does not exist/i.test(raw)?'डिलीट का SQL अभी Supabase में बाकी है':'डिलीट नहीं हुआ');
+      return;
+    }
+    var v=q.data||{};
+    if(v.ok===false){toast('हटाने की अनुमति नहीं मिली');return}
+    card.style.opacity='0';card.style.transform='scale(.97)';card.style.transition='all .2s';
+    setTimeout(function(){
+      card.remove();
+      POSTS=POSTS.filter(function(x){return x.id!==p.id});
+      if(!POSTS.length)msg('अभी कोई पोस्ट नहीं है।');
+    },200);
+    toast('✓ पोस्ट हटा दी गई');
+  }
+
+  function postCard(p){
+    var c=document.createElement('article');c.className='card';c.setAttribute('data-pid',p.id);
+    var hd=document.createElement('div');hd.className='p-hd';
+    var nm=p.author_name||'LiveCard';
+    var av=document.createElement('div');av.className='cav';
+    if(p.author_img){
+      var ai=document.createElement('img');ai.src=p.author_img;ai.alt='';ai.loading='lazy';
+      ai.onerror=function(){av.textContent=nm.trim().charAt(0).toUpperCase()||'L';ai.remove()};
+      av.appendChild(ai);
+    }else{av.textContent=nm.trim().charAt(0).toUpperCase()||'L'}
+    hd.appendChild(av);
+
+    var meta=document.createElement('div');meta.className='p-meta';
+    var nr=document.createElement('div');nr.className='p-name-line';
+    var an=document.createElement('span');an.className='p-author';an.textContent=nm;nr.appendChild(an);
+    if(p.card_slug){
+      var cl=document.createElement('a');cl.className='p-card';
+      cl.href='/v/'+encodeURIComponent(String(p.card_slug).replace(/^lc(?=\d{7})/,'LC'));
+      cl.target='_blank';cl.rel='noopener';cl.textContent='🪪 '+(p.card_title||'कार्ड');
+      nr.appendChild(cl);
+    }
+    meta.appendChild(nr);
+
+    var sub=document.createElement('div');sub.className='p-sub';
+    var tm=document.createElement('span');tm.textContent=relFmt(p.created_at);tm.title=fullFmt(p.created_at);sub.appendChild(tm);
+    var dot=document.createElement('span');dot.textContent='· 🌐';sub.appendChild(dot);
+    var edTag=document.createElement('span');edTag.className='p-edtag';edTag.textContent='· संपादित';
+    edTag.hidden=!(p.updated_at&&p.created_at&&new Date(p.updated_at).getTime()-new Date(p.created_at).getTime()>2000);
+    sub.appendChild(edTag);
+    meta.appendChild(sub);hd.appendChild(meta);
+
+    var mb=document.createElement('button');mb.type='button';mb.className='p-menu-btn';mb.setAttribute('aria-label','विकल्प');mb.textContent='⋯';
+    hd.appendChild(mb);
+    c.appendChild(hd);
+
+    var bd=document.createElement('div');bd.className='p-body';renderBody(bd,p.body,false);c.appendChild(bd);
+
+    /* Reactions Summary Row */
+    var stats=document.createElement('div');stats.className='p-stats';
+    var st={liked:!!p.liked,n:+(p.likes||0)};
+    var rl=document.createElement('div');rl.className='p-react-l';
+    var rr=document.createElement('div');rr.textContent='';
+    stats.appendChild(rl);stats.appendChild(rr);c.appendChild(stats);
+
+    function paintStats(){
+      rl.innerHTML='';
+      if(st.n>0){
+        var d=document.createElement('span');d.className='p-heart-dot';d.textContent='❤';
+        var tx=document.createElement('span');tx.textContent=st.n+' पसंद';
+        rl.appendChild(d);rl.appendChild(tx);
+        stats.hidden=false;
+      }else{
+        stats.hidden=true;
+      }
+    }
+
+    /* Classic Facebook 3-Column Action Bar */
+    var ac=document.createElement('div');ac.className='p-acts';
+    var lk=document.createElement('button');lk.type='button';lk.className='f-act';
+    function paintLk(anim){
+      lk.className='f-act'+(st.liked?' liked':'')+(anim?' pop':'');
+      lk.textContent=(st.liked?'❤️ पसंद किया':'🤍 पसंद');
+      paintStats();
+      if(anim)setTimeout(function(){lk.classList.remove('pop')},260);
+    }
+    paintLk(false);
+    lk.onclick=async function(){
+      lk.disabled=true;
+      var q=await sb.rpc('net_like',{p_post:p.id,p_on:!st.liked});
+      lk.disabled=false;
+      var v=q&&q.data;
+      if(v&&v.ok){st.liked=v.liked;st.n=+(v.likes||0);p.liked=st.liked;p.likes=st.n;paintLk(true)}
+      else if(v&&v.error==='login'){location.href='/studio/'}
+      else if(v&&v.error==='follow_first'){toast('पसंद करने के लिए पहले चैनल फ़ॉलो करें')}
+      else{toast('अभी अपडेट नहीं हुआ, फिर कोशिश करें')}
+    };
+    ac.appendChild(lk);
+
+    var wa=document.createElement('a');wa.className='f-act wa';wa.href=waShareUrl(p);wa.target='_blank';wa.rel='noopener';wa.textContent='💬 WhatsApp';ac.appendChild(wa);
+    var sh=document.createElement('button');sh.type='button';sh.className='f-act';sh.textContent='↗ शेयर';sh.onclick=function(){shareP(p)};ac.appendChild(sh);
+    c.appendChild(ac);
+
+    /* Post "..." Dropdown Menu */
+    mb.onclick=function(e){
+      e.stopPropagation();
+      if(openMenuEl){var same=openMenuEl.parentNode===hd;openMenuEl.remove();openMenuEl=null;if(same)return}
+      var menu=document.createElement('div');menu.className='p-menu';
+      if(IS_OWNER){
+        var eBtn=document.createElement('button');eBtn.type='button';eBtn.textContent='✏️ पोस्ट एडिट करें';
+        eBtn.onclick=function(){menu.remove();openMenuEl=null;enterEditMode(c,p,bd,stats,ac)};
+        menu.appendChild(eBtn);
+        var dBtn=document.createElement('button');dBtn.type='button';dBtn.className='dng';dBtn.textContent='🗑 पोस्ट डिलीट करें';
+        dBtn.onclick=function(){menu.remove();openMenuEl=null;deletePost(c,p)};
+        menu.appendChild(dBtn);
+      }
+      var cBtn=document.createElement('button');cBtn.type='button';cBtn.textContent='🔗 पोस्ट लिंक कॉपी करें';
+      cBtn.onclick=async function(){
+        menu.remove();openMenuEl=null;
+        try{await navigator.clipboard.writeText(postUrl(p));toast('✓ लिंक कॉपी हो गया')}catch(er){prompt('लिंक कॉपी करें',postUrl(p))}
+      };
+      menu.appendChild(cBtn);
+      var wBtn=document.createElement('a');wBtn.href=waShareUrl(p);wBtn.target='_blank';wBtn.rel='noopener';wBtn.textContent='💬 WhatsApp पर भेजें';
+      wBtn.onclick=function(){menu.remove();openMenuEl=null};
+      menu.appendChild(wBtn);
+      hd.appendChild(menu);openMenuEl=menu;
+    };
+
+    return c;
+  }
+
+  function renderFeed(){
+    if(!POSTS.length){msg('अभी कोई पोस्ट नहीं है।');return}
+    list.textContent='';
+    POSTS.forEach(function(p){list.appendChild(postCard(p))});
+    var want=new URLSearchParams(location.search).get('p');
+    if(want){
+      var el=list.querySelector('[data-pid="'+want.replace(/[^a-zA-Z0-9_-]/g,'')+'"]');
+      if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('hl');setTimeout(function(){el.classList.remove('hl')},2400)}
+    }
+  }
+
+  async function loadPosts(){
+    var r=await sb.rpc('net_public_posts',{p_card:CH,p_limit:50});
+    if(r.error){msg('पोस्ट नहीं मिलीं, दोबारा कोशिश करें।');return}
+    POSTS=r.data||[];
+    renderFeed();
+  }
+
+  async function followUI(){
+    var s=await sb.auth.getSession();
+    if(!(s.data&&s.data.session)){
+      fbox.innerHTML='';var a=document.createElement('a');a.href='/studio/';a.className='fbtn pri';a.textContent='+ फ़ॉलो करें (लॉगिन)';fbox.appendChild(a);return;
+    }
+    var f=await sb.rpc('net_is_following',{p_card:CH});
+    var on=f.data===true;
+    fbox.innerHTML='';
+    var b=document.createElement('button');b.type='button';b.className='fbtn '+(on?'sec':'pri');
+    b.textContent=on?'✓ फ़ॉलो कर रहे हैं':'+ चैनल फ़ॉलो करें';
+    b.onclick=async function(){
+      b.disabled=true;
+      var r=on?await sb.rpc('net_leave',{p_card:CH}):await sb.rpc('net_follow',{p_card:CH,p_consent_version:'channel_page'});
+      b.disabled=false;
+      if(r.error||(r.data&&r.data.error)){toast('अभी नहीं हो पाया, दोबारा कोशिश करें');return}
+      toast(on?'अनफ़ॉलो कर दिया':'✓ अब आप चैनल फ़ॉलो कर रहे हैं');
+      followUI();
+    };
+    fbox.appendChild(b);
+  }
+
+  function renderComposer(){
+    ownerComp.innerHTML='';
+    var cb=document.createElement('div');cb.className='card pad';
+    var top=document.createElement('div');top.className='comp-row';
+    var av=document.createElement('div');av.className='cav';av.textContent='L';
+    var pill=document.createElement('button');pill.type='button';pill.className='comp-pill';pill.textContent='अपने फ़ॉलोअर्स के लिए कुछ लिखें…';
+    top.appendChild(av);top.appendChild(pill);cb.appendChild(top);
+
+    var body=document.createElement('div');body.hidden=!compOpen;
+    var ta=document.createElement('textarea');ta.className='comp-ta';ta.maxLength=1000;ta.rows=4;ta.placeholder='यहाँ अपनी पोस्ट, ऑफ़र या अपडेट लिखें (1000 अक्षर तक)…';
+    var ft=document.createElement('div');ft.className='comp-ft';
+    var cnt=document.createElement('span');cnt.className='k';cnt.textContent='0 / 1000';
+    var rgt=document.createElement('div');rgt.style.cssText='display:flex;gap:6px';
+    var clb=document.createElement('button');clb.type='button';clb.className='cancel-btn';clb.textContent='बंद';
+    var pb=document.createElement('button');pb.type='button';pb.className='post-btn';pb.textContent='पोस्ट करें';
+    rgt.appendChild(clb);rgt.appendChild(pb);ft.appendChild(cnt);ft.appendChild(rgt);
+    var pm=document.createElement('div');pm.className='k';pm.style.marginTop='6px';
+    body.appendChild(ta);body.appendChild(ft);body.appendChild(pm);
+    cb.appendChild(body);
+
+    var TPLS=[
+      ['🎁 ऑफ़र भरें','नमस्ते दोस्तों! 🙏\n\nअब आपका प्रिंटेड LiveCard स्मार्ट कार्ड नए ऑफ़र में:\n• PVC Smart Card (QR सहित): ₹299\n• Shop Starter Combo (PVC + QR Kit): ₹399\n• Pro Kit (NFC + PVC + QR Kit): ₹699\n(डिलीवरी शुल्क अलग से)\n\nऑर्डर के लिए WhatsApp करें: https://wa.me/919837900303\nhttps://livecard.in/'],
+      ['📢 नया अपडेट','🚀 LiveCard में नया अपडेट!\nअब आपका डिजिटल विज़िटिंग कार्ड, मिनी वेबसाइट और QR एक ही जगह और भी आसान हो गया है।\n\nअभी चेक करें: https://livecard.in/studio/'],
+      ['💡 बिज़नेस टिप','💡 आज का बिज़नेस टिप:\nअपनी दुकान के काउंटर पर Google Review QR और WhatsApp कार्ड लिंक लगाएँ — इससे हर ग्राहक से 5-स्टार रिव्यू और रिपीट ऑर्डर बढ़ता है!\n\nhttps://livecard.in/'],
+      ['🙏 शुभकामनाएँ','🙏 आप सभी को दिल से शुभकामनाएँ!\nLiveCard.in परिवार की तरफ़ से आपके व्यापार में तरक़्क़ी और खुशहाली की कामना।']
+    ];
+    var chips=document.createElement('div');chips.className='comp-chips';
+    TPLS.forEach(function(t){
+      var q=document.createElement('button');q.type='button';q.className='qchip';q.textContent=t[0];
+      q.onclick=function(){compOpen=true;body.hidden=false;ta.value=t[1];updCnt();ta.focus()};
+      chips.appendChild(q);
+    });
+    cb.appendChild(chips);
+
+    function updCnt(){cnt.textContent=ta.value.length+' / 1000'}
+    pill.onclick=function(){compOpen=!compOpen;body.hidden=!compOpen;if(compOpen)ta.focus()};
+    clb.onclick=function(){compOpen=false;body.hidden=true};
+    ta.addEventListener('input',updCnt);
+
+    var MSG={locked:'पोस्ट करने के लिए कम से कम 1 फ़ॉलोअर चाहिए।',daily_limit:'आज के 5 पोस्ट पूरे हो चुके हैं। कल फिर कोशिश करें।',empty:'कुछ लिखें।',login:'पहले लॉगिन करें।',not_owner:'यह चैनल आपका नहीं है।'};
+    pb.onclick=async function(){
+      var t=ta.value.trim();if(!t){pm.textContent=MSG.empty;return}
+      pb.disabled=true;pm.textContent='पोस्ट हो रही है…';
+      var q=await sb.rpc('net_post',{p_card:CH,p_body:t});
+      var v=q&&q.data;pb.disabled=false;
+      if(v&&v.ok){ta.value='';updCnt();pm.textContent='✓ पोस्ट हो गई';compOpen=false;body.hidden=true;toast('✓ पोस्ट लाइव हो गई');loadPosts()}
+      else{pm.textContent=MSG[(v&&v.error)||'']||'पोस्ट नहीं हुई, दोबारा कोशिश करें।'}
+    };
+    ownerComp.appendChild(cb);
+  }
+
+  function renderFollowers(){
+    secFol.innerHTML='';
+    var card=document.createElement('div');card.className='card';
+    var hd=document.createElement('div');hd.className='pad';hd.style.paddingBottom='8px';
+    var ti=document.createElement('div');ti.style.cssText='font-weight:800;font-size:15.5px;margin-bottom:8px';
+    ti.textContent='👥 आपके फ़ॉलोअर्स ('+FOLLOWERS.length+') — सिर्फ़ आपको दिखते हैं';
+    var sr=document.createElement('input');sr.className='srch';sr.placeholder='नाम या LC ID खोजें…';
+    hd.appendChild(ti);hd.appendChild(sr);card.appendChild(hd);
+    var wrap=document.createElement('div');card.appendChild(wrap);
+    function draw(){
+      var q=(sr.value||'').trim().toLowerCase();
+      var rows=FOLLOWERS.filter(function(f){return !q||((f.name||'')+' '+(f.lcid||'')).toLowerCase().indexOf(q)>=0});
+      wrap.innerHTML='';
+      if(!rows.length){wrap.innerHTML='<div class="empty">कोई फ़ॉलोअर नहीं मिला।</div>';return}
+      rows.forEach(function(f){
+        var row=document.createElement('div');row.className='frow';
+        var av=document.createElement('div');av.className='cav';
+        if(f.img){var im=document.createElement('img');im.src=f.img;im.alt='';im.loading='lazy';im.onerror=function(){av.textContent=(f.name||'स')[0];im.remove()};av.appendChild(im)}
+        else{av.textContent=(f.name||'स')[0]}
+        row.appendChild(av);
+        var info=document.createElement('div');info.className='f-info';
+        var nm=document.createElement('div');nm.className='f-name';nm.textContent=f.name||'सदस्य';info.appendChild(nm);
+        var mt=document.createElement('div');mt.className='f-meta';
+        if(f.lcid){var id=document.createElement('span');id.style.fontFamily='monospace';id.textContent=f.lcid;mt.appendChild(id)}
+        var dt=document.createElement('span');dt.textContent=relFmt(f.joined_at);mt.appendChild(dt);
+        info.appendChild(mt);row.appendChild(info);
+        (f.cards||[]).slice(0,1).forEach(function(k){
+          var a=document.createElement('a');a.className='p-card';
+          a.href='/v/'+encodeURIComponent(String(k.slug||'').replace(/^lc(?=\d{7})/,'LC'));
+          a.target='_blank';a.rel='noopener';a.textContent='🪪 कार्ड';
+          row.appendChild(a);
+        });
+        wrap.appendChild(row);
+      });
+    }
+    sr.oninput=draw;draw();
+    secFol.appendChild(card);
+  }
+
+  async function ownerUI(){
+    var s=await sb.auth.getSession();
+    if(!(s.data&&s.data.session))return;
+    var r=await sb.rpc('net_owner_followers',{p_card:CH,p_limit:200});
+    if(r.error||!r.data||r.data.error)return;
+    IS_OWNER=true;
+    FOLLOWERS=r.data.followers||[];
+    var fb=document.getElementById('tab-fol-btn');
+    fb.hidden=false;fb.textContent='फ़ॉलोअर्स ('+(r.data.count!=null?r.data.count:FOLLOWERS.length)+')';
+    renderComposer();
+    renderFollowers();
+    if(POSTS.length)renderFeed();
+  }
+
+  Promise.all([loadPosts(),followUI(),ownerUI()]);
 })();
 </script>
-</body></html>
+</body>
+</html>
