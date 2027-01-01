@@ -38,8 +38,11 @@ nav.mn a:hover{color:var(--r)}
 @media(min-width:820px){nav.mn{display:flex}}
 .hact{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .lbtn{border:1px solid var(--l);background:var(--bg);color:var(--k);border-radius:10px;padding:6px 10px;font:700 12px inherit;cursor:pointer;white-space:nowrap}
+.hlogin{border:1.5px solid var(--r);background:#fff;color:var(--r);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.hlogin:hover{background:#fff1f2}
 .hcta{background:var(--r);color:#fff;text-decoration:none;padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
 .hcta:hover{background:var(--rd)}
+@media(max-width:440px){.lg{font-size:15.5px;gap:6px}.lg img{width:28px;height:28px}.hact{gap:4px}.lbtn{padding:5px 7px;font-size:11px}.hlogin{padding:5px 8px;font-size:11.5px}.hcta{padding:6px 9px;font-size:11.5px}}
 /* Hero */
 .hero{padding:34px 0 32px;background:radial-gradient(circle at 90% 10%,#fff1f2,transparent 48%),#fff;border-bottom:1px solid var(--l)}
 .hg{display:grid;grid-template-columns:1fr;gap:28px;align-items:center}
@@ -181,6 +184,7 @@ footer a{color:#e2e8f0;text-decoration:none}footer a:hover{color:#fff;text-decor
     </nav>
     <div class="hact">
       <button type="button" class="lbtn" id="lbtn">English</button>
+      <a class="hlogin" href="/studio/" data-t="nav_login" data-i="n_login">लॉगिन</a>
       <a class="hcta" data-wizard href="/studio/?go=visiting" data-t="nav_cta" data-i="n_cta">फ़्री कार्ड बनाएँ</a>
     </div>
   </div>
@@ -543,7 +547,7 @@ footer a{color:#e2e8f0;text-decoration:none}footer a:hover{color:#fff;text-decor
     };
   });
 
-  var EN={n_feat:'Features',n_tools:'All Tools',n_price:'Pricing',n_store:'Store',n_res:'Reseller',n_faq:'FAQ',n_cta:'Free Card',h_badge:"India's Smart Digital Card · 6 Languages",h_title:'Create Your <em>Free Digital Visiting Card</em> in 2 Minutes',h_sub:'Stop reprinting paper cards. Share one smart link and QR for calls, WhatsApp, maps, mini website & 0% commission store — on any phone.',h_b1:'Edit phone or address online — printed QR / NFC never expires',h_b2:'Opens instantly in any browser — no app required for customers',h_b3:'Includes 56 card designs, mini CRM, festival posters & Google Review QR',h_cta1:'Create Free Card →',h_cta2:'We Will Make It (WhatsApp)',h_apk:'📲 Download Android App',h_inst:'＋ Add to Home Screen',h_sample:'👀 Live Sample',h_abc:'🔗 ABC Limited Demo',h_note:'No credit card needed · Digital card free forever · Printed cards from ₹299 (+ delivery extra)',pv_qr:'1 Scan = Full Business',tr1_t:'Preview Before Print',tr1_d:'Printing starts after your WhatsApp OK',tr2_t:'Same-Day Local Delivery',tr2_d:'Fast hand-delivery in Saharanpur',tr3_t:'Private & Secure',tr3_d:'Directory listing only with your consent',tr4_t:'Free Unlimited Edits',tr4_d:'Same QR works after updates',f_t:'One Platform for Every Business',f_s:'All LiveCard features — neatly organised into 3 simple tabs.',ft1:'Business & Sales (6)',ft2:'Smart Cards & QR (5)',ft3:'Festivals & Growth (6)',st_t:'All 10 LiveCard Studio Tools',st_s:'Everything in one app — connected to your profile.',mk_t:'Make Any Card in 2 Minutes',mk_s:'Free to create · works on every phone · 6 Indian languages',p_t:'Simple, Honest Pricing',p_s:'Digital card free forever. Delivery charges extra on physical cards & kits.',faq_t:'Frequently Asked Questions'};
+  var EN={n_feat:'Features',n_tools:'All Tools',n_price:'Pricing',n_store:'Store',n_res:'Reseller',n_faq:'FAQ',n_login:'Login',n_cta:'Free Card',h_badge:"India's Smart Digital Card · 6 Languages",h_title:'Create Your <em>Free Digital Visiting Card</em> in 2 Minutes',h_sub:'Stop reprinting paper cards. Share one smart link and QR for calls, WhatsApp, maps, mini website & 0% commission store — on any phone.',h_b1:'Edit phone or address online — printed QR / NFC never expires',h_b2:'Opens instantly in any browser — no app required for customers',h_b3:'Includes 56 card designs, mini CRM, festival posters & Google Review QR',h_cta1:'Create Free Card →',h_cta2:'We Will Make It (WhatsApp)',h_apk:'📲 Download Android App',h_inst:'＋ Add to Home Screen',h_sample:'👀 Live Sample',h_abc:'🔗 ABC Limited Demo',h_note:'No credit card needed · Digital card free forever · Printed cards from ₹299 (+ delivery extra)',pv_qr:'1 Scan = Full Business',tr1_t:'Preview Before Print',tr1_d:'Printing starts after your WhatsApp OK',tr2_t:'Same-Day Local Delivery',tr2_d:'Fast hand-delivery in Saharanpur',tr3_t:'Private & Secure',tr3_d:'Directory listing only with your consent',tr4_t:'Free Unlimited Edits',tr4_d:'Same QR works after updates',f_t:'One Platform for Every Business',f_s:'All LiveCard features — neatly organised into 3 simple tabs.',ft1:'Business & Sales (6)',ft2:'Smart Cards & QR (5)',ft3:'Festivals & Growth (6)',st_t:'All 10 LiveCard Studio Tools',st_s:'Everything in one app — connected to your profile.',mk_t:'Make Any Card in 2 Minutes',mk_s:'Free to create · works on every phone · 6 Indian languages',p_t:'Simple, Honest Pricing',p_s:'Digital card free forever. Delivery charges extra on physical cards & kits.',faq_t:'Frequently Asked Questions'};
   var HI={};
   document.querySelectorAll('[data-i]').forEach(function(e){HI[e.getAttribute('data-i')]=e.innerHTML});
   document.getElementById('lbtn').onclick=function(){
