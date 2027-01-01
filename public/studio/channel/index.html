@@ -309,10 +309,11 @@ body.embed .topbar{position:static}
     try{if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:'LiveCard की ताज़ा पोस्ट और ऑफ़र देखें:',url:url});return}}catch(e){return}
     try{await navigator.clipboard.writeText(url);toast('✓ चैनल लिंक कॉपी हो गया')}catch(e){prompt('लिंक कॉपी करें',url)}
   }
+  function pingShare(p,via){try{if(!p||!p.id)return;sb.rpc('net_share',{p_post:p.id,p_via:via||'share'}).then(function(){},function(){})}catch(e){}}
   async function shareP(p){
     var url=postUrl(p),text=p.body||'';
-    try{if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:text,url:url});return}}catch(e){return}
-    try{await navigator.clipboard.writeText(url+'\n\n'+text);toast('✓ पोस्ट लिंक कॉपी हो गया')}catch(e){prompt('लिंक कॉपी करें',url)}
+    try{if(navigator.share){await navigator.share({title:'LiveCard चैनल',text:text,url:url});pingShare(p,'share');return}}catch(e){return}
+    try{await navigator.clipboard.writeText(url+'\n\n'+text);toast('✓ पोस्ट लिंक कॉपी हो गया');pingShare(p,'share')}catch(e){prompt('लिंक कॉपी करें',url)}
   }
   document.getElementById('btn-shch').onclick=shareChannel;
   document.getElementById('btn-shch2').onclick=shareChannel;
@@ -459,7 +460,7 @@ body.embed .topbar{position:static}
     };
     ac.appendChild(lk);
 
-    var wa=document.createElement('a');wa.className='f-act wa';wa.href=waShareUrl(p);wa.target='_blank';wa.rel='noopener';wa.textContent='💬 WhatsApp';ac.appendChild(wa);
+    var wa=document.createElement('a');wa.className='f-act wa';wa.href=waShareUrl(p);wa.target='_blank';wa.rel='noopener';wa.textContent='💬 WhatsApp';wa.onclick=function(){pingShare(p,'wa')};ac.appendChild(wa);
     var sh=document.createElement('button');sh.type='button';sh.className='f-act';sh.textContent='↗ शेयर';sh.onclick=function(){shareP(p)};ac.appendChild(sh);
     c.appendChild(ac);
 
@@ -479,11 +480,11 @@ body.embed .topbar{position:static}
       var cBtn=document.createElement('button');cBtn.type='button';cBtn.textContent='🔗 पोस्ट लिंक कॉपी करें';
       cBtn.onclick=async function(){
         menu.remove();openMenuEl=null;
-        try{await navigator.clipboard.writeText(postUrl(p));toast('✓ लिंक कॉपी हो गया')}catch(er){prompt('लिंक कॉपी करें',postUrl(p))}
+        try{await navigator.clipboard.writeText(postUrl(p));toast('✓ लिंक कॉपी हो गया');pingShare(p,'share')}catch(er){prompt('लिंक कॉपी करें',postUrl(p))}
       };
       menu.appendChild(cBtn);
       var wBtn=document.createElement('a');wBtn.href=waShareUrl(p);wBtn.target='_blank';wBtn.rel='noopener';wBtn.textContent='💬 WhatsApp पर भेजें';
-      wBtn.onclick=function(){menu.remove();openMenuEl=null};
+      wBtn.onclick=function(){menu.remove();openMenuEl=null;pingShare(p,'wa')};
       menu.appendChild(wBtn);
       hd.appendChild(menu);openMenuEl=menu;
     };
