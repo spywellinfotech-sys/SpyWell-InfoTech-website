@@ -90,13 +90,13 @@ var app=document.getElementById('app');
 var DEMO=/[?&]demo=1/.test(location.search);
 if(!window.supabase&&!DEMO){app.innerHTML='';app.appendChild(document.createTextNode('यह पेज नहीं खुला। इंटरनेट जाँचकर दोबारा खोलें।'));return}
 var sb=window.supabase?window.supabase.createClient('https://rxhanrtoaplwphmwpgqg.supabase.co',PK,{auth:{storageKey:'spywell-studio-auth'}}):null;
-if(DEMO){var DM={lc_pp_me:{enabled:true,active:true,code:'RAVI8K2M',name:'Ravi K.',link:'https://livecard.in/join/?r=RAVI8K2M',customers:12,buyers:4,bal:{pending:90,approved:942,reversed:0,total:1032,sales:6,withdrawn:0,in_process:0,redeemed:500,redeem_held:0,available:442,net:442},redeem_only:true,prices:{pvc:899,nfc:1199},hold_days:10,min_withdraw:250,
-  rules:[{cat:'digital_upgrade',label:'Digital Card Upgrade',kind:'pct',value:20},{cat:'pvc',label:'PVC Card',kind:'fixed',value:90},{cat:'nfc',label:'NFC Card',kind:'fixed',value:120},{cat:'invitation',label:'Digital Invitation',kind:'pct',value:10}],campaigns:[],payout:{method:'upi',name:'Ravi Kumar',upi:'ravi@ybl'},referred_by:null,can_apply:false,open_wd:null},
- lc_pp_my_customers:[{n:'Amit S.',at:'2026-12-20T10:00:00Z',valid:true,buys:2,earned:210,items:[{p:'LiveCard NFC Smart Card',s:'approved'},{p:'LiveCard PVC Smart Card',s:'pending'}]},{n:'Pooja V.',at:'2026-12-18T10:00:00Z',valid:true,buys:1,earned:120,items:[{p:'LiveCard NFC Smart Card',s:'approved'}]},{n:'Sunil',at:'2026-12-23T10:00:00Z',valid:true,buys:0,earned:0,items:[]}],
- lc_pp_my_earnings:[{id:3,ref:'LCO-7QK2MD',p:'LiveCard PVC Smart Card',sale:899,reward:90,st:'pending',at:'2026-12-25T08:00:00Z',hold:'2027-01-04T08:00:00Z',calc:[{name:'LiveCard PVC Smart Card',amount:899,base:899,kind:'pct',value:15,reward:90}],c:'Amit S.'},
-  {id:2,ref:'LCO-4V95HM',p:'LiveCard NFC Smart Card',sale:1199,reward:120,st:'approved',at:'2026-12-21T08:00:00Z',calc:[{name:'LiveCard NFC Smart Card',amount:1199,base:1199,kind:'pct',value:15,reward:120}],c:'Pooja V.'},
-  {id:1,ref:'LCO-2HT8WA',p:'LiveCard NFC Smart Card',sale:1199,reward:120,st:'paid',at:'2026-12-12T08:00:00Z',calc:[],c:'Amit S.'}],
- lc_pp_my_withdrawals:[],lc_pp_my_redeems:[{id:1,amt:500,st:'used',ref:'LCO-8RT2KD',items:'LiveCard NFC Smart Card',total:1199,at:'2026-12-22T08:00:00Z'}]};
+if(DEMO){var DM={lc_pp_me:{enabled:true,active:true,code:'RAVI8K2M',name:'Ravi K.',link:'https://livecard.in/join/?r=RAVI8K2M',customers:12,buyers:4,bal:{pending:90,approved:942,reversed:0,total:1032,sales:6,withdrawn:0,in_process:0,redeemed:299,redeem_held:0,available:643,net:643},redeem_only:true,prices:{pvc:299,nfc:499},hold_days:10,min_withdraw:250,
+  rules:[{cat:'digital_upgrade',label:'Digital Card Upgrade',kind:'pct',value:20},{cat:'pvc',label:'PVC Card',kind:'fixed',value:90},{cat:'nfc',label:'NFC Card',kind:'fixed',value:150},{cat:'invitation',label:'Digital Invitation',kind:'pct',value:10}],campaigns:[],payout:{method:'upi',name:'Ravi Kumar',upi:'ravi@ybl'},referred_by:null,can_apply:false,open_wd:null},
+ lc_pp_my_customers:[{n:'Amit S.',at:'2026-12-20T10:00:00Z',valid:true,buys:2,earned:240,items:[{p:'LiveCard NFC Smart Card',s:'approved'},{p:'LiveCard PVC Smart Card',s:'pending'}]},{n:'Pooja V.',at:'2026-12-18T10:00:00Z',valid:true,buys:1,earned:150,items:[{p:'LiveCard NFC Smart Card',s:'approved'}]},{n:'Sunil',at:'2026-12-23T10:00:00Z',valid:true,buys:0,earned:0,items:[]}],
+ lc_pp_my_earnings:[{id:3,ref:'LCO-7QK2MD',p:'LiveCard PVC Smart Card',sale:299,reward:90,st:'pending',at:'2026-12-25T08:00:00Z',hold:'2027-01-04T08:00:00Z',calc:[{name:'LiveCard PVC Smart Card',amount:299,base:299,kind:'fixed',value:90,reward:90}],c:'Amit S.'},
+  {id:2,ref:'LCO-4V95HM',p:'LiveCard NFC Smart Card',sale:499,reward:150,st:'approved',at:'2026-12-21T08:00:00Z',calc:[{name:'LiveCard NFC Smart Card',amount:499,base:499,kind:'fixed',value:150,reward:150}],c:'Pooja V.'},
+  {id:1,ref:'LCO-2HT8WA',p:'LiveCard NFC Smart Card',sale:499,reward:150,st:'paid',at:'2026-12-12T08:00:00Z',calc:[],c:'Amit S.'}],
+ lc_pp_my_withdrawals:[],lc_pp_my_redeems:[{id:1,amt:299,st:'used',ref:'LCO-8RT2KD',items:'LiveCard PVC Smart Card',total:299,at:'2026-12-22T08:00:00Z'}]};
  sb={auth:{getSession:async function(){return {data:{session:{}}}}},rpc:async function(n){return {data:DM[n]===undefined?{error:'demo'}:JSON.parse(JSON.stringify(DM[n])),error:null}}}}
 var I={ // line icons (no emoji)
  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
@@ -131,7 +131,7 @@ if(!await load())return;
 try{var pc=localStorage.getItem('st_ref');if(pc&&!ME.referred_by){var ap=await sb.rpc('lc_pp_apply',{p_code:pc,p_source:'link'});if(ap.data&&ap.data.error!=='login')localStorage.removeItem('st_ref');if(ap.data&&ap.data.ok)await load()}}catch(e){}
 
 var TABS=[['overview','शुरुआत','home'],['link','मेरा लिंक','link'],['customers','मेरे दोस्त','users'],['earnings','मेरा इनाम','gift']];
-function rw(cat){var r=(ME.rules||[]).filter(function(x){return x.cat===cat})[0],pr=(ME.prices||{})[cat]||(cat==='pvc'?899:cat==='nfc'?1199:0);if(!r||!pr)return 0;return r.kind==='pct'?Math.floor(pr*(+r.value)/100):+r.value}
+function rw(cat){var r=(ME.rules||[]).filter(function(x){return x.cat===cat})[0],pr=(ME.prices||{})[cat]||(cat==='pvc'?299:cat==='nfc'?499:0);if(!r||!pr)return 0;return r.kind==='pct'?Math.floor(pr*(+r.value)/100):+r.value}
 function shareText(){return 'मैं अपना डिजिटल विज़िटिंग कार्ड LiveCard पर बनाता हूँ। कॉल, WhatsApp, लोकेशन, वेबसाइट सब एक लिंक में।\n\nआप भी मेरे लिंक से अपना कार्ड बनाइए: '+ME.link}
 function hero(){var b=ME.bal||{};var hx=h('div',{class:'hero'});hx.appendChild(h('div',{class:'shine'}));
  hx.appendChild(h('div',{class:'lbl',text:'आपका इनाम बैलेंस'}));var am=h('div',{class:'amt',text:rs(b.available)});hx.appendChild(am);countUp(am,+b.available||0);

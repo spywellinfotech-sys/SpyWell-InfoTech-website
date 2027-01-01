@@ -114,7 +114,7 @@ function draw(){app.textContent='';
   hc.appendChild(row)});app.appendChild(hc)}
 }
 function autoCap(){var it=S.item;if(it){S.ci=(S.ci+1)%it.c.length;S.cap=it.c[S.ci]+'\n\n👉 livecard.in\n\n'+it.h;return}
- var T=['अपना डिजिटल विज़िटिंग कार्ड 2 मिनट में बनाइए: कॉल, WhatsApp, लोकेशन और मिनी वेबसाइट, सब एक लिंक में। अभी फ़्री।','हर दिन का खास पोस्ट, आपके नाम और नंबर के साथ, LiveCard ऐप में तैयार मिलता है। आज ही ऐप लें और अपना डिजिटल कार्ड बनाइए।','QR वाला PVC कार्ड ₹899 और NFC स्मार्ट कार्ड ₹1199, होम डिलीवरी फ़्री। साथ में डिजिटल कार्ड अभी फ़्री।'];
+ var T=['अपना डिजिटल विज़िटिंग कार्ड 2 मिनट में बनाइए: कॉल, WhatsApp, लोकेशन और मिनी वेबसाइट, सब एक लिंक में। अभी फ़्री।','हर दिन का खास पोस्ट, आपके नाम और नंबर के साथ, LiveCard ऐप में तैयार मिलता है। आज ही ऐप लें और अपना डिजिटल कार्ड बनाइए।','QR वाला PVC कार्ड ₹299 और NFC स्मार्ट कार्ड ₹499, होम डिलीवरी फ़्री। साथ में डिजिटल कार्ड अभी फ़्री।'];
  S.ci=(S.ci+1)%T.length;S.cap=(S.dpCap?S.dpCap+'\n\n':'')+T[S.ci]+'\n\n👉 livecard.in\n\n#LiveCard #DigitalVisitingCard #VisitingCard #SmallBusiness';if(!S.title)S.title='LiveCard | डिजिटल विज़िटिंग कार्ड #Shorts'}
 async function start(kind){var r=await call({a:'bstart',kind:kind});if(!r.ok||!r.url){toast(r.error==='notready'?'पहले "आपसे चाहिए" पेज पर सेटअप करें':'नहीं हो पाया');return}if(inApp()){try{ViNative.openAuth(r.url);return}catch(e){}}location.href=r.url}
 async function bpages(){var r=await call({a:'bpages'});if(!r.ok){start('meta');return}

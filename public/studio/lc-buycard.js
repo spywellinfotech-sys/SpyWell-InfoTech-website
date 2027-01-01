@@ -13,7 +13,7 @@
    Every app open: each cold start, and each return from the background after 60 s or more
    (sessionStorage flag cleared on that return). Close button, "बाद में" and tapping outside all close it.
    No lifetime / free membership claims (John 19 Dec: "Membership fees lifetime nhi h", "Free nhi h").
-   Buy button -> /store/ (PVC ₹899 / NFC ₹1199, studio_store_products).
+   Buy button -> /store/ (PVC ₹299 / NFC ₹499, studio_store_products).
    Preview for checking: add ?lcbuy=1 to any page that loads this file (shows it at once). */
 (function () {
   // 21 Dec 2026 John: switched OFF at 02:24Z, then back ON at 02:36Z:
@@ -26,7 +26,7 @@
   var B = 'https://rxhanrtoaplwphmwpgqg.supabase.co', K = 'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d';
   var SK = 'lc_buy_shown', PREVIEW = /[?&]lcbuy=1/.test(location.search);
   /* 31 Dec: prices and on/off come from admin (lc_popup_cfg). Fallback = old prices if the read fails. */
-  var CFG = { pvc: 899, nfc: 1199, enabled: true }, CFG_DONE = false;
+  var CFG = { pvc: 299, nfc: 499, enabled: true }, CFG_DONE = false;
   function inApp() { try { return !!window.ViNative || /; wv\)/.test(navigator.userAgent) } catch (e) { return false } }
   function sess() { try { var j = JSON.parse(localStorage.getItem('spywell-studio-auth') || 'null'); if (j && j.currentSession) j = j.currentSession; return j && j.access_token ? j : null } catch (e) { return null } }
   async function rpc(fn, args) {
@@ -72,7 +72,7 @@
       pr.appendChild(d);
     });
     b.appendChild(pr);
-    b.appendChild(el('div', 'margin:-6px 0 12px;text-align:center;font-size:14px;font-weight:800;color:#0f7a37', '🚚 फ़्री होम डिलीवरी · Free Home Delivery')); /* John Dec 26 */
+    b.appendChild(el('div', 'margin:-6px 0 12px;text-align:center;font-size:14px;font-weight:800;color:#0f7a37', '🚚 डिलीवरी शुल्क अलग से · Free Home Delivery')); /* John Dec 26 */
     var buy = el('a', 'display:block;text-align:center;text-decoration:none;background:linear-gradient(90deg,#ED1C24,#b8121a);color:#fff;font-weight:800;font-size:18px;padding:15px 10px;border-radius:14px;box-shadow:0 6px 16px rgba(237,28,36,.35)', '🛒 अभी खरीदें');
     buy.href = '/store/';
     var later = el('button', 'display:block;width:100%;margin-top:8px;border:0;background:none;color:#777;font-size:14.5px;font-weight:700;padding:10px;cursor:pointer', 'बाद में');
