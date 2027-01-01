@@ -85,15 +85,26 @@ function perm(n,seed){var r=rng(seed),p=[],i;for(i=0;i<n;i++)p.push(i);for(i=n-1
 function pick(L,key,ds,i){return L[perm(L.length,h32(key+'|'+ds))[i%L.length]]}
 function ymd(d){d=d||new Date();var z=function(n){return(n<10?'0':'')+n};return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
 function day(ds,i){
+  var srv=SR[ds]&&SR[ds][i];
+  if(srv&&srv.main){return {rashi:R[i],stars:srv.stars||4,main:srv.main,work:srv.work||pick(WORK,'w',ds,i),money:srv.money||pick(MONEY,'m',ds,i),love:srv.love||pick(LOVE,'l',ds,i),health:srv.health||pick(HEALTH,'h',ds,i),upay:srv.upay||pick(UPAY,'u',ds,i),color:srv.color||pick(COL,'c',ds,i)[0],colorHex:srv.colorHex||pick(COL,'c',ds,i)[1],num:srv.num||5,time:srv.time||pick(TIME,'s',ds,i),server:true}}
   var r=rng(h32('x|'+ds+'|'+i)),c=pick(COL,'c',ds,i);
   var st=[3,4,4,4,5,5][Math.floor(r()*6)];
   return {rashi:R[i],stars:st,main:pick(OPEN,'o',ds,i)+' '+pick(TIP,'t',ds,i),work:pick(WORK,'w',ds,i),money:pick(MONEY,'m',ds,i),
     love:pick(LOVE,'l',ds,i),health:pick(HEALTH,'h',ds,i),upay:pick(UPAY,'u',ds,i),color:c[0],colorHex:c[1],
     num:1+Math.floor(r()*9),time:pick(TIME,'s',ds,i)};
 }
+var SR={};
+try{var c0=JSON.parse(localStorage.getItem('lc_rf_srv')||'null');if(c0&&c0.d&&Array.isArray(c0.items))SR[c0.d]=c0.items}catch(e){}
+function loadServer(){
+  return fetch('https://rxhanrtoaplwphmwpgqg.supabase.co/rest/v1/rpc/lc_rf_today',{method:'POST',headers:{apikey:'sb_publishable_C76zU42qscFbBnfOcn5Zew_1VcRcL4d','Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(j){if(j&&j.d&&Array.isArray(j.items)&&j.items.length>=12){SR[j.d]=j.items;try{localStorage.setItem('lc_rf_srv',JSON.stringify(j))}catch(e){}return j}return null})
+    .catch(function(){return null});
+}
+loadServer();
 function glyph(i,size,stroke,w){return '<svg viewBox="0 0 24 24" width="'+(size||28)+'" height="'+(size||28)+'" fill="none" stroke="'+(stroke||'currentColor')+'" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+R[i][5]+'"/></svg>'}
 function idx(k){if(k==null||k==='')return -1;var n=+k;if(n>=1&&n<=12)return n-1;for(var i=0;i<12;i++)if(R[i][0]===k)return i;return -1}
-window.RF={R:R,day:day,ymd:ymd,glyph:glyph,idx:idx,
+window.RF={R:R,day:day,ymd:ymd,glyph:glyph,idx:idx,loadServer:loadServer,
   /* this phone's choice; 1..12 or 0 */
   mine:function(){try{var v=+localStorage.getItem('lc_rf_r');return v>=1&&v<=12?v:0}catch(e){return 0}},
   setMine:function(v){try{if(v)localStorage.setItem('lc_rf_r',String(v));else localStorage.removeItem('lc_rf_r')}catch(e){}}};
