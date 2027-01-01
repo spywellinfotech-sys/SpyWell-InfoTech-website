@@ -19,16 +19,11 @@
       var u = await c.auth.getUser();
       uid = u && u.data && u.data.user && u.data.user.id;
       if (!uid) { note('लॉगिन नहीं मिला। पहले livecard.in/studio/ पर लॉगिन करें।'); return; }
-      /* testing phase: visible to admins only */
-      var ad = await c.rpc('studio_is_admin');
-      if (!ad || ad.data !== true) return;
-      var ad = await c.rpc('studio_is_admin');
-      if (!ad || ad.data !== true) { note('यह अकाउंट admin नहीं है, इसलिए ऐप अभी नहीं दिख रहे।'); return; } /* testing: admins only */
       var host = document.getElementById('c-modapps');
       if (!host) return;
       window.__lcModHost = host; /* My Saved Cards overlay shows this card */
-      await load();
-      draw();
+      var ok = await load();
+      if (ok) draw();
     } catch (e) { note('त्रुटि: ' + (e && e.message ? e.message : e)); }
   }
 
@@ -41,6 +36,8 @@
       c.from('lc_user_modules').select('module_id,enabled').eq('user_id', uid),
       c.from('studio_designs').select('content_json').eq('user_id', uid).eq('product_type', 'visiting').limit(50)
     ]);
+    var err = q[0].error || q[1].error || q[2].error || q[3].error || q[4].error;
+    if (err) { note('ऐप्स लोड नहीं हुए: ' + (err.message || err)); return false; }
     IND = (q[0].data || []);
     UI = (q[1].data || []).map(function (r) { return r.industry_id; });
     IM = (q[2].data || []);
@@ -58,6 +55,7 @@
       await c.from('lc_user_industries').upsert(fromCards.map(function (id) { return { user_id: uid, industry_id: id }; }), { onConflict: 'user_id,industry_id' });
       UI = UI.concat(fromCards);
     }
+    return true;
   }
 
   function nameOf(id) { var x = IND.filter(function (i) { return i.id === id; })[0]; return x ? x.name_hi : id; }
