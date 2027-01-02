@@ -6,7 +6,11 @@
     green:{n:'🟢 हरा',w:'#0f8a4f',a:'#065f46',b:'#10b981'},
     purple:{n:'🟣 बैंगनी',w:'#7c3aed',a:'#4c1d95',b:'#a855f7'},
     orange:{n:'🟠 नारंगी',w:'#ea580c',a:'#9a3412',b:'#f97316'},
-    black:{n:'⚫ काला',w:'#1f2937',a:'#0b0f17',b:'#374151'}
+    black:{n:'⚫ काला',w:'#1f2937',a:'#0b0f17',b:'#374151'},
+    pink:{n:'🩷 गुलाबी',w:'#db2777',a:'#9d174d',b:'#ec4899'},
+    teal:{n:'🩵 फ़िरोज़ी',w:'#0d9488',a:'#115e59',b:'#14b8a6'},
+    brown:{n:'🟤 भूरा',w:'#92400e',a:'#5c2a0a',b:'#b45309'},
+    indigo:{n:'💠 गहरा नीला',w:'#4338ca',a:'#312e81',b:'#6366f1'}
   };
   function hexOk(h){return /^#[0-9a-f]{6}$/i.test(String(h||''))}
   function mix(h,to,t){var a=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)}),b=[1,3,5].map(function(i){return parseInt(to.substr(i,2),16)});
