@@ -1593,12 +1593,11 @@ function addSheet(){var o=document.createElement('div');o.style.cssText='positio
     nl.onclick=function(){close();location.href='/studio/crm/#new'};bx.appendChild(nl)}
   var g=mk('div','');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';bx.appendChild(g);
   /* Dec 28 2026 (John): offer/greeting post and business video moved into आज का पोस्ट ("Yaha se hata do") */
-  /* Jan 2 2027: removed non-live Jobs & niche Neta Ji Pack from + sheet (still live at /netaji/ and #c-neta) */
+  /* Jan 2 2027: removed non-live Jobs, niche Neta Ji Pack & unused Car QR from + sheet (pages remain accessible by URL) */
   var L=[['⭐','Google रिव्यू QR','काउंटर पर लगाएँ','#1a73e8',function(){location.href='/studio/review-qr/'}],
    ['💳','मेरा पेमेंट QR','UPI से पैसे लें','#16a34a',function(){location.href='/studio/pay/'}]];
   if(!crmOff)L.push(['📷','किसी का कार्ड स्कैन','नंबर अपने-आप सेव','#7e22ce',function(){setTab('saved');setTimeout(function(){try{$('ct-scan').click()}catch(e){}},250)}]);
-  L.push(['💌','शादी / फ़ंक्शन निमंत्रण','डिजिटल कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}],
-   ['🚗','गाड़ी का QR स्टिकर','स्कैन से कॉल','#1a56db',function(){location.href='/studio/carqr/'}]);
+  L.push(['💌','शादी / फ़ंक्शन निमंत्रण','डिजिटल कार्ड','#c2185b',function(){lcHaveCard(function(){pick('invitation')},'invitation')}]);
   if(window.__lcAdm)L.push(['🛠️','ग्राहक का कार्ड बनाएँ','एडमिन','#0f172a',function(){lcCardFor()}],['✉️','किसी को इनवाइट करें','एडमिन','#16a34a',function(){lcInvite()}]);
   L.forEach(function(x,i){
     var b=mk('button','');b.type='button';b.style.cssText='margin:0;min-height:0;display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:14px;border:1.5px solid #f0d6d6;background:#fff;color:#1c1414;text-align:left'+(L.length%2===1&&i===L.length-1?';grid-column:1/-1':'');
