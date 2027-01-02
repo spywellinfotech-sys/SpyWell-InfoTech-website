@@ -21,7 +21,7 @@
 .sp .dots{display:flex;justify-content:center;gap:6px;padding:0 0 10px}.sp .dots i{width:7px;height:7px;border-radius:50%;background:#e8d9a8}.sp .dots i.on{background:#d4141c;width:18px;border-radius:99px}
 .sp .lk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sp .lk a{flex:none;text-decoration:none;font-size:13px;font-weight:700;border:1px solid #d4141c;color:#d4141c;border-radius:99px;padding:6px 11px;background:#fff}.sp .lk a.p{background:#d4141c;color:#fff}.sp .lk a.g{background:#e7f8ee;border-color:#1ea952;color:#0b6b32}
 /*desk-v1*/@media(min-width:1000px){.w{max-width:900px}}</style></head><body>
-<div class="top" id="tp"><img src="/studio/vicard-icon.webp" alt=""><b>बिज़नेस डायरेक्टरी</b><a href="/studio/">← ऐप</a></div>
+<div class="top" id="tp"><img src="/studio/vicard-icon.webp" alt=""><b>बिज़नेस डायरेक्टरी</b><a href="/studio/" target="_top">← ऐप</a></div>
 <div class="w"><button type="button" id="lmb" style="background:#d4141c;color:#fff;border:0;border-radius:12px;padding:12px 6px;font-weight:700;margin-bottom:10px">📝 मेरा बिज़नेस लिस्ट करें</button><div id="lmbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;align-items:flex-end;justify-content:center"><div id="lmsheet" style="background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px;box-sizing:border-box"></div></div></div>
 <div class="w"><div id="bl" hidden style="background:linear-gradient(135deg,#fff4c2,#fff);border:1.5px solid #f0d98a;border-radius:14px;padding:12px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:28px">🎯</span><div><b style="display:block">Buy Leads</b><span class="k">ग्राहकों की ज़रूरतें देखें, या अपनी ज़रूरत डालें</span></div></div><a href="/studio/leads/" target="_top" style="display:block;text-align:center;margin-top:10px;background:#d4141c;color:#fff;border-radius:10px;padding:11px 6px;text-decoration:none;font-weight:700">🎯 Buy Leads खोलें</a></div><div id="m" class="k" style="padding:30px 0;text-align:center">लोड हो रहा है…</div><div id="adm"></div><div id="bar" hidden>
 <div style="display:flex;gap:8px"><input id="q" type="search" placeholder="🔍 नाम, बिज़नेस, व्यवसाय या शहर से खोजें"><button id="fb" type="button" style="width:auto;flex:none;padding:11px 14px;font-weight:700;color:#b30e15">🎚 फ़िल्टर</button></div>
@@ -36,12 +36,12 @@ var B='https://rxhanrtoaplwphmwpgqg.supabase.co',K='sb_publishable_C76zU42qscFbB
 var sb=window.supabase.createClient(B,K,{auth:{storageKey:'spywell-studio-auth'}});
 if(/[?&]embed=1/.test(location.search)){document.getElementById('tp').style.display='none'}
 function $(i){return document.getElementById(i)}function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-var INDS=[],MYC='',ALLC=false;try{MYC=localStorage.getItem('dir_city')||''}catch(e){}
+var INDS=[],MYC='',ALLC=true;try{MYC=localStorage.getItem('dir_city')||''}catch(e){}
 function emo(n){return /दुकान|बिज़नेस|रिटेल|किराना|कपड़|जनरल/.test(n)?'🏪':/आईटी|सॉफ्टवेयर|वेब|कंप्यूटर/.test(n)?'💻':/सर्विस|मरम्मत|रिपेयर|मैकेनिक/.test(n)?'🔧':/फ्रीलांस|सलाहकार|कंसल्ट/.test(n)?'🧑‍💼':/शिक्षा|कोचिंग|स्कूल|ट्यूशन/.test(n)?'🎓':/स्वास्थ्य|डॉक्टर|अस्पताल|दवा|क्लिनिक/.test(n)?'🏥':/खाना|रेस्तरां|होटल|मिठाई|केटरिंग/.test(n)?'🍽':/ट्रांसपोर्ट|गाड़ी|वाहन|टैक्सी/.test(n)?'🚚':/निर्माण|बिल्डर|प्रॉपर्टी|इलेक्ट्रिक|प्लंबर/.test(n)?'🏗':'🏷'}
 function chip(t,on,fn){var b=mk('button','ch'+(on?' on':''),t);b.type='button';b.onclick=fn;return b}
 function pick(id,v){if(id==='city')setTimeout(function(){try{sponsored()}catch(e){}},0);$(id).value=v;if(id==='city'){ALLC=!v;try{if(v)localStorage.setItem('dir_city',v);MYC=v||MYC}catch(e){}}drawChips();go(false)}
 function drawChips(){var cc=$('cch'),ic=$('ich'),ac=$('act');cc.textContent='';ic.textContent='';ac.textContent='';
-  var cv=$('city').value||(MYC&&!ALLC?MYC:''),iv=$('ind').value,cl=CITIES.slice();if(MYC&&cl.indexOf(MYC)>0){cl.splice(cl.indexOf(MYC),1);cl.unshift(MYC)}
+  var cv=$('city').value,iv=$('ind').value,cl=CITIES.slice();if(MYC&&cl.indexOf(MYC)>0){cl.splice(cl.indexOf(MYC),1);cl.unshift(MYC)}
   cc.appendChild(chip('सभी',!cv,function(){pick('city','')}));cl.forEach(function(c){cc.appendChild(chip((c===MYC?'📍 ':'')+c,cv===c,function(){pick('city',c)}))});
   ic.appendChild(chip('सभी',!iv,function(){pick('ind','')}));INDS.forEach(function(o){ic.appendChild(chip(emo(o.name_hi)+' '+(o.name_en||o.name_hi),iv===o.id,function(){pick('ind',o.id)}))});
   if(cv){ac.appendChild(chip('📍 '+cv+' ✕',true,function(){pick('city','')}))}
@@ -121,7 +121,7 @@ async function init(){
   await loadSaved();await go(false);sponsored();admin();lmHideIfListed()}
 var LMB_TXT='मैं सहमति देता/देती हूँ कि मेरा नाम, बिज़नेस, शहर, मोबाइल नंबर और कार्ड/मिनी वेबसाइट का लिंक बिज़नेस डायरेक्टरी में लॉगिन किए हुए यूज़र को दिखे और वे इसे सेव कर सकें। मैं इसे कभी भी हटा सकता/सकती हूँ।';
 function lmClose(){$('lmbox').style.display='none';$('lmb').style.display='';lmHideIfListed();go(false)}
-async function lmHideIfListed(){try{var u=await sb.auth.getUser();if(!u.data||!u.data.user)return;var r=await sb.from('studio_designs').select('id').eq('product_type','visiting').eq('status','published');var L=r.data||[];for(var i=0;i<L.length;i++){var m=await sb.rpc('studio_dir_mine',{p_design:L[i].id});if(m&&m.data&&m.data.listed){$('lmb').style.display='none';return}}}catch(e){}}
+async function lmHideIfListed(){try{var u=await sb.auth.getUser();if(!u.data||!u.data.user)return;var ck='dir_lm_'+u.data.user.id;try{var cv=JSON.parse(sessionStorage.getItem(ck)||'null');if(cv&&Date.now()-cv.t<600000){$('lmb').style.display=cv.l?'none':'';return}}catch(e){}var r=await sb.from('studio_designs').select('id').eq('product_type','visiting').eq('status','published').limit(3);var L=r.data||[],listed=false;for(var i=0;i<L.length;i++){var m=await sb.rpc('studio_dir_mine',{p_design:L[i].id});if(m&&m.data&&m.data.listed){listed=true;break}}try{sessionStorage.setItem(ck,JSON.stringify({t:Date.now(),l:listed?1:0}))}catch(e){}$('lmb').style.display=listed?'none':''}catch(e){}}
 function lmSheet(){var b=$('lmbox');b.style.display='flex';var sh=$('lmsheet');sh.textContent='';var h=mk('div','','📒 बिज़नेस डायरेक्टरी');h.style.cssText='display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;margin-bottom:10px';var x=mk('button','','✕');x.type='button';x.style.cssText='width:auto;padding:4px 10px;background:#fff;border:1px solid #f0d6d4;color:#1a1212';x.onclick=lmClose;h.appendChild(x);sh.appendChild(h);return sh}
 async function lmCard(c,body){
   body.textContent='';body.appendChild(mk('div','k','लोड हो रहा है…'));
@@ -135,7 +135,7 @@ async function lmCard(c,body){
     if(m.paid_until)body.appendChild(mk('div','k','वैधता: '+new Date(m.paid_until).toLocaleDateString('en-IN')));
     var off=mk('button','alt','डायरेक्टरी से हटाएँ');off.type='button';off.style.marginTop='10px';
     off.onclick=async function(){off.disabled=true;var d=await sb.rpc('studio_dir_set',{p_design:c.id,p_listed:false,p_city:''});var v=d&&d.data;
-      if(v&&v.ok){lmCard(c,body);return}
+      if(v&&v.ok){try{var uu=await sb.auth.getUser();if(uu.data&&uu.data.user)sessionStorage.removeItem('dir_lm_'+uu.data.user.id)}catch(e){}lmCard(c,body);return}
       off.disabled=false;msg.textContent='हटाया नहीं गया, दोबारा कोशिश करें।'};
     body.appendChild(off);body.appendChild(msg);
   }else{
@@ -148,7 +148,7 @@ async function lmCard(c,body){
     var ok=mk('button','','सहमति दें और डायरेक्टरी में लिस्ट करें');ok.type='button';ok.disabled=true;ok.style.marginTop='10px';
     cb.onchange=function(){ok.disabled=!cb.checked};
     ok.onclick=async function(){ok.disabled=true;var d=await sb.rpc('studio_dir_set',{p_design:c.id,p_listed:true,p_city:ci.value.trim()});var v=d&&d.data;
-      if(v&&v.ok){lmCard(c,body);return}
+      if(v&&v.ok){try{var uu=await sb.auth.getUser();if(uu.data&&uu.data.user)sessionStorage.removeItem('dir_lm_'+uu.data.user.id)}catch(e){}lmCard(c,body);return}
       msg.textContent=v&&v.error==='city'?'पहले अपना शहर/कस्बा लिखें।':v&&v.error==='closed'?'डायरेक्टरी अभी चालू नहीं है।':'सेव नहीं हुआ, दोबारा कोशिश करें।';ok.disabled=!cb.checked};
     body.appendChild(ok);body.appendChild(msg);
   }
